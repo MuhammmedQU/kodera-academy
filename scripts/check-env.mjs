@@ -24,7 +24,7 @@ if (fs.existsSync(envPath)) {
     vars[key] = val;
   }
 } else {
-  console.log('[INFO] .env.local not found yet. Copy .env.example to .env.local when connecting kodera-dev.');
+  console.log('[INFO] .env.local not found yet. Copy .env.example to .env.local when connecting kodera-akademiya-dev (https://ogyveclobjbtkhxjeody.supabase.co).');
   console.log('       For offline local preview without Supabase, run: npm run dev:sandbox');
   process.exit(0);
 }

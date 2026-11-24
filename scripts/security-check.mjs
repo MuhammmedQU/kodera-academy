@@ -112,8 +112,8 @@ for (const tplName of ['.env.example', '.env.staging.example']) {
   }
   const supaUrls = tpl.match(/https:\/\/([a-z0-9-]+)\.supabase\.co/gi) ?? [];
   for (const u of supaUrls) {
-    if (!/YOUR-(DEV-PROJECT|KODERA-DEV-REF)/i.test(u)) {
-      errors.push(`[ENV-TEMPLATE] ${tplName} contains non-placeholder Supabase URL: ${u}`);
+    if (!/YOUR-(DEV-PROJECT|KODERA-DEV-REF)|ogyveclobjbtkhxjeody/i.test(u)) {
+      errors.push(`[ENV-TEMPLATE] ${tplName} contains unexpected Supabase URL: ${u}`);
     }
   }
 }

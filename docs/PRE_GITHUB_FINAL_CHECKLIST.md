@@ -78,14 +78,14 @@ Lokal hazırlıq 100% bitdiyi üçün növbəti mərhələdə sizin xarici hesab
    ```
 3. GitHub → **Actions** bölməsində `Kodera CI — Quality & Security Gate` pipeline-ının yaşıl keçdiyini təsdiqləyin.
 
-### Mərhələ 2 — `kodera-dev` Supabase Layihəsinin Qurulması
-1. Supabase Dashboard-da **`kodera-dev`** layihəsini yaradın.
-2. SQL Editor-da `supabase/migrations/20261123000001`–`000007` fayllarını ardıcıllıqla, ardınca `supabase/seeds/01_python_intro_modules.sql` faylını icra edin.
-3. `.env.example` faylını lokalda `.env.local` kimi kopyalayıb `kodera-dev` URL və açarlarını (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `VITE_LOCAL_SANDBOX=false`, `KODERA_LOCAL_SANDBOX=false`) daxil edin və yoxlayın:
+### Mərhələ 2 — `kodera-akademiya-dev` (`ogyveclobjbtkhxjeody`) Supabase Layihəsinin Qurulması
+1. Supabase Dashboard-da **`kodera-akademiya-dev`** (`https://ogyveclobjbtkhxjeody.supabase.co`) layihəsini açın.
+2. SQL Editor-da `supabase/migrations/20261123000001`–`000008` fayllarını ardıcıllıqla, ardınca `supabase/seeds/01_python_intro_modules.sql` faylını icra edin.
+3. `.env.example` faylını lokalda `.env.local` kimi kopyalayıb `kodera-akademiya-dev` (`https://ogyveclobjbtkhxjeody.supabase.co`) açarlarını (`VITE_SUPABASE_ANON_KEY`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `VITE_LOCAL_SANDBOX=false`, `KODERA_LOCAL_SANDBOX=false`) daxil edin və yoxlayın:
    ```powershell
    npm run env:check
    ```
-4. İlk admin istifadəçinizi yaradıb SQL Editor-da `supabase/bootstrap/promote_first_admin.sql` skriptini öz emailinizlə icra edin.
+4. Supabase Authentication-da `koderaaz@gmail.com` istifadəçisini (`Auto Confirm User: ON`) yaradıb SQL Editor-da `supabase/bootstrap/promote_first_admin.sql` skriptini icra edin.
 
 ### Mərhələ 3 — Vercel Preview (Staging) Deployment və Doğrulama
 1. Vercel Dashboard-da private GitHub repo-nu import edin və `.env.staging.example` dəyişənlərini **yalnız `Preview`** mühitinə əlavə edin (Production-a deyil!).
