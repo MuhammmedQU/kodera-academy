@@ -2,7 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -16,6 +16,15 @@ function koderaDevApiPlugin(): Plugin {
     name: 'kodera-dev-api-middleware',
     apply: 'serve',
     configureServer(server) {
+      // Load server-only env vars from .env.local into Node process.env for /api/* handlers
+      // without changing Vite's frontend envPrefix (so SUPABASE_SERVICE_ROLE_KEY never enters client bundle).
+      const fileEnv = loadEnv(server.config.mode, __dirname, '');
+      for (const [k, v] of Object.entries(fileEnv)) {
+        if (process.env[k] === undefined) {
+          process.env[k] = v;
+        }
+      }
+
       server.middlewares.use(async (req, res, next) => {
         if (!req.url || !req.url.startsWith('/api/')) {
           return next();
