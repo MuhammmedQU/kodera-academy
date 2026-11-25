@@ -15,10 +15,20 @@ export async function dispatchApiRequest(
     const isProd = process.env.NODE_ENV === 'production' || process.env.VERCEL === '1';
 
     if (parsed.pathname === '/api/health') {
+      let activeMode: 'local-sandbox' | 'supabase' =
+        !isProd && process.env.KODERA_LOCAL_SANDBOX === 'true' ? 'local-sandbox' : 'supabase';
+      if (!isProd) {
+        try {
+          const activeRepo = await getRepository();
+          activeMode = activeRepo.loginSandbox ? 'local-sandbox' : 'supabase';
+        } catch {
+          activeMode = 'supabase';
+        }
+      }
       sendJson(res, 200, {
         status: 'ok',
         service: 'kodera-api',
-        mode: !isProd && process.env.KODERA_LOCAL_SANDBOX === 'true' ? 'local-sandbox' : 'supabase',
+        mode: activeMode,
         timestamp: new Date().toISOString(),
       });
       return;

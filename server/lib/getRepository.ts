@@ -1,8 +1,11 @@
+import crypto from 'node:crypto';
 import { HttpError } from './http.js';
 import type { KoderaRepository } from './repository.js';
 import { SupabaseRepository } from './supabaseRepository.js';
 
 let cachedRepo: KoderaRepository | null = null;
+let cachedRepoKey: string | null = null;
+const TEST_OVERRIDE_KEY = '__test_override__';
 
 function isPlaceholder(val: string): boolean {
   const lower = val.toLowerCase();
@@ -45,13 +48,21 @@ function resolveAppUrl(isProd: boolean): string {
   return 'http://localhost:5173';
 }
 
+function computeEnvFingerprint(parts: Array<string | boolean>): string {
+  return crypto.createHash('sha256').update(JSON.stringify(parts)).digest('hex');
+}
+
 export async function getRepository(): Promise<KoderaRepository> {
-  if (cachedRepo) return cachedRepo;
+  if (cachedRepo && cachedRepoKey === TEST_OVERRIDE_KEY) {
+    return cachedRepo;
+  }
 
   const isProd = process.env.NODE_ENV === 'production' || process.env.VERCEL === '1';
   const supabaseUrl = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').trim();
   const serviceRoleKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
   const anonKey = (process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || '').trim();
+  const rawSandboxFlag = (process.env.KODERA_LOCAL_SANDBOX || '').trim();
+  const rawAppUrl = (process.env.APP_URL || process.env.VITE_APP_URL || '').trim();
 
   const hasSupabase =
     supabaseUrl.startsWith('https://') &&
@@ -64,10 +75,27 @@ export async function getRepository(): Promise<KoderaRepository> {
     !anonKey.startsWith('sb_secret_') &&
     serviceRoleKey !== anonKey;
 
-  const explicitSandbox = !isProd && process.env.KODERA_LOCAL_SANDBOX === 'true';
+  const explicitSandbox = !isProd && rawSandboxFlag === 'true';
+
+  const desiredKey = computeEnvFingerprint([
+    isProd,
+    explicitSandbox,
+    hasSupabase,
+    supabaseUrl,
+    serviceRoleKey,
+    anonKey,
+    rawSandboxFlag,
+    rawAppUrl,
+  ]);
+
+  if (cachedRepo && cachedRepoKey === desiredKey) {
+    return cachedRepo;
+  }
+
   if (explicitSandbox) {
     const { LocalSandboxRepository } = await import('../dev/localSandboxRepository.js');
     cachedRepo = new LocalSandboxRepository();
+    cachedRepoKey = desiredKey;
     return cachedRepo;
   }
 
@@ -79,18 +107,22 @@ export async function getRepository(): Promise<KoderaRepository> {
       anonKey,
       appUrl,
     });
+    cachedRepoKey = desiredKey;
     return cachedRepo;
   }
 
   // SECURITY: Local sandbox is STRICTLY forbidden in production builds & Vercel deployments.
   // In local development (!isProd), if Supabase credentials are not configured yet and sandbox
   // is not explicitly disabled, fall back to LocalSandboxRepository so `npm run dev` works cleanly.
-  if (!isProd && process.env.KODERA_LOCAL_SANDBOX !== 'false') {
+  if (!isProd && rawSandboxFlag !== 'false') {
     const { LocalSandboxRepository } = await import('../dev/localSandboxRepository.js');
     cachedRepo = new LocalSandboxRepository();
+    cachedRepoKey = desiredKey;
     return cachedRepo;
   }
 
+  cachedRepo = null;
+  cachedRepoKey = null;
   throw new HttpError(
     500,
     'SERVER_MISCONFIGURED',
@@ -99,5 +131,11 @@ export async function getRepository(): Promise<KoderaRepository> {
 }
 
 export function resetRepositoryForTests(custom?: KoderaRepository | null): void {
-  cachedRepo = custom ?? null;
+  if (custom) {
+    cachedRepo = custom;
+    cachedRepoKey = TEST_OVERRIDE_KEY;
+  } else {
+    cachedRepo = null;
+    cachedRepoKey = null;
+  }
 }

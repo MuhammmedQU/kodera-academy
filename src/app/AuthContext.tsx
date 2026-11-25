@@ -10,7 +10,7 @@ import {
 } from 'react';
 import type { AuthSessionUser } from '@shared/types/domain';
 import type { LoginInput, RegisterInput } from '@shared/validation/schemas';
-import { apiRequest, getSandboxToken, setSandboxToken } from '@/lib/apiClient';
+import { ApiError, apiRequest, getSandboxToken, setSandboxToken } from '@/lib/apiClient';
 import { clientEnv } from '@/lib/env';
 import { getSupabaseClient } from '@/lib/supabase';
 
@@ -43,6 +43,62 @@ function isPasswordRecoveryUrl(): boolean {
       window.location.search.includes('type=recovery') ||
       window.location.search.includes('code='))
   );
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function mapSupabaseSignInError(
+  error: { message?: string; code?: string; name?: string; status?: number },
+  portal: 'student' | 'admin',
+): Error {
+  const msg = (error.message ?? '').toLowerCase();
+  const code = (error.code ?? '').toLowerCase();
+  const name = (error.name ?? '').toLowerCase();
+
+  if (
+    name.includes('retryablefetch') ||
+    error.status === 0 ||
+    msg.includes('failed to fetch') ||
+    msg.includes('fetch failed') ||
+    msg.includes('networkerror') ||
+    msg.includes('load failed')
+  ) {
+    return new Error(
+      'Supabase Auth servisinə qoşulmaq mümkün olmadı (şəbəkə və ya DNS xətası). .env.local faylındakı VITE_SUPABASE_URL ünvanının dəqiqliyini və layihənin aktiv olduğunu yoxlayın.',
+    );
+  }
+
+  if (code === 'email_not_confirmed' || msg.includes('email not confirmed')) {
+    return new Error(
+      portal === 'admin'
+        ? 'Administrator email ünvanı hələ təsdiqlənməyib. Supabase Authentication bölməsində email təsdiqini tamamlayın.'
+        : 'Email ünvanınız hələ təsdiqlənməyib. Zəhmət olmasa email qutunuzdakı təsdiq linkinə klikləyin.',
+    );
+  }
+
+  if (
+    code === 'over_request_rate_limit' ||
+    error.status === 429 ||
+    msg.includes('too many requests') ||
+    msg.includes('rate limit')
+  ) {
+    return new Error(
+      portal === 'admin'
+        ? 'Çox sayda administrator giriş cəhdi edildi. Bir az sonra yenidən yoxlayın.'
+        : 'Çox sayda giriş cəhdi edildi. Bir az sonra yenidən yoxlayın.',
+    );
+  }
+
+  if (msg.includes('invalid api key') || msg.includes('apikey')) {
+    return new Error(
+      'Supabase API açarı (VITE_SUPABASE_ANON_KEY) etibarsızdır. .env.local faylını yoxlayın.',
+    );
+  }
+
+  if (code === 'user_banned' || msg.includes('banned')) {
+    return new Error('Bu hesabın girişi müvəqqəti məhdudlaşdırılıb.');
+  }
+
+  return new Error('Email və ya şifrə yanlışdır.');
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -133,26 +189,45 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setJustLoggedOut(false);
       const supabase = getSupabaseClient();
       if (supabase) {
-        const { error } = await supabase.auth.signInWithPassword({
-          email: input.email,
-          password: input.password,
-        });
-        if (error) {
-          const msg = error.message.toLowerCase();
-          if (msg.includes('email not confirmed')) {
-            throw new Error(
-              'Email ünvanınız hələ təsdiqlənməyib. Zəhmət olmasa email qutunuzdakı təsdiq linkinə klikləyin.',
-            );
+        let signInData: Awaited<ReturnType<typeof supabase.auth.signInWithPassword>>['data'];
+        try {
+          const res = await supabase.auth.signInWithPassword({
+            email: input.email,
+            password: input.password,
+          });
+          if (res.error) {
+            throw mapSupabaseSignInError(res.error, 'student');
           }
-          if (msg.includes('too many requests') || msg.includes('rate limit')) {
-            throw new Error('Çox sayda giriş cəhdi edildi. Bir az sonra yenidən yoxlayın.');
+          signInData = res.data;
+        } catch (err) {
+          if (err instanceof Error && err.message !== 'Failed to fetch') {
+            throw err;
           }
-          throw new Error('Email və ya şifrə yanlışdır.');
+          throw mapSupabaseSignInError(
+            { message: err instanceof Error ? err.message : 'Failed to fetch', status: 0 },
+            'student',
+          );
         }
-        const me = await refreshUser();
-        if (!me) {
-          throw new Error('Hesab məlumatları yüklənə bilmədi.');
+
+        const accessToken = signInData.session?.access_token;
+        let me: AuthSessionUser | null = null;
+        try {
+          me = await apiRequest<AuthSessionUser>('/api/auth/me', {
+            auth: true,
+            tokenOverride: accessToken,
+          });
+          setUser(me);
+        } catch (err) {
+          await supabase.auth.signOut().catch(() => {});
+          setUser(null);
+          if (err instanceof ApiError && err.status >= 500) {
+            throw new Error(err.message);
+          }
+          throw new Error(
+            'Hesab profili yüklənə bilmədi. Server konfiqurasiyasını (.env.local) və verilənlər bazası miqrasiyalarını yoxlayın.',
+          );
         }
+
         // Student login (/login) is exclusively for students; reject admin accounts here
         if (me.isAdmin) {
           await supabase.auth.signOut().catch(() => {});
@@ -176,7 +251,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         'Autentifikasiya servisi (Supabase) hələ konfiqurasiya edilməyib. .env.local faylını yoxlayın.',
       );
     },
-    [refreshUser],
+    [],
   );
 
   const loginAdmin = useCallback(
@@ -184,36 +259,66 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setJustLoggedOut(false);
       const supabase = getSupabaseClient();
       if (supabase) {
-        const { error } = await supabase.auth.signInWithPassword({
-          email: input.email,
-          password: input.password,
-        });
-        if (error) {
-          const msg = error.message.toLowerCase();
-          if (msg.includes('too many requests') || msg.includes('rate limit')) {
-            throw new Error(
-              'Çox sayda administrator giriş cəhdi edildi. Bir az sonra yenidən yoxlayın.',
-            );
-          }
-          throw new Error('Email və ya şifrə yanlışdır.');
-        }
+        let signInData: Awaited<ReturnType<typeof supabase.auth.signInWithPassword>>['data'];
         try {
-          await apiRequest<AuthSessionUser>('/api/auth/admin-verify', {
+          const res = await supabase.auth.signInWithPassword({
+            email: input.email,
+            password: input.password,
+          });
+          if (res.error) {
+            throw mapSupabaseSignInError(res.error, 'admin');
+          }
+          signInData = res.data;
+        } catch (err) {
+          if (err instanceof Error && err.message !== 'Failed to fetch') {
+            throw err;
+          }
+          throw mapSupabaseSignInError(
+            { message: err instanceof Error ? err.message : 'Failed to fetch', status: 0 },
+            'admin',
+          );
+        }
+
+        const accessToken = signInData.session?.access_token;
+        let verifiedAdmin: AuthSessionUser;
+        try {
+          verifiedAdmin = await apiRequest<AuthSessionUser>('/api/auth/admin-verify', {
             method: 'POST',
             auth: true,
+            tokenOverride: accessToken,
           });
-        } catch {
+        } catch (err) {
           await supabase.auth.signOut().catch(() => {});
           setUser(null);
-          throw new Error('Email və ya şifrə yanlışdır.');
+          if (err instanceof ApiError) {
+            if (err.status === 403) {
+              throw new Error(
+                'Hesab doğrulandı, lakin bu hesaba aktiv administrator rolu (user_roles: admin) təyin edilməyib.',
+              );
+            }
+            if (err.status === 401) {
+              throw new Error(
+                'Supabase Auth girişi keçdi, lakin server sessiyanı və ya profil qeydini doğrulaya bilmədi (public.profiles sətrini və server .env.local konfiqurasiyasını yoxlayın).',
+              );
+            }
+            if (err.status === 429 || err.status >= 500) {
+              throw new Error(err.message);
+            }
+          }
+          throw new Error('Administrator səlahiyyəti doğrulanmadı.');
         }
-        const me = await refreshUser();
-        if (!me || !me.isAdmin) {
+
+        if (!verifiedAdmin || !verifiedAdmin.isAdmin) {
           await supabase.auth.signOut().catch(() => {});
           setUser(null);
-          throw new Error('Email və ya şifrə yanlışdır.');
+          throw new Error(
+            'Hesab doğrulandı, lakin bu hesaba aktiv administrator rolu (user_roles: admin) təyin edilməyib.',
+          );
         }
-        return me;
+
+        setUser(verifiedAdmin);
+        setIsLoading(false);
+        return verifiedAdmin;
       }
 
       if (clientEnv.isLocalSandbox) {
@@ -230,7 +335,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         'Autentifikasiya servisi (Supabase) hələ konfiqurasiya edilməyib. .env.local faylını yoxlayın.',
       );
     },
-    [refreshUser],
+    [],
   );
 
   const register = useCallback(

@@ -202,6 +202,52 @@ describe('Phase 10 & Independent Audit — Extended Security & Static SQL RLS Ve
     }
   });
 
+  it('automatically invalidates cachedRepo when .env.local variables switch from sandbox fallback to Supabase', async () => {
+    const saved = {
+      NODE_ENV: process.env.NODE_ENV,
+      VERCEL: process.env.VERCEL,
+      KODERA_LOCAL_SANDBOX: process.env.KODERA_LOCAL_SANDBOX,
+      SUPABASE_URL: process.env.SUPABASE_URL,
+      VITE_SUPABASE_URL: process.env.VITE_SUPABASE_URL,
+      SUPABASE_ANON_KEY: process.env.SUPABASE_ANON_KEY,
+      VITE_SUPABASE_ANON_KEY: process.env.VITE_SUPABASE_ANON_KEY,
+      SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
+    };
+
+    try {
+      resetRepositoryForTests(null);
+      process.env.NODE_ENV = 'development';
+      delete process.env.VERCEL;
+      process.env.KODERA_LOCAL_SANDBOX = '';
+      process.env.SUPABASE_URL = '';
+      process.env.VITE_SUPABASE_URL = '';
+      process.env.SUPABASE_ANON_KEY = '';
+      process.env.VITE_SUPABASE_ANON_KEY = '';
+      process.env.SUPABASE_SERVICE_ROLE_KEY = '';
+
+      // 1. Without Supabase keys in dev mode, falls back to LocalSandboxRepository (has loginSandbox)
+      const firstRepo = await getRepository();
+      expect(typeof firstRepo.loginSandbox).toBe('function');
+
+      // 2. When .env.local populates real-shaped Supabase keys WITHOUT calling resetRepositoryForTests,
+      // getRepository() must detect the fingerprint change and switch to SupabaseRepository (no loginSandbox)
+      process.env.KODERA_LOCAL_SANDBOX = 'false';
+      process.env.SUPABASE_URL = 'https://testref1234567890.supabase.co';
+      process.env.SUPABASE_ANON_KEY = 'unit_test_anon_key_valid_value_6789012345';
+      process.env.SUPABASE_SERVICE_ROLE_KEY = 'unit_test_srv_key_valid_value_1234567890';
+
+      const switchedRepo = await getRepository();
+      expect(switchedRepo).not.toBe(firstRepo);
+      expect(switchedRepo.loginSandbox).toBeUndefined();
+    } finally {
+      for (const [k, v] of Object.entries(saved)) {
+        if (v === undefined) delete process.env[k];
+        else process.env[k] = v;
+      }
+      resetRepositoryForTests(null);
+    }
+  });
+
   it('verifies all 8 sequential SQL migrations, RLS policies, and audit hardening rules exist', () => {
     const migDir = path.resolve(process.cwd(), 'supabase/migrations');
     const files = fs.readdirSync(migDir).filter((f) => f.endsWith('.sql')).sort();

@@ -46,10 +46,11 @@ export async function apiRequest<T>(
     method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
     body?: unknown;
     auth?: boolean;
+    tokenOverride?: string;
     signal?: AbortSignal;
   } = {},
 ): Promise<T> {
-  const { method = 'GET', body, auth = true, signal } = options;
+  const { method = 'GET', body, auth = true, tokenOverride, signal } = options;
   const headers: Record<string, string> = {
     Accept: 'application/json',
   };
@@ -59,7 +60,7 @@ export async function apiRequest<T>(
   }
 
   if (auth) {
-    const token = await resolveAccessToken();
+    const token = tokenOverride ?? (await resolveAccessToken());
     if (token) {
       headers.Authorization = `Bearer ${token}`;
     }
