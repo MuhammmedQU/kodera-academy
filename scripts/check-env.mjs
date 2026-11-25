@@ -24,7 +24,7 @@ if (fs.existsSync(envPath)) {
     vars[key] = val;
   }
 } else {
-  console.log('[INFO] .env.local not found yet. Copy .env.example to .env.local when connecting kodera-akademiya-dev (https://ogyveclobjbtkhxjeody.supabase.co).');
+  console.log('[INFO] .env.local not found yet. Copy .env.example to .env.local when connecting kodera-akademiya-dev (https://ogyevclobjbtkhxjeody.supabase.co).');
   console.log('       For offline local preview without Supabase, run: npm run dev:sandbox');
   process.exit(0);
 }
@@ -44,14 +44,27 @@ function isPlaceholder(val = '') {
 const errors = [];
 const warnings = [];
 
-const viteUrl = (vars.VITE_SUPABASE_URL ?? '').trim();
-const srvUrl = (vars.SUPABASE_URL ?? '').trim();
+const rawViteUrl = (vars.VITE_SUPABASE_URL ?? '').trim();
+const rawSrvUrl = (vars.SUPABASE_URL ?? '').trim();
+const viteUrl = rawViteUrl.replace(/\/(rest|auth)\/v1\/?$/i, '').replace(/\/+$/, '');
+const srvUrl = rawSrvUrl.replace(/\/(rest|auth)\/v1\/?$/i, '').replace(/\/+$/, '');
 const viteAnon = (vars.VITE_SUPABASE_ANON_KEY ?? '').trim();
 const srvAnon = (vars.SUPABASE_ANON_KEY ?? '').trim();
 const srvRole = (vars.SUPABASE_SERVICE_ROLE_KEY ?? '').trim();
 
-if (isPlaceholder(viteUrl) || !/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(viteUrl)) {
+if (/\/(rest|auth)\/v1\/?$/i.test(rawViteUrl) || /\/(rest|auth)\/v1\/?$/i.test(rawSrvUrl)) {
+  warnings.push(
+    'VITE_SUPABASE_URL / SUPABASE_URL should be the base project URL (without /rest/v1).',
+  );
+}
+
+const refMatch = viteUrl.match(/^https:\/\/([a-z0-9-]+)\.supabase\.co$/i);
+if (isPlaceholder(viteUrl) || !refMatch) {
   errors.push('VITE_SUPABASE_URL must be a real https://<project-ref>.supabase.co URL.');
+} else if (!/^[a-z0-9]{20}$/.test(refMatch[1])) {
+  errors.push(
+    `VITE_SUPABASE_URL project ID "${refMatch[1]}" has length ${refMatch[1].length} (Supabase project IDs are 20 lowercase alphanumeric characters — check for missing or extra letters!).`,
+  );
 }
 if (srvUrl && srvUrl !== viteUrl) {
   errors.push('SUPABASE_URL and VITE_SUPABASE_URL do not match.');

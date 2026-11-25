@@ -53,8 +53,8 @@ Aşağıdakı 5 addım xarici hesablarınızı (GitHub, Supabase, Vercel) tələ
 
 ---
 
-### Addım 2 — `kodera-akademiya-dev` (`ogyveclobjbtkhxjeody`) Supabase Layihəsi, 8 Miqrasiya və Python Seed
-1. Supabase Dashboard-da **`kodera-akademiya-dev`** (`https://ogyveclobjbtkhxjeody.supabase.co`) layihəsini açın.
+### Addım 2 — `kodera-akademiya-dev` (`ogyevclobjbtkhxjeody`) Supabase Layihəsi, 8 Miqrasiya və Python Seed
+1. Supabase Dashboard-da **`kodera-akademiya-dev`** (`https://ogyevclobjbtkhxjeody.supabase.co`) layihəsini açın.
 2. **Variant A — Supabase SQL Editor (CLI-siz, ən sadə):** Aşağıdakı **8 miqrasiya faylını dəqiq ardıcıllıqla** icra edin:
    - [ ] `1.` `supabase/migrations/20261123000001_extensions_enums_locales.sql`
    - [ ] `2.` `supabase/migrations/20261123000002_identity_roles_applications.sql`
@@ -68,7 +68,7 @@ Aşağıdakı 5 addım xarici hesablarınızı (GitHub, Supabase, Vercel) tələ
 3. **Variant B — `npx supabase` CLI ilə (opsional):**
    ```powershell
    npx supabase login
-   npx supabase link --project-ref ogyveclobjbtkhxjeody
+   npx supabase link --project-ref ogyevclobjbtkhxjeody
    npx supabase db push
    ```
    *(Sonra `supabase/seeds/01_python_intro_modules.sql` faylını SQL Editor-da icra edin.)*
@@ -86,12 +86,12 @@ Aşağıdakı 5 addım xarici hesablarınızı (GitHub, Supabase, Vercel) tələ
 ### Addım 3 — Vercel Preview Deployment (YALNIZ Staging / Preview)
 1. Vercel Dashboard → **Add New Project** → private `kodera-academy` GitHub repository-ni seçin (`Framework Preset: Vite`, `Build Command: npm run build`, `Output Directory: dist`).
 2. **VACİB:** Layihə yaratma ekranında və ya **Settings → Environment Variables** bölməsində `.env.staging.example` faylındakı dəyişənləri **YALNIZ `Preview`** (Production deyil!) mühitinə əlavə edin:
-   - `VITE_SUPABASE_URL` = `https://ogyveclobjbtkhxjeody.supabase.co` *(Preview)*
+   - `VITE_SUPABASE_URL` = `https://ogyevclobjbtkhxjeody.supabase.co` *(Preview)*
    - `VITE_SUPABASE_ANON_KEY` = `<kodera-akademiya-dev-anon-key>` *(Preview)*
    - `VITE_APP_NAME` = `Kodera Academy` *(Preview)*
    - `VITE_APP_URL` = `https://<staging-preview-url>.vercel.app` *(Preview)*
    - `VITE_LOCAL_SANDBOX` = `false` *(Preview)*
-   - `SUPABASE_URL` = `https://ogyveclobjbtkhxjeody.supabase.co` *(Preview)*
+   - `SUPABASE_URL` = `https://ogyevclobjbtkhxjeody.supabase.co` *(Preview)*
    - `SUPABASE_ANON_KEY` = `<kodera-akademiya-dev-anon-key>` *(Preview)*
    - `SUPABASE_SERVICE_ROLE_KEY` = `<kodera-akademiya-dev-service-role-key>` *(Preview, Encrypted — HEÇ VAXT `VITE_` prefiksi ilə yazmayın!)*
    - `APP_URL` = `https://<staging-preview-url>.vercel.app` *(Preview)*
@@ -130,7 +130,7 @@ Staging testinin uğurlu sayılması və `3. READY FOR PRODUCTION DEPLOYMENT` st
 Terminalda (öz staging URL və yalnız `anon` açarınızla — `service_role` tələb olunmur!):
 ```powershell
 $env:STAGING_URL="https://<staging-preview-url>.vercel.app"
-$env:STAGING_SUPABASE_URL="https://ogyveclobjbtkhxjeody.supabase.co"
+$env:STAGING_SUPABASE_URL="https://ogyevclobjbtkhxjeody.supabase.co"
 $env:STAGING_SUPABASE_ANON_KEY="<kodera-akademiya-dev-anon-key>"
 npm run staging:verify
 ```

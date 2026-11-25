@@ -52,13 +52,23 @@ function computeEnvFingerprint(parts: Array<string | boolean>): string {
   return crypto.createHash('sha256').update(JSON.stringify(parts)).digest('hex');
 }
 
+function normalizeSupabaseUrl(raw: string): string {
+  return raw
+    .trim()
+    .replace(/\/rest\/v1\/?$/i, '')
+    .replace(/\/auth\/v1\/?$/i, '')
+    .replace(/\/+$/, '');
+}
+
 export async function getRepository(): Promise<KoderaRepository> {
   if (cachedRepo && cachedRepoKey === TEST_OVERRIDE_KEY) {
     return cachedRepo;
   }
 
   const isProd = process.env.NODE_ENV === 'production' || process.env.VERCEL === '1';
-  const supabaseUrl = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').trim();
+  const supabaseUrl = normalizeSupabaseUrl(
+    process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '',
+  );
   const serviceRoleKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
   const anonKey = (process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || '').trim();
   const rawSandboxFlag = (process.env.KODERA_LOCAL_SANDBOX || '').trim();

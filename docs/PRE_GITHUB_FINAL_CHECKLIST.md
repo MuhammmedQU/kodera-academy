@@ -78,10 +78,10 @@ Lokal hazırlıq 100% bitdiyi üçün növbəti mərhələdə sizin xarici hesab
    ```
 3. GitHub → **Actions** bölməsində `Kodera CI — Quality & Security Gate` pipeline-ının yaşıl keçdiyini təsdiqləyin.
 
-### Mərhələ 2 — `kodera-akademiya-dev` (`ogyveclobjbtkhxjeody`) Supabase Layihəsinin Qurulması
-1. Supabase Dashboard-da **`kodera-akademiya-dev`** (`https://ogyveclobjbtkhxjeody.supabase.co`) layihəsini açın.
+### Mərhələ 2 — `kodera-akademiya-dev` (`ogyevclobjbtkhxjeody`) Supabase Layihəsinin Qurulması
+1. Supabase Dashboard-da **`kodera-akademiya-dev`** (`https://ogyevclobjbtkhxjeody.supabase.co`) layihəsini açın.
 2. SQL Editor-da `supabase/migrations/20261123000001`–`000008` fayllarını ardıcıllıqla, ardınca `supabase/seeds/01_python_intro_modules.sql` faylını icra edin.
-3. `.env.example` faylını lokalda `.env.local` kimi kopyalayıb `kodera-akademiya-dev` (`https://ogyveclobjbtkhxjeody.supabase.co`) açarlarını (`VITE_SUPABASE_ANON_KEY`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `VITE_LOCAL_SANDBOX=false`, `KODERA_LOCAL_SANDBOX=false`) daxil edin və yoxlayın:
+3. `.env.example` faylını lokalda `.env.local` kimi kopyalayıb `kodera-akademiya-dev` (`https://ogyevclobjbtkhxjeody.supabase.co`) açarlarını (`VITE_SUPABASE_ANON_KEY`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `VITE_LOCAL_SANDBOX=false`, `KODERA_LOCAL_SANDBOX=false`) daxil edin və yoxlayın:
    ```powershell
    npm run env:check
    ```

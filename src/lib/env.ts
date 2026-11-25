@@ -28,7 +28,15 @@ function isPlaceholder(val: string): boolean {
   );
 }
 
-const supabaseUrl = readEnv('VITE_SUPABASE_URL');
+function normalizeSupabaseUrl(raw: string): string {
+  return raw
+    .trim()
+    .replace(/\/rest\/v1\/?$/i, '')
+    .replace(/\/auth\/v1\/?$/i, '')
+    .replace(/\/+$/, '');
+}
+
+const supabaseUrl = normalizeSupabaseUrl(readEnv('VITE_SUPABASE_URL'));
 const supabaseAnonKey = readEnv('VITE_SUPABASE_ANON_KEY');
 const rawAppUrl = readEnv('VITE_APP_URL');
 const appUrl =

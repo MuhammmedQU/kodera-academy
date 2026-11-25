@@ -59,6 +59,18 @@ function assertNoDbError(
     throw new HttpError(409, 'DUPLICATE_RECORD', 'Bu məlumat artıq mövcuddur.');
   }
   if (error.code === '42501') {
+    if ((error.message ?? '').toLowerCase().includes('permission denied for table')) {
+      console.error(
+        '[Kodera DB Privilege Error]',
+        error.message,
+        '-> Run in Supabase SQL Editor: GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role; GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO service_role;',
+      );
+      throw new HttpError(
+        500,
+        'DB_SERVICE_ROLE_PRIVILEGE_MISSING',
+        'Verilənlər bazasında service_role cədvəl icazəsi çatışmır. Supabase SQL Editor-da GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role; əmrini icra edin.',
+      );
+    }
     throw new HttpError(403, 'FORBIDDEN', 'Bu əməliyyat üçün icazəniz yoxdur.');
   }
   if (error.code === 'PGRST116' || error.code === 'P0002') {
@@ -176,10 +188,13 @@ export class SupabaseRepository implements KoderaRepository {
     if (authErr || !authData.user) return null;
 
     const userId = authData.user.id;
+    // Query own profile, active roles, and latest application through the user-scoped RLS client
+    // (defense-in-depth under PostgreSQL `authenticated` RLS policies).
+    const scoped = this.userScopedClient(token);
     const [profileRes, rolesRes, appsRes] = await Promise.all([
-      this.admin.from('profiles').select('*').eq('id', userId).maybeSingle(),
-      this.admin.from('user_roles').select('role').eq('user_id', userId).is('revoked_at', null),
-      this.admin
+      scoped.from('profiles').select('*').eq('id', userId).maybeSingle(),
+      scoped.from('user_roles').select('role').eq('user_id', userId).is('revoked_at', null),
+      scoped
         .from('applications')
         .select('*')
         .eq('user_id', userId)
@@ -327,13 +342,22 @@ export class SupabaseRepository implements KoderaRepository {
     if (courses.length === 0) return [];
     const courseIds = courses.map((c) => c.id);
 
-    const modQuery = this.admin
-      .from('modules')
-      .select('id, course_id, is_public, is_published, sort_order')
-      .in('course_id', courseIds)
-      .order('sort_order', { ascending: true });
-    if (publishedOnly) modQuery.eq('is_published', true);
-    const { data: modRows, error: modErr } = await modQuery;
+    const runModQuery = (client: SupabaseClient) => {
+      const q = client
+        .from('modules')
+        .select('id, course_id, is_public, is_published, sort_order')
+        .in('course_id', courseIds)
+        .order('sort_order', { ascending: true });
+      if (publishedOnly) q.eq('is_published', true);
+      return q;
+    };
+
+    let { data: modRows, error: modErr } = await runModQuery(this.admin);
+    let useAnonFallback = false;
+    if (publishedOnly && modErr?.code === '42501') {
+      useAnonFallback = true;
+      ({ data: modRows, error: modErr } = await runModQuery(this.createEphemeralAnonClient()));
+    }
     assertNoDbError(modErr, 'Kurs modulları yüklənmədi.');
 
     const mods = (modRows ?? []) as Array<{
@@ -347,7 +371,8 @@ export class SupabaseRepository implements KoderaRepository {
 
     let lessons: Array<{ id: string; module_id: string; slug: string; is_published: boolean; sort_order: number }> = [];
     if (modIds.length > 0) {
-      const lesQuery = this.admin
+      const lesClient = useAnonFallback ? this.createEphemeralAnonClient() : this.admin;
+      const lesQuery = lesClient
         .from('lessons')
         .select('id, module_id, slug, is_published, sort_order')
         .in('module_id', modIds)
@@ -382,11 +407,18 @@ export class SupabaseRepository implements KoderaRepository {
   }
 
   async listPublishedCourses(): Promise<Course[]> {
-    const { data, error } = await this.admin
+    let { data, error } = await this.admin
       .from('courses')
       .select('*')
       .eq('is_published', true)
       .order('sort_order', { ascending: true });
+    if (error?.code === '42501') {
+      ({ data, error } = await this.createEphemeralAnonClient()
+        .from('courses')
+        .select('*')
+        .eq('is_published', true)
+        .order('sort_order', { ascending: true }));
+    }
     assertNoDbError(error, 'Kurslar yüklənmədi.');
     return this.enrichCoursesWithCounts((data ?? []) as Course[], true);
   }
