@@ -61,10 +61,18 @@ BEGIN
      WHERE user_id = v_user_id;
 
     -- 5. Sync admin_login_email in platform_settings (without altering public contact_email)
-    UPDATE public.platform_settings
-       SET admin_login_email = v_target_email,
-           updated_by = v_user_id
-     WHERE id = true;
+    IF EXISTS (
+        SELECT 1
+          FROM information_schema.columns
+         WHERE table_schema = 'public'
+           AND table_name = 'platform_settings'
+           AND column_name = 'admin_login_email'
+    ) THEN
+        UPDATE public.platform_settings
+           SET admin_login_email = v_target_email,
+               updated_by = v_user_id
+         WHERE id = true;
+    END IF;
 
     -- 6. Record immutable audit entry
     INSERT INTO public.audit_logs (actor_id, actor_role, action, entity_type, entity_id, metadata)
@@ -84,3 +92,20 @@ BEGIN
 END $$;
 
 COMMIT;
+
+-- 7. Built-in verification query (displays final admin status in Supabase SQL Editor Results tab)
+SELECT
+    u.id AS user_id,
+    u.email,
+    (u.email_confirmed_at IS NOT NULL) AS email_confirmed,
+    p.account_status,
+    COALESCE(
+        ARRAY_AGG(ur.role ORDER BY ur.role) FILTER (WHERE ur.revoked_at IS NULL),
+        '{}'::public.app_role[]
+    ) AS active_roles,
+    (SELECT count(*) FROM public.applications a WHERE a.user_id = u.id) AS student_applications_count
+  FROM auth.users u
+  JOIN public.profiles p ON p.id = u.id
+  LEFT JOIN public.user_roles ur ON ur.user_id = u.id
+ WHERE lower(btrim(u.email)) = 'koderaaz@gmail.com'
+ GROUP BY u.id, u.email, u.email_confirmed_at, p.account_status;

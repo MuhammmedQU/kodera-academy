@@ -20,6 +20,7 @@
     "test:e2e": "playwright test",
     "security:check": "node scripts/security-check.mjs",
     "env:check": "node scripts/check-env.mjs",
+    "admin:verify": "node scripts/verify-admin.mjs",
     "staging:verify": "node scripts/verify-staging.mjs"
   },
   "dependencies": {
