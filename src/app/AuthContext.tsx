@@ -18,6 +18,8 @@ interface RegisterResult {
   user: AuthSessionUser | null;
   requiresEmailVerification: boolean;
   referenceCode?: string;
+  message?: string;
+  messageAz?: string;
 }
 
 interface AuthContextValue {
@@ -26,10 +28,23 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   justLoggedOut: boolean;
   acknowledgeLogout: () => void;
-  refreshUser: () => Promise<AuthSessionUser | null>;
+  refreshUser: (force?: boolean) => Promise<AuthSessionUser | null>;
   login: (input: LoginInput) => Promise<AuthSessionUser>;
   loginAdmin: (input: LoginInput) => Promise<AuthSessionUser>;
-  register: (input: RegisterInput) => Promise<RegisterResult>;
+  loginWithGoogle: (sandboxInput?: {
+    email?: string;
+    full_name?: string;
+    first_name?: string;
+    last_name?: string;
+    phone?: string;
+  }) => Promise<AuthSessionUser | void>;
+  register: (
+    input: Omit<RegisterInput, 'full_name'> & { full_name?: string },
+  ) => Promise<RegisterResult>;
+  reapply: (input?: {
+    phone?: string;
+    learning_goals?: string;
+  }) => Promise<{ referenceCode: string; user: AuthSessionUser }>;
   logout: () => Promise<void>;
 }
 
@@ -106,46 +121,70 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const [justLoggedOut, setJustLoggedOut] = useState(false);
   const inFlightRefresh = useRef<Promise<AuthSessionUser | null> | null>(null);
+  const authEpochRef = useRef(0);
 
   const acknowledgeLogout = useCallback(() => {
     setJustLoggedOut(false);
   }, []);
 
-  const refreshUser = useCallback(async (): Promise<AuthSessionUser | null> => {
-    if (inFlightRefresh.current) {
+  const refreshUser = useCallback(async (force = false): Promise<AuthSessionUser | null> => {
+    if (!force && inFlightRefresh.current) {
       return inFlightRefresh.current;
     }
 
+    const requestEpoch = authEpochRef.current;
+
     const promise = (async () => {
       if (isPasswordRecoveryUrl()) {
-        setUser(null);
-        setIsLoading(false);
+        if (authEpochRef.current === requestEpoch) {
+          setUser(null);
+          setIsLoading(false);
+        }
         return null;
       }
 
       const supabase = getSupabaseClient();
-      const hasToken = supabase
-        ? Boolean((await supabase.auth.getSession()).data.session?.access_token)
-        : Boolean(getSandboxToken());
+      const sessionToken = supabase
+        ? (await supabase.auth.getSession()).data.session?.access_token
+        : getSandboxToken();
 
-      if (!hasToken) {
+      if (authEpochRef.current !== requestEpoch) {
+        return null;
+      }
+
+      if (!sessionToken) {
         setUser(null);
         setIsLoading(false);
         return null;
       }
 
       try {
-        const me = await apiRequest<AuthSessionUser>('/api/auth/me', { auth: true });
+        const me = await apiRequest<AuthSessionUser>('/api/auth/me', {
+          auth: true,
+          tokenOverride: sessionToken,
+        });
+        if (authEpochRef.current !== requestEpoch) {
+          return null;
+        }
         setUser(me);
         return me;
-      } catch {
-        setUser(null);
-        if (clientEnv.isLocalSandbox) {
-          setSandboxToken(null);
+      } catch (err) {
+        if (authEpochRef.current !== requestEpoch) {
+          return null;
+        }
+        // Only invalidate stored credentials on an explicit HTTP 401 response from the server.
+        // Never wipe tokens or existing session state when a page navigation/reload aborts fetch!
+        if (err instanceof ApiError && err.status === 401) {
+          setUser(null);
+          if (clientEnv.isLocalSandbox) {
+            setSandboxToken(null);
+          }
         }
         return null;
       } finally {
-        setIsLoading(false);
+        if (authEpochRef.current === requestEpoch) {
+          setIsLoading(false);
+        }
       }
     })();
 
@@ -153,9 +192,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       return await promise;
     } finally {
-      inFlightRefresh.current = null;
+      if (inFlightRefresh.current === promise) {
+        inFlightRefresh.current = null;
+      }
     }
   }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !user || user.isAdmin || user.isActiveStudent) {
+      return;
+    }
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === 'visible') {
+        void refreshUser(true);
+      }
+    };
+    window.addEventListener('focus', handleVisibilityOrFocus);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+    return () => {
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+    };
+  }, [user, refreshUser]);
 
   useEffect(() => {
     const supabase = getSupabaseClient();
@@ -175,7 +233,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(null);
         setIsLoading(false);
       } else {
-        void refreshUser();
+        void refreshUser(true);
       }
     });
 
@@ -191,15 +249,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (supabase) {
         let signInData: Awaited<ReturnType<typeof supabase.auth.signInWithPassword>>['data'];
         try {
-          const res = await supabase.auth.signInWithPassword({
+          let res = await supabase.auth.signInWithPassword({
             email: input.email,
             password: input.password,
           });
+
+          // If Supabase Auth blocked login with `email_not_confirmed` (e.g. a student registered
+          // before email_confirm sync and was approved by Admin), reconcile server-side and retry once.
+          if (
+            res.error &&
+            ((res.error.code ?? '').toLowerCase() === 'email_not_confirmed' ||
+              (res.error.message ?? '').toLowerCase().includes('email not confirmed'))
+          ) {
+            await apiRequest('/api/auth/reconcile-login', {
+              method: 'POST',
+              body: input,
+              auth: false,
+            });
+            res = await supabase.auth.signInWithPassword({
+              email: input.email,
+              password: input.password,
+            });
+          }
+
           if (res.error) {
             throw mapSupabaseSignInError(res.error, 'student');
           }
           signInData = res.data;
         } catch (err) {
+          if (err instanceof ApiError) {
+            throw new Error(err.message);
+          }
           if (err instanceof Error && err.message !== 'Failed to fetch') {
             throw err;
           }
@@ -339,15 +419,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const register = useCallback(
-    async (input: RegisterInput): Promise<RegisterResult> => {
+    async (
+      input: Omit<RegisterInput, 'full_name'> & { full_name?: string },
+    ): Promise<RegisterResult> => {
+      const composedFullName =
+        input.full_name?.trim() ||
+        [input.first_name?.trim(), input.last_name?.trim()].filter(Boolean).join(' ').trim();
+
       const res = await apiRequest<{
         access_token?: string;
         requires_email_verification: boolean;
         reference_code?: string;
         user?: AuthSessionUser;
+        message?: string;
+        message_az?: string;
       }>('/api/auth/register', {
         method: 'POST',
-        body: input,
+        body: {
+          ...input,
+          full_name: composedFullName,
+        },
         auth: false,
       });
 
@@ -359,9 +450,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         });
         const me = await refreshUser();
         return {
-          user: me,
+          user: me ?? res.user ?? null,
           requiresEmailVerification: false,
-          referenceCode: res.reference_code,
+          referenceCode: res.reference_code ?? me?.application?.reference_code,
+          message: res.message,
+          messageAz: res.message_az,
         };
       }
 
@@ -372,19 +465,147 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           user: res.user,
           requiresEmailVerification: false,
           referenceCode: res.reference_code ?? res.user.application?.reference_code,
+          message: res.message,
+          messageAz: res.message_az,
         };
       }
 
       return {
         user: res.user ?? null,
-        requiresEmailVerification: res.requires_email_verification,
+        requiresEmailVerification: false,
         referenceCode: res.reference_code,
+        message: res.message,
+        messageAz: res.message_az,
       };
     },
     [refreshUser],
   );
 
+  const reapply = useCallback(
+    async (input?: {
+      phone?: string;
+      learning_goals?: string;
+    }): Promise<{ referenceCode: string; user: AuthSessionUser }> => {
+      const res = await apiRequest<{
+        reference_code: string;
+        user: AuthSessionUser;
+      }>('/api/auth/reapply', {
+        method: 'POST',
+        body: input ?? {},
+        auth: true,
+      });
+      setUser(res.user);
+      return {
+        referenceCode: res.reference_code,
+        user: res.user,
+      };
+    },
+    [],
+  );
+
+  const loginWithGoogle = useCallback(
+    async (sandboxInput?: {
+      email?: string;
+      full_name?: string;
+      first_name?: string;
+      last_name?: string;
+      phone?: string;
+    }): Promise<AuthSessionUser | void> => {
+      setJustLoggedOut(false);
+      const supabase = getSupabaseClient();
+      if (supabase && !sandboxInput) {
+        // Preflight check against Supabase Auth settings so users never hit a raw JSON
+        // `400 - validation_failed - Unsupported provider: provider is not enabled` screen
+        // when Google OAuth has not been toggled ON in Supabase Dashboard yet.
+        try {
+          const settingsRes = await fetch(`${clientEnv.supabaseUrl}/auth/v1/settings`, {
+            method: 'GET',
+            headers: { apikey: clientEnv.supabaseAnonKey },
+          });
+          if (settingsRes.ok) {
+            const rawText = await settingsRes.text();
+            if (rawText) {
+              const parsed = JSON.parse(rawText) as {
+                external?: { google?: boolean };
+              };
+              if (parsed?.external && parsed.external.google === false) {
+                throw new Error(
+                  'Google ilə giriş hazırda Supabase layihəsində aktivləşdirilməyib (Supabase Dashboard → Authentication → Providers → Google bölməsində Google OAuth aktiv edilməlidir). Zəhmət olmasa email və şifrə ilə davam edin.',
+                );
+              }
+            }
+          }
+        } catch (preflightErr) {
+          if (
+            preflightErr instanceof Error &&
+            preflightErr.message.includes('Google ilə giriş hazırda Supabase')
+          ) {
+            throw preflightErr;
+          }
+          // Network or non-JSON mock responses fall through to signInWithOAuth
+        }
+
+        const redirectTo =
+          typeof window !== 'undefined'
+            ? `${window.location.origin}/auth/callback`
+            : '/auth/callback';
+        const { error } = await supabase.auth.signInWithOAuth({
+          provider: 'google',
+          options: {
+            redirectTo,
+            queryParams: {
+              access_type: 'offline',
+              prompt: 'select_account',
+            },
+          },
+        });
+        if (error) {
+          throw new Error(
+            error.message ||
+              'Google ilə giriş zamanı xəta baş verdi. Supabase Google OAuth tənzimləmələrini yoxlayın.',
+          );
+        }
+        return;
+      }
+
+      if (clientEnv.isLocalSandbox || sandboxInput) {
+        const composedName =
+          sandboxInput?.full_name?.trim() ||
+          [sandboxInput?.first_name?.trim(), sandboxInput?.last_name?.trim()]
+            .filter(Boolean)
+            .join(' ')
+            .trim() ||
+          'Google İstifadəçisi';
+        const res = await apiRequest<{
+          access_token: string;
+          user: AuthSessionUser;
+        }>('/api/auth/oauth-sandbox', {
+          method: 'POST',
+          body: {
+            provider: 'google',
+            email: sandboxInput?.email?.trim() || 'google.student@gmail.com',
+            full_name: composedName,
+            first_name: sandboxInput?.first_name,
+            last_name: sandboxInput?.last_name,
+            phone: sandboxInput?.phone,
+          },
+          auth: false,
+        });
+        setSandboxToken(res.access_token);
+        setUser(res.user);
+        return res.user;
+      }
+
+      throw new Error(
+        'Google OAuth üçün Supabase autentifikasiya servisi konfiqurasiya edilməyib.',
+      );
+    },
+    [],
+  );
+
   const logout = useCallback(async () => {
+    authEpochRef.current += 1;
+    inFlightRefresh.current = null;
     const token = clientEnv.isLocalSandbox ? getSandboxToken() : null;
     setJustLoggedOut(true);
     setUser(null);
@@ -413,7 +634,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       refreshUser,
       login,
       loginAdmin,
+      loginWithGoogle,
       register,
+      reapply,
       logout,
     }),
     [
@@ -424,7 +647,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       refreshUser,
       login,
       loginAdmin,
+      loginWithGoogle,
       register,
+      reapply,
       logout,
     ],
   );
@@ -439,4 +664,9 @@ export function useAuth(): AuthContextValue {
     throw new Error('useAuth must be used inside AuthProvider');
   }
   return ctx;
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function useOptionalAuth(): AuthContextValue | null {
+  return useContext(AuthContext);
 }

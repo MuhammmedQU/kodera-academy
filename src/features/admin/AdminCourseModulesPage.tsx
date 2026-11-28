@@ -1,7 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, BookOpenText, Edit3, Globe, Lock, Plus } from 'lucide-react';
-import type { ContentStatus, ModuleItem } from '@shared/types/domain';
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowUp,
+  BookOpenText,
+  Edit3,
+  Globe,
+  Lock,
+  Plus,
+  Trash2,
+} from 'lucide-react';
+import type { ContentStatus, Course, ModuleItem } from '@shared/types/domain';
 import {
   Alert,
   Badge,
@@ -13,20 +23,25 @@ import {
   Input,
   Modal,
   Select,
-  Spinner,
+  SkeletonListRows,
   Textarea,
+  useToast,
 } from '@/components/ui';
 import { apiRequest, ApiError } from '@/lib/apiClient';
 import { formatContentStatusAz, slugifyAz } from '@/lib/formatters';
 
 export function AdminCourseModulesPage() {
+  const { showToast } = useToast();
   const { courseId } = useParams<{ courseId: string }>();
+  const [course, setCourse] = useState<Course | null>(null);
   const [modules, setModules] = useState<ModuleItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
+
   const [modalOpen, setModalOpen] = useState(false);
   const [editingModule, setEditingModule] = useState<ModuleItem | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<ModuleItem | null>(null);
   const [modalError, setModalError] = useState<string | null>(null);
   const [slugTouched, setSlugTouched] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -48,8 +63,12 @@ export function AdminCourseModulesPage() {
     setLoading(true);
     setError(null);
     try {
-      const data = await apiRequest<ModuleItem[]>(`/api/admin/courses/${courseId}/modules`);
-      setModules(data);
+      const [modData, allCourses] = await Promise.all([
+        apiRequest<ModuleItem[]>(`/api/admin/courses/${courseId}/modules`),
+        apiRequest<Course[]>('/api/admin/courses'),
+      ]);
+      setModules(modData);
+      setCourse(allCourses.find((c) => c.id === courseId) ?? null);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Modullar yüklənmədi.');
     } finally {
@@ -110,6 +129,7 @@ export function AdminCourseModulesPage() {
           },
         });
         setFeedback(`"${form.title}" modulu yeniləndi.`);
+        showToast({ title: 'Modul yeniləndi', description: form.title, variant: 'success' });
       } else {
         await apiRequest('/api/admin/modules', {
           method: 'POST',
@@ -124,12 +144,41 @@ export function AdminCourseModulesPage() {
           },
         });
         setFeedback('Yeni modul yaradıldı.');
+        showToast({ title: 'Yeni modul yaradıldı', description: form.title, variant: 'success' });
       }
       setModalOpen(false);
       setEditingModule(null);
       await loadModules();
     } catch (err) {
       setModalError(err instanceof ApiError ? err.message : 'Əməliyyat uğursuz oldu.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleReorder = async (index: number, direction: -1 | 1) => {
+    if (!courseId) return;
+    const targetIdx = index + direction;
+    if (targetIdx < 0 || targetIdx >= modules.length) return;
+    const next = [...modules];
+    const [moved] = next.splice(index, 1);
+    if (!moved) return;
+    next.splice(targetIdx, 0, moved);
+
+    setBusy(true);
+    setError(null);
+    try {
+      const updated = await apiRequest<ModuleItem[]>(
+        `/api/admin/courses/${courseId}/modules/reorder`,
+        {
+          method: 'POST',
+          body: { ordered_ids: next.map((m) => m.id) },
+        },
+      );
+      setModules(updated);
+      showToast({ title: 'Modul sırası yeniləndi', variant: 'success' });
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Modul sırası dəyişdirilmədi.');
     } finally {
       setBusy(false);
     }
@@ -143,11 +192,11 @@ export function AdminCourseModulesPage() {
         method: 'PATCH',
         body: { is_public: !mod.is_public },
       });
-      setFeedback(
-        !mod.is_public
-          ? `"${mod.title}" ictimai (pulsuz) edildi.`
-          : `"${mod.title}" məhdud (yalnız təyinli tələbələr) edildi.`,
-      );
+      const msg = !mod.is_public
+        ? `"${mod.title}" ictimai (pulsuz) edildi.`
+        : `"${mod.title}" məhdud (yalnız təyinli tələbələr) edildi.`;
+      setFeedback(msg);
+      showToast({ title: 'Görünürlük yeniləndi', description: msg, variant: 'success' });
       await loadModules();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Modul görünürlüyü dəyişdirilə bilmədi.');
@@ -164,9 +213,30 @@ export function AdminCourseModulesPage() {
         method: 'PATCH',
         body: { status: nextStatus },
       });
+      showToast({
+        title: nextStatus === 'published' ? 'Modul dərc edildi' : 'Modul gizlədildi (qaralama)',
+        description: mod.title,
+        variant: 'success',
+      });
       await loadModules();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Status yenilənmədi.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setBusy(true);
+    setModalError(null);
+    try {
+      await apiRequest(`/api/admin/modules/${deleteTarget.id}`, { method: 'DELETE' });
+      showToast({ title: 'Modul silindi', description: deleteTarget.title, variant: 'info' });
+      setDeleteTarget(null);
+      await loadModules();
+    } catch (err) {
+      setModalError(err instanceof ApiError ? err.message : 'Modul silinmədi.');
     } finally {
       setBusy(false);
     }
@@ -184,11 +254,10 @@ export function AdminCourseModulesPage() {
             Kurslara qayıt
           </Link>
           <h1 className="font-display text-2xl font-extrabold text-[#18181B]">
-            Modul İdarəetməsi və İctimai Giriş Ayarları
+            Modul İdarəetməsi{course ? ` — ${course.title}` : ''}
           </h1>
           <p className="mt-1 text-sm text-zinc-600">
-            Hansı modulların qeydiyyatsız ziyarətçilərə açıq olacağını birbaşa verilənlər bazasından
-            idarə edin.
+            Modulları yaradın, sıralayın, ictimai/məhdud girişi və dərc statusunu idarə edin.
           </p>
         </div>
         <Button variant="primary" onClick={openCreateModal}>
@@ -201,7 +270,7 @@ export function AdminCourseModulesPage() {
       {error && <Alert variant="error">{error}</Alert>}
 
       {loading ? (
-        <Spinner label="Modullar yüklənir..." />
+        <SkeletonListRows rows={4} />
       ) : modules.length === 0 ? (
         <EmptyState
           title="Bu kursda hələ modul yoxdur"
@@ -209,7 +278,7 @@ export function AdminCourseModulesPage() {
         />
       ) : (
         <div className="space-y-3">
-          {modules.map((mod) => (
+          {modules.map((mod, index) => (
             <Card key={mod.id}>
               <CardContent className="flex flex-col justify-between gap-4 p-5 lg:flex-row lg:items-center">
                 <div className="min-w-0 space-y-1.5">
@@ -234,9 +303,32 @@ export function AdminCourseModulesPage() {
                     </Badge>
                   </div>
                   {mod.description && <p className="text-sm text-zinc-600">{mod.description}</p>}
+                  <p className="text-xs text-zinc-400">
+                    Slug: <code>{mod.slug}</code> • Dərslər:{' '}
+                    <strong>{mod.lesson_count ?? 0}</strong> (Dərc olunub:{' '}
+                    {mod.published_lesson_count ?? 0})
+                  </p>
                 </div>
 
-                <div className="flex flex-wrap gap-2">
+                <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    title="Yuxarı qaldır"
+                    disabled={busy || index === 0}
+                    onClick={() => void handleReorder(index, -1)}
+                  >
+                    <ArrowUp className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    title="Aşağı endir"
+                    disabled={busy || index === modules.length - 1}
+                    onClick={() => void handleReorder(index, 1)}
+                  >
+                    <ArrowDown className="h-4 w-4" />
+                  </Button>
                   <ButtonLink
                     to={`/admin/modules/${mod.id}/lessons`}
                     state={{ courseId }}
@@ -244,7 +336,7 @@ export function AdminCourseModulesPage() {
                     size="sm"
                   >
                     <BookOpenText className="h-4 w-4" />
-                    Dərslər
+                    Dərslər ({mod.lesson_count ?? 0})
                   </ButtonLink>
                   <Button
                     variant="outline"
@@ -253,13 +345,13 @@ export function AdminCourseModulesPage() {
                     onClick={() => openEditModal(mod)}
                   >
                     <Edit3 className="h-4 w-4" />
-                    Redaktə et
+                    Redaktə
                   </Button>
                   <Button
                     variant="outline"
                     size="sm"
                     disabled={busy}
-                    onClick={() => togglePublic(mod)}
+                    onClick={() => void togglePublic(mod)}
                   >
                     {mod.is_public ? 'Məhdud et' : 'İctimai et'}
                   </Button>
@@ -267,9 +359,21 @@ export function AdminCourseModulesPage() {
                     variant="ghost"
                     size="sm"
                     disabled={busy}
-                    onClick={() => togglePublish(mod)}
+                    onClick={() => void togglePublish(mod)}
                   >
                     {mod.is_published ? 'Gizlət' : 'Dərc et'}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-red-600 hover:bg-red-50 hover:text-red-700"
+                    disabled={busy}
+                    onClick={() => {
+                      setDeleteTarget(mod);
+                      setModalError(null);
+                    }}
+                  >
+                    <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
               </CardContent>
@@ -278,6 +382,7 @@ export function AdminCourseModulesPage() {
         </div>
       )}
 
+      {/* Create / Edit Module Modal */}
       <Modal
         open={modalOpen}
         onClose={() => {
@@ -356,6 +461,33 @@ export function AdminCourseModulesPage() {
             </Button>
           </div>
         </form>
+      </Modal>
+
+      {/* Delete Module Confirmation Modal */}
+      <Modal
+        open={Boolean(deleteTarget)}
+        onClose={() => {
+          setDeleteTarget(null);
+          setModalError(null);
+        }}
+        title="Modulu sil"
+        description={deleteTarget?.title ?? ''}
+      >
+        <div className="space-y-4">
+          {modalError && <Alert variant="error">{modalError}</Alert>}
+          <Alert variant="warning">
+            Yalnız daxilində dərs olmayan boş modullar silinə bilər. Dərslər varsa əvvəlcə onları
+            silin/köçürün və ya modulu gizlədin.
+          </Alert>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setDeleteTarget(null)}>
+              Ləğv et
+            </Button>
+            <Button variant="danger" isLoading={busy} onClick={handleConfirmDelete}>
+              Bəli, modulu sil
+            </Button>
+          </div>
+        </div>
       </Modal>
     </div>
   );

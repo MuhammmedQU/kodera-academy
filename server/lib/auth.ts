@@ -15,6 +15,16 @@ export async function resolveOptionalUser(
   return repo.resolveUserByToken(token);
 }
 
+export async function resolveOptionalAuth(
+  req: ApiRequest,
+  repo: KoderaRepository,
+): Promise<{ user: AuthSessionUser | null; token: string | undefined }> {
+  const token = getBearerToken(req.headers);
+  if (!token) return { user: null, token: undefined };
+  const user = await repo.resolveUserByToken(token);
+  return { user, token: user ? token : undefined };
+}
+
 export async function requireAuthenticated(
   req: ApiRequest,
   repo: KoderaRepository,

@@ -102,9 +102,9 @@ export function CoursesPage() {
                 <CardTitle as="h2" className="mt-2 text-xl">
                   {course.title}
                 </CardTitle>
-                <CardDescription className="leading-relaxed">
-                  {course.subtitle || course.description}
-                </CardDescription>
+                {course.subtitle && (
+                  <CardDescription className="leading-relaxed">{course.subtitle}</CardDescription>
+                )}
               </CardHeader>
               <CardContent className="space-y-4">
                 <p className="line-clamp-3 text-sm leading-relaxed text-zinc-600">

@@ -1,21 +1,39 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, CheckCircle2, Clock } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Circle,
+  Clock,
+  ListTree,
+} from 'lucide-react';
 import type {
+  Course,
+  CurriculumOutlineModule,
   ExerciseAttemptSummary,
   LessonViewPayload,
   PublicExercise,
   QuizAttemptResult,
 } from '@shared/types/domain';
-import { Alert, Badge, Button, ButtonLink, Spinner } from '@/components/ui';
+import { Alert, Badge, Button, ButtonLink, Card, CardContent, Spinner, useToast } from '@/components/ui';
 import { LessonContentRenderer } from '@/features/lessons/LessonContentRenderer';
 import type { PythonRunOutcome } from '@/features/lessons/ExerciseBlock';
 import { apiRequest, ApiError } from '@/lib/apiClient';
-import { runPythonExercise } from '@/features/python-runner/pythonRunner';
+import { preloadPythonRuntime, runPythonExercise } from '@/features/python-runner/pythonRunner';
+
+interface CourseOutlineResponse {
+  course: Course;
+  outline: CurriculumOutlineModule[];
+  is_enrolled: boolean;
+}
 
 export function StudentLessonPage() {
+  const { showToast } = useToast();
   const { slug, lessonSlug } = useParams<{ slug: string; lessonSlug: string }>();
   const [payload, setPayload] = useState<LessonViewPayload | null>(null);
+  const [outline, setOutline] = useState<CurriculumOutlineModule[]>([]);
+  const [showOutline, setShowOutline] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [progressError, setProgressError] = useState<string | null>(null);
@@ -29,11 +47,27 @@ export function StudentLessonPage() {
     setError(null);
     setProgressError(null);
 
-    apiRequest<LessonViewPayload>(
-      `/api/student/courses/${encodeURIComponent(slug)}/lessons/${encodeURIComponent(lessonSlug)}`,
-      { signal: controller.signal },
-    )
-      .then(setPayload)
+    Promise.all([
+      apiRequest<LessonViewPayload>(
+        `/api/student/courses/${encodeURIComponent(slug)}/lessons/${encodeURIComponent(lessonSlug)}`,
+        { signal: controller.signal },
+      ),
+      apiRequest<CourseOutlineResponse>(`/api/student/courses/${encodeURIComponent(slug)}`, {
+        signal: controller.signal,
+      }).catch(() => null),
+    ])
+      .then(([lessonData, outlineData]) => {
+        setPayload(lessonData);
+        if (outlineData?.outline) setOutline(outlineData.outline);
+
+        // Record in_progress when first opening a not_started lesson so "Continue learning" tracks last lesson
+        if (lessonData.progress_status === 'not_started') {
+          void apiRequest(`/api/student/lessons/${lessonData.lesson.id}/progress`, {
+            method: 'PUT',
+            body: { status: 'in_progress' },
+          }).catch(() => {});
+        }
+      })
       .catch((err) => {
         if (controller.signal.aborted) return;
         setError(err instanceof ApiError ? err.message : 'Dərs yüklənmədi.');
@@ -44,6 +78,16 @@ export function StudentLessonPage() {
 
     return () => controller.abort();
   }, [slug, lessonSlug]);
+
+  useEffect(() => {
+    if (!payload) return;
+    const hasPyodideExercise = payload.blocks.some(
+      (b) => b.block_type === 'exercise' && b.exercise?.execution_mode === 'pyodide_worker',
+    );
+    if (hasPyodideExercise) {
+      preloadPythonRuntime();
+    }
+  }, [payload]);
 
   const handleToggleCompleted = async () => {
     if (!payload) return;
@@ -56,6 +100,21 @@ export function StudentLessonPage() {
         body: { status: nextStatus },
       });
       setPayload((prev) => (prev ? { ...prev, progress_status: nextStatus } : prev));
+      setOutline((prev) =>
+        prev.map((mod) => ({
+          ...mod,
+          lessons: mod.lessons.map((les) =>
+            les.id === payload.lesson.id ? { ...les, progress_status: nextStatus } : les,
+          ),
+        })),
+      );
+      if (nextStatus === 'completed') {
+        showToast({
+          title: 'Təbriklər! Dərs tamamlandı',
+          description: payload.lesson.title,
+          variant: 'success',
+        });
+      }
     } catch (err) {
       setProgressError(err instanceof ApiError ? err.message : 'İrəliləyiş yenilənmədi.');
     } finally {
@@ -134,6 +193,24 @@ export function StudentLessonPage() {
   }
 
   const isCompleted = payload.progress_status === 'completed';
+  const allOutlineLessons = outline.flatMap((m) => m.lessons);
+  const completedOutlineCount = allOutlineLessons.filter(
+    (l) => l.progress_status === 'completed',
+  ).length;
+  const coursePct =
+    allOutlineLessons.length > 0
+      ? Math.round((completedOutlineCount / allOutlineLessons.length) * 100)
+      : null;
+
+  const exerciseBlocks = payload.blocks.filter((b) => b.block_type === 'exercise' && b.exercise);
+  const passedExercisesCount = exerciseBlocks.filter((b) =>
+    (payload.previous_exercise_attempts[b.exercise!.id] ?? []).some((a) => a.status === 'passed'),
+  ).length;
+
+  const quizBlocks = payload.blocks.filter((b) => b.block_type === 'quiz' && b.quiz);
+  const passedQuizzesCount = quizBlocks.filter((b) =>
+    (payload.previous_quiz_attempts[b.quiz!.id] ?? []).some((a) => a.is_passed),
+  ).length;
 
   return (
     <article className="mx-auto max-w-4xl space-y-8">
@@ -146,7 +223,12 @@ export function StudentLessonPage() {
             <ArrowLeft className="h-3.5 w-3.5" />
             {payload.course.title} / {payload.module.title}
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {coursePct !== null && (
+              <Badge variant="brand">
+                Kurs irəliləyişi: {completedOutlineCount}/{allOutlineLessons.length} ({coursePct}%)
+              </Badge>
+            )}
             <Badge variant="neutral">
               <Clock className="h-3 w-3" />
               {payload.lesson.estimated_minutes} dəq
@@ -156,6 +238,16 @@ export function StudentLessonPage() {
                 <CheckCircle2 className="h-3 w-3" />
                 Tamamlanıb
               </Badge>
+            )}
+            {outline.length > 0 && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowOutline((prev) => !prev)}
+              >
+                <ListTree className="h-3.5 w-3.5" />
+                {showOutline ? 'Mündəricatı gizlət' : 'Mündəricat'}
+              </Button>
             )}
           </div>
         </div>
@@ -167,6 +259,50 @@ export function StudentLessonPage() {
           <p className="text-sm leading-relaxed text-zinc-600">{payload.lesson.summary}</p>
         )}
       </div>
+
+      {showOutline && outline.length > 0 && (
+        <Card className="border-[#4338CA]/25 bg-[#FAFAF9]">
+          <CardContent className="max-h-80 space-y-3 overflow-y-auto p-4">
+            <p className="font-display text-xs font-bold tracking-wide text-[#312E81] uppercase">
+              Kurs Mündəricatı
+            </p>
+            {outline.map((mod) => (
+              <div key={mod.id} className="space-y-1">
+                <p className="text-xs font-bold text-[#18181B]">{mod.title}</p>
+                <div className="grid gap-1 sm:grid-cols-2">
+                  {mod.lessons.map((les) => {
+                    const active = les.id === payload.lesson.id;
+                    const done = les.progress_status === 'completed';
+                    return (
+                      <Link
+                        key={les.id}
+                        to={
+                          les.slug
+                            ? `/dashboard/courses/${payload.course.slug}/lessons/${les.slug}`
+                            : '#'
+                        }
+                        onClick={() => setShowOutline(false)}
+                        className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs ${
+                          active
+                            ? 'bg-[#EEF2FF] font-bold text-[#312E81]'
+                            : 'text-zinc-700 hover:bg-white'
+                        }`}
+                      >
+                        {done ? (
+                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                        ) : (
+                          <Circle className="h-3.5 w-3.5 shrink-0 text-zinc-300" />
+                        )}
+                        <span className="truncate">{les.title}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
 
       <LessonContentRenderer
         blocks={payload.blocks}
@@ -180,13 +316,31 @@ export function StudentLessonPage() {
 
       <div className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-5">
         <div className="flex flex-col items-stretch justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
+          <div className="space-y-1">
             <p className="font-display text-sm font-bold text-[#18181B]">
               {isCompleted ? 'Bu dərsi tamamlamısınız!' : 'Dərsi bitirdiniz?'}
             </p>
             <p className="text-xs text-zinc-600">
               İrəliləyiş faizinizin yenilənməsi üçün dərsi tamamlandı kimi işarələyin.
             </p>
+            {(exerciseBlocks.length > 0 || quizBlocks.length > 0) && (
+              <div className="flex flex-wrap gap-2 pt-1 text-xs">
+                {exerciseBlocks.length > 0 && (
+                  <Badge
+                    variant={
+                      passedExercisesCount === exerciseBlocks.length ? 'success' : 'neutral'
+                    }
+                  >
+                    Məşqlər: {passedExercisesCount}/{exerciseBlocks.length} keçilib
+                  </Badge>
+                )}
+                {quizBlocks.length > 0 && (
+                  <Badge variant={passedQuizzesCount === quizBlocks.length ? 'success' : 'neutral'}>
+                    Quiz: {passedQuizzesCount}/{quizBlocks.length} keçilib
+                  </Badge>
+                )}
+              </div>
+            )}
           </div>
           <Button
             variant={isCompleted ? 'outline' : 'primary'}

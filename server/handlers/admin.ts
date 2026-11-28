@@ -7,13 +7,17 @@ import {
   contentBlockUpsertSchema,
   coursePatchSchema,
   courseUpsertSchema,
+  exercisePatchSchema,
   exerciseUpsertSchema,
   lessonPatchSchema,
   lessonUpsertSchema,
+  mediaUploadSchema,
   modulePatchSchema,
   moduleUpsertSchema,
   platformSettingsUpdateSchema,
+  quizPatchSchema,
   quizUpsertSchema,
+  reorderItemsSchema,
   revokeEnrollmentSchema,
   studentAccountStatusSchema,
 } from '../../src/shared/validation/schemas.js';
@@ -25,14 +29,31 @@ const UUID_PATTERN = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 const APP_REVIEW_RE = new RegExp(`^applications/(${UUID_PATTERN})/review$`, 'i');
 const APP_NOTES_RE = new RegExp(`^applications/(${UUID_PATTERN})/notes$`, 'i');
 const STUDENT_STATUS_RE = new RegExp(`^students/(${UUID_PATTERN})/status$`, 'i');
+const STUDENT_BY_ID_RE = new RegExp(`^students/(${UUID_PATTERN})$`, 'i');
 const ENROLLMENT_REVOKE_RE = new RegExp(`^enrollments/(${UUID_PATTERN})/revoke$`, 'i');
+const COURSE_MODULES_REORDER_RE = new RegExp(`^courses/(${UUID_PATTERN})/modules/reorder$`, 'i');
 const COURSE_MODULES_RE = new RegExp(`^courses/(${UUID_PATTERN})/modules$`, 'i');
 const COURSE_BY_ID_RE = new RegExp(`^courses/(${UUID_PATTERN})$`, 'i');
+const MODULE_LESSONS_REORDER_RE = new RegExp(`^modules/(${UUID_PATTERN})/lessons/reorder$`, 'i');
 const MODULE_LESSONS_RE = new RegExp(`^modules/(${UUID_PATTERN})/lessons$`, 'i');
 const MODULE_BY_ID_RE = new RegExp(`^modules/(${UUID_PATTERN})$`, 'i');
+const LESSON_BLOCKS_REORDER_RE = new RegExp(`^lessons/(${UUID_PATTERN})/blocks/reorder$`, 'i');
 const LESSON_EDITOR_RE = new RegExp(`^lessons/(${UUID_PATTERN})/editor$`, 'i');
 const LESSON_BY_ID_RE = new RegExp(`^lessons/(${UUID_PATTERN})$`, 'i');
 const BLOCK_BY_ID_RE = new RegExp(`^blocks/(${UUID_PATTERN})$`, 'i');
+const EXERCISE_BY_ID_RE = new RegExp(`^exercises/(${UUID_PATTERN})$`, 'i');
+const QUIZ_BY_ID_RE = new RegExp(`^quizzes/(${UUID_PATTERN})$`, 'i');
+const ISO_DATE_ONLY_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function sanitizeDateParam(raw: string | null): string | undefined {
+  if (!raw) return undefined;
+  const trimmed = raw.trim();
+  if (!trimmed) return undefined;
+  if (!ISO_DATE_ONLY_RE.test(trimmed)) {
+    throw new HttpError(400, 'INVALID_DATE_FILTER', 'Tarix formatı YYYY-MM-DD olmalıdır.');
+  }
+  return trimmed;
+}
 
 export async function handleAdminRoute(
   req: ApiRequest,
@@ -41,7 +62,7 @@ export async function handleAdminRoute(
 ): Promise<void> {
   // CRITICAL SECURITY GATE: Every single /api/admin/* request is server-verified
   // against Supabase JWT + PostgreSQL user_roles(role='admin') + account_status='active'.
-  const { audit } = await requireAdmin(req, repo);
+  const { token, audit } = await requireAdmin(req, repo);
 
   const allowed = await repo.checkRateLimit(
     `admin:${audit.actorId ?? req.ip}`,
@@ -57,17 +78,22 @@ export async function handleAdminRoute(
 
   // GET /api/admin/stats
   if (req.method === 'GET' && subPath === 'stats') {
-    const stats = await repo.getAdminStats();
+    const stats = await repo.getAdminStats(token);
     sendJson(res, 200, stats);
     return;
   }
 
   // --- APPLICATIONS ---
   if (req.method === 'GET' && subPath === 'applications') {
-    const list = await repo.listApplications({
-      status: req.query.get('status') ?? undefined,
-      search: req.query.get('search') ?? undefined,
-    });
+    const list = await repo.listApplications(
+      {
+        status: req.query.get('status') ?? undefined,
+        search: req.query.get('search') ?? undefined,
+        fromDate: sanitizeDateParam(req.query.get('from')),
+        toDate: sanitizeDateParam(req.query.get('to')),
+      },
+      token,
+    );
     sendJson(res, 200, list);
     return;
   }
@@ -75,7 +101,7 @@ export async function handleAdminRoute(
   const reviewMatch = subPath.match(APP_REVIEW_RE);
   if (req.method === 'POST' && reviewMatch) {
     const input = applicationReviewSchema.parse(req.body);
-    const updated = await repo.reviewApplication(reviewMatch[1]!, input, audit);
+    const updated = await repo.reviewApplication(reviewMatch[1]!, input, audit, token);
     sendJson(res, 200, updated);
     return;
   }
@@ -90,11 +116,22 @@ export async function handleAdminRoute(
 
   // --- STUDENTS ---
   if (req.method === 'GET' && subPath === 'students') {
-    const students = await repo.listStudents({
-      status: req.query.get('status') ?? undefined,
-      search: req.query.get('search') ?? undefined,
-    });
+    const students = await repo.listStudents(
+      {
+        status: req.query.get('status') ?? undefined,
+        search: req.query.get('search') ?? undefined,
+        courseId: req.query.get('course_id') ?? undefined,
+      },
+      token,
+    );
     sendJson(res, 200, students);
+    return;
+  }
+
+  const studentByIdMatch = subPath.match(STUDENT_BY_ID_RE);
+  if (req.method === 'GET' && studentByIdMatch) {
+    const detail = await repo.getStudentDetail(studentByIdMatch[1]!, token);
+    sendJson(res, 200, detail);
     return;
   }
 
@@ -113,10 +150,14 @@ export async function handleAdminRoute(
 
   // --- ENROLLMENTS (SEPARATE FROM APPROVAL) ---
   if (req.method === 'GET' && subPath === 'enrollments') {
-    const list = await repo.listEnrollments({
-      studentId: req.query.get('student_id') ?? undefined,
-      courseId: req.query.get('course_id') ?? undefined,
-    });
+    const list = await repo.listEnrollments(
+      {
+        studentId: req.query.get('student_id') ?? undefined,
+        courseId: req.query.get('course_id') ?? undefined,
+        status: req.query.get('status') ?? undefined,
+      },
+      token,
+    );
     sendJson(res, 200, list);
     return;
   }
@@ -138,7 +179,7 @@ export async function handleAdminRoute(
 
   // --- COURSES CMS ---
   if (req.method === 'GET' && subPath === 'courses') {
-    const courses = await repo.listAllCourses();
+    const courses = await repo.listAllCourses(token);
     sendJson(res, 200, courses);
     return;
   }
@@ -150,9 +191,21 @@ export async function handleAdminRoute(
     return;
   }
 
+  const courseModulesReorderMatch = subPath.match(COURSE_MODULES_REORDER_RE);
+  if (req.method === 'POST' && courseModulesReorderMatch) {
+    const input = reorderItemsSchema.parse(req.body);
+    const reordered = await repo.reorderCourseModules(
+      courseModulesReorderMatch[1]!,
+      input.ordered_ids,
+      audit,
+    );
+    sendJson(res, 200, reordered);
+    return;
+  }
+
   const courseModulesMatch = subPath.match(COURSE_MODULES_RE);
   if (req.method === 'GET' && courseModulesMatch) {
-    const modules = await repo.listCourseModules(courseModulesMatch[1]!);
+    const modules = await repo.listCourseModules(courseModulesMatch[1]!, token);
     sendJson(res, 200, modules);
     return;
   }
@@ -165,6 +218,12 @@ export async function handleAdminRoute(
     return;
   }
 
+  if (req.method === 'DELETE' && courseByIdMatch) {
+    await repo.deleteCourse(courseByIdMatch[1]!, audit);
+    sendJson(res, 200, { deleted: true });
+    return;
+  }
+
   // --- MODULES CMS ---
   if (req.method === 'POST' && subPath === 'modules') {
     const input = moduleUpsertSchema.parse(req.body);
@@ -173,9 +232,21 @@ export async function handleAdminRoute(
     return;
   }
 
+  const moduleLessonsReorderMatch = subPath.match(MODULE_LESSONS_REORDER_RE);
+  if (req.method === 'POST' && moduleLessonsReorderMatch) {
+    const input = reorderItemsSchema.parse(req.body);
+    const reordered = await repo.reorderModuleLessons(
+      moduleLessonsReorderMatch[1]!,
+      input.ordered_ids,
+      audit,
+    );
+    sendJson(res, 200, reordered);
+    return;
+  }
+
   const moduleLessonsMatch = subPath.match(MODULE_LESSONS_RE);
   if (req.method === 'GET' && moduleLessonsMatch) {
-    const lessons = await repo.listModuleLessons(moduleLessonsMatch[1]!);
+    const lessons = await repo.listModuleLessons(moduleLessonsMatch[1]!, token);
     sendJson(res, 200, lessons);
     return;
   }
@@ -188,6 +259,12 @@ export async function handleAdminRoute(
     return;
   }
 
+  if (req.method === 'DELETE' && moduleByIdMatch) {
+    await repo.deleteModule(moduleByIdMatch[1]!, audit);
+    sendJson(res, 200, { deleted: true });
+    return;
+  }
+
   // --- LESSONS, BLOCKS, EXERCISES, QUIZZES CMS ---
   if (req.method === 'POST' && subPath === 'lessons') {
     const input = lessonUpsertSchema.parse(req.body);
@@ -196,9 +273,21 @@ export async function handleAdminRoute(
     return;
   }
 
+  const lessonBlocksReorderMatch = subPath.match(LESSON_BLOCKS_REORDER_RE);
+  if (req.method === 'POST' && lessonBlocksReorderMatch) {
+    const input = reorderItemsSchema.parse(req.body);
+    const reordered = await repo.reorderLessonBlocks(
+      lessonBlocksReorderMatch[1]!,
+      input.ordered_ids,
+      audit,
+    );
+    sendJson(res, 200, reordered);
+    return;
+  }
+
   const lessonEditorMatch = subPath.match(LESSON_EDITOR_RE);
   if (req.method === 'GET' && lessonEditorMatch) {
-    const editorData = await repo.listLessonBlocksAdmin(lessonEditorMatch[1]!);
+    const editorData = await repo.listLessonBlocksAdmin(lessonEditorMatch[1]!, token);
     sendJson(res, 200, editorData);
     return;
   }
@@ -208,6 +297,12 @@ export async function handleAdminRoute(
     const input = lessonPatchSchema.parse(req.body);
     const updated = await repo.updateLesson(lessonByIdMatch[1]!, input, audit);
     sendJson(res, 200, updated);
+    return;
+  }
+
+  if (req.method === 'DELETE' && lessonByIdMatch) {
+    await repo.deleteLesson(lessonByIdMatch[1]!, audit);
+    sendJson(res, 200, { deleted: true });
     return;
   }
 
@@ -239,6 +334,20 @@ export async function handleAdminRoute(
     return;
   }
 
+  const exerciseByIdMatch = subPath.match(EXERCISE_BY_ID_RE);
+  if (req.method === 'PATCH' && exerciseByIdMatch) {
+    const input = exercisePatchSchema.parse(req.body);
+    const updated = await repo.updateExercise(exerciseByIdMatch[1]!, input, audit);
+    sendJson(res, 200, updated);
+    return;
+  }
+
+  if (req.method === 'DELETE' && exerciseByIdMatch) {
+    await repo.deleteExercise(exerciseByIdMatch[1]!, audit);
+    sendJson(res, 200, { deleted: true });
+    return;
+  }
+
   if (req.method === 'POST' && subPath === 'quizzes') {
     const input = quizUpsertSchema.parse(req.body);
     const qz = await repo.createQuiz(input, audit);
@@ -246,9 +355,31 @@ export async function handleAdminRoute(
     return;
   }
 
+  const quizByIdMatch = subPath.match(QUIZ_BY_ID_RE);
+  if (req.method === 'PATCH' && quizByIdMatch) {
+    const input = quizPatchSchema.parse(req.body);
+    const updated = await repo.updateQuiz(quizByIdMatch[1]!, input, audit);
+    sendJson(res, 200, updated);
+    return;
+  }
+
+  if (req.method === 'DELETE' && quizByIdMatch) {
+    await repo.deleteQuiz(quizByIdMatch[1]!, audit);
+    sendJson(res, 200, { deleted: true });
+    return;
+  }
+
+  // --- MEDIA UPLOAD (SUPABASE STORAGE) ---
+  if (req.method === 'POST' && subPath === 'media/upload') {
+    const input = mediaUploadSchema.parse(req.body);
+    const uploaded = await repo.uploadMediaAsset(input, audit);
+    sendJson(res, 201, uploaded);
+    return;
+  }
+
   // --- PLATFORM & WHATSAPP SETTINGS ---
   if (req.method === 'GET' && subPath === 'settings') {
-    const settings = await repo.getAdminSettings();
+    const settings = await repo.getAdminSettings(token);
     sendJson(res, 200, settings);
     return;
   }
@@ -262,9 +393,22 @@ export async function handleAdminRoute(
 
   // --- IMMUTABLE AUDIT LOGS (READ-ONLY) ---
   if (req.method === 'GET' && subPath === 'audit-logs') {
-    const limitParam = Number(req.query.get('limit') || '100');
-    const limit = Number.isFinite(limitParam) ? Math.min(Math.max(limitParam, 1), 250) : 100;
-    const logs = await repo.listAuditLogs(limit);
+    const limitParam = Number(req.query.get('limit') || '200');
+    const limit = Number.isFinite(limitParam)
+      ? Math.min(Math.max(Math.trunc(limitParam), 1), 500)
+      : 200;
+    const logs = await repo.listAuditLogs(
+      {
+        limit,
+        action: req.query.get('action') ?? undefined,
+        entityType: req.query.get('entity_type') ?? undefined,
+        actor: req.query.get('actor') ?? undefined,
+        fromDate: sanitizeDateParam(req.query.get('from')),
+        toDate: sanitizeDateParam(req.query.get('to')),
+        search: req.query.get('search') ?? undefined,
+      },
+      token,
+    );
     sendJson(res, 200, logs);
     return;
   }

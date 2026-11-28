@@ -1,9 +1,12 @@
 import crypto from 'node:crypto';
 import type {
   AdminApplicationView,
+  AdminCourseHierarchyOption,
   AdminDashboardStats,
+  AdminLessonEditorPayload,
   AdminPlatformSettings,
   AdminQuiz,
+  AdminStudentDetailView,
   AdminStudentView,
   AppRole,
   Application,
@@ -29,20 +32,25 @@ import type {
 } from '../../src/shared/types/domain.js';
 import { buildInitialSeedContent, SEED_IDS, type SeedExercise } from '../content/initialSeed.js';
 import { HttpError } from '../lib/http.js';
-import type { AuditContext, KoderaRepository } from '../lib/repository.js';
+import type { AuditContext, AuditLogFilter, KoderaRepository } from '../lib/repository.js';
 import type {
   ApplicationReviewInput,
   ContentBlockUpsertInput,
   CourseUpsertInput,
   ExerciseAttemptCreateInput,
+  ExercisePatchInput,
   ExerciseUpsertInput,
   LessonProgressUpdateInput,
   LessonUpsertInput,
+  MediaUploadInput,
   ModuleUpsertInput,
+  OAuthSandboxInput,
   PlatformSettingsUpdateInput,
   ProfileUpdateInput,
+  QuizPatchInput,
   QuizSubmitInput,
   QuizUpsertInput,
+  ReapplyInput,
   RegisterInput,
 } from '../lib/types.js';
 
@@ -416,21 +424,38 @@ export class LocalSandboxRepository implements KoderaRepository {
   }
 
   private buildSessionUser(userId: string): AuthSessionUser | null {
-    const profile = this.profiles.get(userId);
-    if (!profile) return null;
+    const rawProfile = this.profiles.get(userId);
+    if (!rawProfile) return null;
     const userRoles = Array.from(this.roles.get(userId) ?? []);
-    const isAdmin = userRoles.includes('admin') && profile.account_status === 'active';
-    const isActiveStudent = !isAdmin && userRoles.includes('student') && profile.account_status === 'active';
+    const isAdmin = userRoles.includes('admin') && rawProfile.account_status === 'active';
     const apps = Array.from(this.applications.values())
       .filter((a) => a.user_id === userId)
       .sort((a, b) => b.submitted_at.localeCompare(a.submitted_at));
+
+    const latestApp = apps[0] ?? null;
+    const isApplicationApproved = latestApp?.status === 'approved';
+
+    let profile = rawProfile;
+    if (!isAdmin && profile.account_status === 'active' && !isApplicationApproved) {
+      profile = {
+        ...profile,
+        account_status: latestApp?.status === 'rejected' ? 'rejected' : 'pending',
+      };
+    }
+
+    const isActiveStudent =
+      !isAdmin &&
+      userRoles.includes('student') &&
+      profile.account_status === 'active' &&
+      isApplicationApproved;
 
     return {
       profile,
       roles: userRoles,
       isAdmin,
       isActiveStudent,
-      application: apps[0] ?? null,
+      application: latestApp,
+      application_history: apps,
     };
   }
 
@@ -574,6 +599,240 @@ export class LocalSandboxRepository implements KoderaRepository {
     };
   }
 
+  async reapplyApplication(
+    userId: string,
+    input: ReapplyInput,
+    meta: { ipAddress: string; userAgent: string },
+  ): Promise<{
+    reference_code: string;
+    user: AuthSessionUser;
+  }> {
+    if (!this.settings.registration_enabled) {
+      throw new HttpError(
+        403,
+        'REGISTRATION_CLOSED',
+        'Hazırda yeni qeydiyyat müraciətlərinin qəbulu müvəqqəti dayandırılıb.',
+      );
+    }
+
+    const profile = this.profiles.get(userId);
+    if (!profile) {
+      throw new HttpError(404, 'PROFILE_NOT_FOUND', 'İstifadəçi profili tapılmadı.');
+    }
+    if (this.roles.get(userId)?.has('admin')) {
+      throw new HttpError(403, 'ADMIN_CANNOT_REAPPLY', 'Administrator hesabı müraciət göndərə bilməz.');
+    }
+    if (profile.account_status === 'active') {
+      throw new HttpError(409, 'ALREADY_APPROVED', 'Hesabınız artıq təsdiqlənib.');
+    }
+    if (profile.account_status === 'suspended' || profile.account_status === 'archived') {
+      throw new HttpError(
+        403,
+        'ACCOUNT_RESTRICTED',
+        'Dayandırılmış hesab yenidən müraciət edə bilməz.',
+      );
+    }
+
+    const existingActive = Array.from(this.applications.values()).find(
+      (a) => a.user_id === userId && (a.status === 'pending' || a.status === 'approved'),
+    );
+    if (existingActive) {
+      throw new HttpError(
+        409,
+        'APPLICATION_ALREADY_ACTIVE',
+        'Hazırda gözləmədə olan və ya təsdiqlənmiş müraciətiniz mövcuddur.',
+      );
+    }
+
+    const now = new Date().toISOString();
+    const updatedProfile: Profile = {
+      ...profile,
+      account_status: 'pending',
+      phone: input.phone ?? profile.phone,
+      learning_goals: input.learning_goals ?? profile.learning_goals,
+      updated_at: now,
+    };
+    this.profiles.set(userId, updatedProfile);
+
+    const existingCodes = new Set(Array.from(this.applications.values()).map((a) => a.reference_code));
+    const refCode = generateReferenceCode(existingCodes);
+    const appId = crypto.randomUUID();
+    this.applications.set(appId, {
+      id: appId,
+      user_id: userId,
+      reference_code: refCode,
+      status: 'pending',
+      submitted_at: now,
+      reviewed_by: null,
+      reviewed_at: null,
+      rejection_reason: null,
+      created_at: now,
+      updated_at: now,
+    });
+
+    this.recordAudit(
+      {
+        actorId: userId,
+        actorRole: 'system',
+        ipAddress: meta.ipAddress,
+        userAgent: meta.userAgent,
+      },
+      'application.reapply',
+      'application',
+      appId,
+      {
+        reference_code: refCode,
+        previous_account_status: profile.account_status,
+      },
+    );
+
+    const user = this.buildSessionUser(userId)!;
+    return {
+      reference_code: refCode,
+      user,
+    };
+  }
+
+  async loginWithOAuthSandbox(
+    input: OAuthSandboxInput,
+    meta: { ipAddress: string; userAgent: string },
+  ): Promise<{
+    access_token: string;
+    user: AuthSessionUser;
+    is_new_registration: boolean;
+    linked_existing_account: boolean;
+  }> {
+    const emailLower = input.email.trim().toLowerCase();
+    const existingAuth = Array.from(this.authUsers.values()).find((u) => u.email === emailLower);
+    const existingProfile =
+      (existingAuth ? this.profiles.get(existingAuth.id) : undefined) ??
+      Array.from(this.profiles.values()).find((p) => p.email.toLowerCase() === emailLower);
+
+    if (existingProfile) {
+      if (existingProfile.account_status === 'suspended' || existingProfile.account_status === 'archived') {
+        throw new HttpError(
+          403,
+          'ACCOUNT_SUSPENDED',
+          'Bu hesab dayandırılıb. Ətraflı məlumat üçün administratorla əlaqə saxlayın.',
+        );
+      }
+
+      if (input.avatar_url && !existingProfile.avatar_url) {
+        this.profiles.set(existingProfile.id, {
+          ...existingProfile,
+          avatar_url: input.avatar_url,
+          updated_at: new Date().toISOString(),
+        });
+      }
+
+      const token = `sbx_${crypto.randomBytes(24).toString('hex')}`;
+      this.sessions.set(token, existingProfile.id);
+      const user = this.buildSessionUser(existingProfile.id)!;
+
+      this.recordAudit(
+        {
+          actorId: existingProfile.id,
+          actorRole: user.isAdmin ? 'admin' : 'system',
+          ipAddress: meta.ipAddress,
+          userAgent: meta.userAgent,
+        },
+        'auth.oauth_login_linked',
+        'profile',
+        existingProfile.id,
+        {
+          provider: input.provider,
+          email: emailLower,
+          account_status: user.profile.account_status,
+        },
+      );
+
+      return {
+        access_token: token,
+        user,
+        is_new_registration: false,
+        linked_existing_account: true,
+      };
+    }
+
+    if (!this.settings.registration_enabled) {
+      throw new HttpError(403, 'REGISTRATION_CLOSED', 'Hazırda yeni qeydiyyat müvəqqəti bağlıdır.');
+    }
+
+    const now = new Date().toISOString();
+    const userId = crypto.randomUUID();
+    const composedName = (
+      input.full_name?.trim() ||
+      [input.first_name?.trim(), input.last_name?.trim()].filter(Boolean).join(' ').trim() ||
+      emailLower.split('@')[0] ||
+      'Google İstifadəçisi'
+    ).slice(0, 120);
+
+    this.authUsers.set(userId, {
+      id: userId,
+      email: emailLower,
+      passwordHash: hashPassword(`oauth_google_${crypto.randomUUID()}`),
+    });
+
+    this.profiles.set(userId, {
+      id: userId,
+      email: emailLower,
+      full_name: composedName,
+      phone: input.phone ?? null,
+      learning_goals: null,
+      avatar_url: input.avatar_url ?? null,
+      preferred_locale: 'az',
+      account_status: 'pending',
+      archived_at: null,
+      created_at: now,
+      updated_at: now,
+    });
+    this.roles.set(userId, new Set(['student']));
+
+    const existingCodes = new Set(Array.from(this.applications.values()).map((a) => a.reference_code));
+    const refCode = generateReferenceCode(existingCodes);
+    const appId = crypto.randomUUID();
+    this.applications.set(appId, {
+      id: appId,
+      user_id: userId,
+      reference_code: refCode,
+      status: 'pending',
+      submitted_at: now,
+      reviewed_by: null,
+      reviewed_at: null,
+      rejection_reason: null,
+      created_at: now,
+      updated_at: now,
+    });
+
+    this.recordAudit(
+      {
+        actorId: userId,
+        actorRole: 'system',
+        ipAddress: meta.ipAddress,
+        userAgent: meta.userAgent,
+      },
+      'application.submitted_oauth',
+      'application',
+      appId,
+      {
+        provider: input.provider,
+        email: emailLower,
+        reference_code: refCode,
+      },
+    );
+
+    const token = `sbx_${crypto.randomBytes(24).toString('hex')}`;
+    this.sessions.set(token, userId);
+    const user = this.buildSessionUser(userId)!;
+
+    return {
+      access_token: token,
+      user,
+      is_new_registration: true,
+      linked_existing_account: false,
+    };
+  }
+
   async loginSandbox(
     email: string,
     password: string,
@@ -651,9 +910,10 @@ export class LocalSandboxRepository implements KoderaRepository {
         .filter((l) => l.module_id === m.id && (l.is_published || viewer?.isAdmin))
         .sort((a, b) => a.sort_order - b.sort_order)
         .map((l) => {
-          const prog = viewer
-            ? this.lessonProgress.get(`${viewer.profile.id}:${l.id}`)?.status
-            : undefined;
+          const prog =
+            viewer && viewer.isActiveStudent
+              ? this.lessonProgress.get(`${viewer.profile.id}:${l.id}`)?.status
+              : undefined;
           return {
             id: l.id,
             slug: canAccess ? l.slug : null,
@@ -746,12 +1006,14 @@ export class LocalSandboxRepository implements KoderaRepository {
     );
 
     const progStatus =
-      (viewer && this.lessonProgress.get(`${viewer.profile.id}:${current.lesson.id}`)?.status) ||
+      (viewer &&
+        viewer.isActiveStudent &&
+        this.lessonProgress.get(`${viewer.profile.id}:${current.lesson.id}`)?.status) ||
       'not_started';
 
     const previousQuizAttempts: Record<string, QuizAttemptSummary[]> = {};
     const previousExerciseAttempts: Record<string, ExerciseAttemptSummary[]> = {};
-    if (viewer) {
+    if (viewer && viewer.isActiveStudent) {
       for (const b of blocks) {
         if (b.quiz_id) {
           previousQuizAttempts[b.quiz_id] = this.quizAttempts.filter(
@@ -945,8 +1207,12 @@ export class LocalSandboxRepository implements KoderaRepository {
     }
 
     const visibleTests = ex.test_cases.filter((tc) => !tc.is_hidden).length;
-    const boundedTotal = Math.min(input.total_tests, visibleTests);
+    const boundedTotal = visibleTests > 0 ? visibleTests : input.total_tests;
     const boundedPassed = Math.min(input.passed_tests, boundedTotal);
+    const verifiedStatus =
+      input.status === 'passed' && visibleTests > 0 && boundedPassed < visibleTests
+        ? 'failed'
+        : input.status;
 
     const attempt: ExerciseAttemptSummary = {
       id: crypto.randomUUID(),
@@ -954,7 +1220,7 @@ export class LocalSandboxRepository implements KoderaRepository {
       exercise_id: exerciseId,
       exercise_title: ex.title,
       submitted_code: input.submitted_code,
-      status: input.status,
+      status: verifiedStatus,
       passed_tests: boundedPassed,
       total_tests: boundedTotal,
       stdout: input.stdout ?? null,
@@ -1087,44 +1353,107 @@ export class LocalSandboxRepository implements KoderaRepository {
       (p) => this.roles.get(p.id)?.has('student') && !this.roles.get(p.id)?.has('admin'),
     );
     const suspendedCount = studentProfiles.filter((p) => p.account_status === 'suspended').length;
-    const realEnrollments = Array.from(this.enrollments.values()).filter(
-      (e) =>
-        !DEMO_FIXTURE_ENROLLMENT_IDS.has(e.id) &&
-        !this.isDemoFixtureUser(e.student_id) &&
-        e.status === 'active',
+    const nonDemoEnrollments = Array.from(this.enrollments.values()).filter(
+      (e) => !DEMO_FIXTURE_ENROLLMENT_IDS.has(e.id) && !this.isDemoFixtureUser(e.student_id),
     );
+    const realEnrollments = nonDemoEnrollments.filter((e) => e.status === 'active');
     const completedLessons = Array.from(this.lessonProgress.values()).filter(
       (lp) => !this.isDemoFixtureUser(lp.student_id) && lp.status === 'completed',
     ).length;
+
+    const recentStudents = studentProfiles
+      .filter((p) => p.account_status !== 'archived')
+      .slice()
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))
+      .slice(0, 6)
+      .map((p) => ({
+        id: p.id,
+        full_name: p.full_name,
+        email: p.email,
+        account_status: p.account_status,
+        created_at: p.created_at,
+      }));
+
+    const recentApplications = apps
+      .slice()
+      .sort((a, b) => b.submitted_at.localeCompare(a.submitted_at))
+      .slice(0, 6)
+      .map((a) => {
+        const p = this.profiles.get(a.user_id);
+        return {
+          id: a.id,
+          user_id: a.user_id,
+          full_name: p?.full_name ?? 'Naməlum',
+          email: p?.email ?? '',
+          reference_code: a.reference_code,
+          status: a.status,
+          submitted_at: a.submitted_at,
+        };
+      });
 
     return {
       total_registered_users: studentProfiles.filter((p) => p.account_status !== 'archived').length,
       pending_applications: apps.filter((a) => a.status === 'pending').length,
       approved_applications: apps.filter((a) => a.status === 'approved').length,
       rejected_applications: apps.filter((a) => a.status === 'rejected').length,
-      active_students: studentProfiles.filter((p) => p.account_status === 'active').length,
+      active_students: studentProfiles.filter(
+        (p) =>
+          p.account_status === 'active' &&
+          apps.some((a) => a.user_id === p.id && a.status === 'approved'),
+      ).length,
       suspended_accounts: suspendedCount,
       suspended_students: suspendedCount,
       active_enrollments: realEnrollments.length,
+      completed_enrollments: nonDemoEnrollments.filter((e) => e.status === 'completed').length,
+      revoked_enrollments: nonDemoEnrollments.filter((e) => e.status === 'revoked').length,
       published_courses: courses.filter((c) => c.is_published).length,
+      draft_courses: courses.filter((c) => c.status === 'draft').length,
       total_courses: courses.filter((c) => c.status !== 'archived').length,
       total_modules: modules.length,
       published_lessons: lessons.filter((l) => l.is_published).length,
       total_lessons: lessons.length,
       completed_lessons: completedLessons,
       recent_audit_logs: this.auditLogs.slice(0, 10),
+      recent_students: recentStudents,
+      recent_applications: recentApplications,
+      service_role_write_ready: true,
     };
   }
 
-  async listApplications(filter?: { status?: string; search?: string }): Promise<AdminApplicationView[]> {
+  async listApplications(filter?: {
+    status?: string;
+    search?: string;
+    fromDate?: string;
+    toDate?: string;
+  }): Promise<AdminApplicationView[]> {
     const q = filter?.search?.trim().toLowerCase();
-    return Array.from(this.applications.values())
-      .filter((a) => !this.isDemoFixtureUser(a.user_id))
+    const allApps = Array.from(this.applications.values()).filter(
+      (a) => !this.isDemoFixtureUser(a.user_id),
+    );
+    const countByUser = new Map<string, number>();
+    const appsByUser = new Map<string, Application[]>();
+    for (const a of allApps) {
+      countByUser.set(a.user_id, (countByUser.get(a.user_id) ?? 0) + 1);
+      const list = appsByUser.get(a.user_id) ?? [];
+      list.push(a);
+      appsByUser.set(a.user_id, list);
+    }
+
+    return allApps
       .filter((a) => (!filter?.status || filter.status === 'all' ? true : a.status === filter.status))
+      .filter((a) => {
+        if (filter?.fromDate && a.submitted_at < `${filter.fromDate}T00:00:00.000Z`) return false;
+        if (filter?.toDate && a.submitted_at > `${filter.toDate}T23:59:59.999Z`) return false;
+        return true;
+      })
       .map((a) => ({
         application: a,
         profile: this.profiles.get(a.user_id)!,
         notes: this.applicationNotes.get(a.id) ?? [],
+        prior_applications_count: Math.max(0, (countByUser.get(a.user_id) ?? 1) - 1),
+        all_applications: (appsByUser.get(a.user_id) ?? [a])
+          .slice()
+          .sort((x, y) => y.submitted_at.localeCompare(x.submitted_at)),
       }))
       .filter((item) => {
         if (!item.profile) return false;
@@ -1145,8 +1474,25 @@ export class LocalSandboxRepository implements KoderaRepository {
   ): Promise<AdminApplicationView> {
     const app = this.applications.get(applicationId);
     if (!app) throw new HttpError(404, 'APPLICATION_NOT_FOUND', 'Müraciət tapılmadı.');
+    if (app.status !== 'pending') {
+      throw new HttpError(
+        409,
+        'APPLICATION_ALREADY_REVIEWED',
+        'Yalnız gözləmədə (pending) olan müraciətlər təsdiq və ya rədd edilə bilər.',
+      );
+    }
     const profile = this.profiles.get(app.user_id);
     if (!profile) throw new HttpError(404, 'PROFILE_NOT_FOUND', 'İstifadəçi profili tapılmadı.');
+    if (this.roles.get(profile.id)?.has('admin')) {
+      throw new HttpError(403, 'ADMIN_PROTECTED', 'Administrator hesabları dəyişdirilə bilməz.');
+    }
+    if (profile.account_status === 'suspended' || profile.account_status === 'archived') {
+      throw new HttpError(
+        403,
+        'ACCOUNT_RESTRICTED',
+        'Dondurulmuş və ya arxivlənmiş hesabların müraciət statusu dəyişdirilə bilməz.',
+      );
+    }
 
     const now = new Date().toISOString();
     const updatedApp: Application = {
@@ -1183,10 +1529,22 @@ export class LocalSandboxRepository implements KoderaRepository {
       },
     );
 
+    const userHistory = Array.from(this.applications.values())
+      .filter((a) => a.user_id === profile.id)
+      .sort((a, b) => b.submitted_at.localeCompare(a.submitted_at));
+
     return {
       application: updatedApp,
       profile: updatedProfile,
       notes: this.applicationNotes.get(applicationId) ?? [],
+      prior_applications_count: Math.max(0, userHistory.length - 1),
+      all_applications: userHistory,
+      notification_delivery: {
+        in_app_notified: true,
+        email_sent: false,
+        email_note:
+          'Tətbiq daxilində bildiriş aktivləşdirildi (xarici SMTP email bildirişi konfiqurasiya edilmədiyi üçün email göndərilməyib).',
+      },
     };
   }
 
@@ -1217,11 +1575,26 @@ export class LocalSandboxRepository implements KoderaRepository {
     return item;
   }
 
-  async listStudents(filter?: { status?: string; search?: string }): Promise<AdminStudentView[]> {
+  private countPublishedLessonsInCourse(courseId: string): number {
+    const modIds = new Set(
+      Array.from(this.modules.values())
+        .filter((m) => m.course_id === courseId && m.is_published)
+        .map((m) => m.id),
+    );
+    return Array.from(this.lessons.values()).filter(
+      (l) => modIds.has(l.module_id) && l.is_published,
+    ).length;
+  }
+
+  async listStudents(filter?: {
+    status?: string;
+    search?: string;
+    courseId?: string;
+  }): Promise<AdminStudentView[]> {
     const q = filter?.search?.trim().toLowerCase();
     return Array.from(this.profiles.values())
       .filter((p) => !this.isDemoFixtureUser(p.id))
-      .filter((p) => this.roles.get(p.id)?.has('student'))
+      .filter((p) => this.roles.get(p.id)?.has('student') && !this.roles.get(p.id)?.has('admin'))
       .filter((p) =>
         !filter?.status || filter.status === 'all' ? true : p.account_status === filter.status,
       )
@@ -1230,22 +1603,120 @@ export class LocalSandboxRepository implements KoderaRepository {
         return p.full_name.toLowerCase().includes(q) || p.email.toLowerCase().includes(q);
       })
       .map((p) => {
-        const app = Array.from(this.applications.values()).find((a) => a.user_id === p.id) ?? null;
+        const app =
+          Array.from(this.applications.values())
+            .filter((a) => a.user_id === p.id)
+            .sort((a, b) => b.submitted_at.localeCompare(a.submitted_at))[0] ?? null;
+        const studentProg = Array.from(this.lessonProgress.values()).filter(
+          (lp) => lp.student_id === p.id,
+        );
         const enrollments = Array.from(this.enrollments.values())
           .filter((e) => e.student_id === p.id)
-          .map((e) => ({ ...e, course: this.courses.get(e.course_id) }));
-        const completedCount = Array.from(this.lessonProgress.values()).filter(
-          (lp) => lp.student_id === p.id && lp.status === 'completed',
-        ).length;
+          .map((e) => {
+            const total = this.countPublishedLessonsInCourse(e.course_id);
+            const done = studentProg.filter(
+              (lp) => lp.course_id === e.course_id && lp.status === 'completed',
+            ).length;
+            return {
+              ...e,
+              course: this.courses.get(e.course_id),
+              completed_lessons: done,
+              total_lessons: total,
+              progress_percent: total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0,
+            };
+          });
+
+        const completedCount = studentProg.filter((lp) => lp.status === 'completed').length;
+        const lastActivity =
+          studentProg
+            .map((lp) => lp.last_accessed_at)
+            .sort((a, b) => b.localeCompare(a))[0] ?? null;
+
         return {
           profile: p,
           roles: Array.from(this.roles.get(p.id) ?? []),
           application: app,
           enrollments,
           completed_lessons_count: completedCount,
+          total_assigned_lessons_count: enrollments
+            .filter((e) => e.status === 'active' || e.status === 'completed')
+            .reduce((s, e) => s + (e.total_lessons ?? 0), 0),
+          last_activity_at: lastActivity,
         };
       })
+      .filter((st) => {
+        if (!filter?.courseId || filter.courseId === 'all') return true;
+        const active = st.enrollments.filter(
+          (e) => e.status === 'active' || e.status === 'completed',
+        );
+        if (filter.courseId === 'unassigned') return active.length === 0;
+        return active.some((e) => e.course_id === filter.courseId);
+      })
       .sort((a, b) => b.profile.created_at.localeCompare(a.profile.created_at));
+  }
+
+  async getStudentDetail(studentId: string): Promise<AdminStudentDetailView> {
+    const profile = this.profiles.get(studentId);
+    if (!profile) throw new HttpError(404, 'STUDENT_NOT_FOUND', 'Tələbə tapılmadı.');
+    const apps = Array.from(this.applications.values())
+      .filter((a) => a.user_id === studentId)
+      .sort((a, b) => b.submitted_at.localeCompare(a.submitted_at));
+
+    const studentProg = Array.from(this.lessonProgress.values())
+      .filter((lp) => lp.student_id === studentId)
+      .sort((a, b) => b.last_accessed_at.localeCompare(a.last_accessed_at));
+
+    const enrollments = Array.from(this.enrollments.values())
+      .filter((e) => e.student_id === studentId)
+      .map((e) => {
+        const total = this.countPublishedLessonsInCourse(e.course_id);
+        const done = studentProg.filter(
+          (lp) => lp.course_id === e.course_id && lp.status === 'completed',
+        ).length;
+        return {
+          ...e,
+          course: this.courses.get(e.course_id),
+          completed_lessons: done,
+          total_lessons: total,
+          progress_percent: total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0,
+        };
+      });
+
+    const lessonProgressItems = studentProg.map((lp) => {
+      const lesson = this.lessons.get(lp.lesson_id);
+      const course = this.courses.get(lp.course_id);
+      return {
+        lesson_id: lp.lesson_id,
+        lesson_title: lesson?.title ?? 'Dərs',
+        lesson_slug: lesson?.slug ?? '',
+        course_id: lp.course_id,
+        course_title: course?.title ?? 'Kurs',
+        course_slug: course?.slug ?? '',
+        status: lp.status,
+        completed_at: lp.completed_at,
+        last_accessed_at: lp.last_accessed_at,
+      };
+    });
+
+    return {
+      profile,
+      roles: Array.from(this.roles.get(studentId) ?? []),
+      application: apps[0] ?? null,
+      all_applications: apps,
+      enrollments,
+      completed_lessons_count: studentProg.filter((lp) => lp.status === 'completed').length,
+      total_assigned_lessons_count: enrollments
+        .filter((e) => e.status === 'active' || e.status === 'completed')
+        .reduce((s, e) => s + (e.total_lessons ?? 0), 0),
+      last_activity_at: studentProg[0]?.last_accessed_at ?? null,
+      lesson_progress: lessonProgressItems,
+      quiz_attempts: this.quizAttempts
+        .filter((q) => q.student_id === studentId)
+        .map((q) => ({ ...q, quiz_title: this.quizzes.get(q.quiz_id)?.title })),
+      exercise_attempts: this.exerciseAttempts
+        .filter((e) => e.student_id === studentId)
+        .map((e) => ({ ...e, exercise_title: this.exercises.get(e.exercise_id)?.title })),
+    };
   }
 
   async updateStudentAccountStatus(
@@ -1294,18 +1765,35 @@ export class LocalSandboxRepository implements KoderaRepository {
     return updated;
   }
 
-  async listEnrollments(filter?: { studentId?: string; courseId?: string }): Promise<Enrollment[]> {
+  async listEnrollments(filter?: {
+    studentId?: string;
+    courseId?: string;
+    status?: string;
+  }): Promise<Enrollment[]> {
     return Array.from(this.enrollments.values())
       .filter((e) => !DEMO_FIXTURE_ENROLLMENT_IDS.has(e.id) && !this.isDemoFixtureUser(e.student_id))
       .filter((e) => (!filter?.studentId ? true : e.student_id === filter.studentId))
-      .filter((e) => (!filter?.courseId ? true : e.course_id === filter.courseId))
+      .filter((e) =>
+        !filter?.courseId || filter.courseId === 'all' ? true : e.course_id === filter.courseId,
+      )
+      .filter((e) => (!filter?.status || filter.status === 'all' ? true : e.status === filter.status))
       .map((e) => {
         const p = this.profiles.get(e.student_id);
+        const total = this.countPublishedLessonsInCourse(e.course_id);
+        const done = Array.from(this.lessonProgress.values()).filter(
+          (lp) =>
+            lp.student_id === e.student_id &&
+            lp.course_id === e.course_id &&
+            lp.status === 'completed',
+        ).length;
         return {
           ...e,
           course: this.courses.get(e.course_id),
           student_name: p?.full_name,
           student_email: p?.email,
+          completed_lessons: done,
+          total_lessons: total,
+          progress_percent: total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0,
         };
       })
       .sort((a, b) => b.assigned_at.localeCompare(a.assigned_at));
@@ -1318,7 +1806,16 @@ export class LocalSandboxRepository implements KoderaRepository {
   ): Promise<Enrollment[]> {
     const profile = this.profiles.get(studentId);
     if (!profile) throw new HttpError(404, 'STUDENT_NOT_FOUND', 'Tələbə tapılmadı.');
-    if (profile.account_status !== 'active' || !this.roles.get(studentId)?.has('student')) {
+    const roles = this.roles.get(studentId);
+    const hasApprovedApplication = Array.from(this.applications.values()).some(
+      (a) => a.user_id === studentId && a.status === 'approved',
+    );
+    if (
+      profile.account_status !== 'active' ||
+      !roles?.has('student') ||
+      roles.has('admin') ||
+      !hasApprovedApplication
+    ) {
       throw new HttpError(
         400,
         'STUDENT_NOT_ACTIVE',
@@ -1326,12 +1823,32 @@ export class LocalSandboxRepository implements KoderaRepository {
       );
     }
 
-    const now = new Date().toISOString();
-    const assigned: Enrollment[] = [];
-    for (const courseId of Array.from(new Set(courseIds))) {
-      if (!this.courses.has(courseId)) {
+    const uniqueIds = Array.from(new Set(courseIds));
+    for (const courseId of uniqueIds) {
+      const found = this.courses.get(courseId);
+      if (!found || found.status === 'archived') {
         throw new HttpError(404, 'COURSE_NOT_FOUND', `Kurs tapılmadı (${courseId}).`);
       }
+    }
+
+    const actionableIds = uniqueIds.filter((courseId) => {
+      const existing = Array.from(this.enrollments.values()).find(
+        (e) => e.student_id === studentId && e.course_id === courseId,
+      );
+      return !existing || existing.status !== 'active';
+    });
+
+    if (actionableIds.length === 0) {
+      throw new HttpError(
+        409,
+        'ALREADY_ENROLLED',
+        'Seçilmiş kurs(lar) artıq bu tələbəyə aktiv şəkildə təyin olunub.',
+      );
+    }
+
+    const now = new Date().toISOString();
+    const assigned: Enrollment[] = [];
+    for (const courseId of actionableIds) {
       const existing = Array.from(this.enrollments.values()).find(
         (e) => e.student_id === studentId && e.course_id === courseId,
       );
@@ -1450,14 +1967,50 @@ export class LocalSandboxRepository implements KoderaRepository {
       updated_at: now,
     };
     this.courses.set(courseId, updated);
-    this.recordAudit(audit, 'course.updated', 'course', courseId, { status: nextStatus });
+    const action =
+      input.status === 'published' && existing.status !== 'published'
+        ? 'course.published'
+        : input.status === 'draft' && existing.status === 'published'
+          ? 'course.unpublished'
+          : 'course.updated';
+    this.recordAudit(audit, action, 'course', courseId, { status: nextStatus });
     return updated;
   }
 
+  async deleteCourse(courseId: string, audit: AuditContext): Promise<void> {
+    const existing = this.courses.get(courseId);
+    if (!existing) throw new HttpError(404, 'COURSE_NOT_FOUND', 'Kurs tapılmadı.');
+    const hasModules = Array.from(this.modules.values()).some((m) => m.course_id === courseId);
+    const hasEnrollments = Array.from(this.enrollments.values()).some(
+      (e) => e.course_id === courseId,
+    );
+    if (hasModules || hasEnrollments) {
+      throw new HttpError(
+        409,
+        'COURSE_NOT_EMPTY',
+        'Bu kursun daxilində modullar və ya tələbə təyinatları var. Təhlükəsizlik üçün əvvəlcə boşaldın və ya kursu "Arxivlə" statusuna keçirin.',
+      );
+    }
+    this.courses.delete(courseId);
+    this.recordAudit(audit, 'course.deleted', 'course', courseId, {
+      slug: existing.slug,
+      title: existing.title,
+    });
+  }
+
   async listCourseModules(courseId: string): Promise<ModuleItem[]> {
+    const allLessons = Array.from(this.lessons.values()).filter((l) => l.status !== 'archived');
     return Array.from(this.modules.values())
       .filter((m) => m.course_id === courseId)
-      .sort((a, b) => a.sort_order - b.sort_order);
+      .sort((a, b) => a.sort_order - b.sort_order)
+      .map((m) => {
+        const mLessons = allLessons.filter((l) => l.module_id === m.id);
+        return {
+          ...m,
+          lesson_count: mLessons.length,
+          published_lesson_count: mLessons.filter((l) => l.is_published).length,
+        };
+      });
   }
 
   async createModule(input: ModuleUpsertInput, audit: AuditContext): Promise<ModuleItem> {
@@ -1513,6 +2066,45 @@ export class LocalSandboxRepository implements KoderaRepository {
     return updated;
   }
 
+  async deleteModule(moduleId: string, audit: AuditContext): Promise<void> {
+    const existing = this.modules.get(moduleId);
+    if (!existing) throw new HttpError(404, 'MODULE_NOT_FOUND', 'Modul tapılmadı.');
+    const hasLessons = Array.from(this.lessons.values()).some((l) => l.module_id === moduleId);
+    if (hasLessons) {
+      throw new HttpError(
+        409,
+        'MODULE_NOT_EMPTY',
+        'Bu modulun daxilində dərslər var. Əvvəlcə dərsləri silin və ya başqa modula köçürün, yaxud modulu arxivləyin.',
+      );
+    }
+    this.modules.delete(moduleId);
+    this.recordAudit(audit, 'module.deleted', 'module', moduleId, {
+      title: existing.title,
+      course_id: existing.course_id,
+    });
+  }
+
+  async reorderCourseModules(
+    courseId: string,
+    orderedIds: string[],
+    audit: AuditContext,
+  ): Promise<ModuleItem[]> {
+    const mods = Array.from(this.modules.values())
+      .filter((m) => m.course_id === courseId)
+      .sort((a, b) => a.sort_order - b.sort_order);
+    const modMap = new Map(mods.map((m) => [m.id, m]));
+    const validOrder = orderedIds.filter((id) => modMap.has(id));
+    for (const m of mods) {
+      if (!validOrder.includes(m.id)) validOrder.push(m.id);
+    }
+    validOrder.forEach((id, idx) => {
+      const m = modMap.get(id)!;
+      this.modules.set(id, { ...m, sort_order: idx + 1, updated_at: new Date().toISOString() });
+    });
+    this.recordAudit(audit, 'module.reordered', 'course', courseId, { count: validOrder.length });
+    return this.listCourseModules(courseId);
+  }
+
   async listModuleLessons(moduleId: string): Promise<LessonItem[]> {
     return Array.from(this.lessons.values())
       .filter((l) => l.module_id === moduleId)
@@ -1549,28 +2141,148 @@ export class LocalSandboxRepository implements KoderaRepository {
   ): Promise<LessonItem> {
     const existing = this.lessons.get(lessonId);
     if (!existing) throw new HttpError(404, 'LESSON_NOT_FOUND', 'Dərs tapılmadı.');
+    if (input.module_id && !this.modules.has(input.module_id)) {
+      throw new HttpError(404, 'MODULE_NOT_FOUND', 'Hədəf modul tapılmadı.');
+    }
+    let nextSortOrder = input.sort_order ?? existing.sort_order;
+    if (input.module_id && input.module_id !== existing.module_id && input.sort_order === undefined) {
+      const maxSort = Math.max(
+        0,
+        ...Array.from(this.lessons.values())
+          .filter((l) => l.module_id === input.module_id)
+          .map((l) => l.sort_order),
+      );
+      nextSortOrder = maxSort + 1;
+    }
     const nextStatus = input.status ?? existing.status;
     const updated: LessonItem = {
       ...existing,
       ...input,
+      sort_order: nextSortOrder,
       status: nextStatus,
       is_published: nextStatus === 'published',
       updated_at: new Date().toISOString(),
     };
     this.lessons.set(lessonId, updated);
-    this.recordAudit(audit, 'lesson.updated', 'lesson', lessonId, { status: updated.status });
+    const action =
+      input.status === 'published' && existing.status !== 'published'
+        ? 'lesson.published'
+        : input.status === 'draft' && existing.status === 'published'
+          ? 'lesson.unpublished'
+          : 'lesson.updated';
+    this.recordAudit(audit, action, 'lesson', lessonId, {
+      status: updated.status,
+      module_id: updated.module_id,
+    });
     return updated;
   }
 
-  async listLessonBlocksAdmin(lessonId: string) {
+  async deleteLesson(lessonId: string, audit: AuditContext): Promise<void> {
+    const existing = this.lessons.get(lessonId);
+    if (!existing) throw new HttpError(404, 'LESSON_NOT_FOUND', 'Dərs tapılmadı.');
+    const hasProgress = Array.from(this.lessonProgress.values()).some(
+      (lp) => lp.lesson_id === lessonId && !this.isDemoFixtureUser(lp.student_id),
+    );
+    if (hasProgress) {
+      throw new HttpError(
+        409,
+        'LESSON_HAS_PROGRESS',
+        'Bu dərs üzrə tələbə irəliləyiş tarixçəsi var. Məlumat itkisinin qarşısını almaq üçün dərsi "Qaralama" və ya "Arxivlə" statusuna keçirin.',
+      );
+    }
+    for (const [bid, b] of this.blocks.entries()) {
+      if (b.lesson_id === lessonId) this.blocks.delete(bid);
+    }
+    for (const [eid, ex] of this.exercises.entries()) {
+      if (ex.lesson_id === lessonId) this.exercises.delete(eid);
+    }
+    for (const [qid, qz] of this.quizzes.entries()) {
+      if (qz.lesson_id === lessonId) this.quizzes.delete(qid);
+    }
+    this.lessons.delete(lessonId);
+    this.recordAudit(audit, 'lesson.deleted', 'lesson', lessonId, {
+      title: existing.title,
+      module_id: existing.module_id,
+    });
+  }
+
+  async reorderModuleLessons(
+    moduleId: string,
+    orderedIds: string[],
+    audit: AuditContext,
+  ): Promise<LessonItem[]> {
+    const lessons = Array.from(this.lessons.values())
+      .filter((l) => l.module_id === moduleId)
+      .sort((a, b) => a.sort_order - b.sort_order);
+    const lesMap = new Map(lessons.map((l) => [l.id, l]));
+    const validOrder = orderedIds.filter((id) => lesMap.has(id));
+    for (const l of lessons) {
+      if (!validOrder.includes(l.id)) validOrder.push(l.id);
+    }
+    validOrder.forEach((id, idx) => {
+      const l = lesMap.get(id)!;
+      this.lessons.set(id, { ...l, sort_order: idx + 1, updated_at: new Date().toISOString() });
+    });
+    this.recordAudit(audit, 'lesson.reordered', 'module', moduleId, { count: validOrder.length });
+    return this.listModuleLessons(moduleId);
+  }
+
+  async listLessonBlocksAdmin(lessonId: string): Promise<AdminLessonEditorPayload> {
     const lesson = this.lessons.get(lessonId);
     if (!lesson) throw new HttpError(404, 'LESSON_NOT_FOUND', 'Dərs tapılmadı.');
-    const blocks = Array.from(this.blocks.values())
-      .filter((b) => b.lesson_id === lessonId)
-      .sort((a, b) => a.sort_order - b.sort_order);
+    const parentModule = this.modules.get(lesson.module_id);
+    const parentCourse = parentModule ? this.courses.get(parentModule.course_id) : undefined;
+
+    const allCourses: AdminCourseHierarchyOption[] = Array.from(this.courses.values())
+      .filter((c) => c.status !== 'archived')
+      .sort((a, b) => a.sort_order - b.sort_order)
+      .map((c) => ({
+        id: c.id,
+        title: c.title,
+        slug: c.slug,
+        programming_language: c.programming_language,
+        modules: Array.from(this.modules.values())
+          .filter((m) => m.course_id === c.id && m.status !== 'archived')
+          .sort((a, b) => a.sort_order - b.sort_order)
+          .map((m) => ({
+            id: m.id,
+            title: m.title,
+            slug: m.slug,
+            sort_order: m.sort_order,
+            is_public: m.is_public,
+          })),
+      }));
+
     const exercises = Array.from(this.exercises.values()).filter((e) => e.lesson_id === lessonId);
     const quizzes = Array.from(this.quizzes.values()).filter((q) => q.lesson_id === lessonId);
-    return { lesson, blocks, exercises, quizzes };
+    const blocks = Array.from(this.blocks.values())
+      .filter((b) => b.lesson_id === lessonId)
+      .sort((a, b) => a.sort_order - b.sort_order)
+      .map((b) => ({
+        ...b,
+        exercise: b.exercise_id
+          ? (() => {
+              const ex = this.exercises.get(b.exercise_id!);
+              return ex ? stripExerciseForStudent(ex) : undefined;
+            })()
+          : undefined,
+        quiz: b.quiz_id
+          ? (() => {
+              const qz = this.quizzes.get(b.quiz_id!);
+              return qz ? stripQuizForStudent(qz) : undefined;
+            })()
+          : undefined,
+      }));
+
+    return {
+      lesson,
+      module: parentModule,
+      course: parentCourse,
+      all_courses: allCourses,
+      blocks,
+      exercises,
+      quizzes,
+    };
   }
 
   async createContentBlock(
@@ -1626,6 +2338,31 @@ export class LocalSandboxRepository implements KoderaRepository {
     });
   }
 
+  async reorderLessonBlocks(
+    lessonId: string,
+    orderedIds: string[],
+    audit: AuditContext,
+  ): Promise<LessonContentBlock[]> {
+    const blocks = Array.from(this.blocks.values())
+      .filter((b) => b.lesson_id === lessonId)
+      .sort((a, b) => a.sort_order - b.sort_order);
+    const bMap = new Map(blocks.map((b) => [b.id, b]));
+    const validOrder = orderedIds.filter((id) => bMap.has(id));
+    for (const b of blocks) {
+      if (!validOrder.includes(b.id)) validOrder.push(b.id);
+    }
+    validOrder.forEach((id, idx) => {
+      const b = bMap.get(id)!;
+      this.blocks.set(id, { ...b, sort_order: idx + 1 });
+    });
+    this.recordAudit(audit, 'lesson_block.reordered', 'lesson', lessonId, {
+      count: validOrder.length,
+    });
+    return Array.from(this.blocks.values())
+      .filter((b) => b.lesson_id === lessonId)
+      .sort((a, b) => a.sort_order - b.sort_order);
+  }
+
   async createExercise(input: ExerciseUpsertInput, audit: AuditContext): Promise<PublicExercise> {
     const id = crypto.randomUUID();
     const exercise: SeedExercise = {
@@ -1655,6 +2392,68 @@ export class LocalSandboxRepository implements KoderaRepository {
     this.exercises.set(id, exercise);
     this.recordAudit(audit, 'exercise.created', 'exercise', id, { lesson_id: input.lesson_id });
     return stripExerciseForStudent(exercise);
+  }
+
+  async updateExercise(
+    exerciseId: string,
+    input: ExercisePatchInput,
+    audit: AuditContext,
+  ): Promise<PublicExercise & { solution_code?: string }> {
+    const existing = this.exercises.get(exerciseId);
+    if (!existing) throw new HttpError(404, 'EXERCISE_NOT_FOUND', 'Məşq tapılmadı.');
+    const updated: SeedExercise = {
+      ...existing,
+      ...(input.title !== undefined ? { title: input.title } : {}),
+      ...(input.instructions !== undefined ? { instructions: input.instructions } : {}),
+      ...(input.programming_language !== undefined
+        ? { programming_language: input.programming_language }
+        : {}),
+      ...(input.starter_code !== undefined ? { starter_code: input.starter_code } : {}),
+      ...(input.solution_code !== undefined ? { solution_code: input.solution_code } : {}),
+      ...(input.hints !== undefined ? { hints: input.hints } : {}),
+      ...(input.execution_mode !== undefined ? { execution_mode: input.execution_mode } : {}),
+      ...(input.time_limit_ms !== undefined ? { time_limit_ms: input.time_limit_ms } : {}),
+      ...(input.max_output_chars !== undefined
+        ? { max_output_chars: input.max_output_chars }
+        : {}),
+      test_cases: input.test_cases
+        ? input.test_cases.map((tc, i) => ({
+            id: crypto.randomUUID(),
+            exercise_id: exerciseId,
+            label: tc.label,
+            stdin_input: tc.stdin_input,
+            expected_stdout: tc.expected_stdout ?? null,
+            assertion_code: tc.assertion_code ?? null,
+            is_hidden: tc.is_hidden,
+            sort_order: tc.sort_order || i + 1,
+          }))
+        : existing.test_cases,
+    };
+    this.exercises.set(exerciseId, updated);
+    this.recordAudit(audit, 'exercise.updated', 'exercise', exerciseId, {
+      lesson_id: updated.lesson_id,
+    });
+    return { ...stripExerciseForStudent(updated), solution_code: updated.solution_code };
+  }
+
+  async deleteExercise(exerciseId: string, audit: AuditContext): Promise<void> {
+    const existing = this.exercises.get(exerciseId);
+    if (!existing) throw new HttpError(404, 'EXERCISE_NOT_FOUND', 'Məşq tapılmadı.');
+    if (this.exerciseAttempts.some((ea) => ea.exercise_id === exerciseId)) {
+      throw new HttpError(
+        409,
+        'EXERCISE_HAS_ATTEMPTS',
+        'Bu məşq üzrə tələbə cəhd tarixçəsi var. Məlumat itkisinin qarşısını almaq üçün məşqi silmək əvəzinə yeniləyin və ya dərsi qaralamaya keçirin.',
+      );
+    }
+    for (const [bid, b] of this.blocks.entries()) {
+      if (b.exercise_id === exerciseId) this.blocks.delete(bid);
+    }
+    this.exercises.delete(exerciseId);
+    this.recordAudit(audit, 'exercise.deleted', 'exercise', exerciseId, {
+      title: existing.title,
+      lesson_id: existing.lesson_id,
+    });
   }
 
   async createQuiz(input: QuizUpsertInput, audit: AuditContext): Promise<AdminQuiz> {
@@ -1693,6 +2492,104 @@ export class LocalSandboxRepository implements KoderaRepository {
     this.quizzes.set(quizId, quiz);
     this.recordAudit(audit, 'quiz.created', 'quiz', quizId, { lesson_id: input.lesson_id });
     return quiz;
+  }
+
+  async updateQuiz(
+    quizId: string,
+    input: QuizPatchInput,
+    audit: AuditContext,
+  ): Promise<AdminQuiz> {
+    const existing = this.quizzes.get(quizId);
+    if (!existing) throw new HttpError(404, 'QUIZ_NOT_FOUND', 'Quiz tapılmadı.');
+    if (
+      input.questions &&
+      this.quizAttempts.some(
+        (qa) => qa.quiz_id === quizId && !this.isDemoFixtureUser(qa.student_id),
+      )
+    ) {
+      throw new HttpError(
+        409,
+        'QUIZ_HAS_ATTEMPTS',
+        'Bu quiz üzrə tələbə cavab tarixçəsi var. Sual strukturunu sıfırlamaq əvəzinə yeni quiz yaradın.',
+      );
+    }
+
+    const updated: AdminQuiz = {
+      ...existing,
+      ...(input.title !== undefined ? { title: input.title } : {}),
+      ...(input.description !== undefined ? { description: input.description } : {}),
+      ...(input.passing_score_percent !== undefined
+        ? { passing_score_percent: input.passing_score_percent }
+        : {}),
+      ...(input.max_attempts !== undefined ? { max_attempts: input.max_attempts } : {}),
+      ...(input.status !== undefined ? { status: input.status } : {}),
+      questions: input.questions
+        ? input.questions.map((q, qi) => {
+            const qId = crypto.randomUUID();
+            return {
+              id: qId,
+              quiz_id: quizId,
+              question_type: q.question_type,
+              prompt: q.prompt,
+              code_snippet: q.code_snippet ?? null,
+              code_language: q.code_language ?? null,
+              explanation: q.explanation ?? null,
+              points: q.points,
+              sort_order: q.sort_order || qi + 1,
+              options: q.options.map((o, oi) => ({
+                id: crypto.randomUUID(),
+                question_id: qId,
+                option_text: o.option_text,
+                is_correct: o.is_correct,
+                sort_order: o.sort_order || oi + 1,
+              })),
+            };
+          })
+        : existing.questions,
+    };
+    this.quizzes.set(quizId, updated);
+    this.recordAudit(audit, 'quiz.updated', 'quiz', quizId, { lesson_id: updated.lesson_id });
+    return updated;
+  }
+
+  async deleteQuiz(quizId: string, audit: AuditContext): Promise<void> {
+    const existing = this.quizzes.get(quizId);
+    if (!existing) throw new HttpError(404, 'QUIZ_NOT_FOUND', 'Quiz tapılmadı.');
+    if (this.quizAttempts.some((qa) => qa.quiz_id === quizId)) {
+      throw new HttpError(
+        409,
+        'QUIZ_HAS_ATTEMPTS',
+        'Bu quiz üzrə tələbə nəticələri var. Tarixçəni qorumaq üçün quizi silmək əvəzinə qaralama/arxiv statusuna keçirin.',
+      );
+    }
+    for (const [bid, b] of this.blocks.entries()) {
+      if (b.quiz_id === quizId) this.blocks.delete(bid);
+    }
+    this.quizzes.delete(quizId);
+    this.recordAudit(audit, 'quiz.deleted', 'quiz', quizId, {
+      title: existing.title,
+      lesson_id: existing.lesson_id,
+    });
+  }
+
+  async uploadMediaAsset(
+    input: MediaUploadInput,
+    audit: AuditContext,
+  ): Promise<{ bucket: string; path: string; url: string }> {
+    const cleanBase64 = input.data_base64.replace(/^data:[^;]+;base64,/, '');
+    const buffer = Buffer.from(cleanBase64, 'base64');
+    if (buffer.byteLength === 0 || buffer.byteLength > 5 * 1024 * 1024) {
+      throw new HttpError(400, 'FILE_TOO_LARGE', 'Şəkil həcmi 5 MB-dan çox ola bilməz.');
+    }
+    const ext = input.mime_type.split('/')[1] ?? 'png';
+    const pathStr = `cms/${Date.now()}-${crypto.randomBytes(3).toString('hex')}.${ext}`;
+    const url = `/${input.bucket}/${pathStr}`;
+    this.recordAudit(audit, 'media.uploaded', 'storage_object', null, {
+      bucket: input.bucket,
+      path: pathStr,
+      bytes: buffer.byteLength,
+    });
+    return { bucket: input.bucket, path: pathStr, url };
   }
 
   // --- Admin Settings & Audit Logs ---
@@ -1734,7 +2631,40 @@ export class LocalSandboxRepository implements KoderaRepository {
     return { ...this.settings };
   }
 
-  async listAuditLogs(limit = 100): Promise<AuditLogEntry[]> {
-    return this.auditLogs.slice(0, limit);
+  async listAuditLogs(limitOrFilter: number | AuditLogFilter = 100): Promise<AuditLogEntry[]> {
+    const filter: AuditLogFilter =
+      typeof limitOrFilter === 'number' ? { limit: limitOrFilter } : limitOrFilter;
+    const limit = filter.limit ?? 100;
+    const actor = filter.actor?.trim().toLowerCase();
+    const search = filter.search?.trim().toLowerCase();
+
+    return this.auditLogs
+      .filter((log) => {
+        if (filter.action && filter.action !== 'all' && log.action !== filter.action) return false;
+        if (
+          filter.entityType &&
+          filter.entityType !== 'all' &&
+          log.entity_type !== filter.entityType
+        ) {
+          return false;
+        }
+        if (filter.fromDate && log.created_at < `${filter.fromDate}T00:00:00.000Z`) return false;
+        if (filter.toDate && log.created_at > `${filter.toDate}T23:59:59.999Z`) return false;
+        if (actor && actor !== 'all') {
+          const emailMatch = (log.actor_email ?? '').toLowerCase().includes(actor);
+          const idMatch = (log.actor_id ?? '').toLowerCase() === actor;
+          if (!emailMatch && !idMatch) return false;
+        }
+        if (search) {
+          return (
+            log.action.toLowerCase().includes(search) ||
+            log.entity_type.toLowerCase().includes(search) ||
+            (log.actor_email ?? '').toLowerCase().includes(search) ||
+            JSON.stringify(log.metadata ?? {}).toLowerCase().includes(search)
+          );
+        }
+        return true;
+      })
+      .slice(0, limit);
   }
 }

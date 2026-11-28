@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { PublicLayout } from '@/components/layout/PublicLayout';
-import { Spinner } from '@/components/ui';
+import { Spinner, ToastProvider } from '@/components/ui';
 import { HomePage } from '@/features/public/HomePage';
 import { CoursesPage } from '@/features/public/CoursesPage';
 import { CourseDetailPage } from '@/features/public/CourseDetailPage';
@@ -16,6 +16,7 @@ import { AdminLoginPage } from '@/features/auth/AdminLoginPage';
 import { ForgotPasswordPage } from '@/features/auth/ForgotPasswordPage';
 import { ResetPasswordPage } from '@/features/auth/ResetPasswordPage';
 import { ApplicationStatusPage } from '@/features/auth/ApplicationStatusPage';
+import { AuthCallbackPage } from '@/features/auth/AuthCallbackPage';
 import { RequireActiveStudent, RequireAdmin } from '@/features/auth/ProtectedRoute';
 
 // Lazy-loaded Student Dashboard routes
@@ -99,7 +100,8 @@ const AdminAuditLogsPage = lazy(() =>
 
 export function App() {
   return (
-    <Suspense fallback={<Spinner fullPage label="Səhifə yüklənir..." />}>
+    <ToastProvider>
+      <Suspense fallback={<Spinner fullPage label="Səhifə yüklənir..." />}>
       <Routes>
         <Route element={<PublicLayout />}>
           <Route path="/" element={<HomePage />} />
@@ -114,7 +116,9 @@ export function App() {
           <Route path="/admin/login" element={<AdminLoginPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/auth/callback" element={<AuthCallbackPage />} />
           <Route path="/application-status" element={<ApplicationStatusPage />} />
+          <Route path="/pending-approval" element={<ApplicationStatusPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
 
@@ -157,6 +161,7 @@ export function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
-    </Suspense>
+      </Suspense>
+    </ToastProvider>
   );
 }

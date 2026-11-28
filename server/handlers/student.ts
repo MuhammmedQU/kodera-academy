@@ -23,12 +23,12 @@ export async function handleStudentRoute(
 
   // PATCH /api/student/profile — strictly ACTIVE users only, rate-limited
   if (req.method === 'PATCH' && subPath === 'profile') {
-    const { user } = await requireAuthenticated(req, repo);
-    if (user.profile.account_status !== 'active') {
+    const { user, token } = await requireAuthenticated(req, repo);
+    if (user.profile.account_status !== 'active' || (!user.isAdmin && !user.isActiveStudent)) {
       throw new HttpError(
         403,
         'ACCOUNT_NOT_ACTIVE',
-        'Profil məlumatları yalnız aktiv hesablar tərəfindən yenilənə bilər.',
+        'Profil məlumatları yalnız təsdiqlənmiş aktiv hesablar tərəfindən yenilənə bilər.',
       );
     }
     const allowed = await repo.checkRateLimit(`profile:${user.profile.id}`, 'profile_update', 60, 20);
@@ -36,7 +36,7 @@ export async function handleStudentRoute(
       throw new HttpError(429, 'RATE_LIMIT_EXCEEDED', 'Çox tez-tez profil yeniləmə sorğusu göndərirsiniz.');
     }
     const input = profileUpdateSchema.parse(req.body);
-    const updated = await repo.updateOwnProfile(user.profile.id, input);
+    const updated = await repo.updateOwnProfile(user.profile.id, input, token);
     sendJson(res, 200, updated);
     return;
   }
@@ -46,14 +46,14 @@ export async function handleStudentRoute(
 
   // GET /api/student/courses
   if (req.method === 'GET' && subPath === 'courses') {
-    const courses = await repo.listStudentCourses(user.profile.id);
+    const courses = await repo.listStudentCourses(user.profile.id, token);
     sendJson(res, 200, courses);
     return;
   }
 
   // GET /api/student/progress
   if (req.method === 'GET' && subPath === 'progress') {
-    const overview = await repo.getStudentProgressOverview(user.profile.id);
+    const overview = await repo.getStudentProgressOverview(user.profile.id, token);
     sendJson(res, 200, overview);
     return;
   }
@@ -61,7 +61,7 @@ export async function handleStudentRoute(
   // GET /api/student/courses/:slug
   const courseMatch = subPath.match(/^courses\/([a-z0-9-]+)$/);
   if (req.method === 'GET' && courseMatch) {
-    const detail = await repo.getCourseBySlug(courseMatch[1]!, user);
+    const detail = await repo.getCourseBySlug(courseMatch[1]!, user, token);
     if (!detail) throw new HttpError(404, 'COURSE_NOT_FOUND', 'Kurs tapılmadı.');
     if (!detail.is_enrolled) {
       throw new HttpError(
@@ -77,7 +77,7 @@ export async function handleStudentRoute(
   // GET /api/student/courses/:slug/lessons/:lessonSlug
   const lessonMatch = subPath.match(/^courses\/([a-z0-9-]+)\/lessons\/([a-z0-9-]+)$/);
   if (req.method === 'GET' && lessonMatch) {
-    const resLesson = await repo.getLessonView(lessonMatch[1]!, lessonMatch[2]!, user);
+    const resLesson = await repo.getLessonView(lessonMatch[1]!, lessonMatch[2]!, user, token);
     if (resLesson.status === 'not_found') {
       throw new HttpError(404, 'LESSON_NOT_FOUND', 'Dərs tapılmadı.');
     }

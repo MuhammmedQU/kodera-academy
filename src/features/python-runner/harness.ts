@@ -6,6 +6,7 @@ export interface WorkerTestCaseInput {
 }
 
 export interface WorkerRunRequest {
+  type?: 'run' | 'warmup';
   id: string;
   code: string;
   maxOutputChars: number;
@@ -22,6 +23,7 @@ export interface WorkerTestCaseResult {
 
 export type WorkerOutboundMessage =
   | { type: 'ready' }
+  | { type: 'warmup_done'; id: string }
   | { type: 'loading'; stage: string }
   | {
       type: 'result';
@@ -42,6 +44,7 @@ export type WorkerOutboundMessage =
  */
 export const PYTHON_RUNNER_HARNESS = `
 import io
+import os
 import sys
 import json
 import traceback
@@ -53,6 +56,26 @@ def _kodera_run(user_code, test_cases_json, max_output_chars):
     primary_stdout = ""
     primary_stderr = ""
     had_runtime_error = False
+    try:
+        baseline_files = set(os.listdir("."))
+    except Exception:
+        baseline_files = None
+
+    def _cleanup_created_files():
+        if baseline_files is None:
+            return
+        try:
+            for fname in os.listdir("."):
+                if fname not in baseline_files and os.path.isfile(fname):
+                    try:
+                        os.remove(fname)
+                    except Exception:
+                        pass
+        except Exception:
+            pass
+
+    def _normalize_ws(val):
+        return " ".join(str(val).split())
 
     def _exec_single(stdin_text, assertion_code):
         stdout_buf = io.StringIO()
@@ -61,8 +84,9 @@ def _kodera_run(user_code, test_cases_json, max_output_chars):
         input_idx = {"i": 0}
 
         def _fake_input(prompt=""):
-            if prompt:
-                stdout_buf.write(str(prompt))
+            # Do not echo prompt into stdout_buf so student prompts (e.g. input("Ad: "))
+            # never pollute expected_stdout comparisons.
+            _ = prompt
             i = input_idx["i"]
             if i >= len(input_lines):
                 raise EOFError("input() üçün kifayət qədər daxil edilən sətir yoxdur.")
@@ -72,10 +96,11 @@ def _kodera_run(user_code, test_cases_json, max_output_chars):
         builtins_src = __builtins__.__dict__ if hasattr(__builtins__, "__dict__") else __builtins__
         builtins_dict = dict(builtins_src)
         orig_import = builtins_dict["__import__"]
+        blocked_roots = ("js", "pyodide", "pyodide_js", "_pyodide_core", "_pyodide")
 
         def _safe_import(name, globals=None, locals=None, fromlist=(), level=0):
             root = (name or "").split(".")[0]
-            if root in ("js", "pyodide", "pyodide_js"):
+            if root in blocked_roots:
                 raise ImportError(f"'{name}' modulu öyrənmə mühitində məhdudlaşdırılıb.")
             return orig_import(name, globals, locals, fromlist, level)
 
@@ -89,24 +114,50 @@ def _kodera_run(user_code, test_cases_json, max_output_chars):
 
         runtime_err = None
         assertion_err = None
+        saved_modules = {}
+        saved_main_attrs = {}
+        main_mod = sys.modules.get("__main__")
+        hidden_sys_roots = ("js", "pyodide", "pyodide_js")
 
-        with contextlib.redirect_stdout(stdout_buf), contextlib.redirect_stderr(stderr_buf):
-            try:
-                compiled = compile(user_code, "<student_code.py>", "exec")
-                exec(compiled, safe_globals)
-            except BaseException as exc:
-                tb_lines = traceback.format_exception(type(exc), exc, exc.__traceback__)
-                runtime_err = "".join(tb_lines[-3:]).strip()
+        for mod_key in list(sys.modules.keys()):
+            mod_root = mod_key.split(".")[0]
+            if mod_root in hidden_sys_roots:
+                saved_modules[mod_key] = sys.modules.pop(mod_key, None)
 
-            if runtime_err is None and assertion_code:
+        if main_mod is not None and hasattr(main_mod, "__dict__"):
+            for attr_key in ("_kodera_run", "_kodera_user_code", "_kodera_test_cases_json", "_kodera_max_out"):
+                if attr_key in main_mod.__dict__:
+                    saved_main_attrs[attr_key] = main_mod.__dict__.pop(attr_key)
+
+        try:
+            with contextlib.redirect_stdout(stdout_buf), contextlib.redirect_stderr(stderr_buf):
                 try:
-                    assert_compiled = compile(assertion_code, "<test_assertion.py>", "exec")
-                    exec(assert_compiled, safe_globals)
-                except AssertionError as exc:
-                    detail = str(exc).strip()
-                    assertion_err = detail if detail else "Kodun nəticəsi gözlənilən test şərtinə uyğun gəlmədi."
+                    compiled = compile(user_code, "<student_code.py>", "exec")
+                    exec(compiled, safe_globals)
+                except SystemExit as exc:
+                    if exc.code not in (None, 0):
+                        runtime_err = f"SystemExit: {exc.code}"
                 except BaseException as exc:
-                    assertion_err = f"{type(exc).__name__}: {exc}"
+                    tb_lines = traceback.format_exception(type(exc), exc, exc.__traceback__)
+                    runtime_err = "".join(tb_lines[-3:]).strip()
+
+                if runtime_err is None and assertion_code:
+                    try:
+                        assert_compiled = compile(assertion_code, "<test_assertion.py>", "exec")
+                        exec(assert_compiled, safe_globals)
+                    except AssertionError as exc:
+                        detail = str(exc).strip()
+                        assertion_err = detail if detail else "Kodun nəticəsi gözlənilən test şərtinə uyğun gəlmədi."
+                    except BaseException as exc:
+                        assertion_err = f"{type(exc).__name__}: {exc}"
+        finally:
+            for mod_key, mod_val in saved_modules.items():
+                if mod_val is not None:
+                    sys.modules[mod_key] = mod_val
+            if main_mod is not None and hasattr(main_mod, "__dict__"):
+                for attr_key, attr_val in saved_main_attrs.items():
+                    main_mod.__dict__[attr_key] = attr_val
+            _cleanup_created_files()
 
         out = stdout_buf.getvalue()
         if len(out) > max_output_chars:
@@ -131,6 +182,8 @@ def _kodera_run(user_code, test_cases_json, max_output_chars):
             if idx == 0:
                 primary_stdout = out
                 primary_stderr = err
+            elif err and not primary_stderr:
+                primary_stderr = err
             if err:
                 had_runtime_error = True
                 results.append({
@@ -154,7 +207,7 @@ def _kodera_run(user_code, test_cases_json, max_output_chars):
 
             expected = tc.get("expected_stdout")
             if expected is not None:
-                passed = out.strip() == str(expected).strip()
+                passed = _normalize_ws(out) == _normalize_ws(expected)
                 results.append({
                     "label": tc["label"],
                     "passed": passed,

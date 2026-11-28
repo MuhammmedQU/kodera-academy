@@ -45,9 +45,20 @@ export function ResetPasswordPage() {
       return;
     }
 
+    const hasRecoveryParams = Boolean(
+      searchParams.get('code') ||
+        searchParams.get('token_hash') ||
+        hashParams.get('type') === 'recovery' ||
+        hashParams.get('access_token'),
+    );
+    let recoveryEventObserved = false;
+
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       if (!active) return;
-      if (event === 'PASSWORD_RECOVERY' || (session && event === 'SIGNED_IN')) {
+      if (event === 'PASSWORD_RECOVERY') {
+        recoveryEventObserved = true;
+        setPhase('ready');
+      } else if (session && event === 'SIGNED_IN' && hasRecoveryParams) {
         setPhase('ready');
       }
     });
@@ -58,12 +69,23 @@ export function ResetPasswordPage() {
       const type = searchParams.get('type');
 
       if (code) {
+        // Allow detectSessionInUrl to initialize first so single-use PKCE code_verifier is not consumed twice
+        const { data: initialSession } = await supabase.auth.getSession();
+        if (!active) return;
+        if (initialSession.session) {
+          setPhase('ready');
+          return;
+        }
         const { error } = await supabase.auth.exchangeCodeForSession(code);
         if (!active) return;
         if (error) {
-          setServerError('Bərpa linki etibarsızdır və ya vaxtı bitib.');
-          setPhase('invalid');
-          return;
+          const { data: retrySession } = await supabase.auth.getSession();
+          if (!active) return;
+          if (!retrySession.session) {
+            setServerError('Bərpa linki etibarsızdır və ya vaxtı bitib.');
+            setPhase('invalid');
+            return;
+          }
         }
         setPhase('ready');
         return;
@@ -86,7 +108,7 @@ export function ResetPasswordPage() {
 
       const { data } = await supabase.auth.getSession();
       if (!active) return;
-      if (data.session) {
+      if (data.session && (hasRecoveryParams || recoveryEventObserved)) {
         setPhase('ready');
       } else {
         setServerError(

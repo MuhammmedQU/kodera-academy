@@ -8,6 +8,14 @@ import type {
 } from '../../src/shared/types/domain.js';
 import { buildPythonModule1, PY_M1_IDS } from './pythonModule1.js';
 import { buildPythonModule2, PY_M2_IDS } from './pythonModule2.js';
+import { buildPythonModule3, PY_M3_MODULE_ID } from './pythonModule3.js';
+import { buildPythonModule4 } from './pythonModule4.js';
+import { buildPythonModule5, PY_M5_MODULE_ID } from './pythonModule5.js';
+import { buildPythonModule6, PY_M6_MODULE_ID } from './pythonModule6.js';
+import { buildPythonModule7, PY_M7_MODULE_ID } from './pythonModule7.js';
+import { buildPythonModule8, PY_M8_MODULE_ID } from './pythonModule8.js';
+import { buildPythonModule9, PY_M9_MODULE_ID } from './pythonModule9.js';
+import { enhanceLegacyBlocks, fixLegacyExerciseHints } from './pythonEnhancements.js';
 
 export interface SeedExercise extends PublicExercise {
   solution_code: string;
@@ -50,6 +58,13 @@ const NOW = '2026-11-24T00:00:00.000Z';
 export function buildInitialSeedContent(): InitialSeedContent {
   const m1 = buildPythonModule1();
   const m2 = buildPythonModule2();
+  const m3 = buildPythonModule3();
+  const m4 = buildPythonModule4();
+  const m5 = buildPythonModule5();
+  const m6 = buildPythonModule6();
+  const m7 = buildPythonModule7();
+  const m8 = buildPythonModule8();
+  const m9 = buildPythonModule9();
 
   const courses: Course[] = [
     {
@@ -136,13 +151,97 @@ export function buildInitialSeedContent(): InitialSeedContent {
       updated_at: NOW,
     },
     {
+      id: PY_M3_MODULE_ID,
+      course_id: SEED_IDS.COURSE_PYTHON,
+      slug: 'modul-3-metnler-ve-mentiq',
+      title: 'Modul 3: Mətnlər, Məntiq və Mürəkkəb Şərtlər',
+      description:
+        'Mətnlərlə işləmək (indeks, dilimləmə, metodlar), True/False və məntiqi operatorlar (and, or, not), daxili şərtlər və modul layihəsi.',
+      sort_order: 3,
+      is_public: false,
+      status: 'published',
+      is_published: true,
+      created_at: NOW,
+      updated_at: NOW,
+    },
+    {
       id: SEED_IDS.MOD_PY_3,
       course_id: SEED_IDS.COURSE_PYTHON,
       slug: 'modul-3-dovrler-ve-tekrarlanan-emeliyyatlar',
-      title: 'Modul 3: Dövrlər (for və while) ilə Təkrarlanan Əməliyyatlar',
+      title: 'Modul 4: Dövrlər (for və while) ilə Təkrarlanan Əməliyyatlar',
       description:
-        'Kod təkrarından qurtulmaq, for və while dövrləri ilə real məsələləri avtomatlaşdırmaq.',
-      sort_order: 3,
+        'Kod təkrarından qurtulmaq, for və while dövrləri, range(), break/continue, daxili dövrlər və modul layihəsi.',
+      sort_order: 4,
+      is_public: false,
+      status: 'published',
+      is_published: true,
+      created_at: NOW,
+      updated_at: NOW,
+    },
+    {
+      id: PY_M5_MODULE_ID,
+      course_id: SEED_IDS.COURSE_PYTHON,
+      slug: 'modul-5-kolleksiyalar-list-tuple-set-dict',
+      title: 'Modul 5: Məlumat Kolleksiyaları (list, tuple, set, dict)',
+      description:
+        'Siyahılar (list), dilimləmə və siyahı metodları, kortejlər (tuple), çoxluqlar (set), lüğətlər (dict), iç-içə strukturlar və Sinif Jurnalı layihəsi.',
+      sort_order: 5,
+      is_public: false,
+      status: 'published',
+      is_published: true,
+      created_at: NOW,
+      updated_at: NOW,
+    },
+    {
+      id: PY_M6_MODULE_ID,
+      course_id: SEED_IDS.COURSE_PYTHON,
+      slug: 'modul-6-funksiyalar-scope-lambda-rekursiya',
+      title: 'Modul 6: Funksiyalar, Görünüş Sahəsi və Dekompozisiya',
+      description:
+        'def ilə funksiya yaratmaq, parametrlər və arqumentlər (default, keyword), return, görünüş sahəsi (scope), lambda, rekursiya və Sifariş/Çek Sistemi layihəsi.',
+      sort_order: 6,
+      is_public: false,
+      status: 'published',
+      is_published: true,
+      created_at: NOW,
+      updated_at: NOW,
+    },
+    {
+      id: PY_M7_MODULE_ID,
+      course_id: SEED_IDS.COURSE_PYTHON,
+      slug: 'modul-7-modullar-fayllar-ve-xetalar',
+      title: 'Modul 7: Modullar, Mühit, Fayllarla İş və Xətaların İdarə Edilməsi',
+      description:
+        'Standart kitabxana (math, random, json), kompüterdə Python və IDE quraşdırılması, öz modulun, fayllarla iş (with open) və istisnalar (try/except, debugging).',
+      sort_order: 7,
+      is_public: false,
+      status: 'published',
+      is_published: true,
+      created_at: NOW,
+      updated_at: NOW,
+    },
+    {
+      id: PY_M8_MODULE_ID,
+      course_id: SEED_IDS.COURSE_PYTHON,
+      slug: 'modul-8-alqoritmler-ve-oop',
+      title: 'Modul 8: Əsas Alqoritmlər və Obyekt-Yönümlü Proqramlaşdırma (OOP)',
+      description:
+        'Məsələ həlli və əsas alqoritmlər (xətti və ikilik axtarış, sıralama), siniflər (class), obyektlər, __init__, kapsulyasiya, irsiyyət, polimorfizm və Bank Hesabı layihəsi.',
+      sort_order: 8,
+      is_public: false,
+      status: 'published',
+      is_published: true,
+      created_at: NOW,
+      updated_at: NOW,
+    },
+    {
+      id: PY_M9_MODULE_ID,
+      course_id: SEED_IDS.COURSE_PYTHON,
+      slug: 'modul-9-praktik-layiheler-ve-capstone',
+      title: 'Modul 9: Müasir Python, Praktik Layihələr və Yekun Buraxılış Layihəsi',
+      description:
+        'List/Dict Comprehension, enumerate() və zip(), Kontakt Meneceri tətbiqi və bütün kursu birləşdirən Yekun Buraxılış Layihəsi (Capstone).',
+      sort_order: 9,
       is_public: false,
       status: 'published',
       is_published: true,
@@ -166,19 +265,6 @@ export function buildInitialSeedContent(): InitialSeedContent {
 
   const restrictedLessons: LessonItem[] = [
     {
-      id: SEED_IDS.LES_PY_3_1,
-      module_id: SEED_IDS.MOD_PY_3,
-      slug: 'for-dovru-giris',
-      title: '3.1 for dövrü ilə təkrarlanan işləri avtomatlaşdırmaq',
-      summary: 'Yalnız təsdiqlənmiş və Python kursu təyin olunmuş tələbələr üçün məhdud dərs.',
-      estimated_minutes: 15,
-      sort_order: 1,
-      status: 'published',
-      is_published: true,
-      created_at: NOW,
-      updated_at: NOW,
-    },
-    {
       id: SEED_IDS.LES_SQL_1_1,
       module_id: SEED_IDS.MOD_SQL_1,
       slug: 'select-sorgusu',
@@ -194,35 +280,6 @@ export function buildInitialSeedContent(): InitialSeedContent {
   ];
 
   const restrictedBlocks: LessonContentBlock[] = [
-    {
-      id: '63000000-0000-4000-8000-000000000001',
-      lesson_id: SEED_IDS.LES_PY_3_1,
-      locale: 'az',
-      block_type: 'heading',
-      sort_order: 1,
-      title: null,
-      content: { level: 2, text: 'for dövrü niyə lazımdır?' },
-      exercise_id: null,
-      quiz_id: null,
-      is_published: true,
-    },
-    {
-      id: '63000000-0000-4000-8000-000000000002',
-      lesson_id: SEED_IDS.LES_PY_3_1,
-      locale: 'az',
-      block_type: 'code',
-      sort_order: 2,
-      title: 'Təkrarlanan əməliyyat',
-      content: {
-        language: 'python',
-        filename: 'for_loop.py',
-        code: 'for i in range(1, 6):\n    print("Addım:", i)',
-        expected_output: 'Addım: 1\nAddım: 2\nAddım: 3\nAddım: 4\nAddım: 5',
-      },
-      exercise_id: null,
-      quiz_id: null,
-      is_published: true,
-    },
     {
       id: '63000000-0000-4000-8000-000000000003',
       lesson_id: SEED_IDS.LES_SQL_1_1,
@@ -244,9 +301,53 @@ export function buildInitialSeedContent(): InitialSeedContent {
   return {
     courses,
     modules,
-    lessons: [...m1.lessons, ...m2.lessons, ...restrictedLessons],
-    blocks: [...m1.blocks, ...m2.blocks, ...restrictedBlocks],
-    exercises: [...m1.exercises, ...m2.exercises],
-    quizzes: [...m1.quizzes, ...m2.quizzes],
+    lessons: [
+      ...m1.lessons,
+      ...m2.lessons,
+      ...m3.lessons,
+      ...m4.lessons,
+      ...m5.lessons,
+      ...m6.lessons,
+      ...m7.lessons,
+      ...m8.lessons,
+      ...m9.lessons,
+      ...restrictedLessons,
+    ],
+    blocks: [
+      ...enhanceLegacyBlocks([...m1.blocks, ...m2.blocks]),
+      ...m3.blocks,
+      ...m4.blocks,
+      ...m5.blocks,
+      ...m6.blocks,
+      ...m7.blocks,
+      ...m8.blocks,
+      ...m9.blocks,
+      ...restrictedBlocks,
+    ],
+    exercises: [
+      ...m1.exercises,
+      ...m2.exercises,
+      ...m3.exercises,
+      ...m4.exercises,
+      ...m5.exercises,
+      ...m6.exercises,
+      ...m7.exercises,
+      ...m8.exercises,
+      ...m9.exercises,
+    ].map((ex) => ({
+      ...ex,
+      hints: ex.hints.map(fixLegacyExerciseHints),
+    })),
+    quizzes: [
+      ...m1.quizzes,
+      ...m2.quizzes,
+      ...m3.quizzes,
+      ...m4.quizzes,
+      ...m5.quizzes,
+      ...m6.quizzes,
+      ...m7.quizzes,
+      ...m8.quizzes,
+      ...m9.quizzes,
+    ],
   };
 }

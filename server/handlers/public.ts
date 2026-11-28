@@ -1,5 +1,5 @@
 import type { ServerResponse } from 'node:http';
-import { resolveOptionalUser } from '../lib/auth.js';
+import { resolveOptionalAuth } from '../lib/auth.js';
 import { HttpError, sendJson, type ApiRequest } from '../lib/http.js';
 import type { KoderaRepository } from '../lib/repository.js';
 
@@ -36,8 +36,8 @@ export async function handlePublicRoute(
       throw new HttpError(429, 'RATE_LIMIT_EXCEEDED', 'Çox tez-tez sorğu göndərirsiniz. Bir az sonra cəhd edin.');
     }
     const [, courseSlug, lessonSlug] = lessonMatch;
-    const viewer = await resolveOptionalUser(req, repo);
-    const result = await repo.getLessonView(courseSlug!, lessonSlug!, viewer);
+    const { user: viewer, token } = await resolveOptionalAuth(req, repo);
+    const result = await repo.getLessonView(courseSlug!, lessonSlug!, viewer, token);
     if (result.status === 'not_found') {
       throw new HttpError(404, 'LESSON_NOT_FOUND', 'Dərs tapılmadı.');
     }
@@ -61,8 +61,8 @@ export async function handlePublicRoute(
   const courseMatch = subPath.match(/^courses\/([a-z0-9-]+)$/);
   if (courseMatch) {
     const [, courseSlug] = courseMatch;
-    const viewer = await resolveOptionalUser(req, repo);
-    const detail = await repo.getCourseBySlug(courseSlug!, viewer);
+    const { user: viewer, token } = await resolveOptionalAuth(req, repo);
+    const detail = await repo.getCourseBySlug(courseSlug!, viewer, token);
     if (!detail) {
       throw new HttpError(404, 'COURSE_NOT_FOUND', 'Kurs tapılmadı.');
     }

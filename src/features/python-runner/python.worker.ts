@@ -14,40 +14,98 @@ interface PyodideInstance {
   };
 }
 
-const PYODIDE_INDEX_URL = 'https://cdn.jsdelivr.net/pyodide/v0.27.5/full/';
+const PYODIDE_CDN_MIRRORS = [
+  'https://cdn.jsdelivr.net/pyodide/v0.27.5/full/',
+  'https://fastly.jsdelivr.net/pyodide/v0.27.5/full/',
+] as const;
+
+const PER_MIRROR_TIMEOUT_MS = 32_000;
+
+function withMirrorTimeout<T>(promise: Promise<T>, ms: number, mirrorUrl: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const t = setTimeout(() => {
+      reject(new Error(`CDN cavab vermədi (${mirrorUrl})`));
+    }, ms);
+    promise.then(
+      (val) => {
+        clearTimeout(t);
+        resolve(val);
+      },
+      (err) => {
+        clearTimeout(t);
+        reject(err);
+      },
+    );
+  });
+}
 
 let pyodidePromise: Promise<PyodideInstance> | null = null;
+let executionQueue: Promise<void> = Promise.resolve();
 
 function post(msg: WorkerOutboundMessage): void {
   self.postMessage(msg);
 }
 
+async function loadPyodideFromMirror(indexUrl: string): Promise<PyodideInstance> {
+  post({
+    type: 'loading',
+    stage: 'Python WebAssembly mühiti yüklənir (pyodide.mjs)...',
+  });
+
+  const mod = (await import(
+    /* @vite-ignore */ `${indexUrl}pyodide.mjs`
+  )) as {
+    loadPyodide: (opts: { indexURL: string }) => Promise<PyodideInstance>;
+  };
+
+  post({
+    type: 'loading',
+    stage: 'Python WebAssembly nüvəsi və standart kitabxana hazırlanır...',
+  });
+
+  const heartbeat = setInterval(() => {
+    post({
+      type: 'loading',
+      stage: 'Python WebAssembly mühiti yüklənir, zəhmət olmasa gözləyin...',
+    });
+  }, 3000);
+
+  try {
+    const instance = await mod.loadPyodide({ indexURL: indexUrl });
+    post({
+      type: 'loading',
+      stage: 'Python test mühiti başladılır...',
+    });
+    await instance.runPythonAsync(PYTHON_RUNNER_HARNESS);
+    return instance;
+  } finally {
+    clearInterval(heartbeat);
+  }
+}
+
 async function getPyodide(): Promise<PyodideInstance> {
   if (!pyodidePromise) {
-    post({ type: 'loading', stage: 'Python WebAssembly mühiti yüklənir...' });
     pyodidePromise = (async () => {
-      try {
-        const mod = (await import(
-          /* @vite-ignore */ `${PYODIDE_INDEX_URL}pyodide.mjs`
-        )) as {
-          loadPyodide: (opts: { indexURL: string }) => Promise<PyodideInstance>;
-        };
-        const instance = await mod.loadPyodide({ indexURL: PYODIDE_INDEX_URL });
-        await instance.runPythonAsync(PYTHON_RUNNER_HARNESS);
-        return instance;
-      } catch (err) {
-        pyodidePromise = null;
-        throw err;
+      let lastError: unknown = null;
+      for (const mirrorUrl of PYODIDE_CDN_MIRRORS) {
+        try {
+          return await withMirrorTimeout(
+            loadPyodideFromMirror(mirrorUrl),
+            PER_MIRROR_TIMEOUT_MS,
+            mirrorUrl,
+          );
+        } catch (err) {
+          lastError = err;
+        }
       }
+      pyodidePromise = null;
+      throw lastError ?? new Error('Pyodide CDN mənbələrinə qoşulmaq mümkün olmadı.');
     })();
   }
   return pyodidePromise;
 }
 
-self.addEventListener('message', async (event: MessageEvent<WorkerRunRequest>) => {
-  const req = event.data;
-  if (!req || !req.id) return;
-
+async function handleRequest(req: WorkerRunRequest): Promise<void> {
   let pyodide: PyodideInstance;
   try {
     pyodide = await getPyodide();
@@ -57,13 +115,18 @@ self.addEventListener('message', async (event: MessageEvent<WorkerRunRequest>) =
       id: req.id,
       message:
         err instanceof Error
-          ? `Python mühiti işə salına bilmədi: ${err.message}`
-          : 'Python mühiti yüklənərkən xəta baş verdi.',
+          ? `Python WebAssembly mühiti yüklənə bilmədi: ${err.message}`
+          : 'Python WebAssembly mühiti yüklənərkən şəbəkə xətası baş verdi.',
     });
     return;
   }
 
   post({ type: 'ready' });
+
+  if (req.type === 'warmup') {
+    post({ type: 'warmup_done', id: req.id });
+    return;
+  }
 
   try {
     const start = performance.now();
@@ -71,9 +134,20 @@ self.addEventListener('message', async (event: MessageEvent<WorkerRunRequest>) =
     pyodide.globals.set('_kodera_test_cases_json', JSON.stringify(req.testCases));
     pyodide.globals.set('_kodera_max_out', req.maxOutputChars);
 
-    const rawJson = (await pyodide.runPythonAsync(
-      '_kodera_run(_kodera_user_code, _kodera_test_cases_json, _kodera_max_out)',
-    )) as string;
+    let rawJson: string;
+    try {
+      rawJson = (await pyodide.runPythonAsync(
+        '_kodera_run(_kodera_user_code, _kodera_test_cases_json, _kodera_max_out)',
+      )) as string;
+    } finally {
+      try {
+        pyodide.globals.delete('_kodera_user_code');
+        pyodide.globals.delete('_kodera_test_cases_json');
+        pyodide.globals.delete('_kodera_max_out');
+      } catch {
+        // ignore if already cleared
+      }
+    }
 
     const elapsed = Math.round(performance.now() - start);
     const parsed = JSON.parse(rawJson) as {
@@ -112,4 +186,10 @@ self.addEventListener('message', async (event: MessageEvent<WorkerRunRequest>) =
       testResults: [],
     });
   }
+}
+
+self.addEventListener('message', (event: MessageEvent<WorkerRunRequest>) => {
+  const req = event.data;
+  if (!req || !req.id) return;
+  executionQueue = executionQueue.then(() => handleRequest(req)).catch(() => {});
 });

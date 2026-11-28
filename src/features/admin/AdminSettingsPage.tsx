@@ -13,6 +13,7 @@ import {
   Input,
   Spinner,
   Textarea,
+  useToast,
 } from '@/components/ui';
 import { usePlatformSettings } from '@/app/SettingsContext';
 import { apiRequest, ApiError } from '@/lib/apiClient';
@@ -48,6 +49,7 @@ function formatEmailProviderStatus(mode: EmailProviderMode): {
 }
 
 export function AdminSettingsPage() {
+  const { showToast } = useToast();
   const { refreshSettings } = usePlatformSettings();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -134,9 +136,13 @@ export function AdminSettingsPage() {
       });
       setEmailProviderMode(updated.email_provider_mode ?? emailProviderMode);
       await refreshSettings();
-      setFeedback('Platforma, WhatsApp və e-poçt tənzimləmələri yadda saxlanıldı.');
+      const msg = 'Platforma, WhatsApp və e-poçt tənzimləmələri yadda saxlanıldı.';
+      setFeedback(msg);
+      showToast({ title: 'Tənzimləmələr saxlanıldı', description: msg, variant: 'success' });
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Tənzimləmələr saxlanılmadı.');
+      const msg = err instanceof ApiError ? err.message : 'Tənzimləmələr saxlanılmadı.';
+      setError(msg);
+      showToast({ title: 'Xəta', description: msg, variant: 'error' });
     } finally {
       setSaving(false);
     }
@@ -181,32 +187,25 @@ export function AdminSettingsPage() {
           <CardHeader>
             <CardTitle as="h2" className="flex items-center gap-2">
               <Building2 className="h-5 w-5 text-[#4338CA]" />
-              1. Akademiya Məlumatları
+              1. Akademiya Məlumatları və Kurs Görünürlüyü
             </CardTitle>
             <CardDescription>
-              Akademiyanın rəsmi adı, əlaqə e-poçtu, gələcək fərdi domeni, loqo yolu və qəbul
-              parametrləri.
+              Akademiyanın rəsmi adı, təsviri, əlaqə e-poçtu, loqosu, qeydiyyat və standart pulsuz
+              modul parametrləri.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-1">
               <Input
                 label="Akademiya adı"
                 required
                 value={form.academy_name}
                 onChange={(e) => setForm((p) => ({ ...p, academy_name: e.target.value }))}
               />
-              <Input
-                label="Rəsmi əlaqə emaili"
-                type="email"
-                required
-                value={form.contact_email}
-                onChange={(e) => setForm((p) => ({ ...p, contact_email: e.target.value }))}
-              />
             </div>
 
             <Input
-              label="Sloqan / Qısa təsvir"
+              label="Sloqan / Akademiya təsviri"
               required
               value={form.academy_tagline}
               onChange={(e) => setForm((p) => ({ ...p, academy_tagline: e.target.value }))}
@@ -216,7 +215,7 @@ export function AdminSettingsPage() {
               <Input
                 label="Gələcək fərdi vebsayt domeni (istəyə bağlı)"
                 placeholder="Hələ alınmayıb (Staging-də Vercel Preview URL istifadə olunur)"
-                hint="Fərdi domen alındıqda https:// ilə daxil edin. Boş buraxıldıqda cari APP_URL / Vercel Preview URL istifadə olunur."
+                hint="Fərdi domen alındıqda https:// ilə daxil edin. Boş buraxıldıqda cari APP_URL istifadə olunur."
                 value={form.website_domain}
                 onChange={(e) => setForm((p) => ({ ...p, website_domain: e.target.value }))}
               />
@@ -250,7 +249,7 @@ export function AdminSettingsPage() {
                   }
                   className="h-4 w-4 accent-[#4338CA]"
                 />
-                Yeni tələbə qeydiyyatı açıqdır
+                Yeni tələbə qeydiyyatı və müraciət qəbulu açıqdır
               </label>
             </div>
           </CardContent>
@@ -259,14 +258,21 @@ export function AdminSettingsPage() {
         {/* 2. WHATSAPP CONFIGURATION */}
         <Card>
           <CardHeader>
-            <CardTitle as="h2" className="flex items-center gap-2">
-              <MessageCircle className="h-5 w-5 text-emerald-600" />
-              2. WhatsApp Əlaqə İnteqrasiyası
-            </CardTitle>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <CardTitle as="h2" className="flex items-center gap-2">
+                <MessageCircle className="h-5 w-5 text-emerald-600" />
+                2. WhatsApp Əlaqə Konfiqurasiyası
+              </CardTitle>
+              <Badge variant={waPreview ? 'success' : 'neutral'}>
+                {waPreview
+                  ? 'wa.me birbaşa keçid aktivdir (Avtomatik Bot API deyil)'
+                  : 'WhatsApp düyməsi qeyri-aktivdir'}
+              </Badge>
+            </div>
             <CardDescription>
-              Tələbə müraciət etdikdən sonra WhatsApp üzərindən administratora əvvəlcədən doldurulmuş
-              mesajla yaza bilər. Mesaj avtomatik göndərilmir — tələbə WhatsApp-da Göndər düyməsini
-              özü sıxır.
+              Tələbə müraciət etdikdən sonra <code>https://wa.me/</code> üzərindən administratora
+              hazır şablon mesajla yaza bilər. Avtomatik WhatsApp Business API provayderi qoşulmayıb
+              — tələbə WhatsApp tətbiqində Göndər düyməsini özü sıxır.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -309,7 +315,7 @@ export function AdminSettingsPage() {
             />
 
             <Textarea
-              label="Alternativ əlaqə mətni (WhatsApp bağlı olduqda göstərilir)"
+              label="Dəstək və alternativ əlaqə mətni (WhatsApp bağlı olduqda göstərilir)"
               rows={2}
               value={form.alternative_contact_text}
               onChange={(e) => setForm((p) => ({ ...p, alternative_contact_text: e.target.value }))}
@@ -323,10 +329,10 @@ export function AdminSettingsPage() {
             )}
 
             {waPreview && (
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 text-xs text-emerald-950 space-y-1.5">
+              <div className="space-y-1.5 rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 text-xs text-emerald-950">
                 <p className="font-semibold">Canlı mesaj önizləməsi:</p>
                 <p className="leading-relaxed">{waPreview.message}</p>
-                <p className="font-mono text-[11px] text-emerald-800 break-all">
+                <p className="font-mono text-[11px] break-all text-emerald-800">
                   URL: {waPreview.url}
                 </p>
               </div>
@@ -372,7 +378,7 @@ export function AdminSettingsPage() {
               />
             </div>
 
-            <div className="rounded-xl border border-zinc-200 bg-[#FAFAF9] p-4 space-y-2">
+            <div className="space-y-2 rounded-xl border border-zinc-200 bg-[#FAFAF9] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-zinc-500 uppercase">
                   E-poçt Provayderinin Konfiqurasiya Statusu
@@ -385,14 +391,18 @@ export function AdminSettingsPage() {
               <div className="flex items-center gap-2 pt-1 text-xs text-zinc-500">
                 <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" />
                 <span>
-                  Təhlükəsizlik qaydası: SMTP şifrələri və API açarları yalnız server mühit
+                  Təhlükəsizlik qaydası: SMTP şifrələri və gizli API açarları yalnız server mühit
                   dəyişənlərində saxlanılır və heç vaxt brauzerə göndərilmir.
                 </span>
               </div>
               <div className="flex items-center gap-2 text-xs text-zinc-500">
                 <Globe className="h-4 w-4 shrink-0 text-[#4338CA]" />
                 <span>
-                  Cari domen: <strong>{form.website_domain || 'Hələ fərdi domen alınmayıb (Vercel Preview / APP_URL)'}</strong>
+                  Cari domen:{' '}
+                  <strong>
+                    {form.website_domain ||
+                      'Hələ fərdi domen alınmayıb (Vercel Preview / APP_URL)'}
+                  </strong>
                 </span>
               </div>
             </div>

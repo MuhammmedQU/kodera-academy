@@ -1,24 +1,37 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Clock, Globe, Lock } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Clock, Globe, ListTree, Lock, PlayCircle } from 'lucide-react';
 import type {
+  Course,
+  CurriculumOutlineModule,
   ExerciseAttemptSummary,
   LessonViewPayload,
   PublicExercise,
   QuizAttemptResult,
 } from '@shared/types/domain';
-import { Alert, Badge, ButtonLink, Spinner } from '@/components/ui';
+import { Alert, Badge, Button, ButtonLink, Card, CardContent, Spinner } from '@/components/ui';
+import { useOptionalAuth } from '@/app/AuthContext';
 import { usePlatformSettings } from '@/app/SettingsContext';
 import { LessonContentRenderer } from '@/features/lessons/LessonContentRenderer';
 import { RegistrationInvitationCard } from '@/features/lessons/RegistrationInvitationCard';
 import type { PythonRunOutcome } from '@/features/lessons/ExerciseBlock';
-import { runPythonExercise } from '@/features/python-runner/pythonRunner';
+import { preloadPythonRuntime, runPythonExercise } from '@/features/python-runner/pythonRunner';
 import { apiRequest, ApiError } from '@/lib/apiClient';
+
+interface PublicOutlineData {
+  course: Course;
+  outline: CurriculumOutlineModule[];
+  is_enrolled: boolean;
+}
 
 export function PublicLessonPage() {
   const { slug, lessonSlug } = useParams<{ slug: string; lessonSlug: string }>();
+  const auth = useOptionalAuth();
+  const viewer = auth?.user ?? null;
   const { settings } = usePlatformSettings();
   const [payload, setPayload] = useState<LessonViewPayload | null>(null);
+  const [outline, setOutline] = useState<CurriculumOutlineModule[]>([]);
+  const [showOutline, setShowOutline] = useState(false);
   const [restrictedInfo, setRestrictedInfo] = useState<{
     courseTitle?: string;
     moduleTitle?: string;
@@ -34,6 +47,12 @@ export function PublicLessonPage() {
     setError(null);
     setRestrictedInfo(null);
     setPayload(null);
+
+    apiRequest<PublicOutlineData>(`/api/public/courses/${encodeURIComponent(slug)}`, {
+      signal: controller.signal,
+    })
+      .then((res) => setOutline(res.outline))
+      .catch(() => {});
 
     apiRequest<LessonViewPayload>(
       `/api/public/courses/${encodeURIComponent(slug)}/lessons/${encodeURIComponent(lessonSlug)}`,
@@ -59,7 +78,17 @@ export function PublicLessonPage() {
       });
 
     return () => controller.abort();
-  }, [slug, lessonSlug]);
+  }, [slug, lessonSlug, viewer?.profile.id, viewer?.isActiveStudent]);
+
+  useEffect(() => {
+    if (!payload) return;
+    const hasPyodideExercise = payload.blocks.some(
+      (b) => b.block_type === 'exercise' && b.exercise?.execution_mode === 'pyodide_worker',
+    );
+    if (hasPyodideExercise) {
+      preloadPythonRuntime();
+    }
+  }, [payload]);
 
   const handleRunPython = useCallback(
     (
@@ -156,7 +185,7 @@ export function PublicLessonPage() {
             <ArrowLeft className="h-3.5 w-3.5" />
             {payload.course.title} • {payload.module.title}
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {payload.module.is_public && (
               <Badge variant="amber">
                 <Globe className="h-3 w-3" />
@@ -167,6 +196,16 @@ export function PublicLessonPage() {
               <Clock className="h-3 w-3" />
               {payload.lesson.estimated_minutes} dəq
             </Badge>
+            {outline.length > 0 && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowOutline((prev) => !prev)}
+              >
+                <ListTree className="h-3.5 w-3.5" />
+                {showOutline ? 'Kurikulumu gizlət' : 'Kurikulum'}
+              </Button>
+            )}
           </div>
         </div>
 
@@ -178,6 +217,61 @@ export function PublicLessonPage() {
         )}
       </div>
 
+      {showOutline && outline.length > 0 && (
+        <Card className="border-zinc-200 bg-[#FAFAF9]">
+          <CardContent className="max-h-80 space-y-3 overflow-y-auto p-4">
+            <p className="font-display text-xs font-bold tracking-wide text-zinc-600 uppercase">
+              Kurs Mündəricatı (İctimai və Məhdud Modullar)
+            </p>
+            {outline.map((mod) => (
+              <div key={mod.id} className="space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-bold text-[#18181B]">{mod.title}</p>
+                  {mod.can_access ? (
+                    <Badge variant="amber">Açıq</Badge>
+                  ) : (
+                    <Badge variant="neutral">
+                      <Lock className="h-3 w-3" /> Təsdiqli tələbələr üçün
+                    </Badge>
+                  )}
+                </div>
+                <div className="grid gap-1 sm:grid-cols-2">
+                  {mod.lessons.map((les) => {
+                    const active = les.id === payload.lesson.id;
+                    if (!mod.can_access || !les.slug) {
+                      return (
+                        <div
+                          key={les.id}
+                          className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-zinc-400"
+                        >
+                          <Lock className="h-3.5 w-3.5 shrink-0" />
+                          <span className="truncate">{les.title}</span>
+                        </div>
+                      );
+                    }
+                    return (
+                      <Link
+                        key={les.id}
+                        to={`/courses/${payload.course.slug}/lessons/${les.slug}`}
+                        onClick={() => setShowOutline(false)}
+                        className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs ${
+                          active
+                            ? 'bg-[#EEF2FF] font-bold text-[#312E81]'
+                            : 'text-zinc-700 hover:bg-white'
+                        }`}
+                      >
+                        <PlayCircle className="h-3.5 w-3.5 shrink-0 text-[#4338CA]" />
+                        <span className="truncate">{les.title}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
+
       <LessonContentRenderer
         blocks={payload.blocks}
         canTrackStudentActions={payload.is_enrolled}
@@ -187,6 +281,25 @@ export function PublicLessonPage() {
         onQuizSubmitted={handleQuizSubmitted}
         onExerciseAttemptSaved={handleExerciseAttemptSaved}
       />
+
+      {payload.is_enrolled && (
+        <Alert variant="success" title="Bu kurs hesabınıza təyin olunub">
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+            <span className="text-xs">
+              Dərsi tamamlandı kimi işarələmək və tam irəliləyişi izləmək üçün Tələbə Paneli
+              görünüşündə davam edə bilərsiniz.
+            </span>
+            <ButtonLink
+              to={`/dashboard/courses/${payload.course.slug}/lessons/${payload.lesson.slug}`}
+              variant="primary"
+              size="sm"
+            >
+              Tələbə Panelində aç
+              <ArrowRight className="h-3.5 w-3.5" />
+            </ButtonLink>
+          </div>
+        </Alert>
+      )}
 
       {payload.is_last_public_lesson && (
         <div className="pt-4">
@@ -222,7 +335,17 @@ export function PublicLessonPage() {
             <span className="truncate">Növbəti: {payload.next_lesson.title}</span>
             <ArrowRight className="h-4 w-4 shrink-0" />
           </ButtonLink>
-        ) : payload.next_lesson?.is_locked && settings.registration_enabled ? (
+        ) : payload.next_lesson?.is_locked && viewer?.isActiveStudent ? (
+          <ButtonLink to="/dashboard" variant="outline">
+            <Lock className="h-4 w-4 shrink-0" />
+            Növbəti modul üçün kurs təyinatı lazımdır
+          </ButtonLink>
+        ) : payload.next_lesson?.is_locked && viewer && !viewer.isAdmin ? (
+          <ButtonLink to="/application-status" variant="accent">
+            <Lock className="h-4 w-4 shrink-0" />
+            Müraciət statusuna bax
+          </ButtonLink>
+        ) : payload.next_lesson?.is_locked && !viewer && settings.registration_enabled ? (
           <ButtonLink to="/register" variant="accent">
             <Lock className="h-4 w-4 shrink-0" />
             Növbəti modul üçün qeydiyyat et

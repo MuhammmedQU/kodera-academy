@@ -53,7 +53,7 @@ export function PublicLayout() {
       <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link to="/" className="focus-visible:rounded-xl">
-            <BrandLogo name={settings.academy_name} />
+            <BrandLogo name={settings.academy_name} logoUrl={settings.logo_storage_path} />
           </Link>
 
           <nav aria-label="Əsas naviqasiya" className="hidden items-center gap-1 md:flex">
@@ -216,7 +216,7 @@ export function PublicLayout() {
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="grid gap-8 md:grid-cols-4">
             <div className="md:col-span-2">
-              <BrandLogo name={settings.academy_name} />
+              <BrandLogo name={settings.academy_name} logoUrl={settings.logo_storage_path} />
               <p className="mt-3 max-w-md text-sm leading-relaxed text-zinc-600">
                 {settings.academy_tagline}. Sadə izahlar, real həyat nümunələri və praktiki məşqlərlə
                 proqramlaşdırmanı sıfırdan öyrənin.
@@ -247,18 +247,49 @@ export function PublicLayout() {
                     Akademiya haqqında
                   </Link>
                 </li>
-                {settings.registration_enabled && (
-                  <li>
-                    <Link to="/register" className="hover:text-[#4338CA]">
-                      Qeydiyyat müraciəti
-                    </Link>
-                  </li>
+                {user ? (
+                  user.isAdmin ? (
+                    <li>
+                      <Link to="/admin" className="hover:text-[#4338CA]">
+                        Admin Panel
+                      </Link>
+                    </li>
+                  ) : user.isActiveStudent ? (
+                    <>
+                      <li>
+                        <Link to="/dashboard" className="hover:text-[#4338CA]">
+                          Tələbə Paneli
+                        </Link>
+                      </li>
+                      <li>
+                        <Link to="/dashboard/courses" className="hover:text-[#4338CA]">
+                          Mənim kurslarım
+                        </Link>
+                      </li>
+                    </>
+                  ) : (
+                    <li>
+                      <Link to="/application-status" className="hover:text-[#4338CA]">
+                        Müraciət statusu
+                      </Link>
+                    </li>
+                  )
+                ) : (
+                  <>
+                    {settings.registration_enabled && (
+                      <li>
+                        <Link to="/register" className="hover:text-[#4338CA]">
+                          Qeydiyyat müraciəti
+                        </Link>
+                      </li>
+                    )}
+                    <li>
+                      <Link to="/login" className="hover:text-[#4338CA]">
+                        Tələbə girişi
+                      </Link>
+                    </li>
+                  </>
                 )}
-                <li>
-                  <Link to="/login" className="hover:text-[#4338CA]">
-                    Tələbə girişi
-                  </Link>
-                </li>
               </ul>
             </div>
 
@@ -275,11 +306,13 @@ export function PublicLayout() {
                     İstifadə şərtləri
                   </Link>
                 </li>
-                <li>
-                  <Link to="/application-status" className="hover:text-[#4338CA]">
-                    Müraciət statusu
-                  </Link>
-                </li>
+                {(!user || (!user.isActiveStudent && !user.isAdmin)) && (
+                  <li>
+                    <Link to="/application-status" className="hover:text-[#4338CA]">
+                      Müraciət statusu
+                    </Link>
+                  </li>
+                )}
               </ul>
             </div>
           </div>

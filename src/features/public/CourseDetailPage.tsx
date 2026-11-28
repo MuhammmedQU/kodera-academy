@@ -22,6 +22,7 @@ import {
   CardTitle,
   Spinner,
 } from '@/components/ui';
+import { useOptionalAuth } from '@/app/AuthContext';
 import { usePlatformSettings } from '@/app/SettingsContext';
 import { RegistrationInvitationCard } from '@/features/lessons/RegistrationInvitationCard';
 import { apiRequest, ApiError } from '@/lib/apiClient';
@@ -35,6 +36,8 @@ interface CourseDetailData {
 
 export function CourseDetailPage() {
   const { slug } = useParams<{ slug: string }>();
+  const auth = useOptionalAuth();
+  const viewer = auth?.user ?? null;
   const { settings } = usePlatformSettings();
   const [data, setData] = useState<CourseDetailData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -59,7 +62,7 @@ export function CourseDetailPage() {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [slug]);
+  }, [slug, viewer?.profile.id, viewer?.isActiveStudent]);
 
   if (loading) return <Spinner fullPage label="Kurs məlumatları yüklənir..." />;
   if (error || !data) {
@@ -135,11 +138,19 @@ export function CourseDetailPage() {
               </ButtonLink>
             ) : null}
 
-            {!is_enrolled && settings.registration_enabled && (
+            {!is_enrolled && viewer?.isActiveStudent ? (
+              <ButtonLink to="/dashboard" variant="outline" size="lg">
+                Tələbə Panelinə keç
+              </ButtonLink>
+            ) : !is_enrolled && viewer && !viewer.isAdmin ? (
+              <ButtonLink to="/application-status" variant="outline" size="lg">
+                Müraciət statusuna bax
+              </ButtonLink>
+            ) : !is_enrolled && !viewer && settings.registration_enabled ? (
               <ButtonLink to="/register" variant="outline" size="lg">
                 Tam kurs üçün müraciət et
               </ButtonLink>
-            )}
+            ) : null}
           </div>
         </div>
       </div>

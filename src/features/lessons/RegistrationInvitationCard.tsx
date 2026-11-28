@@ -1,6 +1,11 @@
-import { ArrowRight, CheckCircle2, Lock, Sparkles } from 'lucide-react';
+import { ArrowRight, CheckCircle2, LayoutDashboard, Lock, MessageCircle, Sparkles } from 'lucide-react';
 import { ButtonLink, Card, CardContent } from '@/components/ui';
+import { useOptionalAuth } from '@/app/AuthContext';
 import { usePlatformSettings } from '@/app/SettingsContext';
+import {
+  DEFAULT_ADMIN_WHATSAPP_INTERNATIONAL,
+  buildDirectWhatsAppUrl,
+} from '@/lib/whatsapp';
 
 interface RegistrationInvitationCardProps {
   courseTitle?: string;
@@ -11,7 +16,93 @@ export function RegistrationInvitationCard({
   courseTitle,
   restrictedModuleTitle,
 }: RegistrationInvitationCardProps) {
+  const auth = useOptionalAuth();
+  const viewer = auth?.user ?? null;
   const { settings } = usePlatformSettings();
+
+  if (viewer?.isAdmin) {
+    return null;
+  }
+
+  // Approved active student who does not yet have an active enrollment in this course
+  if (viewer?.isActiveStudent) {
+    const waUrl = buildDirectWhatsAppUrl({
+      phone: settings.whatsapp_phone ?? DEFAULT_ADMIN_WHATSAPP_INTERNATIONAL,
+      template: `Salam! Hesabım təsdiqlənib ({{full_name}}, {{email}}). "${courseTitle || 'Python'}" kursunun hesabıma təyin edilməsini xahiş edirəm.`,
+      fullName: viewer.profile.full_name,
+      email: viewer.profile.email,
+    });
+
+    return (
+      <Card className="overflow-hidden border-[#4338CA]/30 bg-gradient-to-br from-[#18181B] via-[#1E1B4B] to-[#312E81] text-white shadow-lg">
+        <CardContent className="p-6 sm:p-8">
+          <div className="inline-flex items-center gap-2 rounded-full bg-[#F59E0B]/20 px-3 py-1 text-xs font-semibold text-[#FCD34D]">
+            <Lock className="h-3.5 w-3.5" />
+            Kurs təyinatı tələb olunur
+          </div>
+
+          <h2 className="mt-4 font-display text-2xl font-extrabold text-white sm:text-3xl">
+            {restrictedModuleTitle
+              ? `"${restrictedModuleTitle}" modulu yalnız kurs təyinatından sonra açılır`
+              : 'Tam kurs proqramına keçmək üçün kurs təyinatı lazımdır'}
+          </h2>
+
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-indigo-100">
+            Hesabınız artıq təsdiqlənib və aktivdir.{' '}
+            {courseTitle ? `"${courseTitle}"` : 'Bu'} kursunun bütün modullarına, quiz
+            qiymətləndirməsinə və irəliləyiş izləməsinə giriş administrator tərəfindən kurs
+            hesabınıza təyin edildikdən sonra aktivləşir.
+          </p>
+
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <ButtonLink to="/dashboard" variant="accent" size="lg">
+              <LayoutDashboard className="h-4 w-4" />
+              Tələbə Panelinə keç
+            </ButtonLink>
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/20"
+            >
+              <MessageCircle className="h-4 w-4" />
+              Kurs təyinatı üçün administratora yaz
+            </a>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  // Logged-in PENDING or REJECTED applicant
+  if (viewer) {
+    return (
+      <Card className="overflow-hidden border-[#4338CA]/30 bg-gradient-to-br from-[#18181B] via-[#1E1B4B] to-[#312E81] text-white shadow-lg">
+        <CardContent className="p-6 sm:p-8">
+          <div className="inline-flex items-center gap-2 rounded-full bg-[#F59E0B]/20 px-3 py-1 text-xs font-semibold text-[#FCD34D]">
+            <Lock className="h-3.5 w-3.5" />
+            Müraciətiniz nəzərdən keçirilir
+          </div>
+
+          <h2 className="mt-4 font-display text-2xl font-extrabold text-white sm:text-3xl">
+            Tam modullar administrator təsdiqindən sonra açılır
+          </h2>
+
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-indigo-100">
+            Qeydiyyat müraciətiniz sistemdədir. Müraciətiniz təsdiqləndikdən və kurs hesabınıza
+            təyin edildikdən sonra bütün məhdud modullar və quiz yoxlamaları açılacaq.
+          </p>
+
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <ButtonLink to="/application-status" variant="accent" size="lg">
+              Müraciət statusuna bax
+              <ArrowRight className="h-4 w-4" />
+            </ButtonLink>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card className="overflow-hidden border-[#4338CA]/30 bg-gradient-to-br from-[#18181B] via-[#1E1B4B] to-[#312E81] text-white shadow-lg">

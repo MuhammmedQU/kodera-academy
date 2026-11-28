@@ -18,6 +18,12 @@ export function Modal({ open, onClose, title, description, children, className }
   const titleId = useId();
   const descriptionId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
 
   useEffect(() => {
     if (!open) return;
@@ -26,17 +32,19 @@ export function Modal({ open, onClose, title, description, children, className }
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
-    // Focus the first interactive control inside the dialog
+    // Focus the first interactive control inside the modal body, falling back to header/dialog
     const dialogEl = dialogRef.current;
+    const bodyEl = bodyRef.current;
     if (dialogEl) {
-      const first = dialogEl.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
-      (first ?? dialogEl).focus();
+      const firstBodyControl = bodyEl?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
+      const firstDialogControl = dialogEl.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
+      (firstBodyControl ?? firstDialogControl ?? dialogEl).focus();
     }
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (e.key === 'Tab' && dialogEl) {
@@ -60,7 +68,7 @@ export function Modal({ open, onClose, title, description, children, className }
       document.body.style.overflow = prevOverflow;
       previouslyFocused?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
@@ -103,7 +111,9 @@ export function Modal({ open, onClose, title, description, children, className }
             <X className="h-5 w-5" />
           </button>
         </div>
-        <div className="p-6">{children}</div>
+        <div ref={bodyRef} className="p-6">
+          {children}
+        </div>
       </div>
     </div>
   );

@@ -30,7 +30,10 @@ enabled = true
 site_url = "http://localhost:5173"
 additional_redirect_urls = [
   "http://localhost:5173/login",
-  "http://localhost:5173/reset-password"
+  "http://localhost:5173/reset-password",
+  "http://localhost:5173/auth/callback",
+  "http://localhost:5173/application-status",
+  "http://localhost:5173/pending-approval"
 ]
 jwt_expiry = 3600
 enable_refresh_token_rotation = true
@@ -42,7 +45,9 @@ password_requirements = "letters_digits"
 [auth.email]
 enable_signup = true
 double_confirm_changes = true
-enable_confirmations = true
+# Email confirmation is disabled because Kodera Academy uses an explicit
+# ADMIN APPROVAL workflow (PENDING -> APPROVED / REJECTED) before granting student access.
+enable_confirmations = false
 # Matches Supabase Cloud default so authenticated sessions can update password via
 # `supabase.auth.updateUser({ password })` without requiring a separate OTP nonce template.
 secure_password_change = false

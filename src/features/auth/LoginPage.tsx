@@ -51,25 +51,47 @@ function parseAuthRedirectNotice(search: string, hash: string): {
 }
 
 export function LoginPage() {
-  const { user, isLoading, login } = useAuth();
+  const { user, isLoading, login, loginWithGoogle, refreshUser } = useAuth();
   const { settings } = usePlatformSettings();
   const navigate = useNavigate();
   const location = useLocation();
   const [serverError, setServerError] = useState<string | null>(null);
+  const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
   const from = (location.state as { from?: string } | null)?.from;
   const redirectNotice = parseAuthRedirectNotice(location.search, location.hash);
 
   useEffect(() => {
     if (isLoading || !user) return;
-    if (user.isAdmin) {
-      navigate('/admin', { replace: true });
-    } else if (user.isActiveStudent) {
-      navigate(from?.startsWith('/dashboard') ? from : '/dashboard', { replace: true });
-    } else {
-      navigate('/application-status', { replace: true });
+    let active = true;
+
+    async function verifyAndRedirect() {
+      if (!user) return;
+      if (user.isAdmin) {
+        navigate('/admin', { replace: true });
+        return;
+      }
+      if (user.isActiveStudent && user.application?.status === 'approved') {
+        navigate(from?.startsWith('/dashboard') ? from : '/dashboard', { replace: true });
+        return;
+      }
+      // Force a fresh server check before bouncing a cached PENDING session to /application-status
+      const fresh = await refreshUser(true);
+      if (!active || !fresh) return;
+      if (fresh.isAdmin) {
+        navigate('/admin', { replace: true });
+      } else if (fresh.isActiveStudent && fresh.application?.status === 'approved') {
+        navigate(from?.startsWith('/dashboard') ? from : '/dashboard', { replace: true });
+      } else {
+        navigate('/application-status', { replace: true });
+      }
     }
-  }, [user, isLoading, from, navigate]);
+
+    void verifyAndRedirect();
+    return () => {
+      active = false;
+    };
+  }, [user, isLoading, from, navigate, refreshUser]);
 
   const {
     register,
@@ -84,7 +106,7 @@ export function LoginPage() {
     setServerError(null);
     try {
       const signedIn = await login(values);
-      if (signedIn.isActiveStudent) {
+      if (signedIn.isActiveStudent && signedIn.application?.status === 'approved') {
         navigate(from?.startsWith('/dashboard') ? from : '/dashboard', { replace: true });
       } else {
         navigate('/application-status', { replace: true });
@@ -95,6 +117,31 @@ export function LoginPage() {
       } else {
         setServerError('Giriş zamanı xəta baş verdi.');
       }
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    setServerError(null);
+    setIsGoogleLoading(true);
+    try {
+      const googleUser = await loginWithGoogle();
+      if (googleUser) {
+        if (googleUser.isAdmin) {
+          navigate('/admin', { replace: true });
+        } else if (googleUser.isActiveStudent && googleUser.application?.status === 'approved') {
+          navigate(from?.startsWith('/dashboard') ? from : '/dashboard', { replace: true });
+        } else {
+          navigate('/application-status', { replace: true });
+        }
+      }
+    } catch (err) {
+      if (err instanceof ApiError || err instanceof Error) {
+        setServerError(err.message);
+      } else {
+        setServerError('Google ilə giriş zamanı xəta baş verdi.');
+      }
+    } finally {
+      setIsGoogleLoading(false);
     }
   };
 
@@ -130,6 +177,37 @@ export function LoginPage() {
               {serverError}
             </Alert>
           )}
+
+          <div className="mb-4">
+            <Button
+              type="button"
+              variant="secondary"
+              className="w-full justify-center"
+              onClick={handleGoogleSignIn}
+              isLoading={isGoogleLoading}
+              data-testid="google-login-btn"
+            >
+              <svg
+                className="h-4 w-4 shrink-0"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  fill="#EA4335"
+                  d="M12 10.2v3.9h5.5c-.2 1.3-1.6 3.8-5.5 3.8-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.1 14.6 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12S6.6 21.8 12 21.8c5.7 0 9.4-4 9.4-9.6 0-.6-.1-1.1-.2-1.6H12z"
+                />
+              </svg>
+              Continue with Google
+            </Button>
+          </div>
+
+          <div className="relative mb-4 flex items-center justify-center">
+            <div className="w-full border-t border-zinc-200" />
+            <span className="bg-white px-3 text-xs text-zinc-500">
+              və ya email ilə daxil olun
+            </span>
+            <div className="w-full border-t border-zinc-200" />
+          </div>
 
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
             <Input

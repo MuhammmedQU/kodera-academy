@@ -2,7 +2,8 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { isIP } from 'node:net';
 import type { ZodError } from 'zod';
 
-const MAX_BODY_BYTES = 1_048_576; // 1 MB hard cap against payload DoS
+const MAX_BODY_BYTES = 1_048_576; // 1 MB default cap against payload DoS
+const MAX_MEDIA_UPLOAD_BODY_BYTES = 4_400_000; // ~4.2 MB Base64 cap (within Vercel 4.5 MB limit)
 
 export interface ApiRequest {
   method: string;
@@ -44,23 +45,28 @@ export function sanitizeIpForDb(ip: string | null | undefined): string | null {
 }
 
 export function getClientIp(req: IncomingMessage): string {
-  // Prefer Vercel-verified platform headers when present; validate strictly with node:net isIP()
-  const platformHeaders = [
-    req.headers['x-vercel-forwarded-for'],
-    req.headers['x-real-ip'],
-    req.headers['x-forwarded-for'],
-  ];
+  const socketIp = normalizeCandidateIp(req.socket?.remoteAddress);
+  const isLoopbackOrInternal =
+    !socketIp || socketIp === '127.0.0.1' || socketIp === '::1' || process.env.VERCEL === '1';
 
-  for (const header of platformHeaders) {
-    const raw = Array.isArray(header) ? header[0] : header;
-    if (typeof raw === 'string' && raw.length > 0) {
-      const firstPart = raw.split(',')[0];
-      const valid = normalizeCandidateIp(firstPart);
-      if (valid) return valid;
+  // Trust forwarded headers only on Vercel edge runtime or behind a local/loopback reverse proxy
+  if (isLoopbackOrInternal) {
+    const platformHeaders =
+      process.env.VERCEL === '1'
+        ? [req.headers['x-vercel-forwarded-for'], req.headers['x-real-ip'], req.headers['x-forwarded-for']]
+        : [req.headers['x-vercel-forwarded-for'], req.headers['x-real-ip'], req.headers['x-forwarded-for']];
+
+    for (const header of platformHeaders) {
+      const raw = Array.isArray(header) ? header[0] : header;
+      if (typeof raw === 'string' && raw.length > 0) {
+        const firstPart = raw.split(',')[0];
+        const valid = normalizeCandidateIp(firstPart);
+        if (valid) return valid;
+      }
     }
   }
 
-  return normalizeCandidateIp(req.socket?.remoteAddress) ?? '127.0.0.1';
+  return socketIp ?? '127.0.0.1';
 }
 
 export function getBearerToken(headers: IncomingMessage['headers']): string | null {
@@ -71,7 +77,10 @@ export function getBearerToken(headers: IncomingMessage['headers']): string | nu
   return token.length > 0 ? token : null;
 }
 
-export async function readJsonBody(req: IncomingMessage): Promise<unknown> {
+export async function readJsonBody(
+  req: IncomingMessage,
+  maxBytes = MAX_BODY_BYTES,
+): Promise<unknown> {
   // Vercel Node runtime may expose req.body as a lazy getter that throws on invalid JSON
   let preParsed: unknown;
   try {
@@ -80,9 +89,13 @@ export async function readJsonBody(req: IncomingMessage): Promise<unknown> {
     throw new HttpError(400, 'INVALID_JSON', 'JSON formatı düzgün deyil.');
   }
 
-  if (preParsed !== undefined && preParsed !== null) {
+  if (preParsed === null) {
+    return {};
+  }
+
+  if (preParsed !== undefined) {
     if (Buffer.isBuffer(preParsed)) {
-      if (preParsed.byteLength > MAX_BODY_BYTES) {
+      if (preParsed.byteLength > maxBytes) {
         throw new HttpError(413, 'PAYLOAD_TOO_LARGE', 'Sorğu həcmi icazə verilən limiti aşır.');
       }
       const raw = preParsed.toString('utf8').trim();
@@ -95,7 +108,7 @@ export async function readJsonBody(req: IncomingMessage): Promise<unknown> {
     }
 
     if (typeof preParsed === 'string') {
-      if (Buffer.byteLength(preParsed, 'utf8') > MAX_BODY_BYTES) {
+      if (Buffer.byteLength(preParsed, 'utf8') > maxBytes) {
         throw new HttpError(413, 'PAYLOAD_TOO_LARGE', 'Sorğu həcmi icazə verilən limiti aşır.');
       }
       const trimmed = preParsed.trim();
@@ -107,10 +120,10 @@ export async function readJsonBody(req: IncomingMessage): Promise<unknown> {
       }
     }
 
-    // Object pre-parsed by Vercel runtime — still enforce our 1 MB byte cap
+    // Object pre-parsed by Vercel runtime — still enforce our byte cap
     try {
       const serializedSize = Buffer.byteLength(JSON.stringify(preParsed), 'utf8');
-      if (serializedSize > MAX_BODY_BYTES) {
+      if (serializedSize > maxBytes) {
         throw new HttpError(413, 'PAYLOAD_TOO_LARGE', 'Sorğu həcmi icazə verilən limiti aşır.');
       }
     } catch (err) {
@@ -120,25 +133,31 @@ export async function readJsonBody(req: IncomingMessage): Promise<unknown> {
     return preParsed;
   }
 
-  if (typeof req.on !== 'function') {
+  if (typeof req.on !== 'function' || (req as IncomingMessage & { readableEnded?: boolean }).readableEnded) {
     return {};
   }
 
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
     let total = 0;
+    let settled = false;
 
     req.on('data', (chunk: Buffer) => {
+      if (settled) return;
       total += chunk.length;
-      if (total > MAX_BODY_BYTES) {
+      if (total > maxBytes) {
+        settled = true;
+        // Drain remaining unread bytes without resetting socket before HTTP 413 response is sent
+        req.resume?.();
         reject(new HttpError(413, 'PAYLOAD_TOO_LARGE', 'Sorğu həcmi icazə verilən limiti aşır.'));
-        req.destroy();
         return;
       }
       chunks.push(chunk);
     });
 
     req.on('end', () => {
+      if (settled) return;
+      settled = true;
       if (chunks.length === 0) {
         resolve({});
         return;
@@ -156,6 +175,8 @@ export async function readJsonBody(req: IncomingMessage): Promise<unknown> {
     });
 
     req.on('error', () => {
+      if (settled) return;
+      settled = true;
       reject(new HttpError(400, 'READ_ERROR', 'Sorğu oxunarkən xəta baş verdi.'));
     });
   });
@@ -169,15 +190,21 @@ export async function parseApiRequest(req: IncomingMessage): Promise<ApiRequest>
   // Reconstruct canonical pathname when Vercel rewrites /api/<domain>/:path* -> /api/<domain>?__route=:path*
   let pathname = parsedUrl.pathname;
   const rewrittenRoute = parsedUrl.searchParams.get('__route');
-  if (rewrittenRoute !== null) {
+  if (rewrittenRoute !== null && /^\/api\/(public|auth|student|admin)\/?$/.test(pathname)) {
     parsedUrl.searchParams.delete('__route');
     const cleanBase = pathname.replace(/\/$/, '');
     const cleanSuffix = rewrittenRoute.replace(/^\/+/, '');
     pathname = cleanSuffix ? `${cleanBase}/${cleanSuffix}` : cleanBase;
+  } else if (rewrittenRoute !== null) {
+    parsedUrl.searchParams.delete('__route');
   }
 
   const shouldReadBody = !['GET', 'HEAD', 'OPTIONS'].includes(method);
-  const body = shouldReadBody ? await readJsonBody(req) : undefined;
+  const bodyLimit =
+    pathname.replace(/\/$/, '') === '/api/admin/media/upload'
+      ? MAX_MEDIA_UPLOAD_BODY_BYTES
+      : MAX_BODY_BYTES;
+  const body = shouldReadBody ? await readJsonBody(req, bodyLimit) : undefined;
   const ua = req.headers['user-agent'];
 
   return {

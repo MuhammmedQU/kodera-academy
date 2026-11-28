@@ -58,6 +58,27 @@ for (const dirName of ['server', 'api', 'tests', 'supabase', 'docs']) {
   }
 }
 
+// 1c. Check SQL migrations >= 0009 against SECURITY DEFINER current_user/session_user bypasses
+for (const file of walkFiles(path.join(ROOT, 'supabase/migrations'), ['.sql'])) {
+  const base = path.basename(file);
+  if (base < '20261126000009') continue;
+  const sqlNoComments = fs
+    .readFileSync(file, 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/--.*$/gm, '');
+  const rel = path.relative(ROOT, file);
+  if (/\b(current_user|session_user)\b/i.test(sqlNoComments)) {
+    errors.push(`[SQL-AUTH-BYPASS] ${rel} uses current_user/session_user inside migration >= 0009.`);
+  }
+  if (
+    /GRANT\s+EXECUTE\s+ON\s+FUNCTION\s+public\.(reapply_application_atomic|get_admin_dashboard_stats|review_application_atomic|check_and_record_rate_limit)[^;]*\bauthenticated\b/i.test(
+      sqlNoComments,
+    )
+  ) {
+    errors.push(`[SQL-OVERPRIVILEGED-RPC] ${rel} grants backend-only RPC to authenticated role.`);
+  }
+}
+
 // 2. Check built dist/ bundle if it exists for service role keys, hardcoded JWTs, or dev credentials
 if (fs.existsSync(path.join(ROOT, 'dist'))) {
   for (const file of walkFiles(path.join(ROOT, 'dist'), ['.js', '.html', '.css'])) {

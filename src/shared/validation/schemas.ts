@@ -5,41 +5,177 @@ const phoneRegex = /^\+?[0-9\s\-()]{7,25}$/;
 const whatsappDigitsRegex = /^[1-9][0-9]{7,14}$/;
 const languageRegex = /^[a-z0-9_+-]{1,40}$/;
 
-export const registerSchema = z.object({
-  full_name: z
+export const registerFormSchema = z.object({
+  first_name: z
     .string()
     .trim()
-    .min(2, 'Ad və soyad ən azı 2 simvoldan ibarət olmalıdır.')
-    .max(120, 'Ad və soyad ən çoxu 120 simvol ola bilər.'),
+    .min(2, 'Ad ən azı 2 simvoldan ibarət olmalıdır.')
+    .max(60, 'Ad ən çoxu 60 simvol ola bilər.'),
+  last_name: z
+    .string()
+    .trim()
+    .min(2, 'Soyad ən azı 2 simvoldan ibarət olmalıdır.')
+    .max(60, 'Soyad ən çoxu 60 simvol ola bilər.'),
   email: z
     .string()
     .trim()
     .toLowerCase()
     .email('Düzgün email ünvanı daxil edin.')
     .max(180, 'Email ünvanı çox uzundur.'),
+  phone: z
+    .string()
+    .trim()
+    .min(7, 'Telefon nömrəsi daxil edilməlidir (məs., 070 123 45 67 və ya +994 70 123 45 67).')
+    .refine((v) => phoneRegex.test(v), {
+      message: 'Telefon nömrəsi formatı düzgün deyil (məs., +994 50 123 45 67).',
+    }),
   password: z
     .string()
     .min(8, 'Şifrə ən azı 8 simvoldan ibarət olmalıdır.')
     .max(128, 'Şifrə ən çoxu 128 simvol ola bilər.')
     .regex(/[A-Za-z]/, 'Şifrədə ən azı bir hərf olmalıdır.')
     .regex(/[0-9]/, 'Şifrədə ən azı bir rəqəm olmalıdır.'),
+  learning_goals: z
+    .string()
+    .trim()
+    .max(1000, 'Öyrənmə məqsədi ən çoxu 1000 simvol ola bilər.')
+    .optional(),
+});
+
+export type RegisterFormInput = z.infer<typeof registerFormSchema>;
+
+export const registerSchema = z
+  .object({
+    first_name: z
+      .string()
+      .trim()
+      .min(1, 'Ad daxil edilməlidir.')
+      .max(60, 'Ad ən çoxu 60 simvol ola bilər.')
+      .optional(),
+    last_name: z
+      .string()
+      .trim()
+      .min(1, 'Soyad daxil edilməlidir.')
+      .max(60, 'Soyad ən çoxu 60 simvol ola bilər.')
+      .optional(),
+    full_name: z
+      .string()
+      .trim()
+      .min(2, 'Ad və soyad ən azı 2 simvoldan ibarət olmalıdır.')
+      .max(120, 'Ad və soyad ən çoxu 120 simvol ola bilər.')
+      .optional(),
+    email: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .email('Düzgün email ünvanı daxil edin.')
+      .max(180, 'Email ünvanı çox uzundur.'),
+    password: z
+      .string()
+      .min(8, 'Şifrə ən azı 8 simvoldan ibarət olmalıdır.')
+      .max(128, 'Şifrə ən çoxu 128 simvol ola bilər.')
+      .regex(/[A-Za-z]/, 'Şifrədə ən azı bir hərf olmalıdır.')
+      .regex(/[0-9]/, 'Şifrədə ən azı bir rəqəm olmalıdır.'),
+    phone: z
+      .string()
+      .trim()
+      .optional()
+      .transform((v) => (v && v.length > 0 ? v : undefined))
+      .refine((v) => v === undefined || phoneRegex.test(v), {
+        message: 'Telefon nömrəsi formatı düzgün deyil (məs., +994 50 123 45 67).',
+      }),
+    learning_goals: z
+      .string()
+      .trim()
+      .max(1000, 'Öyrənmə məqsədi ən çoxu 1000 simvol ola bilər.')
+      .optional()
+      .transform((v) => (v && v.length > 0 ? v : undefined)),
+  })
+  .superRefine((data, ctx) => {
+    const composed =
+      data.full_name?.trim() ||
+      [data.first_name?.trim(), data.last_name?.trim()].filter(Boolean).join(' ').trim();
+    if (!composed || composed.length < 2) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['full_name'],
+        message: 'Ad və soyad ən azı 2 simvoldan ibarət olmalıdır.',
+      });
+    } else if (composed.length > 120) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['full_name'],
+        message: 'Ad və soyad ən çoxu 120 simvol ola bilər.',
+      });
+    }
+  })
+  .transform((data) => {
+    const composedFullName = (
+      data.full_name?.trim() ||
+      [data.first_name?.trim(), data.last_name?.trim()].filter(Boolean).join(' ').trim()
+    ).slice(0, 120);
+    return {
+      ...data,
+      full_name: composedFullName,
+    };
+  });
+
+export type RegisterInput = z.infer<typeof registerSchema>;
+
+export const reapplySchema = z
+  .object({
+    phone: z
+      .string()
+      .trim()
+      .optional()
+      .transform((v) => (v && v.length > 0 ? v : undefined))
+      .refine((v) => v === undefined || phoneRegex.test(v), {
+        message: 'Telefon nömrəsi formatı düzgün deyil (məs., +994 50 123 45 67).',
+      }),
+    learning_goals: z
+      .string()
+      .trim()
+      .max(1000, 'Öyrənmə məqsədi ən çoxu 1000 simvol ola bilər.')
+      .optional()
+      .transform((v) => (v && v.length > 0 ? v : undefined)),
+  })
+  .strict();
+
+export type ReapplyInput = z.infer<typeof reapplySchema>;
+
+export const oauthSandboxSchema = z.object({
+  provider: z.literal('google').default('google'),
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .email('Düzgün Google email ünvanı daxil edin.')
+    .max(180),
+  full_name: z
+    .string()
+    .trim()
+    .min(2, 'Ad və soyad ən azı 2 simvoldan ibarət olmalıdır.')
+    .max(120)
+    .optional(),
+  first_name: z.string().trim().max(60).optional(),
+  last_name: z.string().trim().max(60).optional(),
   phone: z
     .string()
     .trim()
     .optional()
     .transform((v) => (v && v.length > 0 ? v : undefined))
     .refine((v) => v === undefined || phoneRegex.test(v), {
-      message: 'Telefon nömrəsi formatı düzgün deyil (məs., +994 50 123 45 67).',
+      message: 'Telefon nömrəsi formatı düzgün deyil.',
     }),
-  learning_goals: z
+  avatar_url: z
     .string()
     .trim()
-    .max(1000, 'Öyrənmə məqsədi ən çoxu 1000 simvol ola bilər.')
-    .optional()
-    .transform((v) => (v && v.length > 0 ? v : undefined)),
+    .max(500)
+    .regex(/^https:\/\/[A-Za-z0-9.-]+(:[0-9]{1,5})?(\/[^\s<>"]*)?$/, 'Avatar URL https:// ilə başlamalıdır.')
+    .optional(),
 });
 
-export type RegisterInput = z.infer<typeof registerSchema>;
+export type OAuthSandboxInput = z.infer<typeof oauthSandboxSchema>;
 
 export const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email('Düzgün email ünvanı daxil edin.'),
@@ -228,6 +364,7 @@ export const lessonUpsertSchema = z
 
 export const lessonPatchSchema = z
   .object({
+    module_id: z.string().uuid().optional(),
     slug: z.string().trim().toLowerCase().regex(slugRegex).optional(),
     title: z.string().trim().min(2).max(180).optional(),
     summary: z.string().trim().max(1000).nullable().optional(),
@@ -239,6 +376,16 @@ export const lessonPatchSchema = z
   .refine((obj) => Object.keys(obj).length > 0, {
     message: 'Ən azı bir sahə yenilənməlidir.',
   });
+
+export const reorderItemsSchema = z
+  .object({
+    ordered_ids: z
+      .array(z.string().uuid())
+      .min(1, 'Ən azı bir element göndərilməlidir.')
+      .max(200)
+      .transform((ids) => Array.from(new Set(ids))),
+  })
+  .strict();
 
 export const contentBlockPatchSchema = z
   .object({
@@ -407,6 +554,81 @@ export const quizUpsertSchema = z
   })
   .strict();
 
+export const exercisePatchSchema = z
+  .object({
+    title: z.string().trim().min(2).max(180).optional(),
+    instructions: z.string().trim().min(5).max(5000).optional(),
+    programming_language: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .regex(languageRegex, 'Proqramlaşdırma dili formatı düzgün deyil.')
+      .optional(),
+    starter_code: z.string().max(20000).optional(),
+    solution_code: z.string().max(20000).optional(),
+    hints: z.array(z.string().trim().min(1).max(500)).optional(),
+    execution_mode: z.enum(['pyodide_worker', 'static_review']).optional(),
+    time_limit_ms: z.coerce.number().int().min(500).max(15000).optional(),
+    max_output_chars: z.coerce.number().int().min(256).max(50000).optional(),
+    status: z.enum(['draft', 'published', 'archived']).optional(),
+    test_cases: z
+      .array(
+        z
+          .object({
+            label: z.string().trim().min(1).max(160),
+            stdin_input: z.string().max(5000).default(''),
+            expected_stdout: z.string().max(10000).nullable().optional(),
+            assertion_code: z.string().max(10000).nullable().optional(),
+            is_hidden: z.boolean().default(false),
+            sort_order: z.coerce.number().int().min(0).default(0),
+          })
+          .refine(
+            (tc) =>
+              (typeof tc.expected_stdout === 'string' && tc.expected_stdout.length > 0) ||
+              (typeof tc.assertion_code === 'string' && tc.assertion_code.trim().length > 0),
+            {
+              message: 'Hər test halında gözlənilən çıxış və ya assertion kodu olmalıdır.',
+            },
+          ),
+      )
+      .optional(),
+  })
+  .strict()
+  .refine((obj) => Object.keys(obj).length > 0, {
+    message: 'Ən azı bir sahə yenilənməlidir.',
+  });
+
+export const quizPatchSchema = z
+  .object({
+    title: z.string().trim().min(2).max(180).optional(),
+    description: z.string().trim().max(1000).nullable().optional(),
+    passing_score_percent: z.coerce.number().int().min(0).max(100).optional(),
+    max_attempts: z.coerce.number().int().min(1).nullable().optional(),
+    status: z.enum(['draft', 'published', 'archived']).optional(),
+    questions: quizUpsertSchema.shape.questions.optional(),
+  })
+  .strict()
+  .refine((obj) => Object.keys(obj).length > 0, {
+    message: 'Ən azı bir sahə yenilənməlidir.',
+  });
+
+export const mediaUploadSchema = z
+  .object({
+    bucket: z.enum(['public-media', 'lesson-media']).default('public-media'),
+    filename: z
+      .string()
+      .trim()
+      .min(1)
+      .max(120)
+      .regex(/^[a-zA-Z0-9._-]+$/, 'Fayl adında yalnız hərf, rəqəm, nöqtə, tire və alt xətt ola bilər.'),
+    mime_type: z.enum(['image/jpeg', 'image/png', 'image/webp', 'image/avif']),
+    data_base64: z
+      .string()
+      .min(16)
+      .max(4_200_000, 'Şəkil həcmi maksimum 3 MB ola bilər.'),
+  })
+  .strict();
+
 export const platformSettingsUpdateSchema = z
   .object({
     academy_name: z.string().trim().min(2).max(100),
@@ -422,10 +644,12 @@ export const platformSettingsUpdateSchema = z
     contact_email: z
       .string()
       .trim()
-      .email('Düzgün əlaqə emaili daxil edin.')
       .nullable()
       .optional()
-      .or(z.literal('').transform(() => null)),
+      .transform((v) => (v && v.length > 0 ? v.toLowerCase() : null))
+      .refine((v) => v === null || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), {
+        message: 'Düzgün əlaqə emaili daxil edin.',
+      }),
     email_sender_name: z.string().trim().min(2).max(100).optional().default('Kodera Academy'),
     website_domain: z
       .string()
@@ -433,8 +657,8 @@ export const platformSettingsUpdateSchema = z
       .max(255)
       .nullable()
       .optional()
-      .or(z.literal('').transform(() => null))
-      .refine((v) => !v || /^https:\/\/[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\/.*)?$/.test(v), {
+      .transform((v) => (v && v.length > 0 ? v : null))
+      .refine((v) => v === null || /^https:\/\/[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}(\/.*)?$/.test(v), {
         message: 'Fərdi domen https:// ilə başlamalıdır (məs., https://example.az).',
       }),
     whatsapp_phone: z
@@ -468,7 +692,11 @@ export const quizSubmitSchema = z
           selected_option_ids: z.array(z.string().uuid()),
         }),
       )
-      .min(1, 'Ən azı bir suala cavab verin.'),
+      .min(1, 'Ən azı bir suala cavab verin.')
+      .refine(
+        (items) => new Set(items.map((a) => a.question_id)).size === items.length,
+        { message: 'Eyni sual üçün təkrarlanan cavab göndərilə bilməz.' },
+      ),
   })
   .strict();
 
@@ -503,4 +731,7 @@ export const exerciseAttemptCreateSchema = z
   .strict()
   .refine((v) => v.passed_tests <= v.total_tests, {
     message: 'Keçən test sayı ümumi test sayından çox ola bilməz.',
+  })
+  .refine((v) => v.status !== 'passed' || v.passed_tests === v.total_tests, {
+    message: 'Keçmiş (passed) statusu yalnız bütün testlər keçdikdə qəbul edilir.',
   });

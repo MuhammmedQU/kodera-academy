@@ -248,7 +248,7 @@ describe('Phase 10 & Independent Audit — Extended Security & Static SQL RLS Ve
     }
   });
 
-  it('verifies all 8 sequential SQL migrations, RLS policies, and audit hardening rules exist', () => {
+  it('verifies all 10 sequential SQL migrations, RLS policies, and audit hardening rules exist', () => {
     const migDir = path.resolve(process.cwd(), 'supabase/migrations');
     const files = fs.readdirSync(migDir).filter((f) => f.endsWith('.sql')).sort();
     expect(files).toEqual([
@@ -260,10 +260,60 @@ describe('Phase 10 & Independent Audit — Extended Security & Static SQL RLS Ve
       '20261123000006_security_functions_rls_policies.sql',
       '20261123000007_audit_security_hardening_and_indexes.sql',
       '20261123000008_official_academy_contact_and_admin_stats.sql',
+      '20261126000009_repair_service_role_grants_and_stats.sql',
+      '20261127000010_approval_oauth_rls_and_notifications.sql',
     ]);
     for (const file of files) {
       expect(file).toMatch(/^\d{14}_[a-z0-9_]+\.sql$/);
     }
+
+    const mig0009 = fs.readFileSync(
+      path.join(migDir, '20261126000009_repair_service_role_grants_and_stats.sql'),
+      'utf8',
+    );
+    const mig0009Executable = mig0009.replace(/--.*$/gm, '');
+    expect(mig0009).toContain('GRANT USAGE ON SCHEMA public TO service_role;');
+    expect(mig0009).toContain('REVOKE UPDATE, DELETE, TRUNCATE ON public.audit_logs FROM service_role;');
+    expect(mig0009).not.toContain('submit_quiz_attempt(uuid, jsonb) TO service_role');
+    expect(mig0009).not.toContain('CREATE OR REPLACE FUNCTION public.get_admin_dashboard_stats');
+    expect(mig0009).toContain(
+      'REVOKE ALL ON FUNCTION public.get_admin_dashboard_stats() FROM PUBLIC, anon, authenticated;',
+    );
+    expect(mig0009Executable).not.toMatch(/\b(current_user|session_user)\b/);
+
+    const mig0010 = fs.readFileSync(
+      path.join(migDir, '20261127000010_approval_oauth_rls_and_notifications.sql'),
+      'utf8',
+    );
+    const mig0010Executable = mig0010.replace(/--.*$/gm, '');
+    expect(mig0010).toContain("a.status = 'approved'");
+    expect(mig0010).toContain('reapply_application_atomic');
+    expect(mig0010).toContain('lesson_progress_select_own_or_admin');
+    expect(mig0010).toContain('profiles_update_own_safe_fields');
+    expect(mig0010).toContain('chk_profiles_avatar_url_https');
+    expect(mig0010).toContain('^https://');
+    expect(mig0010Executable).not.toMatch(/\b(current_user|session_user)\b/);
+    expect(mig0010).toMatch(
+      /REVOKE ALL ON FUNCTION public\.reapply_application_atomic\(uuid, text, text\)\s+FROM PUBLIC, anon, authenticated;/,
+    );
+    expect(mig0010).toMatch(
+      /GRANT EXECUTE ON FUNCTION public\.reapply_application_atomic\(uuid, text, text\)\s+TO service_role;/,
+    );
+    expect(mig0010).not.toMatch(
+      /GRANT EXECUTE ON FUNCTION public\.reapply_application_atomic[^;]*authenticated/,
+    );
+    expect(mig0010).toMatch(
+      /REVOKE ALL ON FUNCTION public\.get_admin_dashboard_stats\(\)\s+FROM PUBLIC, anon, authenticated;/,
+    );
+    expect(mig0010).toMatch(
+      /GRANT EXECUTE ON FUNCTION public\.get_admin_dashboard_stats\(\)\s+TO service_role;/,
+    );
+    expect(mig0010).not.toMatch(
+      /GRANT EXECUTE ON FUNCTION public\.get_admin_dashboard_stats[^;]*authenticated/,
+    );
+    expect(mig0010).toContain('CREATE OR REPLACE FUNCTION public.review_application_atomic');
+    expect(mig0010).toContain('sync_lesson_progress_on_lesson_move');
+    expect(mig0010).toContain('trg_lessons_sync_progress_course');
 
     const mig0008 = fs.readFileSync(
       path.join(migDir, '20261123000008_official_academy_contact_and_admin_stats.sql'),
@@ -338,5 +388,215 @@ describe('Phase 10 & Independent Audit — Extended Security & Static SQL RLS Ve
     const seedFile = path.resolve(process.cwd(), 'supabase/seeds/01_python_intro_modules.sql');
     expect(fs.existsSync(seedFile)).toBe(true);
     expect(fs.statSync(seedFile).size).toBeGreaterThan(5000);
+  });
+
+  it('prevents cross-user reapply spoofing, blocks unauthorized stats access, and preserves admin stats', async () => {
+    const adminToken = await loginAdminAs('koderaaz@gmail.com');
+    const activeStudentToken = await loginAs('student@kodera.local');
+    const pendingToken = await loginAs('pending@kodera.local');
+    const rejectedToken = await loginAs('rejected@kodera.local');
+    const suspendedToken = await loginAs('suspended@kodera.local');
+
+    const rejectedMe = await callApi({ url: '/api/auth/me', token: rejectedToken });
+    const rejectedUserId = (rejectedMe.body as { data: { profile: { id: string } } }).data.profile.id;
+
+    // 1. Authenticated student attempting to pass another user's ID to /api/auth/reapply is rejected (HTTP 400 strict schema)
+    const spoofedReapply = await callApi({
+      method: 'POST',
+      url: '/api/auth/reapply',
+      token: activeStudentToken,
+      body: {
+        p_user_id: rejectedUserId,
+        user_id: rejectedUserId,
+        phone: '+994 50 111 22 33',
+      },
+    });
+    expect(spoofedReapply.status).toBe(400);
+
+    // 2. Admin, active student, pending user, and suspended user cannot reapply
+    expect(
+      (await callApi({ method: 'POST', url: '/api/auth/reapply', token: adminToken, body: {} }))
+        .status,
+    ).toBe(400);
+    expect(
+      (
+        await callApi({
+          method: 'POST',
+          url: '/api/auth/reapply',
+          token: activeStudentToken,
+          body: {},
+        })
+      ).status,
+    ).toBe(409);
+    expect(
+      (await callApi({ method: 'POST', url: '/api/auth/reapply', token: pendingToken, body: {} }))
+        .status,
+    ).toBe(409);
+    expect(
+      (await callApi({ method: 'POST', url: '/api/auth/reapply', token: suspendedToken, body: {} }))
+        .status,
+    ).toBe(403);
+
+    // 3. Rejected user remained untouched by spoofed attempt and can legitimately reapply for themselves ONLY
+    const legitimateReapply = await callApi({
+      method: 'POST',
+      url: '/api/auth/reapply',
+      token: rejectedToken,
+      body: { phone: '+994 55 444 33 22', learning_goals: 'Python öyrənmək' },
+    });
+    expect(legitimateReapply.status).toBe(200);
+
+    // 4. Unauthorized callers (anon, pending, rejected, suspended, active student) cannot access /api/admin/stats
+    expect((await callApi({ url: '/api/admin/stats' })).status).toBe(401);
+    for (const tok of [activeStudentToken, pendingToken, rejectedToken, suspendedToken]) {
+      expect((await callApi({ url: '/api/admin/stats', token: tok })).status).toBe(403);
+    }
+
+    // 5. Legitimate admin retains full access to /api/admin/stats
+    const statsRes = await callApi({ url: '/api/admin/stats', token: adminToken });
+    expect(statsRes.status).toBe(200);
+  });
+
+  it('enforces application review idempotency, protects student attempt history on CMS delete, normalizes empty settings domains, and handles null JSON bodies safely', async () => {
+    const adminToken = await loginAdminAs('koderaaz@gmail.com');
+    const studentToken = await loginAs('student@kodera.local');
+
+    // 1. Literal null JSON body resolves immediately to {} without hanging
+    await expect(readJsonBody({ body: null } as unknown as IncomingMessage)).resolves.toEqual({});
+
+    // 2. Invalid date query parameter in /api/admin/applications is rejected with 400
+    const badDateRes = await callApi({
+      url: '/api/admin/applications?from=not-a-valid-date',
+      token: adminToken,
+    });
+    expect(badDateRes.status).toBe(400);
+
+    // 3. Register a real applicant, approve once (200), then verify re-reviewing returns 409 APPLICATION_ALREADY_REVIEWED
+    const regRes = await callApi({
+      method: 'POST',
+      url: '/api/auth/register',
+      body: {
+        first_name: 'Nigar',
+        last_name: 'Məmmədova',
+        email: 'nigar.audit@gmail.com',
+        phone: '+994 50 555 66 77',
+        password: 'StrongPassword123!',
+      },
+    });
+    expect(regRes.status).toBe(201);
+    const appsAfterReg = await callApi({ url: '/api/admin/applications', token: adminToken });
+    expect(appsAfterReg.status).toBe(200);
+    const appId = (
+      appsAfterReg.body as { data: Array<{ application: { id: string } }> }
+    ).data[0]!.application.id;
+
+    const firstApprove = await callApi({
+      method: 'POST',
+      url: `/api/admin/applications/${appId}/review`,
+      token: adminToken,
+      body: { decision: 'approved' },
+    });
+    expect(firstApprove.status).toBe(200);
+
+    const reReviewRes = await callApi({
+      method: 'POST',
+      url: `/api/admin/applications/${appId}/review`,
+      token: adminToken,
+      body: { decision: 'rejected', rejection_reason: 'Retroactive lock attempt' },
+    });
+    expect(reReviewRes.status).toBe(409);
+
+    // 4. PUT /api/admin/settings normalizes blank website_domain and contact_email to null cleanly
+    const settingsGet = await callApi({ url: '/api/admin/settings', token: adminToken });
+    expect(settingsGet.status).toBe(200);
+    const currentSettings = (settingsGet.body as { data: Record<string, unknown> }).data;
+
+    const settingsPut = await callApi({
+      method: 'PUT',
+      url: '/api/admin/settings',
+      token: adminToken,
+      body: {
+        academy_name: currentSettings.academy_name,
+        academy_tagline: currentSettings.academy_tagline,
+        logo_storage_path: null,
+        website_domain: '',
+        contact_email: '   ',
+        whatsapp_phone: currentSettings.whatsapp_phone,
+        whatsapp_button_enabled: currentSettings.whatsapp_button_enabled,
+        whatsapp_button_label: currentSettings.whatsapp_button_label,
+        whatsapp_message_template: currentSettings.whatsapp_message_template,
+        registration_enabled: currentSettings.registration_enabled,
+        default_public_modules_count: currentSettings.default_public_modules_count,
+      },
+    });
+    expect(settingsPut.status).toBe(200);
+    const updatedSettings = (settingsPut.body as { data: Record<string, unknown> }).data;
+    expect(updatedSettings.website_domain).toBeNull();
+    expect(updatedSettings.contact_email).toBeNull();
+
+    // 5. Contradictory exercise attempt payload (status: 'passed' when passed_tests < total_tests) is rejected (400)
+    const fakePassAttempt = await callApi({
+      method: 'POST',
+      url: `/api/student/exercises/${SEED_IDS.EX_PY_1_2}/attempts`,
+      token: studentToken,
+      body: {
+        submitted_code: 'print("wrong")',
+        status: 'passed',
+        passed_tests: 0,
+        total_tests: 1,
+        stdout: 'wrong',
+        stderr: '',
+        execution_time_ms: 10,
+        test_results: [{ label: 'Test 1', passed: false }],
+      },
+    });
+    expect(fakePassAttempt.status).toBe(400);
+
+    // 6. Deleting a quiz or exercise that has student attempts returns 409 to protect grade history
+    const quizSubmit = await callApi({
+      method: 'POST',
+      url: `/api/student/quizzes/${SEED_IDS.QUIZ_PY_1_2}/submit`,
+      token: studentToken,
+      body: {
+        answers: [
+          {
+            question_id: SEED_IDS.Q_PY_1_2_1,
+            selected_option_ids: [SEED_IDS.OPT_PY_1_2_1A],
+          },
+        ],
+      },
+    });
+    expect(quizSubmit.status).toBe(201);
+
+    const deleteQuizRes = await callApi({
+      method: 'DELETE',
+      url: `/api/admin/quizzes/${SEED_IDS.QUIZ_PY_1_2}`,
+      token: adminToken,
+    });
+    expect(deleteQuizRes.status).toBe(409);
+
+    const validExAttempt = await callApi({
+      method: 'POST',
+      url: `/api/student/exercises/${SEED_IDS.EX_PY_1_2}/attempts`,
+      token: studentToken,
+      body: {
+        submitted_code: 'print("Salam, Kodera!")',
+        status: 'passed',
+        passed_tests: 1,
+        total_tests: 1,
+        stdout: 'Salam, Kodera!',
+        stderr: '',
+        execution_time_ms: 12,
+        test_results: [{ label: 'Test 1', passed: true }],
+      },
+    });
+    expect(validExAttempt.status).toBe(201);
+
+    const deleteExRes = await callApi({
+      method: 'DELETE',
+      url: `/api/admin/exercises/${SEED_IDS.EX_PY_1_2}`,
+      token: adminToken,
+    });
+    expect(deleteExRes.status).toBe(409);
   });
 });

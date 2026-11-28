@@ -3,6 +3,7 @@
 export type AppRole = 'student' | 'admin';
 export type AccountStatus = 'pending' | 'active' | 'rejected' | 'suspended' | 'archived';
 export type ApplicationStatus = 'pending' | 'approved' | 'rejected';
+export type ApplicationStatusCode = 'PENDING' | 'APPROVED' | 'REJECTED';
 export type CourseDifficulty = 'beginner' | 'intermediate' | 'advanced';
 export type ContentStatus = 'draft' | 'published' | 'archived';
 export type EnrollmentStatus = 'active' | 'revoked' | 'completed';
@@ -66,6 +67,7 @@ export interface AuthSessionUser {
   isAdmin: boolean;
   isActiveStudent: boolean;
   application: Application | null;
+  application_history?: Application[];
 }
 
 export type EmailProviderMode =
@@ -139,6 +141,8 @@ export interface ModuleItem {
   is_published: boolean;
   created_at: string;
   updated_at: string;
+  lesson_count?: number;
+  published_lesson_count?: number;
 }
 
 export interface LessonItem {
@@ -319,6 +323,9 @@ export interface Enrollment {
   course?: Course;
   student_name?: string;
   student_email?: string;
+  completed_lessons?: number;
+  total_lessons?: number;
+  progress_percent?: number;
 }
 
 export interface LessonProgressRecord {
@@ -370,6 +377,24 @@ export interface AuditLogEntry {
   created_at: string;
 }
 
+export interface AdminRecentStudentSummary {
+  id: string;
+  full_name: string;
+  email: string;
+  account_status: AccountStatus;
+  created_at: string;
+}
+
+export interface AdminRecentApplicationSummary {
+  id: string;
+  user_id: string;
+  full_name: string;
+  email: string;
+  reference_code: string;
+  status: ApplicationStatus;
+  submitted_at: string;
+}
+
 export interface AdminDashboardStats {
   total_registered_users: number;
   pending_applications: number;
@@ -379,19 +404,32 @@ export interface AdminDashboardStats {
   suspended_accounts: number;
   suspended_students: number;
   active_enrollments: number;
+  completed_enrollments?: number;
+  revoked_enrollments?: number;
   published_courses: number;
+  draft_courses?: number;
   total_courses: number;
   total_modules: number;
   published_lessons: number;
   total_lessons: number;
   completed_lessons: number;
   recent_audit_logs: AuditLogEntry[];
+  recent_students?: AdminRecentStudentSummary[];
+  recent_applications?: AdminRecentApplicationSummary[];
+  service_role_write_ready?: boolean;
 }
 
 export interface AdminApplicationView {
   application: Application;
   profile: Profile;
   notes: ApplicationNote[];
+  prior_applications_count?: number;
+  all_applications?: Application[];
+  notification_delivery?: {
+    in_app_notified: boolean;
+    email_sent: boolean;
+    email_note: string;
+  };
 }
 
 export interface AdminStudentView {
@@ -400,4 +438,47 @@ export interface AdminStudentView {
   application: Application | null;
   enrollments: Enrollment[];
   completed_lessons_count: number;
+  total_assigned_lessons_count?: number;
+  last_activity_at?: string | null;
+}
+
+export interface AdminStudentDetailView extends AdminStudentView {
+  all_applications: Application[];
+  lesson_progress: Array<{
+    lesson_id: string;
+    lesson_title: string;
+    lesson_slug: string;
+    course_id: string;
+    course_title: string;
+    course_slug: string;
+    status: ProgressStatus;
+    completed_at: string | null;
+    last_accessed_at: string;
+  }>;
+  quiz_attempts: QuizAttemptSummary[];
+  exercise_attempts: ExerciseAttemptSummary[];
+}
+
+export interface AdminCourseHierarchyOption {
+  id: string;
+  title: string;
+  slug: string;
+  programming_language: string;
+  modules: Array<{
+    id: string;
+    title: string;
+    slug: string;
+    sort_order: number;
+    is_public: boolean;
+  }>;
+}
+
+export interface AdminLessonEditorPayload {
+  lesson: LessonItem;
+  module?: ModuleItem;
+  course?: Course;
+  all_courses?: AdminCourseHierarchyOption[];
+  blocks: LessonContentBlock[];
+  exercises: Array<PublicExercise & { solution_code?: string; status?: ContentStatus }>;
+  quizzes: AdminQuiz[];
 }

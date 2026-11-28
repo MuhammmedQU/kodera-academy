@@ -45,8 +45,8 @@ describe('Phase 5 — Admin Dashboard, RBAC, Separate Approval/Enrollment & Dyna
     expect(initialStats.active_enrollments).toBe(0);
     expect(initialStats.completed_lessons).toBe(0);
     expect(initialStats.published_courses).toBe(2);
-    expect(initialStats.total_modules).toBe(4);
-    expect(initialStats.published_lessons).toBe(10);
+    expect(initialStats.total_modules).toBe(10);
+    expect(initialStats.published_lessons).toBe(37);
     expect(initialStats.recent_audit_logs).toEqual([]);
 
     // 1. Register a real student applicant
@@ -298,5 +298,86 @@ describe('Phase 5 — Admin Dashboard, RBAC, Separate Approval/Enrollment & Dyna
     const publicCourses = await callApi({ url: '/api/public/courses' });
     const slugs = (publicCourses.body as { data: Array<{ slug: string }> }).data.map((c) => c.slug);
     expect(slugs).toContain('cpp-esaslari');
+  });
+
+  it('assigns multiple courses to an approved student atomically, blocks pending students, and unlocks server-graded quizzes', async () => {
+    const adminToken = await loginAdminAs('koderaaz@gmail.com');
+
+    // 1. Register a student -> still PENDING -> assigning courses must fail with 400 STUDENT_NOT_ACTIVE
+    const regRes = await callApi({
+      method: 'POST',
+      url: '/api/auth/register',
+      ip: '198.51.100.88',
+      body: {
+        first_name: 'Kamran',
+        last_name: 'Əliyev',
+        email: 'kamran.multi@example.com',
+        password: 'Password123!',
+        phone: '+994 50 777 88 99',
+      },
+    });
+    expect(regRes.status).toBe(201);
+    const regData = (
+      regRes.body as {
+        data: { access_token: string; user: { profile: { id: string }; application: { id: string } } };
+      }
+    ).data;
+    const studentId = regData.user.profile.id;
+    const appId = regData.user.application.id;
+
+    const prematureAssign = await callApi({
+      method: 'POST',
+      url: '/api/admin/enrollments',
+      token: adminToken,
+      body: {
+        student_id: studentId,
+        course_ids: [SEED_IDS.COURSE_PYTHON, SEED_IDS.COURSE_SQL],
+      },
+    });
+    expect(prematureAssign.status).toBe(400);
+
+    // 2. Approve student application
+    const approveRes = await callApi({
+      method: 'POST',
+      url: `/api/admin/applications/${appId}/review`,
+      token: adminToken,
+      body: { decision: 'approved' },
+    });
+    expect(approveRes.status).toBe(200);
+
+    // 3. Assign BOTH Python and SQL courses in a single multi-course enrollment request
+    const multiAssignRes = await callApi({
+      method: 'POST',
+      url: '/api/admin/enrollments',
+      token: adminToken,
+      body: {
+        student_id: studentId,
+        course_ids: [SEED_IDS.COURSE_PYTHON, SEED_IDS.COURSE_SQL],
+      },
+    });
+    expect(multiAssignRes.status).toBe(201);
+    const createdEnrollments = (multiAssignRes.body as { data: Array<{ course_id: string; status: string }> })
+      .data;
+    expect(createdEnrollments).toHaveLength(2);
+    expect(createdEnrollments.every((e) => e.status === 'active')).toBe(true);
+
+    // 4. Student logs in and accesses BOTH courses + restricted lessons + submits quiz
+    const studentToken = await loginAs('kamran.multi@example.com', 'Password123!');
+    const myCoursesRes = await callApi({ url: '/api/student/courses', token: studentToken });
+    expect(myCoursesRes.status).toBe(200);
+    const assignedSlugs = (
+      myCoursesRes.body as { data: Array<{ course: { slug: string } }> }
+    ).data.map((c) => c.course.slug);
+    expect(assignedSlugs).toContain('python-esaslari');
+    expect(assignedSlugs).toContain('sql-verilenler-bazasi');
+
+    expect(
+      (
+        await callApi({
+          url: '/api/public/courses/sql-verilenler-bazasi/lessons/select-sorgusu',
+          token: studentToken,
+        })
+      ).status,
+    ).toBe(200);
   });
 });

@@ -23,7 +23,11 @@ export function RequireActiveStudent({ children }: { children: ReactNode }) {
     return <Navigate to="/admin" replace />;
   }
 
-  if (!user.isActiveStudent) {
+  if (
+    !user.isActiveStudent ||
+    user.profile.account_status !== 'active' ||
+    user.application?.status !== 'approved'
+  ) {
     return <Navigate to="/application-status" replace />;
   }
 

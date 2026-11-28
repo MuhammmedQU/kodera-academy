@@ -1,8 +1,9 @@
+import { useState } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
-import { Alert, Badge, BrandLogo, Button, Input } from '@/components/ui';
+import { Alert, Badge, BrandLogo, Button, Input, Modal } from '@/components/ui';
 import { buildWhatsAppContactUrl } from '@/lib/whatsapp';
 import { isSafeImageUrl, isSafeUrl, slugifyAz } from '@/lib/formatters';
 import { cn } from '@/lib/cn';
@@ -119,5 +120,40 @@ describe('Phase 3 — Kodera Design System & Foundation', () => {
     expect(
       await screen.findByRole('heading', { name: /Proqramlaşdırmanı sıfırdan/i }),
     ).toBeInTheDocument();
+  });
+
+  it('retains input focus inside Modal when parent re-renders with an inline onClose callback', async () => {
+    const user = userEvent.setup();
+
+    function StatefulModalHarness() {
+      const [open, setOpen] = useState(true);
+      const [name, setName] = useState('');
+      return (
+        <Modal open={open} onClose={() => setOpen(false)} title="Yeni Dərs">
+          <Input label="Ad" value={name} onChange={(e) => setName(e.target.value)} />
+        </Modal>
+      );
+    }
+
+    render(<StatefulModalHarness />);
+    const input = screen.getByLabelText('Ad');
+    await user.click(input);
+    await user.type(input, 'Muhammed');
+    expect(input).toHaveValue('Muhammed');
+    expect(document.activeElement).toBe(input);
+  });
+
+  it('renders custom BrandLogo image only when logoUrl is a safe URL', () => {
+    const { container, rerender } = render(
+      <BrandLogo name="Kodera" logoUrl="https://cdn.jsdelivr.net/logo.png" />,
+    );
+    expect(container.querySelector('img')).toHaveAttribute(
+      'src',
+      'https://cdn.jsdelivr.net/logo.png',
+    );
+
+    rerender(<BrandLogo name="Kodera" logoUrl="javascript:alert(1)" />);
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('svg')).not.toBeNull();
   });
 });

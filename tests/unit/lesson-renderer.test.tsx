@@ -1,8 +1,10 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
-import type { LessonContentBlock } from '@shared/types/domain';
+import type { AuthSessionUser, LessonContentBlock, PublicQuiz } from '@shared/types/domain';
+import * as AuthContextModule from '@/app/AuthContext';
 import { LessonContentRenderer } from '@/features/lessons/LessonContentRenderer';
+import { QuizBlock } from '@/features/lessons/QuizBlock';
 
 describe('Phase 6 — 11-Block LessonContentRenderer', () => {
   it('renders all 11 structured content block types safely without XSS', () => {
@@ -209,5 +211,145 @@ describe('Phase 6 — 11-Block LessonContentRenderer', () => {
     expect(screen.getByText(/İlk Məşq/)).toBeInTheDocument();
     expect(screen.getByText('Sürətli Test')).toBeInTheDocument();
     expect(screen.getByText('Birinci nəticə')).toBeInTheDocument();
+  });
+
+  describe('QuizBlock role-aware access messaging when canSubmit is false', () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    const sampleQuiz: PublicQuiz = {
+      id: 'qz-role',
+      lesson_id: 'l1',
+      locale: 'az',
+      title: 'Yoxlama Testi',
+      description: null,
+      passing_score_percent: 70,
+      max_attempts: null,
+      questions: [
+        {
+          id: 'q1',
+          quiz_id: 'qz-role',
+          question_type: 'single_choice',
+          prompt: 'Python-da ekrana mətn çıxaran funksiya hansıdır?',
+          code_snippet: null,
+          code_language: null,
+          points: 1,
+          sort_order: 1,
+          options: [
+            { id: 'o1', question_id: 'q1', option_text: 'print()', sort_order: 1 },
+            { id: 'o2', question_id: 'q1', option_text: 'echo()', sort_order: 2 },
+          ],
+        },
+      ],
+    };
+
+    it('never shows registration application prompt to an already-approved active student without course enrollment', () => {
+      const approvedStudent: AuthSessionUser = {
+        profile: {
+          id: 'stu-1',
+          email: 'approved@kodera.local',
+          full_name: 'Rəşad Əliyev',
+          phone: null,
+          learning_goals: null,
+          avatar_url: null,
+          preferred_locale: 'az',
+          account_status: 'active',
+          archived_at: null,
+          created_at: '2026-11-23T12:00:00.000Z',
+          updated_at: '2026-11-23T12:00:00.000Z',
+        },
+        roles: ['student'],
+        application: {
+          id: 'app-1',
+          user_id: 'stu-1',
+          reference_code: 'KDR-2026-STU002',
+          status: 'approved',
+          submitted_at: '2026-11-23T12:00:00.000Z',
+          reviewed_by: null,
+          reviewed_at: '2026-11-23T12:05:00.000Z',
+          rejection_reason: null,
+          created_at: '2026-11-23T12:00:00.000Z',
+          updated_at: '2026-11-23T12:05:00.000Z',
+        },
+        isAdmin: false,
+        isActiveStudent: true,
+      };
+
+      vi.spyOn(AuthContextModule, 'useOptionalAuth').mockReturnValue({
+        user: approvedStudent,
+      } as ReturnType<typeof AuthContextModule.useOptionalAuth>);
+
+      render(
+        <MemoryRouter>
+          <QuizBlock quiz={sampleQuiz} canSubmit={false} />
+        </MemoryRouter>,
+      );
+
+      expect(screen.getByTestId('quiz-enrollment-required-banner')).toBeInTheDocument();
+      expect(
+        screen.getByText(/Hesabınız təsdiqlənib, lakin bu kurs hələ hesabınıza təyin edilməyib/i),
+      ).toBeInTheDocument();
+      expect(screen.queryByText(/Qeydiyyat müraciəti/i)).not.toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: /Qeydiyyat müraciəti/i })).not.toBeInTheDocument();
+    });
+
+    it('shows registration application CTA only to unauthenticated visitors', () => {
+      vi.spyOn(AuthContextModule, 'useOptionalAuth').mockReturnValue({
+        user: null,
+      } as ReturnType<typeof AuthContextModule.useOptionalAuth>);
+
+      render(
+        <MemoryRouter>
+          <QuizBlock quiz={sampleQuiz} canSubmit={false} />
+        </MemoryRouter>,
+      );
+
+      expect(screen.getByRole('link', { name: /Qeydiyyat müraciəti/i })).toHaveAttribute(
+        'href',
+        '/register',
+      );
+    });
+  });
+
+  it('renders bold-wrapped inline code spans cleanly without leaking literal ** or breaking ** operators inside code', () => {
+    const blocks: LessonContentBlock[] = [
+      {
+        id: 'b-rich-1',
+        lesson_id: 'l1',
+        locale: 'az',
+        block_type: 'paragraph',
+        sort_order: 1,
+        title: null,
+        content: {
+          text: '**`__init__` (Konstruktor):** obyekt yarananda işə düşür. Məsələn `2 ** 3` və `5 ** 2` qüvvət operatorudur.',
+        },
+        exercise_id: null,
+        quiz_id: null,
+        is_published: true,
+      },
+    ];
+
+    const { container } = render(
+      <MemoryRouter>
+        <LessonContentRenderer blocks={blocks} canTrackStudentActions={false} />
+      </MemoryRouter>,
+    );
+
+    const strongEl = container.querySelector('strong');
+    expect(strongEl).not.toBeNull();
+    expect(strongEl?.querySelector('code')?.textContent).toBe('__init__');
+    expect(strongEl?.textContent).toBe('__init__ (Konstruktor):');
+    expect(screen.getByText('2 ** 3').tagName).toBe('CODE');
+    expect(screen.getByText('5 ** 2').tagName).toBe('CODE');
+    // Only the Python exponentiation operators inside <code> should contain '**'
+    const textWithoutCode = Array.from(container.querySelectorAll('p'))
+      .map((p) => {
+        const clone = p.cloneNode(true) as HTMLElement;
+        clone.querySelectorAll('code').forEach((c) => c.remove());
+        return clone.textContent ?? '';
+      })
+      .join(' ');
+    expect(textWithoutCode).not.toContain('**');
   });
 });

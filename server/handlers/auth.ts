@@ -2,12 +2,20 @@ import type { ServerResponse } from 'node:http';
 import {
   forgotPasswordSchema,
   loginSchema,
+  oauthSandboxSchema,
+  reapplySchema,
   registerSchema,
   resendVerificationSchema,
 } from '../../src/shared/validation/schemas.js';
 import { requireAdmin, requireAuthenticated } from '../lib/auth.js';
 import { getBearerToken, HttpError, sendJson, type ApiRequest } from '../lib/http.js';
 import type { KoderaRepository } from '../lib/repository.js';
+
+export const REGISTRATION_SUBMITTED_MESSAGE_EN =
+  'Your registration application has been submitted successfully!\n\nYour application will be reviewed by the administrator. You will be able to access Kodera Academy after your account has been approved.\n\nYou can contact the administrator via WhatsApp if you need assistance.';
+
+export const REGISTRATION_SUBMITTED_MESSAGE_AZ =
+  'Qeydiyyat müraciətiniz uğurla göndərildi! Müraciətiniz administrator tərəfindən nəzərdən keçiriləcək. Hesabınız təsdiqləndikdən sonra Kodera Academy tələbə panelinə daxil ola biləcəksiniz. Yardım üçün WhatsApp vasitəsilə administratorla əlaqə saxlaya bilərsiniz.';
 
 export async function handleAuthRoute(
   req: ApiRequest,
@@ -55,7 +63,106 @@ export async function handleAuthRoute(
       ipAddress: req.ip,
       userAgent: req.userAgent,
     });
-    sendJson(res, 201, result);
+    sendJson(res, 201, {
+      ...result,
+      application_status: 'PENDING',
+      message: REGISTRATION_SUBMITTED_MESSAGE_EN,
+      message_az: REGISTRATION_SUBMITTED_MESSAGE_AZ,
+    });
+    return;
+  }
+
+  // POST /api/auth/reapply (Authenticated REJECTED student submits a new PENDING application)
+  if (req.method === 'POST' && subPath === 'reapply') {
+    const { user } = await requireAuthenticated(req, repo);
+    if (user.isAdmin) {
+      throw new HttpError(400, 'ADMIN_CANNOT_REAPPLY', 'Administrator hesabı müraciət göndərə bilməz.');
+    }
+    const allowed = await repo.checkRateLimit(
+      `reapply:${user.profile.id}:${req.ip}`,
+      'reapply',
+      900,
+      5,
+    );
+    if (!allowed) {
+      throw new HttpError(
+        429,
+        'RATE_LIMIT_EXCEEDED',
+        'Çox sayda yenidən müraciət sorğusu göndərildi. Bir az sonra yenidən cəhd edin.',
+      );
+    }
+    const input = reapplySchema.parse(req.body ?? {});
+    const result = await repo.reapplyApplication(user.profile.id, input, {
+      ipAddress: req.ip,
+      userAgent: req.userAgent,
+    });
+    sendJson(res, 200, {
+      ...result,
+      application_status: 'PENDING',
+      message: REGISTRATION_SUBMITTED_MESSAGE_EN,
+      message_az: REGISTRATION_SUBMITTED_MESSAGE_AZ,
+    });
+    return;
+  }
+
+  // POST /api/auth/oauth-sandbox (Local sandbox Google OAuth sign-in / registration & account linking)
+  if (req.method === 'POST' && subPath === 'oauth-sandbox') {
+    if (!repo.loginWithOAuthSandbox) {
+      throw new HttpError(
+        405,
+        'USE_SUPABASE_OAUTH',
+        'Google girişi birbaşa Supabase OAuth vasitəsilə icra olunmalıdır.',
+      );
+    }
+    const allowedByIp = await repo.checkRateLimit(`oauth:ip:${req.ip}`, 'oauth', 300, 20);
+    if (!allowedByIp) {
+      throw new HttpError(
+        429,
+        'RATE_LIMIT_EXCEEDED',
+        'Çox sayda Google giriş cəhdi edildi. Bir az sonra yenidən yoxlayın.',
+      );
+    }
+    const input = oauthSandboxSchema.parse(req.body);
+    const result = await repo.loginWithOAuthSandbox(input, {
+      ipAddress: req.ip,
+      userAgent: req.userAgent,
+    });
+    sendJson(res, 200, {
+      ...result,
+      application_status: (result.user.application?.status ?? 'pending').toUpperCase(),
+    });
+    return;
+  }
+
+  // POST /api/auth/reconcile-login (Reconciles Supabase email_confirmed_at for Admin-Approval student accounts)
+  if (req.method === 'POST' && subPath === 'reconcile-login') {
+    if (!repo.reconcileStudentLogin) {
+      throw new HttpError(405, 'NOT_SUPPORTED', 'Bu mühitdə dəstəklənmir.');
+    }
+    const allowedByIp = await repo.checkRateLimit(`login:ip:${req.ip}`, 'login', 300, 20);
+    if (!allowedByIp) {
+      throw new HttpError(
+        429,
+        'RATE_LIMIT_EXCEEDED',
+        'Çox sayda giriş cəhdi edildi. Bir az sonra yenidən yoxlayın.',
+      );
+    }
+    const input = loginSchema.parse(req.body);
+    const allowedByEmail = await repo.checkRateLimit(
+      `login:email:${input.email}`,
+      'login',
+      300,
+      10,
+    );
+    if (!allowedByEmail) {
+      throw new HttpError(
+        429,
+        'RATE_LIMIT_EXCEEDED',
+        'Çox sayda giriş cəhdi edildi. Bir az sonra yenidən yoxlayın.',
+      );
+    }
+    const result = await repo.reconcileStudentLogin(input.email, input.password);
+    sendJson(res, 200, result);
     return;
   }
 

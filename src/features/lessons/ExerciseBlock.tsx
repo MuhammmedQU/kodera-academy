@@ -20,6 +20,7 @@ export interface PythonRunOutcome {
   stderr: string;
   executionTimeMs: number;
   cancelled?: boolean;
+  runtimeError?: boolean;
   testResults: Array<{
     label: string;
     passed: boolean;
@@ -48,7 +49,9 @@ export function ExerciseBlock({
   onRunPython,
   onAttemptSaved,
 }: ExerciseBlockProps) {
-  const [code, setCode] = useState(exercise.starter_code);
+  const [code, setCode] = useState(
+    () => previousAttempts[0]?.submitted_code ?? exercise.starter_code,
+  );
   const [showHints, setShowHints] = useState(false);
   const [running, setRunning] = useState(false);
   const [loadingStage, setLoadingStage] = useState<string>('Python icra olunur...');
@@ -58,6 +61,20 @@ export function ExerciseBlock({
 
   const mountedRef = useRef(true);
   const runningRef = useRef(false);
+  const escapeTabRef = useRef(false);
+  const prevExerciseIdRef = useRef(exercise.id);
+
+  useEffect(() => {
+    if (prevExerciseIdRef.current !== exercise.id) {
+      prevExerciseIdRef.current = exercise.id;
+      setCode(previousAttempts[0]?.submitted_code ?? exercise.starter_code);
+      setShowHints(false);
+      setOutcome(null);
+      setSaveMessage(null);
+      setSaveError(null);
+      escapeTabRef.current = false;
+    }
+  }, [exercise.id, exercise.starter_code, previousAttempts]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -101,23 +118,30 @@ export function ExerciseBlock({
     setRunning(false);
     setOutcome(res);
 
-    // Never save cancelled runs; save errors are isolated so passed output is never erased
-    if (canSaveAttempt && !res.cancelled) {
+    // Never save cancelled runs or WebAssembly runtime network load failures as code attempts
+    if (canSaveAttempt && !res.cancelled && !res.runtimeError) {
       try {
         const passedTests = res.testResults.filter((t) => t.passed).length;
+        const safeResults = res.testResults.slice(0, 50).map((t) => ({
+          label: t.label.slice(0, 200),
+          passed: t.passed,
+          expected: t.expected != null ? t.expected.slice(0, 2000) : null,
+          actual: t.actual != null ? t.actual.slice(0, 2000) : null,
+          error: t.error != null ? t.error.slice(0, 2000) : null,
+        }));
         const saved = await apiRequest<ExerciseAttemptSummary>(
           `/api/student/exercises/${exercise.id}/attempts`,
           {
             method: 'POST',
             body: {
-              submitted_code: code,
+              submitted_code: code.slice(0, 50000),
               status: res.status,
               passed_tests: passedTests,
               total_tests: res.testResults.length,
-              stdout: res.stdout || null,
-              stderr: res.stderr || null,
+              stdout: res.stdout ? res.stdout.slice(0, 20000) : null,
+              stderr: res.stderr ? res.stderr.slice(0, 20000) : null,
               execution_time_ms: res.executionTimeMs,
-              test_results: res.testResults,
+              test_results: safeResults,
             },
           },
         );
@@ -138,22 +162,41 @@ export function ExerciseBlock({
   };
 
   const handleEditorKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Tab') {
+    if (e.key === 'Escape') {
+      escapeTabRef.current = true;
+      return;
+    }
+    if (
+      e.key === 'Tab' &&
+      !e.shiftKey &&
+      !e.ctrlKey &&
+      !e.altKey &&
+      !e.metaKey &&
+      !escapeTabRef.current
+    ) {
       e.preventDefault();
       const target = e.currentTarget;
+      const currentVal = target.value;
       const start = target.selectionStart;
       const end = target.selectionEnd;
-      const next = `${code.slice(0, start)}    ${code.slice(end)}`;
+      const next = `${currentVal.slice(0, start)}    ${currentVal.slice(end)}`;
       setCode(next);
       requestAnimationFrame(() => {
         target.selectionStart = start + 4;
         target.selectionEnd = start + 4;
       });
+      return;
     }
+    escapeTabRef.current = false;
   };
 
   const handleStop = () => {
     resetSharedPythonRunner();
+  };
+
+  const handleRetryRuntime = () => {
+    resetSharedPythonRunner();
+    void handleRun();
   };
 
   return (
@@ -169,7 +212,9 @@ export function ExerciseBlock({
             <Badge variant="neutral">Limit: {(exercise.time_limit_ms / 1000).toFixed(1)}s</Badge>
           </div>
         </div>
-        <CardDescription className="text-zinc-200">{exercise.instructions}</CardDescription>
+        <CardDescription className="whitespace-pre-line text-zinc-200">
+          {exercise.instructions}
+        </CardDescription>
       </CardHeader>
 
       <CardContent className="space-y-4 pt-5">
@@ -206,9 +251,8 @@ export function ExerciseBlock({
             className="w-full rounded-xl border border-zinc-800 bg-[#18181B] p-4 font-mono text-sm leading-relaxed text-zinc-100 focus:border-[#4338CA] focus:ring-2 focus:ring-[#4338CA]/30 focus:outline-none"
           />
           <p className="mt-1 text-[11px] text-zinc-500">
-            Tab düyməsi 4 boşluq (indentation) əlavə edir. Kodunuz yalnız brauzerinizdə izolyasiya
-            olunmuş Web Worker-də icra olunur; ilk işə salmada Python mühiti bir neçə saniyə
-            yüklənə bilər.
+            Tab düyməsi 4 boşluq əlavə edir (redaktordan çıxmaq üçün Shift+Tab və ya Esc + Tab sıxın).
+            Kodunuz yalnız brauzerinizdə izolyasiya olunmuş Web Worker-də icra olunur.
           </p>
         </div>
 
@@ -277,30 +321,60 @@ export function ExerciseBlock({
               >
                 {outcome.status === 'passed'
                   ? 'Bütün testlər keçdi!'
-                  : outcome.status === 'timeout'
-                    ? outcome.cancelled
-                      ? 'İcra dayandırıldı'
-                      : 'İcra vaxtı bitdi'
-                    : outcome.status === 'error'
-                      ? 'İcra xətası'
-                      : 'Bəzi testlər keçmədi'}
+                  : outcome.runtimeError
+                    ? 'Python mühiti yüklənmədi'
+                    : outcome.status === 'timeout'
+                      ? outcome.cancelled
+                        ? 'İcra dayandırıldı'
+                        : 'İcra vaxtı bitdi'
+                      : outcome.status === 'error'
+                        ? 'İcra xətası'
+                        : 'Bəzi testlər keçmədi'}
               </Badge>
               <span className="text-xs text-zinc-500">{outcome.executionTimeMs} ms</span>
             </div>
 
+            {outcome.runtimeError && (
+              <Alert variant="error" title="Python WebAssembly mühiti işə düşmədi">
+                <div className="space-y-3">
+                  <p className="text-xs leading-relaxed">
+                    {outcome.stderr ||
+                      'Python mühitinin yüklənməsi zamanı şəbəkə və ya CDN gecikməsi baş verdi. İnternet bağlantınızı yoxlayıb yenidən cəhd edin.'}
+                  </p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    isLoading={running}
+                    onClick={handleRetryRuntime}
+                    data-testid="retry-python-runtime-btn"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Yenidən cəhd et
+                  </Button>
+                </div>
+              </Alert>
+            )}
+
             {outcome.stdout && (
               <div>
                 <p className="mb-1 text-xs font-semibold text-zinc-500 uppercase">Çıxış</p>
-                <pre className="overflow-x-auto rounded-lg bg-[#18181B] p-3 font-mono text-xs text-emerald-300">
+                <pre
+                  data-testid="python-stdout"
+                  className="overflow-x-auto rounded-lg bg-[#18181B] p-3 font-mono text-xs text-emerald-300"
+                >
                   {outcome.stdout}
                 </pre>
               </div>
             )}
 
-            {outcome.stderr && (
+            {outcome.stderr && !outcome.runtimeError && (
               <div>
                 <p className="mb-1 text-xs font-semibold text-red-600 uppercase">Xəta çıxışı</p>
-                <pre className="overflow-x-auto rounded-lg bg-red-950 p-3 font-mono text-xs text-red-200">
+                <pre
+                  data-testid="python-stderr"
+                  className="overflow-x-auto rounded-lg bg-red-950 p-3 font-mono text-xs text-red-200"
+                >
                   {outcome.stderr}
                 </pre>
               </div>

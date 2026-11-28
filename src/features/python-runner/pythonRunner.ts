@@ -2,7 +2,14 @@ import type { PublicExercise } from '@shared/types/domain';
 import type { PythonRunOutcome } from '@/features/lessons/ExerciseBlock';
 import type { WorkerOutboundMessage, WorkerRunRequest } from './harness';
 
-const BOOTSTRAP_GRACE_MS = 25_000;
+/**
+ * Cold WebAssembly bootstrap inactivity/completion window.
+ * Refreshed on worker loading heartbeats up to MAX_BOOTSTRAP_TOTAL_MS so slow connections
+ * downloading Pyodide (~13 MB) are not killed mid-stream at 90%, while genuinely stalled
+ * connections still fail cleanly with a retry option.
+ */
+const BOOTSTRAP_STALL_TIMEOUT_MS = 35_000;
+const MAX_BOOTSTRAP_TOTAL_MS = 75_000;
 
 export interface PythonWorkerLike {
   postMessage: (msg: WorkerRunRequest) => void;
@@ -31,6 +38,7 @@ function createBrowserPythonWorker(): PythonWorkerLike {
  * SECURITY & RELIABILITY GUARANTEES:
  * - Student code NEVER runs on the backend.
  * - UI main thread NEVER freezes.
+ * - Background `preload()` warms up Pyodide when a Python lesson opens without blocking UI.
  * - Infinite loops (e.g. `while True: pass`) are strictly terminated via `worker.terminate()`
  *   once `timeLimitMs` expires after runtime readiness.
  * - Cancelling/stopping settles pending promises immediately and clears all timers (zero leaks).
@@ -38,6 +46,7 @@ function createBrowserPythonWorker(): PythonWorkerLike {
 export class PythonWorkerRunner {
   private worker: PythonWorkerLike | null = null;
   private isReady = false;
+  private isWarmingUp = false;
   private factory: WorkerFactory;
   private activeCancel: ((reason?: string) => void) | null = null;
 
@@ -49,13 +58,72 @@ export class PythonWorkerRunner {
     if (!this.worker) {
       this.worker = this.factory();
       this.isReady = false;
+      this.isWarmingUp = false;
     }
     return this.worker;
+  }
+
+  /**
+   * Starts loading Pyodide in the background Web Worker when a lesson page mounts.
+   * Safe to call multiple times; never interrupts an active run or existing warmup.
+   */
+  public preload(): void {
+    if (this.isReady || this.isWarmingUp || this.activeCancel) return;
+    if (typeof Worker === 'undefined' && this.factory === createBrowserPythonWorker) return;
+
+    const worker = this.ensureWorker();
+    this.isWarmingUp = true;
+    const warmupId = `warmup_${Date.now()}`;
+
+    const cleanup = () => {
+      worker.removeEventListener('message', onMsg);
+      worker.removeEventListener('error', onErr);
+      this.isWarmingUp = false;
+    };
+
+    const onMsg = (event: MessageEvent<WorkerOutboundMessage> | ErrorEvent) => {
+      if (!('data' in event) || !event.data) return;
+      const msg = event.data;
+      if (msg.type === 'ready') {
+        this.isReady = true;
+      }
+      if (
+        (msg.type === 'warmup_done' && msg.id === warmupId) ||
+        (msg.type === 'init_error' && (!msg.id || msg.id === warmupId))
+      ) {
+        cleanup();
+        if (msg.type === 'init_error' && this.worker === worker && !this.activeCancel) {
+          this.worker.terminate();
+          this.worker = null;
+          this.isReady = false;
+        }
+      }
+    };
+
+    const onErr = () => {
+      cleanup();
+      if (this.worker === worker && !this.activeCancel) {
+        this.worker.terminate();
+        this.worker = null;
+        this.isReady = false;
+      }
+    };
+
+    worker.addEventListener('message', onMsg);
+    worker.addEventListener('error', onErr);
+    worker.postMessage({
+      type: 'warmup',
+      id: warmupId,
+      code: '',
+      maxOutputChars: 0,
+      testCases: [],
+    });
   }
 
   public terminate(reason = 'İcra istifadəçi tərəfindən dayandırıldı.'): void {
     const cancel = this.activeCancel;
     this.activeCancel = null;
+    this.isWarmingUp = false;
     if (cancel) {
       cancel(reason);
     }
@@ -81,6 +149,7 @@ export class PythonWorkerRunner {
         stdout: '',
         stderr: 'Bu brauzer Web Worker dəstəkləmir; interaktiv Python mühiti işlədilə bilmədi.',
         executionTimeMs: 0,
+        runtimeError: true,
         testResults: [],
       });
     }
@@ -89,13 +158,16 @@ export class PythonWorkerRunner {
       this.terminate('Əvvəlki icra yeni sorğu ilə əvəz olundu.');
     }
 
+    // Reuse an already-warming worker instead of killing its in-progress WebAssembly download!
     const worker = this.ensureWorker();
     const runId = `run_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
     const clampedLimit = Math.min(Math.max(options.timeLimitMs, 500), 15_000);
+    const bootstrapStartedAt = Date.now();
 
     return new Promise<PythonRunOutcome>((resolve) => {
       let settled = false;
       let timer: ReturnType<typeof setTimeout> | null = null;
+      let runPhaseStarted = this.isReady;
 
       const finish = (outcome: PythonRunOutcome) => {
         if (settled) return;
@@ -133,15 +205,17 @@ export class PythonWorkerRunner {
             status: isBootstrap ? 'error' : 'timeout',
             stdout: '',
             stderr: isBootstrap
-              ? 'Python WebAssembly mühiti vaxtında yüklənmədi (internet bağlantınızı yoxlayın).'
+              ? 'Python WebAssembly mühiti vaxtında yüklənmədi. İnternet bağlantınızı yoxlayın və "Yenidən cəhd et" düyməsini sıxın.'
               : `İcra vaxtı limiti (${(clampedLimit / 1000).toFixed(1)} san) aşıldı. Kodda sonsuz döngü ola bilər.`,
             executionTimeMs: ms,
+            runtimeError: isBootstrap,
             testResults: [],
           });
           if (this.worker === worker) {
             this.worker.terminate();
             this.worker = null;
             this.isReady = false;
+            this.isWarmingUp = false;
           }
         }, ms);
       };
@@ -153,28 +227,43 @@ export class PythonWorkerRunner {
 
         if (msg.type === 'loading') {
           options.onStatus?.(msg.stage);
+          // Refresh bootstrap timer on active download heartbeats up to MAX_BOOTSTRAP_TOTAL_MS
+          if (!runPhaseStarted) {
+            const elapsed = Date.now() - bootstrapStartedAt;
+            const remainingMax = Math.max(5_000, MAX_BOOTSTRAP_TOTAL_MS - elapsed);
+            armTimer(Math.min(BOOTSTRAP_STALL_TIMEOUT_MS, remainingMax), true);
+          }
           return;
         }
 
         if (msg.type === 'ready') {
           this.isReady = true;
-          options.onStatus?.('Python kodu icra olunur...');
-          armTimer(clampedLimit, false);
+          this.isWarmingUp = false;
+          if (!runPhaseStarted) {
+            runPhaseStarted = true;
+            options.onStatus?.('Python kodu icra olunur...');
+            armTimer(clampedLimit, false);
+          }
           return;
         }
 
-        if (msg.type === 'init_error' && (!msg.id || msg.id === runId)) {
+        if (
+          msg.type === 'init_error' &&
+          (!msg.id || msg.id === runId || msg.id.startsWith('warmup_'))
+        ) {
           finish({
             status: 'error',
             stdout: '',
             stderr: msg.message,
             executionTimeMs: 0,
+            runtimeError: true,
             testResults: [],
           });
           if (this.worker === worker) {
             this.worker.terminate();
             this.worker = null;
             this.isReady = false;
+            this.isWarmingUp = false;
           }
           return;
         }
@@ -191,27 +280,33 @@ export class PythonWorkerRunner {
       };
 
       const onError = (ev: MessageEvent<WorkerOutboundMessage> | ErrorEvent) => {
-        const message = 'message' in ev && ev.message ? ev.message : 'Worker icra xətası baş verdi.';
+        const message =
+          'message' in ev && ev.message
+            ? ev.message
+            : 'Python Web Worker mühitində yükləmə xətası baş verdi.';
         finish({
           status: 'error',
           stdout: '',
           stderr: message,
           executionTimeMs: 0,
+          runtimeError: !this.isReady,
           testResults: [],
         });
         if (this.worker === worker) {
           this.worker.terminate();
           this.worker = null;
           this.isReady = false;
+          this.isWarmingUp = false;
         }
       };
 
       worker.addEventListener('message', onMessage);
       worker.addEventListener('error', onError);
 
-      armTimer(this.isReady ? clampedLimit : BOOTSTRAP_GRACE_MS, !this.isReady);
+      armTimer(this.isReady ? clampedLimit : BOOTSTRAP_STALL_TIMEOUT_MS, !this.isReady);
 
       worker.postMessage({
+        type: 'run',
         id: runId,
         code,
         maxOutputChars: options.maxOutputChars,
@@ -222,6 +317,10 @@ export class PythonWorkerRunner {
 }
 
 const sharedRunner = new PythonWorkerRunner();
+
+export function preloadPythonRuntime(): void {
+  sharedRunner.preload();
+}
 
 export function runPythonExercise(
   code: string,
