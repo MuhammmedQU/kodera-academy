@@ -7,6 +7,18 @@ let cachedRepo: KoderaRepository | null = null;
 let cachedRepoKey: string | null = null;
 const TEST_OVERRIDE_KEY = '__test_override__';
 
+function cleanEnvValue(raw: string | undefined): string {
+  if (!raw) return '';
+  let trimmed = raw.trim();
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"') && trimmed.length >= 2) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'") && trimmed.length >= 2)
+  ) {
+    trimmed = trimmed.slice(1, -1).trim();
+  }
+  return trimmed;
+}
+
 function isPlaceholder(val: string): boolean {
   const lower = val.toLowerCase();
   return (
@@ -20,7 +32,7 @@ function isPlaceholder(val: string): boolean {
 }
 
 function resolveAppUrl(isProd: boolean): string {
-  const configured = (process.env.APP_URL || process.env.VITE_APP_URL || '').trim();
+  const configured = cleanEnvValue(process.env.APP_URL || process.env.VITE_APP_URL);
   if (configured && !isPlaceholder(configured)) {
     if (isProd && (!configured.startsWith('https://') || configured.includes('localhost'))) {
       throw new HttpError(
@@ -32,17 +44,18 @@ function resolveAppUrl(isProd: boolean): string {
     return configured.replace(/\/$/, '');
   }
 
-  const vercelUrl = process.env.VERCEL_URL?.trim();
+  const vercelProdUrl = cleanEnvValue(process.env.VERCEL_PROJECT_PRODUCTION_URL);
+  if (vercelProdUrl && process.env.VERCEL_ENV === 'production') {
+    return `https://${vercelProdUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')}`;
+  }
+
+  const vercelUrl = cleanEnvValue(process.env.VERCEL_URL);
   if (vercelUrl) {
     return `https://${vercelUrl.replace(/^https?:\/\//, '').replace(/\/$/, '')}`;
   }
 
   if (isProd) {
-    throw new HttpError(
-      500,
-      'SERVER_MISCONFIGURED',
-      'Production mühitində APP_URL mühit dəyişəni təyin edilməlidir.',
-    );
+    return 'https://kodera.academy';
   }
 
   return 'http://localhost:5173';
@@ -53,11 +66,68 @@ function computeEnvFingerprint(parts: Array<string | boolean>): string {
 }
 
 function normalizeSupabaseUrl(raw: string): string {
-  return raw
-    .trim()
+  return cleanEnvValue(raw)
     .replace(/\/rest\/v1\/?$/i, '')
     .replace(/\/auth\/v1\/?$/i, '')
     .replace(/\/+$/, '');
+}
+
+export function resolveServerSupabaseEnv(): {
+  isProd: boolean;
+  supabaseUrl: string;
+  serviceRoleKey: string;
+  anonKey: string | undefined;
+  hasValidUrl: boolean;
+  hasValidServiceRole: boolean;
+  hasSupabase: boolean;
+  rawSandboxFlag: string;
+  rawAppUrl: string;
+} {
+  const isProd = process.env.NODE_ENV === 'production' || Boolean(cleanEnvValue(process.env.VERCEL));
+  const supabaseUrl = normalizeSupabaseUrl(
+    process.env.SUPABASE_URL ||
+      process.env.VITE_SUPABASE_URL ||
+      process.env.NEXT_PUBLIC_SUPABASE_URL ||
+      '',
+  );
+  const serviceRoleKey = cleanEnvValue(
+    process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY,
+  );
+  const candidateAnonKey = cleanEnvValue(
+    process.env.SUPABASE_ANON_KEY ||
+      process.env.VITE_SUPABASE_ANON_KEY ||
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+      process.env.SUPABASE_PUBLISHABLE_KEY ||
+      process.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+  );
+  const rawSandboxFlag = cleanEnvValue(process.env.KODERA_LOCAL_SANDBOX);
+  const rawAppUrl = cleanEnvValue(process.env.APP_URL || process.env.VITE_APP_URL);
+
+  const hasValidUrl = supabaseUrl.startsWith('https://') && !isPlaceholder(supabaseUrl);
+  const hasValidServiceRole =
+    serviceRoleKey.length > 20 &&
+    !isPlaceholder(serviceRoleKey) &&
+    !serviceRoleKey.startsWith('sb_publishable_');
+
+  const validAnonKey =
+    candidateAnonKey.length > 20 &&
+    !isPlaceholder(candidateAnonKey) &&
+    !candidateAnonKey.startsWith('sb_secret_') &&
+    candidateAnonKey !== serviceRoleKey
+      ? candidateAnonKey
+      : undefined;
+
+  return {
+    isProd,
+    supabaseUrl,
+    serviceRoleKey,
+    anonKey: validAnonKey,
+    hasValidUrl,
+    hasValidServiceRole,
+    hasSupabase: hasValidUrl && hasValidServiceRole,
+    rawSandboxFlag,
+    rawAppUrl,
+  };
 }
 
 export async function getRepository(): Promise<KoderaRepository> {
@@ -65,25 +135,17 @@ export async function getRepository(): Promise<KoderaRepository> {
     return cachedRepo;
   }
 
-  const isProd = process.env.NODE_ENV === 'production' || process.env.VERCEL === '1';
-  const supabaseUrl = normalizeSupabaseUrl(
-    process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '',
-  );
-  const serviceRoleKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
-  const anonKey = (process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || '').trim();
-  const rawSandboxFlag = (process.env.KODERA_LOCAL_SANDBOX || '').trim();
-  const rawAppUrl = (process.env.APP_URL || process.env.VITE_APP_URL || '').trim();
-
-  const hasSupabase =
-    supabaseUrl.startsWith('https://') &&
-    !isPlaceholder(supabaseUrl) &&
-    serviceRoleKey.length > 20 &&
-    !isPlaceholder(serviceRoleKey) &&
-    !serviceRoleKey.startsWith('sb_publishable_') &&
-    anonKey.length > 20 &&
-    !isPlaceholder(anonKey) &&
-    !anonKey.startsWith('sb_secret_') &&
-    serviceRoleKey !== anonKey;
+  const {
+    isProd,
+    supabaseUrl,
+    serviceRoleKey,
+    anonKey,
+    hasValidUrl,
+    hasValidServiceRole,
+    hasSupabase,
+    rawSandboxFlag,
+    rawAppUrl,
+  } = resolveServerSupabaseEnv();
 
   const explicitSandbox = !isProd && rawSandboxFlag === 'true';
 
@@ -93,7 +155,7 @@ export async function getRepository(): Promise<KoderaRepository> {
     hasSupabase,
     supabaseUrl,
     serviceRoleKey,
-    anonKey,
+    anonKey ?? '',
     rawSandboxFlag,
     rawAppUrl,
   ]);
@@ -133,10 +195,21 @@ export async function getRepository(): Promise<KoderaRepository> {
 
   cachedRepo = null;
   cachedRepoKey = null;
+
+  const missingVars: string[] = [];
+  if (!hasValidUrl) missingVars.push('SUPABASE_URL');
+  if (!hasValidServiceRole) {
+    if (serviceRoleKey.startsWith('sb_publishable_')) {
+      missingVars.push('SUPABASE_SERVICE_ROLE_KEY (publishable açar əvəzinə service_role açarı olmalıdır)');
+    } else {
+      missingVars.push('SUPABASE_SERVICE_ROLE_KEY');
+    }
+  }
+
   throw new HttpError(
     500,
     'SERVER_MISCONFIGURED',
-    'Server verilənlər bazası konfiqurasiyası (SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY) tamamlanmayıb.',
+    `Server verilənlər bazası konfiqurasiyası (${missingVars.join(' / ') || 'SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY'}) tamamlanmayıb.`,
   );
 }
 

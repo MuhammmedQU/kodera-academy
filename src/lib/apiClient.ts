@@ -2,6 +2,7 @@ import { clientEnv } from './env';
 import { getSupabaseClient } from './supabase';
 
 const SANDBOX_TOKEN_KEY = 'kodera_dev_sandbox_token';
+const BROKERED_SESSION_TOKEN_KEY = 'kodera_session_token';
 
 export class ApiError extends Error {
   status: number;
@@ -31,13 +32,38 @@ export function setSandboxToken(token: string | null): void {
   }
 }
 
+export function getBrokeredSessionToken(): string | null {
+  if (clientEnv.isLocalSandbox || typeof window === 'undefined') return null;
+  try {
+    return window.sessionStorage.getItem(BROKERED_SESSION_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setBrokeredSessionToken(token: string | null): void {
+  if (clientEnv.isLocalSandbox || typeof window === 'undefined') return;
+  try {
+    if (token) {
+      window.sessionStorage.setItem(BROKERED_SESSION_TOKEN_KEY, token);
+    } else {
+      window.sessionStorage.removeItem(BROKERED_SESSION_TOKEN_KEY);
+    }
+  } catch {
+    // ignore storage quota / privacy mode errors
+  }
+}
+
 async function resolveAccessToken(): Promise<string | null> {
   const supabase = getSupabaseClient();
   if (supabase) {
     const { data } = await supabase.auth.getSession();
     return data.session?.access_token ?? null;
   }
-  return getSandboxToken();
+  if (clientEnv.isLocalSandbox) {
+    return getSandboxToken();
+  }
+  return getBrokeredSessionToken();
 }
 
 export async function apiRequest<T>(

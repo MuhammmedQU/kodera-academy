@@ -2,7 +2,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { IncomingMessage } from 'node:http';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { getRepository, resetRepositoryForTests } from '@server/lib/getRepository';
+import {
+  getRepository,
+  resetRepositoryForTests,
+  resolveServerSupabaseEnv,
+} from '@server/lib/getRepository';
 import { getClientIp, parseApiRequest, readJsonBody } from '@server/lib/http';
 import { SEED_IDS } from '@server/content/initialSeed';
 import { callApi, createTestSandbox, loginAdminAs, loginAs } from './testHttp';
@@ -598,5 +602,71 @@ describe('Phase 10 & Independent Audit — Extended Security & Static SQL RLS Ve
       token: adminToken,
     });
     expect(deleteExRes.status).toBe(409);
+  });
+
+  it('initializes SupabaseRepository on Vercel Production with ONLY SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (without SUPABASE_ANON_KEY)', async () => {
+    const saved = {
+      NODE_ENV: process.env.NODE_ENV,
+      VERCEL: process.env.VERCEL,
+      VERCEL_ENV: process.env.VERCEL_ENV,
+      VERCEL_PROJECT_PRODUCTION_URL: process.env.VERCEL_PROJECT_PRODUCTION_URL,
+      KODERA_LOCAL_SANDBOX: process.env.KODERA_LOCAL_SANDBOX,
+      SUPABASE_URL: process.env.SUPABASE_URL,
+      VITE_SUPABASE_URL: process.env.VITE_SUPABASE_URL,
+      NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+      SUPABASE_ANON_KEY: process.env.SUPABASE_ANON_KEY,
+      VITE_SUPABASE_ANON_KEY: process.env.VITE_SUPABASE_ANON_KEY,
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+      SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
+      APP_URL: process.env.APP_URL,
+      VITE_APP_URL: process.env.VITE_APP_URL,
+    };
+
+    try {
+      resetRepositoryForTests(null);
+      process.env.NODE_ENV = 'production';
+      process.env.VERCEL = '1';
+      process.env.VERCEL_ENV = 'production';
+      process.env.VERCEL_PROJECT_PRODUCTION_URL = 'kodera-academy.vercel.app';
+      delete process.env.KODERA_LOCAL_SANDBOX;
+      delete process.env.VITE_SUPABASE_URL;
+      delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+      delete process.env.SUPABASE_ANON_KEY;
+      delete process.env.VITE_SUPABASE_ANON_KEY;
+      delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+      delete process.env.APP_URL;
+      delete process.env.VITE_APP_URL;
+
+      // Also verify accidental surrounding quotes and trailing slashes are normalized cleanly
+      process.env.SUPABASE_URL = ' "https://testref1234567890.supabase.co/" ';
+      process.env.SUPABASE_SERVICE_ROLE_KEY = ' "unit_test_srv_key_valid_value_1234567890" ';
+
+      const envState = resolveServerSupabaseEnv();
+      expect(envState.isProd).toBe(true);
+      expect(envState.hasSupabase).toBe(true);
+      expect(envState.supabaseUrl).toBe('https://testref1234567890.supabase.co');
+      expect(envState.anonKey).toBeUndefined();
+
+      const repo = await getRepository();
+      expect(repo.loginSandbox).toBeUndefined();
+      expect(typeof repo.loginWithPassword).toBe('function');
+
+      const healthRes = await callApi({ url: '/api/health' });
+      expect(healthRes.status).toBe(200);
+      expect((healthRes.body as { data?: { mode?: string }; mode?: string }).data?.mode ?? (healthRes.body as { mode?: string }).mode).toBe(
+        'supabase',
+      );
+
+      // Verify publishable key accidentally pasted into SUPABASE_SERVICE_ROLE_KEY is rejected with clear message
+      process.env.SUPABASE_SERVICE_ROLE_KEY = 'sb_publishable_1234567890123456789012345';
+      resetRepositoryForTests(null);
+      await expect(getRepository()).rejects.toThrow(/SUPABASE_SERVICE_ROLE_KEY/);
+    } finally {
+      for (const [k, v] of Object.entries(saved)) {
+        if (v === undefined) delete process.env[k];
+        else process.env[k] = v;
+      }
+      resetRepositoryForTests(null);
+    }
   });
 });

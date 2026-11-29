@@ -10,7 +10,14 @@ import {
 } from 'react';
 import type { AuthSessionUser } from '@shared/types/domain';
 import type { LoginInput, RegisterInput } from '@shared/validation/schemas';
-import { ApiError, apiRequest, getSandboxToken, setSandboxToken } from '@/lib/apiClient';
+import {
+  ApiError,
+  apiRequest,
+  getBrokeredSessionToken,
+  getSandboxToken,
+  setBrokeredSessionToken,
+  setSandboxToken,
+} from '@/lib/apiClient';
 import { clientEnv } from '@/lib/env';
 import { getSupabaseClient } from '@/lib/supabase';
 
@@ -146,7 +153,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const supabase = getSupabaseClient();
       const sessionToken = supabase
         ? (await supabase.auth.getSession()).data.session?.access_token
-        : getSandboxToken();
+        : clientEnv.isLocalSandbox
+          ? getSandboxToken()
+          : getBrokeredSessionToken();
 
       if (authEpochRef.current !== requestEpoch) {
         return null;
@@ -178,6 +187,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setUser(null);
           if (clientEnv.isLocalSandbox) {
             setSandboxToken(null);
+          } else {
+            setBrokeredSessionToken(null);
           }
         }
         return null;
@@ -317,19 +328,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return me;
       }
 
-      if (clientEnv.isLocalSandbox) {
-        const res = await apiRequest<{ access_token: string; user: AuthSessionUser }>(
-          '/api/auth/login',
-          { method: 'POST', body: input, auth: false },
-        );
-        setSandboxToken(res.access_token);
-        setUser(res.user);
-        return res.user;
-      }
-
-      throw new Error(
-        'Autentifikasiya servisi (Supabase) hələ konfiqurasiya edilməyib. .env.local faylını yoxlayın.',
+      const res = await apiRequest<{ access_token: string; user: AuthSessionUser }>(
+        '/api/auth/login',
+        { method: 'POST', body: input, auth: false },
       );
+      if (clientEnv.isLocalSandbox) {
+        setSandboxToken(res.access_token);
+      } else {
+        setBrokeredSessionToken(res.access_token);
+      }
+      setUser(res.user);
+      return res.user;
     },
     [],
   );
@@ -401,19 +410,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return verifiedAdmin;
       }
 
-      if (clientEnv.isLocalSandbox) {
-        const res = await apiRequest<{ access_token: string; user: AuthSessionUser }>(
-          '/api/auth/admin-login',
-          { method: 'POST', body: input, auth: false },
-        );
-        setSandboxToken(res.access_token);
-        setUser(res.user);
-        return res.user;
-      }
-
-      throw new Error(
-        'Autentifikasiya servisi (Supabase) hələ konfiqurasiya edilməyib. .env.local faylını yoxlayın.',
+      const res = await apiRequest<{ access_token: string; user: AuthSessionUser }>(
+        '/api/auth/admin-login',
+        { method: 'POST', body: input, auth: false },
       );
+      if (clientEnv.isLocalSandbox) {
+        setSandboxToken(res.access_token);
+      } else {
+        setBrokeredSessionToken(res.access_token);
+      }
+      setUser(res.user);
+      setIsLoading(false);
+      return res.user;
     },
     [],
   );
@@ -458,8 +466,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         };
       }
 
-      if (clientEnv.isLocalSandbox && res.access_token && res.user) {
-        setSandboxToken(res.access_token);
+      if (res.access_token && res.user) {
+        if (clientEnv.isLocalSandbox) {
+          setSandboxToken(res.access_token);
+        } else {
+          setBrokeredSessionToken(res.access_token);
+        }
         setUser(res.user);
         return {
           user: res.user,
@@ -606,11 +618,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(async () => {
     authEpochRef.current += 1;
     inFlightRefresh.current = null;
-    const token = clientEnv.isLocalSandbox ? getSandboxToken() : null;
+    const token = clientEnv.isLocalSandbox ? getSandboxToken() : getBrokeredSessionToken();
     setJustLoggedOut(true);
     setUser(null);
     if (clientEnv.isLocalSandbox) {
       setSandboxToken(null);
+    } else {
+      setBrokeredSessionToken(null);
     }
     const supabase = getSupabaseClient();
     if (supabase) {

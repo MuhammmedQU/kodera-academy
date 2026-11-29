@@ -166,9 +166,9 @@ export async function handleAuthRoute(
     return;
   }
 
-  // POST /api/auth/login (Exclusively Student login in local sandbox mode; rejects admin accounts)
+  // POST /api/auth/login (Exclusively Student login; rejects admin accounts)
   if (req.method === 'POST' && subPath === 'login') {
-    if (!repo.loginSandbox) {
+    if (!repo.loginSandbox && !repo.loginWithPassword) {
       throw new HttpError(
         405,
         'USE_SUPABASE_AUTH',
@@ -197,7 +197,9 @@ export async function handleAuthRoute(
         'Çox sayda giriş cəhdi edildi. Bir az sonra yenidən yoxlayın.',
       );
     }
-    const result = await repo.loginSandbox(input.email, input.password);
+    const result = repo.loginSandbox
+      ? await repo.loginSandbox(input.email, input.password)
+      : await repo.loginWithPassword!(input.email, input.password, 'student');
     if (result.user.isAdmin) {
       if (repo.logoutSandbox) {
         await repo.logoutSandbox(result.access_token);
@@ -208,9 +210,9 @@ export async function handleAuthRoute(
     return;
   }
 
-  // POST /api/auth/admin-login (Dedicated Admin login in local sandbox mode; rejects student accounts)
+  // POST /api/auth/admin-login (Dedicated Admin login; rejects student accounts)
   if (req.method === 'POST' && subPath === 'admin-login') {
-    if (!repo.loginSandbox) {
+    if (!repo.loginSandbox && !repo.loginWithPassword) {
       throw new HttpError(
         405,
         'USE_SUPABASE_AUTH',
@@ -244,7 +246,9 @@ export async function handleAuthRoute(
         'Çox sayda administrator giriş cəhdi edildi. Bir az sonra yenidən yoxlayın.',
       );
     }
-    const result = await repo.loginSandbox(input.email, input.password);
+    const result = repo.loginSandbox
+      ? await repo.loginSandbox(input.email, input.password)
+      : await repo.loginWithPassword!(input.email, input.password, 'admin');
     if (!result.user.isAdmin || result.user.profile.account_status !== 'active') {
       if (repo.logoutSandbox) {
         await repo.logoutSandbox(result.access_token);

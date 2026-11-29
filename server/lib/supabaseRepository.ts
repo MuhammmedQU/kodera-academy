@@ -152,17 +152,19 @@ interface OutlineRpcRow {
 export class SupabaseRepository implements KoderaRepository {
   private admin: SupabaseClient;
   private supabaseUrl: string;
-  private anonKey: string;
+  private serviceRoleKey: string;
+  private anonKey: string | null;
   private appUrl: string;
 
   constructor(config: {
     supabaseUrl: string;
     serviceRoleKey: string;
-    anonKey: string;
+    anonKey?: string;
     appUrl: string;
   }) {
     this.supabaseUrl = config.supabaseUrl;
-    this.anonKey = config.anonKey;
+    this.serviceRoleKey = config.serviceRoleKey;
+    this.anonKey = config.anonKey ?? null;
     this.appUrl = config.appUrl;
 
     this.admin = createClient(config.supabaseUrl, config.serviceRoleKey, {
@@ -172,13 +174,13 @@ export class SupabaseRepository implements KoderaRepository {
 
   /** Fresh ephemeral anon client per auth/public operation so no GoTrue session state persists across requests. */
   private createEphemeralAnonClient(): SupabaseClient {
-    return createClient(this.supabaseUrl, this.anonKey, {
+    return createClient(this.supabaseUrl, this.anonKey ?? this.serviceRoleKey, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
   }
 
   private userScopedClient(accessToken: string): SupabaseClient {
-    return createClient(this.supabaseUrl, this.anonKey, {
+    return createClient(this.supabaseUrl, this.anonKey ?? this.serviceRoleKey, {
       auth: { persistSession: false, autoRefreshToken: false },
       global: { headers: { Authorization: `Bearer ${accessToken}` } },
     });
@@ -880,6 +882,59 @@ export class SupabaseRepository implements KoderaRepository {
     };
   }
 
+  async loginWithPassword(
+    email: string,
+    password: string,
+    mode: 'student' | 'admin',
+  ): Promise<{ access_token: string; user: AuthSessionUser }> {
+    const normalizedEmail = email.trim().toLowerCase();
+    const ephemeralAnon = this.createEphemeralAnonClient();
+
+    let { data: signInData, error: signInErr } = await ephemeralAnon.auth.signInWithPassword({
+      email: normalizedEmail,
+      password,
+    });
+
+    if (signInErr && mode === 'student') {
+      const errCode = (signInErr.code ?? '').toLowerCase();
+      const errMsg = (signInErr.message ?? '').toLowerCase();
+      const isEmailUnconfirmed =
+        errCode === 'email_not_confirmed' || errMsg.includes('email not confirmed');
+
+      if (isEmailUnconfirmed) {
+        await this.reconcileStudentLogin(normalizedEmail, password);
+        const retryRes = await ephemeralAnon.auth.signInWithPassword({
+          email: normalizedEmail,
+          password,
+        });
+        signInData = retryRes.data;
+        signInErr = retryRes.error;
+      }
+    }
+
+    if (signInErr || !signInData.session?.access_token) {
+      throw new HttpError(401, 'INVALID_CREDENTIALS', 'Email və ya şifrə yanlışdır.');
+    }
+
+    const accessToken = signInData.session.access_token;
+    const resolved = await this.resolveUserByToken(accessToken);
+    if (!resolved) {
+      throw new HttpError(401, 'INVALID_CREDENTIALS', 'Email və ya şifrə yanlışdır.');
+    }
+
+    if (mode === 'student' && resolved.isAdmin) {
+      throw new HttpError(401, 'INVALID_CREDENTIALS', 'Email və ya şifrə yanlışdır.');
+    }
+    if (mode === 'admin' && (!resolved.isAdmin || resolved.profile.account_status !== 'active')) {
+      throw new HttpError(401, 'INVALID_CREDENTIALS', 'Email və ya şifrə yanlışdır.');
+    }
+
+    return {
+      access_token: accessToken,
+      user: resolved,
+    };
+  }
+
   async requestPasswordReset(email: string): Promise<void> {
     const ephemeralAnon = this.createEphemeralAnonClient();
     const { error } = await ephemeralAnon.auth.resetPasswordForEmail(email, {
@@ -1139,9 +1194,18 @@ export class SupabaseRepository implements KoderaRepository {
     }
 
     // Public visitors & students: use SECURITY DEFINER curriculum outline RPC + accessible module descriptions
+    const accessibleModsQuery = client
+      .from('modules')
+      .select('id, description')
+      .eq('course_id', course.id)
+      .eq('is_published', true);
+    if (!viewer?.isAdmin && !isEnrolled) {
+      accessibleModsQuery.eq('is_public', true);
+    }
+
     const [outlineRpcRes, accessibleModsRes, progRes] = await Promise.all([
       client.rpc('get_course_curriculum_outline', { p_course_slug: slug }),
-      client.from('modules').select('id, description').eq('course_id', course.id),
+      accessibleModsQuery,
       viewer && viewer.isActiveStudent && accessToken
         ? this.userScopedClient(accessToken)
             .from('lesson_progress')
@@ -1273,8 +1337,16 @@ export class SupabaseRepository implements KoderaRepository {
     }
 
     const [modRowRes, lesRowRes, blockRes] = await Promise.all([
-      client.from('modules').select('*').eq('id', targetItem.mod.id).maybeSingle(),
-      client.from('lessons').select('*').eq('id', targetItem.les.id).maybeSingle(),
+      (() => {
+        const q = client.from('modules').select('*').eq('id', targetItem.mod.id);
+        if (!viewer?.isAdmin) q.eq('is_published', true);
+        return q.maybeSingle();
+      })(),
+      (() => {
+        const q = client.from('lessons').select('*').eq('id', targetItem.les.id);
+        if (!viewer?.isAdmin) q.eq('is_published', true);
+        return q.maybeSingle();
+      })(),
       (() => {
         const q = client
           .from('lesson_content_blocks')

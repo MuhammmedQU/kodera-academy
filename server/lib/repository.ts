@@ -104,6 +104,11 @@ export interface KoderaRepository {
     email: string,
     password: string,
   ): Promise<{ access_token: string; user: AuthSessionUser }>;
+  loginWithPassword?(
+    email: string,
+    password: string,
+    mode: 'student' | 'admin',
+  ): Promise<{ access_token: string; user: AuthSessionUser }>;
   reconcileStudentLogin?(
     email: string,
     password: string,

@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { resolveServerSupabaseEnv } from '../server/lib/getRepository.js';
 import { HttpError, sendError, sendJson } from '../server/lib/http.js';
 
 export default function handler(req: IncomingMessage, res: ServerResponse): void {
@@ -7,16 +8,12 @@ export default function handler(req: IncomingMessage, res: ServerResponse): void
     sendError(res, new HttpError(405, 'METHOD_NOT_ALLOWED', 'Yalnız GET sorğusuna icazə verilir.'));
     return;
   }
-  const isProd = process.env.NODE_ENV === 'production' || process.env.VERCEL === '1';
-  const hasSupabase =
-    Boolean(process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL) &&
-    Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
-  const isSandbox =
-    !isProd && (process.env.KODERA_LOCAL_SANDBOX === 'true' || !hasSupabase);
+  const { isProd, hasSupabase, rawSandboxFlag } = resolveServerSupabaseEnv();
+  const isSandbox = !isProd && (rawSandboxFlag === 'true' || !hasSupabase);
   sendJson(res, 200, {
-    status: 'ok',
+    status: hasSupabase || isSandbox ? 'ok' : 'misconfigured',
     service: 'kodera-api',
-    mode: isSandbox ? 'local-sandbox' : 'supabase',
+    mode: isSandbox ? 'local-sandbox' : hasSupabase ? 'supabase' : 'unconfigured',
     timestamp: new Date().toISOString(),
   });
 }
