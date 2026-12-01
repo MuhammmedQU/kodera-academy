@@ -308,6 +308,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             tokenOverride: accessToken,
           });
           setUser(me);
+          setIsLoading(false);
         } catch (err) {
           await supabase.auth.signOut().catch(() => {});
           setUser(null);
@@ -338,6 +339,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setBrokeredSessionToken(res.access_token);
       }
       setUser(res.user);
+      setIsLoading(false);
       return res.user;
     },
     [],

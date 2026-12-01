@@ -36,6 +36,7 @@ AS $$
        );
 $$;
 
+
 REVOKE ALL ON FUNCTION public.is_active_student() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.is_active_student() TO anon, authenticated, service_role;
 

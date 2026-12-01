@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { IncomingMessage } from 'node:http';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   getRepository,
   resetRepositoryForTests,
@@ -661,6 +661,21 @@ describe('Phase 10 & Independent Audit — Extended Security & Static SQL RLS Ve
       process.env.SUPABASE_SERVICE_ROLE_KEY = 'sb_publishable_1234567890123456789012345';
       resetRepositoryForTests(null);
       await expect(getRepository()).rejects.toThrow(/SUPABASE_SERVICE_ROLE_KEY/);
+
+      // Verify Dashboard URL auto-normalizes to API URL and multi-line / Bearer-prefixed keys are cleaned
+      process.env.SUPABASE_URL =
+        'SUPABASE_URL="https://supabase.com/dashboard/project/ogyevclobjbtkhxjeody/settings/api"';
+      process.env.SUPABASE_SERVICE_ROLE_KEY =
+        'Bearer sb_secret_valid_multiline_\r\n  key_9876543210';
+      const cleanedEnv = resolveServerSupabaseEnv();
+      expect(cleanedEnv.hasSupabase).toBe(true);
+      expect(cleanedEnv.supabaseUrl).toBe('https://ogyevclobjbtkhxjeody.supabase.co');
+      expect(cleanedEnv.serviceRoleKey).toBe('sb_secret_valid_multiline_key_9876543210');
+
+      // Verify direct Postgres URI or db.* host is rejected as invalid SUPABASE_URL
+      process.env.SUPABASE_URL = 'https://db.ogyevclobjbtkhxjeody.supabase.co';
+      resetRepositoryForTests(null);
+      await expect(getRepository()).rejects.toThrow(/SUPABASE_URL/);
     } finally {
       for (const [k, v] of Object.entries(saved)) {
         if (v === undefined) delete process.env[k];
@@ -669,4 +684,380 @@ describe('Phase 10 & Independent Audit — Extended Security & Static SQL RLS Ve
       resetRepositoryForTests(null);
     }
   });
+
+  it('loads public courses, authenticates students and admins via SupabaseRepository, and never masks upstream Supabase errors as wrong credentials', async () => {
+    const saved = {
+      NODE_ENV: process.env.NODE_ENV,
+      VERCEL: process.env.VERCEL,
+      KODERA_LOCAL_SANDBOX: process.env.KODERA_LOCAL_SANDBOX,
+      SUPABASE_URL: process.env.SUPABASE_URL,
+      VITE_SUPABASE_URL: process.env.VITE_SUPABASE_URL,
+      SUPABASE_ANON_KEY: process.env.SUPABASE_ANON_KEY,
+      VITE_SUPABASE_ANON_KEY: process.env.VITE_SUPABASE_ANON_KEY,
+      SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
+    };
+
+    let mockMode: 'healthy' | 'network_down' | 'invalid_api_key' | 'missing_schema' = 'healthy';
+
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+
+      if (mockMode === 'network_down') {
+        throw new TypeError('fetch failed: getaddrinfo ENOTFOUND mockproj123456789012.supabase.co');
+      }
+
+      if (mockMode === 'invalid_api_key') {
+        return new Response(
+          JSON.stringify({
+            code: 'UNAUTHORIZED_INVALID_API_KEY',
+            message: 'Invalid API key',
+          }),
+          { status: 401, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+
+      if (mockMode === 'missing_schema' && url.includes('/rest/v1/')) {
+        return new Response(
+          JSON.stringify({
+            code: 'PGRST205',
+            message: "Could not find the table 'public.courses' in the schema cache",
+          }),
+          { status: 404, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+
+      // Healthy mock Supabase endpoints
+      if (url.includes('/rest/v1/rpc/check_and_record_rate_limit')) {
+        return new Response(JSON.stringify(true), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+
+      if (url.includes('/rest/v1/rpc/get_public_platform_settings')) {
+        return new Response(
+          JSON.stringify([
+            {
+              academy_name: 'Kodera Academy',
+              academy_tagline: 'Praktik öyrən',
+              logo_storage_path: null,
+              contact_email: 'muhammed.ehmedov94@gmail.com',
+              whatsapp_button_enabled: true,
+              whatsapp_phone: '994702045610',
+              whatsapp_button_label: 'WhatsApp',
+              whatsapp_message_template: 'Salam',
+              alternative_contact_text: null,
+              registration_enabled: true,
+              default_public_modules_count: 2,
+            },
+          ]),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+
+      if (url.includes('/rest/v1/courses')) {
+        return new Response(
+          JSON.stringify([
+            {
+              id: SEED_IDS.COURSE_PYTHON,
+              slug: 'python-esaslari',
+              locale: 'az',
+              title: 'Python Proqramlaşdırma',
+              subtitle: 'Sıfırdan Python',
+              description: 'Tam Python kursu',
+              programming_language: 'python',
+              difficulty: 'beginner',
+              estimated_duration_minutes: 600,
+              is_published: true,
+              status: 'published',
+              sort_order: 1,
+              created_at: '2026-11-23T00:00:00.000Z',
+              updated_at: '2026-11-23T00:00:00.000Z',
+            },
+          ]),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+
+      if (url.includes('/rest/v1/rpc/get_course_curriculum_outline')) {
+        return new Response(
+          JSON.stringify([
+            {
+              module_id: SEED_IDS.MOD_PY_1,
+              module_slug: 'proqramlasdirmaya-giris',
+              module_title: 'Modul 1',
+              module_sort_order: 1,
+              is_public: true,
+              can_access: true,
+              lesson_id: SEED_IDS.LES_PY_1_1,
+              lesson_slug: 'proqramlasdirma-nedir',
+              lesson_title: '1.1 Proqramlaşdırma nədir?',
+              lesson_sort_order: 1,
+              estimated_minutes: 10,
+            },
+          ]),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+
+      if (url.includes('/auth/v1/token')) {
+        const rawBody = typeof init?.body === 'string' ? JSON.parse(init.body) : {};
+        if (rawBody.password !== 'CorrectPass123!') {
+          return new Response(
+            JSON.stringify({
+              code: 400,
+              error_code: 'invalid_credentials',
+              msg: 'Invalid login credentials',
+            }),
+            { status: 400, headers: { 'Content-Type': 'application/json' } },
+          );
+        }
+        const isAdm = rawBody.email === 'koderaaz@gmail.com';
+        const tok = isAdm ? 'valid-admin-jwt' : 'valid-student-jwt';
+        const uid = isAdm
+          ? '00000000-0000-4000-8000-000000000091'
+          : '00000000-0000-4000-8000-000000000092';
+        return new Response(
+          JSON.stringify({
+            access_token: tok,
+            token_type: 'bearer',
+            expires_in: 3600,
+            refresh_token: 'mock-refresh',
+            user: { id: uid, email: rawBody.email, user_metadata: {} },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+
+      if (url.includes('/auth/v1/user')) {
+        const authHdr = new Headers(init?.headers).get('Authorization') ?? '';
+        if (authHdr.includes('valid-admin-jwt')) {
+          return new Response(
+            JSON.stringify({
+              id: '00000000-0000-4000-8000-000000000091',
+              email: 'koderaaz@gmail.com',
+              user_metadata: {},
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          );
+        }
+        if (authHdr.includes('valid-student-jwt')) {
+          return new Response(
+            JSON.stringify({
+              id: '00000000-0000-4000-8000-000000000092',
+              email: 'student@gmail.com',
+              user_metadata: {},
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          );
+        }
+        return new Response(JSON.stringify({ message: 'Invalid JWT' }), { status: 401 });
+      }
+
+      if (url.includes('/rest/v1/profiles')) {
+        const isAdm = url.includes('00000000-0000-4000-8000-000000000091');
+        const acceptHdr = new Headers(init?.headers).get('Accept') ?? '';
+        const row = {
+          id: isAdm
+            ? '00000000-0000-4000-8000-000000000091'
+            : '00000000-0000-4000-8000-000000000092',
+          email: isAdm ? 'koderaaz@gmail.com' : 'student@gmail.com',
+          full_name: isAdm ? 'Kodera Admin' : 'Aktiv Tələbə',
+          phone: null,
+          learning_goals: null,
+          avatar_url: null,
+          preferred_locale: 'az',
+          account_status: 'active',
+          archived_at: null,
+          created_at: '2026-11-23T00:00:00.000Z',
+          updated_at: '2026-11-23T00:00:00.000Z',
+        };
+        return new Response(
+          JSON.stringify(acceptHdr.includes('vnd.pgrst.object') ? row : [row]),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+
+      if (url.includes('/rest/v1/user_roles')) {
+        const isAdm = url.includes('00000000-0000-4000-8000-000000000091');
+        return new Response(JSON.stringify([{ role: isAdm ? 'admin' : 'student' }]), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+
+      if (url.includes('/rest/v1/applications')) {
+        const isAdm = url.includes('00000000-0000-4000-8000-000000000091');
+        return new Response(
+          JSON.stringify(
+            isAdm
+              ? []
+              : [
+                  {
+                    id: '00000000-0000-4000-8000-000000000099',
+                    user_id: '00000000-0000-4000-8000-000000000092',
+                    reference_code: 'KDR-2026-STU999',
+                    status: 'approved',
+                    submitted_at: '2026-11-23T00:00:00.000Z',
+                    reviewed_by: null,
+                    reviewed_at: '2026-11-23T00:05:00.000Z',
+                    rejection_reason: null,
+                    created_at: '2026-11-23T00:00:00.000Z',
+                    updated_at: '2026-11-23T00:05:00.000Z',
+                  },
+                ],
+          ),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+
+      return new Response(JSON.stringify({}), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    });
+
+    try {
+      resetRepositoryForTests(null);
+      process.env.NODE_ENV = 'production';
+      process.env.VERCEL = '1';
+      delete process.env.KODERA_LOCAL_SANDBOX;
+      delete process.env.SUPABASE_ANON_KEY;
+      delete process.env.VITE_SUPABASE_ANON_KEY;
+      delete process.env.VITE_SUPABASE_URL;
+      process.env.SUPABASE_URL = 'https://mockproj123456789012.supabase.co';
+      process.env.SUPABASE_SERVICE_ROLE_KEY = 'sb_secret_mock_valid_service_role_key_12345';
+
+      // 1. Healthy Vercel rewrite GET /api/public?__route=courses returns published courses + outline counts
+      const coursesOk = await callApi({ url: '/api/public?__route=courses' });
+      expect(coursesOk.status).toBe(200);
+      const coursesList = (
+        coursesOk.body as {
+          data: Array<{ slug: string; first_public_lesson_slug: string; total_module_count: number }>;
+        }
+      ).data;
+      expect(coursesList).toHaveLength(1);
+      expect(coursesList[0]?.slug).toBe('python-esaslari');
+      expect(coursesList[0]?.first_public_lesson_slug).toBe('proqramlasdirma-nedir');
+
+      // 2. Deep health check confirms db_connected: true
+      const deepHealthOk = await callApi({ url: '/api/health?check=db' });
+      expect(deepHealthOk.status).toBe(200);
+      expect((deepHealthOk.body as { data: { db_connected: boolean } }).data.db_connected).toBe(true);
+
+      // 3. Valid Student login & Valid Admin login succeed; cross-portal & wrong password return 401
+      const stuLoginOk = await callApi({
+        method: 'POST',
+        url: '/api/auth?__route=login',
+        body: { email: 'student@gmail.com', password: 'CorrectPass123!' },
+      });
+      expect(stuLoginOk.status).toBe(200);
+      expect(
+        (stuLoginOk.body as { data: { access_token: string; user: { isActiveStudent: boolean } } }).data
+          .user.isActiveStudent,
+      ).toBe(true);
+
+      const admLoginOk = await callApi({
+        method: 'POST',
+        url: '/api/auth?__route=admin-login',
+        body: { email: 'koderaaz@gmail.com', password: 'CorrectPass123!' },
+      });
+      expect(admLoginOk.status).toBe(200);
+      expect(
+        (admLoginOk.body as { data: { access_token: string; user: { isAdmin: boolean } } }).data.user
+          .isAdmin,
+      ).toBe(true);
+
+      // Role separation preserved: admin rejected on student login (401), student rejected on admin login (401)
+      expect(
+        (
+          await callApi({
+            method: 'POST',
+            url: '/api/auth?__route=login',
+            body: { email: 'koderaaz@gmail.com', password: 'CorrectPass123!' },
+          })
+        ).status,
+      ).toBe(401);
+      expect(
+        (
+          await callApi({
+            method: 'POST',
+            url: '/api/auth?__route=admin-login',
+            body: { email: 'student@gmail.com', password: 'CorrectPass123!' },
+          })
+        ).status,
+      ).toBe(401);
+
+      // Genuine wrong password returns 401 INVALID_CREDENTIALS
+      const wrongPass = await callApi({
+        method: 'POST',
+        url: '/api/auth?__route=login',
+        body: { email: 'student@gmail.com', password: 'WrongPassword999!' },
+      });
+      expect(wrongPass.status).toBe(401);
+      expect((wrongPass.body as { error: { code: string } }).error.code).toBe('INVALID_CREDENTIALS');
+
+      // 4. Network/DNS failure on SUPABASE_URL returns 503 SUPABASE_CONNECTION_FAILED (NEVER 401 INVALID_CREDENTIALS!)
+      mockMode = 'network_down';
+      const coursesNetFail = await callApi({ url: '/api/public?__route=courses' });
+      expect(coursesNetFail.status).toBe(503);
+      expect((coursesNetFail.body as { error: { code: string } }).error.code).toBe(
+        'SUPABASE_CONNECTION_FAILED',
+      );
+
+      const loginNetFail = await callApi({
+        method: 'POST',
+        url: '/api/auth?__route=login',
+        body: { email: 'student@gmail.com', password: 'CorrectPass123!' },
+      });
+      expect(loginNetFail.status).toBe(503);
+      expect((loginNetFail.body as { error: { code: string } }).error.code).toBe(
+        'SUPABASE_CONNECTION_FAILED',
+      );
+
+      const deepHealthDegraded = await callApi({ url: '/api/health?check=db' });
+      expect(deepHealthDegraded.status).toBe(200);
+      expect(
+        (deepHealthDegraded.body as { data: { status: string; db_connected: boolean; error_code: string } })
+          .data,
+      ).toMatchObject({
+        status: 'degraded',
+        db_connected: false,
+        error_code: 'SUPABASE_CONNECTION_FAILED',
+      });
+
+      // 5. Invalid API key returns 500 SUPABASE_API_KEY_INVALID on both public courses and admin login (NEVER 401!)
+      mockMode = 'invalid_api_key';
+      const coursesKeyFail = await callApi({ url: '/api/public?__route=courses' });
+      expect(coursesKeyFail.status).toBe(500);
+      expect((coursesKeyFail.body as { error: { code: string } }).error.code).toBe(
+        'SUPABASE_API_KEY_INVALID',
+      );
+
+      const adminKeyFail = await callApi({
+        method: 'POST',
+        url: '/api/auth?__route=admin-login',
+        body: { email: 'koderaaz@gmail.com', password: 'CorrectPass123!' },
+      });
+      expect(adminKeyFail.status).toBe(500);
+      expect((adminKeyFail.body as { error: { code: string } }).error.code).toBe(
+        'SUPABASE_API_KEY_INVALID',
+      );
+
+      // 6. Unmigrated database schema returns 500 DB_SCHEMA_MISSING
+      mockMode = 'missing_schema';
+      const coursesSchemaFail = await callApi({ url: '/api/public?__route=courses' });
+      expect(coursesSchemaFail.status).toBe(500);
+      expect((coursesSchemaFail.body as { error: { code: string } }).error.code).toBe(
+        'DB_SCHEMA_MISSING',
+      );
+    } finally {
+      fetchSpy.mockRestore();
+      for (const [k, v] of Object.entries(saved)) {
+        if (v === undefined) delete process.env[k];
+        else process.env[k] = v;
+      }
+      resetRepositoryForTests(null);
+    }
+  }, 15_000);
 });

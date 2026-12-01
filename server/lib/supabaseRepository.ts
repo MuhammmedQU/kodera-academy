@@ -63,10 +63,119 @@ function unwrap<T>(v: T | T[] | null | undefined): T | null {
 function isServiceRoleTablePrivilegeError(
   error: { message?: string; code?: string } | null | undefined,
 ): boolean {
+  const msg = (error?.message ?? '').toLowerCase();
   return Boolean(
     error?.code === '42501' &&
-      (error.message ?? '').toLowerCase().includes('permission denied for table'),
+      (msg.includes('permission denied for table') ||
+        msg.includes('permission denied for function') ||
+        msg.includes('permission denied for schema') ||
+        msg.includes('permission denied for sequence') ||
+        msg.includes('permission denied for view')),
   );
+}
+
+function classifySupabaseUpstreamError(
+  error: { message?: string; code?: string; details?: string; status?: number } | null | undefined,
+): HttpError | null {
+  if (!error) return null;
+  const code = (error.code ?? '').toUpperCase();
+  const combined = `${error.message ?? ''} ${error.details ?? ''}`.toLowerCase();
+
+  if (
+    error.status === 0 ||
+    combined.includes('fetch failed') ||
+    combined.includes('failed to fetch') ||
+    combined.includes('enotfound') ||
+    combined.includes('econnrefused') ||
+    combined.includes('connecttimeouterror') ||
+    combined.includes('und_err_connect_timeout') ||
+    combined.includes('invalid header value') ||
+    combined.includes('invalid url')
+  ) {
+    return new HttpError(
+      503,
+      'SUPABASE_CONNECTION_FAILED',
+      'Supabase serverinə qoşulmaq mümkün olmadı. Serverdəki SUPABASE_URL ünvanının dəqiqliyini (https://<project-ref>.supabase.co) və Supabase layihəsinin aktiv olduğunu yoxlayın.',
+    );
+  }
+
+  if (
+    code === 'UNAUTHORIZED_INVALID_API_KEY' ||
+    code === 'UNAUTHORIZED_MISSING_API_KEY' ||
+    combined.includes('invalid api key') ||
+    combined.includes('no api key found') ||
+    combined.includes('forbidden use of secret api key') ||
+    combined.includes('unrecognized supabase api key')
+  ) {
+    return new HttpError(
+      500,
+      'SUPABASE_API_KEY_INVALID',
+      'Serverdəki Supabase API açarı (SUPABASE_SERVICE_ROLE_KEY / SUPABASE_ANON_KEY) etibarsızdır və ya SUPABASE_URL layihəsinə uyğun deyil.',
+    );
+  }
+
+  if (code === '42P01' || code === '42883' || code === 'PGRST205' || code === 'PGRST202') {
+    return new HttpError(
+      500,
+      'DB_SCHEMA_MISSING',
+      'Supabase verilənlər bazasında lazımi cədvəl və ya funksiyalar tapılmadı. Supabase SQL Editor-da miqrasiyaların (0001–0010) və ilkin kurs toxumunun icra edildiyini yoxlayın.',
+    );
+  }
+
+  return null;
+}
+
+function throwMappedSupabaseAuthError(
+  error: { message?: string; code?: string; name?: string; status?: number },
+  mode: 'student' | 'admin',
+): never {
+  const upstream = classifySupabaseUpstreamError(error);
+  if (upstream) {
+    console.error('[Kodera Supabase Auth Upstream Error]', error.code, error.status, error.message);
+    throw upstream;
+  }
+
+  const code = (error.code ?? '').toLowerCase();
+  const msg = (error.message ?? '').toLowerCase();
+  const name = (error.name ?? '').toLowerCase();
+
+  if (name.includes('retryablefetch')) {
+    console.error('[Kodera Supabase Auth Network Error]', error.name, error.message);
+    throw new HttpError(
+      503,
+      'SUPABASE_CONNECTION_FAILED',
+      'Supabase Auth servisinə qoşulmaq mümkün olmadı. Serverdəki SUPABASE_URL ünvanının dəqiqliyini və Supabase layihəsinin aktiv olduğunu yoxlayın.',
+    );
+  }
+
+  if (
+    code === 'over_request_rate_limit' ||
+    error.status === 429 ||
+    msg.includes('too many requests') ||
+    msg.includes('rate limit')
+  ) {
+    throw new HttpError(
+      429,
+      'RATE_LIMIT_EXCEEDED',
+      mode === 'admin'
+        ? 'Çox sayda administrator giriş cəhdi edildi. Bir az sonra yenidən yoxlayın.'
+        : 'Çox sayda giriş cəhdi edildi. Bir az sonra yenidən yoxlayın.',
+    );
+  }
+
+  if (code === 'user_banned' || msg.includes('banned')) {
+    throw new HttpError(403, 'ACCOUNT_BANNED', 'Bu hesabın girişi müvəqqəti məhdudlaşdırılıb.');
+  }
+
+  if (mode === 'admin' && (code === 'email_not_confirmed' || msg.includes('email not confirmed'))) {
+    throw new HttpError(
+      403,
+      'EMAIL_NOT_CONFIRMED',
+      'Administrator email ünvanı hələ təsdiqlənməyib. Supabase Authentication bölməsində email təsdiqini tamamlayın.',
+    );
+  }
+
+  throw new HttpError(401, 'INVALID_CREDENTIALS', 'Email və ya şifrə yanlışdır.');
 }
 
 function assertNoDbError(
@@ -123,6 +232,12 @@ function assertNoDbError(
     error.code === '22008'
   ) {
     throw new HttpError(400, 'INVALID_INPUT', 'Göndərilən məlumatlar və ya ID formatı düzgün deyil.');
+  }
+
+  const upstream = classifySupabaseUpstreamError(error);
+  if (upstream) {
+    console.error('[Kodera Supabase Upstream Error]', error.code, error.message, error.details);
+    throw upstream;
   }
 
   // Never leak raw PostgreSQL / PostgREST messages to HTTP clients
@@ -242,7 +357,15 @@ export class SupabaseRepository implements KoderaRepository {
 
   async resolveUserByToken(token: string): Promise<AuthSessionUser | null> {
     const { data: authData, error: authErr } = await this.admin.auth.getUser(token);
-    if (authErr || !authData.user) return null;
+    if (authErr) {
+      const upstream = classifySupabaseUpstreamError(authErr);
+      if (upstream) {
+        console.error('[Kodera resolveUserByToken Upstream Error]', authErr.code, authErr.status, authErr.message);
+        throw upstream;
+      }
+      return null;
+    }
+    if (!authData.user) return null;
 
     const authUser = authData.user;
     const userId = authUser.id;
@@ -259,7 +382,7 @@ export class SupabaseRepository implements KoderaRepository {
 
     if (profileRes.error) {
       console.error('[Kodera resolveUserByToken Error]', profileRes.error.code, profileRes.error.message);
-      return null;
+      assertNoDbError(profileRes.error, 'İstifadəçi profili oxunmadı.');
     }
 
     let profile = (profileRes.data as Profile | null) ?? null;
@@ -820,26 +943,28 @@ export class SupabaseRepository implements KoderaRepository {
         errCode === 'email_not_confirmed' || errMsg.includes('email not confirmed');
 
       if (!isEmailUnconfirmed) {
-        throw new HttpError(401, 'INVALID_CREDENTIALS', 'Email və ya şifrə yanlışdır.');
+        throwMappedSupabaseAuthError(signInErr, 'student');
       }
 
       // Password is valid; look up profile by indexed email (O(1), no 2,000-user scan) and exclude admins
-      const { data: profRow } = await this.admin
+      const { data: profRow, error: profLookupErr } = await this.admin
         .from('profiles')
         .select('id')
         .eq('email', normalizedEmail)
         .maybeSingle();
+      assertNoDbError(profLookupErr, 'İstifadəçi profili yoxlanmadı.');
 
       const targetId = (profRow as { id?: string } | null)?.id;
       if (!targetId) {
         throw new HttpError(401, 'INVALID_CREDENTIALS', 'Email və ya şifrə yanlışdır.');
       }
 
-      const { data: roleRows } = await this.admin
+      const { data: roleRows, error: roleLookupErr } = await this.admin
         .from('user_roles')
         .select('role')
         .eq('user_id', targetId)
         .is('revoked_at', null);
+      assertNoDbError(roleLookupErr, 'İstifadəçi rolu yoxlanmadı.');
 
       if (((roleRows ?? []) as Array<{ role: AppRole }>).some((r) => r.role === 'admin')) {
         throw new HttpError(401, 'INVALID_CREDENTIALS', 'Email və ya şifrə yanlışdır.');
@@ -852,7 +977,7 @@ export class SupabaseRepository implements KoderaRepository {
         });
         if (confirmErr) {
           console.error('[Kodera Reconcile Confirm Error]', confirmErr.message);
-          throw new HttpError(401, 'INVALID_CREDENTIALS', 'Email və ya şifrə yanlışdır.');
+          throwMappedSupabaseAuthError(confirmErr, 'student');
         }
       }
 
@@ -864,7 +989,10 @@ export class SupabaseRepository implements KoderaRepository {
       signInErr = retryRes.error;
     }
 
-    if (signInErr || !signInData.session?.access_token) {
+    if (signInErr) {
+      throwMappedSupabaseAuthError(signInErr, 'student');
+    }
+    if (!signInData.session?.access_token) {
       throw new HttpError(401, 'INVALID_CREDENTIALS', 'Email və ya şifrə yanlışdır.');
     }
 
@@ -912,14 +1040,23 @@ export class SupabaseRepository implements KoderaRepository {
       }
     }
 
-    if (signInErr || !signInData.session?.access_token) {
+    if (signInErr) {
+      throwMappedSupabaseAuthError(signInErr, mode);
+    }
+    if (!signInData.session?.access_token) {
       throw new HttpError(401, 'INVALID_CREDENTIALS', 'Email və ya şifrə yanlışdır.');
     }
 
     const accessToken = signInData.session.access_token;
     const resolved = await this.resolveUserByToken(accessToken);
     if (!resolved) {
-      throw new HttpError(401, 'INVALID_CREDENTIALS', 'Email və ya şifrə yanlışdır.');
+      throw new HttpError(
+        500,
+        'PROFILE_MISSING',
+        mode === 'admin'
+          ? 'Supabase Auth girişi uğurlu oldu, lakin public.profiles cədvəlində administrator profili tapılmadı (promote_first_admin.sql skriptini yoxlayın).'
+          : 'Hesab profili tapılmadı.',
+      );
     }
 
     if (mode === 'student' && resolved.isAdmin) {
@@ -958,7 +1095,12 @@ export class SupabaseRepository implements KoderaRepository {
   }
 
   async getPublicSettings(): Promise<PublicPlatformSettings> {
-    const { data, error } = await this.admin.rpc('get_public_platform_settings');
+    let { data, error } = await this.admin.rpc('get_public_platform_settings');
+    if (error?.code === '42501' && this.anonKey) {
+      ({ data, error } = await this.createEphemeralAnonClient().rpc(
+        'get_public_platform_settings',
+      ));
+    }
     assertNoDbError(error, 'Platforma tənzimləmələri oxunmadı.');
     const row = (Array.isArray(data) ? data[0] : data) as PublicPlatformSettings | undefined;
     if (!row) {
@@ -1091,12 +1233,19 @@ export class SupabaseRepository implements KoderaRepository {
   }
 
   async listPublishedCourses(): Promise<Course[]> {
-    const anon = this.createEphemeralAnonClient();
-    const { data, error } = await anon
+    const primaryClient = this.anonKey ? this.createEphemeralAnonClient() : this.admin;
+    let { data, error } = await primaryClient
       .from('courses')
       .select('*')
       .eq('is_published', true)
       .order('sort_order', { ascending: true });
+    if (error?.code === '42501' && this.anonKey) {
+      ({ data, error } = await this.admin
+        .from('courses')
+        .select('*')
+        .eq('is_published', true)
+        .order('sort_order', { ascending: true }));
+    }
     assertNoDbError(error, 'Kurslar yüklənmədi.');
     return this.enrichCoursesWithCounts((data ?? []) as Course[], true);
   }
