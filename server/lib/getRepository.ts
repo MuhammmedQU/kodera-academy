@@ -1,7 +1,14 @@
 import crypto from 'node:crypto';
+import dns from 'node:dns';
 import { HttpError } from './http.js';
 import type { KoderaRepository } from './repository.js';
 import { SupabaseRepository } from './supabaseRepository.js';
+
+try {
+  dns.setDefaultResultOrder('ipv4first');
+} catch {
+  // Ignore if unsupported in restricted test runtimes
+}
 
 let cachedRepo: KoderaRepository | null = null;
 let cachedRepoKey: string | null = null;
@@ -9,7 +16,12 @@ const TEST_OVERRIDE_KEY = '__test_override__';
 
 function cleanEnvValue(raw: string | undefined, stripKeyPrefixes: string[] = []): string {
   if (!raw) return '';
-  let trimmed = raw.trim();
+  // Strip BOM, zero-width chars, and normalize smart quotes before trimming
+  let trimmed = raw
+    .replace(/[\uFEFF\u200B-\u200D\u2060]/g, '')
+    .replace(/[\u201C\u201D\u00AB\u00BB]/g, '"')
+    .replace(/[\u2018\u2019]/g, "'")
+    .trim();
   // Strip wrapping quotes (including multiple layers if pasted with quotes)
   while (
     trimmed.length >= 2 &&
@@ -38,9 +50,9 @@ function cleanEnvValue(raw: string | undefined, stripKeyPrefixes: string[] = [])
 
 function cleanApiKeyValue(raw: string | undefined, stripKeyPrefixes: string[] = []): string {
   const cleaned = cleanEnvValue(raw, stripKeyPrefixes).replace(/^bearer\s+/i, '');
-  // API keys (sb_secret_*, sb_publishable_*, JWTs) never contain whitespace or line breaks;
-  // strip accidental internal newlines/spaces introduced when pasting into multi-line env inputs.
-  return cleaned.replace(/\s+/g, '');
+  // API keys (sb_secret_*, sb_publishable_*, JWTs) contain ONLY printable visible ASCII (0x21..0x7E);
+  // strip any internal whitespace, line breaks, quotes, or invisible Unicode chars from copy-paste.
+  return cleaned.replace(/[^\x21-\x7E]/g, '').replace(/^["'`]+|["'`]+$/g, '');
 }
 
 function isPlaceholder(val: string): boolean {
@@ -137,6 +149,7 @@ function isValidSupabaseApiUrl(url: string): boolean {
 export function resolveServerSupabaseEnv(): {
   isProd: boolean;
   supabaseUrl: string;
+  candidateUrls: string[];
   serviceRoleKey: string;
   anonKey: string | undefined;
   hasValidUrl: boolean;
@@ -146,12 +159,23 @@ export function resolveServerSupabaseEnv(): {
   rawAppUrl: string;
 } {
   const isProd = process.env.NODE_ENV === 'production' || Boolean(cleanEnvValue(process.env.VERCEL));
-  const supabaseUrl = normalizeSupabaseUrl(
-    process.env.SUPABASE_URL ||
-      process.env.VITE_SUPABASE_URL ||
-      process.env.NEXT_PUBLIC_SUPABASE_URL ||
-      '',
-  );
+  const rawUrlCandidates = [
+    process.env.SUPABASE_URL,
+    process.env.VITE_SUPABASE_URL,
+    process.env.NEXT_PUBLIC_SUPABASE_URL,
+  ]
+    .map((u) => normalizeSupabaseUrl(u || ''))
+    .filter((u) => isValidSupabaseApiUrl(u));
+
+  const candidateUrls = [...new Set(rawUrlCandidates)];
+  const supabaseUrl =
+    candidateUrls[0] ??
+    normalizeSupabaseUrl(
+      process.env.SUPABASE_URL ||
+        process.env.VITE_SUPABASE_URL ||
+        process.env.NEXT_PUBLIC_SUPABASE_URL ||
+        '',
+    );
   const serviceRoleKey = cleanApiKeyValue(
     process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY,
     ['SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_SECRET_KEY'],
@@ -193,6 +217,7 @@ export function resolveServerSupabaseEnv(): {
   return {
     isProd,
     supabaseUrl,
+    candidateUrls,
     serviceRoleKey,
     anonKey: validAnonKey,
     hasValidUrl,
@@ -203,6 +228,22 @@ export function resolveServerSupabaseEnv(): {
   };
 }
 
+async function pickResolvableSupabaseUrl(candidateUrls: string[], fallbackUrl: string): Promise<string> {
+  if (candidateUrls.length <= 1) {
+    return candidateUrls[0] ?? fallbackUrl;
+  }
+  for (const candidate of candidateUrls) {
+    try {
+      const host = new URL(candidate).hostname;
+      await dns.promises.lookup(host);
+      return candidate;
+    } catch {
+      // Try next configured URL candidate (e.g. VITE_SUPABASE_URL when SUPABASE_URL has a typo)
+    }
+  }
+  return candidateUrls[0] ?? fallbackUrl;
+}
+
 export async function getRepository(): Promise<KoderaRepository> {
   if (cachedRepo && cachedRepoKey === TEST_OVERRIDE_KEY) {
     return cachedRepo;
@@ -211,6 +252,7 @@ export async function getRepository(): Promise<KoderaRepository> {
   const {
     isProd,
     supabaseUrl,
+    candidateUrls,
     serviceRoleKey,
     anonKey,
     hasValidUrl,
@@ -226,6 +268,7 @@ export async function getRepository(): Promise<KoderaRepository> {
     isProd,
     explicitSandbox,
     hasSupabase,
+    ...candidateUrls,
     supabaseUrl,
     serviceRoleKey,
     anonKey ?? '',
@@ -246,8 +289,9 @@ export async function getRepository(): Promise<KoderaRepository> {
 
   if (hasSupabase) {
     const appUrl = resolveAppUrl(isProd);
+    const effectiveSupabaseUrl = await pickResolvableSupabaseUrl(candidateUrls, supabaseUrl);
     cachedRepo = new SupabaseRepository({
-      supabaseUrl,
+      supabaseUrl: effectiveSupabaseUrl,
       serviceRoleKey,
       anonKey,
       appUrl,

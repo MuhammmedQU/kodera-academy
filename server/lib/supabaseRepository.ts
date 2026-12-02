@@ -89,13 +89,23 @@ function classifySupabaseUpstreamError(
     combined.includes('econnrefused') ||
     combined.includes('connecttimeouterror') ||
     combined.includes('und_err_connect_timeout') ||
-    combined.includes('invalid header value') ||
+    combined.includes('invalid header') ||
+    combined.includes('invalid character') ||
     combined.includes('invalid url')
   ) {
+    let reason = 'FETCH_FAILED';
+    if (combined.includes('enotfound')) reason = 'DNS_ENOTFOUND';
+    else if (combined.includes('connecttimeouterror') || combined.includes('und_err_connect_timeout') || combined.includes('etimedout')) reason = 'CONNECT_TIMEOUT';
+    else if (combined.includes('invalid header') || combined.includes('invalid character')) reason = 'INVALID_HEADER_CHARS';
+    else if (combined.includes('invalid url')) reason = 'INVALID_URL';
+    else if (combined.includes('econnrefused')) reason = 'CONN_REFUSED';
+    else if (combined.includes('cert') || combined.includes('tls') || combined.includes('ssl')) reason = 'TLS_ERROR';
+
     return new HttpError(
       503,
       'SUPABASE_CONNECTION_FAILED',
       'Supabase serverinə qoşulmaq mümkün olmadı. Serverdəki SUPABASE_URL ünvanının dəqiqliyini (https://<project-ref>.supabase.co) və Supabase layihəsinin aktiv olduğunu yoxlayın.',
+      { reason },
     );
   }
 
@@ -111,6 +121,7 @@ function classifySupabaseUpstreamError(
       500,
       'SUPABASE_API_KEY_INVALID',
       'Serverdəki Supabase API açarı (SUPABASE_SERVICE_ROLE_KEY / SUPABASE_ANON_KEY) etibarsızdır və ya SUPABASE_URL layihəsinə uyğun deyil.',
+      { reason: 'HTTP_401_INVALID_API_KEY' },
     );
   }
 
@@ -119,6 +130,7 @@ function classifySupabaseUpstreamError(
       500,
       'DB_SCHEMA_MISSING',
       'Supabase verilənlər bazasında lazımi cədvəl və ya funksiyalar tapılmadı. Supabase SQL Editor-da miqrasiyaların (0001–0010) və ilkin kurs toxumunun icra edildiyini yoxlayın.',
+      { reason: `PGRST_SCHEMA_${code}` },
     );
   }
 
@@ -1095,11 +1107,10 @@ export class SupabaseRepository implements KoderaRepository {
   }
 
   async getPublicSettings(): Promise<PublicPlatformSettings> {
-    let { data, error } = await this.admin.rpc('get_public_platform_settings');
-    if (error?.code === '42501' && this.anonKey) {
-      ({ data, error } = await this.createEphemeralAnonClient().rpc(
-        'get_public_platform_settings',
-      ));
+    const primaryClient = this.anonKey ? this.createEphemeralAnonClient() : this.admin;
+    let { data, error } = await primaryClient.rpc('get_public_platform_settings');
+    if (error && this.anonKey) {
+      ({ data, error } = await this.admin.rpc('get_public_platform_settings'));
     }
     assertNoDbError(error, 'Platforma tənzimləmələri oxunmadı.');
     const row = (Array.isArray(data) ? data[0] : data) as PublicPlatformSettings | undefined;
