@@ -672,6 +672,13 @@ describe('Phase 10 & Independent Audit — Extended Security & Static SQL RLS Ve
       expect(cleanedEnv.supabaseUrl).toBe('https://ogyevclobjbtkhxjeody.supabase.co');
       expect(cleanedEnv.serviceRoleKey).toBe('sb_secret_valid_multiline_key_9876543210');
 
+      // Verify canonical 20-char VITE_SUPABASE_URL takes priority over a 19-char typo in SUPABASE_URL
+      process.env.SUPABASE_URL = 'https://ogyevclobjtkhxjeody.supabase.co';
+      process.env.VITE_SUPABASE_URL = 'https://ogyevclobjbtkhxjeody.supabase.co';
+      const prioritizedEnv = resolveServerSupabaseEnv();
+      expect(prioritizedEnv.supabaseUrl).toBe('https://ogyevclobjbtkhxjeody.supabase.co');
+      delete process.env.VITE_SUPABASE_URL;
+
       // Verify direct Postgres URI or db.* host is rejected as invalid SUPABASE_URL
       process.env.SUPABASE_URL = 'https://db.ogyevclobjbtkhxjeody.supabase.co';
       resetRepositoryForTests(null);

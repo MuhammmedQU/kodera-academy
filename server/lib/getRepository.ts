@@ -146,6 +146,10 @@ function isValidSupabaseApiUrl(url: string): boolean {
   }
 }
 
+function hasCanonical20CharSupabaseRef(url: string): boolean {
+  return /^https:\/\/[a-z0-9]{20}\.supabase\.(co|in)$/i.test(url);
+}
+
 export function resolveServerSupabaseEnv(): {
   isProd: boolean;
   supabaseUrl: string;
@@ -167,7 +171,12 @@ export function resolveServerSupabaseEnv(): {
     .map((u) => normalizeSupabaseUrl(u || ''))
     .filter((u) => isValidSupabaseApiUrl(u));
 
-  const candidateUrls = [...new Set(rawUrlCandidates)];
+  // Deduplicate and prioritize canonical 20-char `<project-ref>.supabase.co` URLs over typo'd 19/21-char refs
+  const uniqueUrls = [...new Set(rawUrlCandidates)];
+  const candidateUrls = [
+    ...uniqueUrls.filter((u) => hasCanonical20CharSupabaseRef(u)),
+    ...uniqueUrls.filter((u) => !hasCanonical20CharSupabaseRef(u)),
+  ];
   const supabaseUrl =
     candidateUrls[0] ??
     normalizeSupabaseUrl(
