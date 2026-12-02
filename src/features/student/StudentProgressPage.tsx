@@ -1,14 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Award, BookOpen, CheckCircle2, Code2 } from 'lucide-react';
-import type {
-  ExerciseAttemptSummary,
-  QuizAttemptSummary,
-  StudentCourseWithProgress,
-} from '@shared/types/domain';
+import { ArrowRight, Award, BookOpen, CheckCircle2, Code2, History } from 'lucide-react';
+import type { StudentProgressOverview } from '@shared/types/domain';
 import {
   Alert,
   Badge,
+  ButtonLink,
   Card,
   CardContent,
   CardDescription,
@@ -17,30 +14,16 @@ import {
   Spinner,
 } from '@/components/ui';
 import { apiRequest, ApiError } from '@/lib/apiClient';
-import { formatAttemptStatusAz, formatDateAz } from '@/lib/formatters';
-
-interface ProgressPayload {
-  courses: StudentCourseWithProgress[];
-  completed_lessons: Array<{
-    lesson_id: string;
-    lesson_title: string;
-    lesson_slug: string;
-    course_slug: string;
-    course_title: string;
-    completed_at: string;
-  }>;
-  quiz_attempts: QuizAttemptSummary[];
-  exercise_attempts: ExerciseAttemptSummary[];
-}
+import { formatAttemptStatusAz, formatDateAz, formatDurationAz } from '@/lib/formatters';
 
 export function StudentProgressPage() {
-  const [data, setData] = useState<ProgressPayload | null>(null);
+  const [data, setData] = useState<StudentProgressOverview | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
-    apiRequest<ProgressPayload>('/api/student/progress', { signal: controller.signal })
+    apiRequest<StudentProgressOverview>('/api/student/progress', { signal: controller.signal })
       .then(setData)
       .catch((err) => {
         if (controller.signal.aborted) return;
@@ -55,6 +38,8 @@ export function StudentProgressPage() {
   if (loading) return <Spinner label="İrəliləyiş məlumatları yüklənir..." />;
   if (error || !data) return <Alert variant="error">{error || 'Məlumat tapılmadı.'}</Alert>;
 
+  const { stats, last_visited_lesson: lastVisited } = data;
+
   return (
     <div className="space-y-8">
       <div>
@@ -62,9 +47,92 @@ export function StudentProgressPage() {
           Öyrənmə İrəliləyişi və Nəticələr
         </h1>
         <p className="mt-1 text-sm text-zinc-600">
-          Tamamlanmış dərsləriniz, quiz ballarınız və praktik məşq cəhdlərinizin tam tarixçəsi.
+          Tamamlanmış dərsləriniz, quiz ballarınız, praktik məşq cəhdləriniz və cihazlararası
+          sinxronlaşdırılmış öyrənmə statistikası.
         </p>
       </div>
+
+      {/* Summary Statistics */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Card>
+          <CardContent className="p-4">
+            <p className="text-xs font-semibold text-zinc-500 uppercase">Ümumi irəliləyiş</p>
+            <p className="mt-1 font-display text-2xl font-extrabold text-[#4338CA]">
+              {stats.overall_progress_percent}%
+            </p>
+            <p className="text-xs text-zinc-500">
+              {stats.completed_lessons} / {stats.total_lessons} dərs tamamlandı
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <p className="text-xs font-semibold text-zinc-500 uppercase">Keçilən quiz-lər</p>
+            <p className="mt-1 font-display text-2xl font-extrabold text-[#18181B]">
+              {stats.quizzes_passed} / {stats.total_quizzes}
+            </p>
+            <p className="text-xs text-zinc-500">
+              {stats.average_quiz_score !== null
+                ? `Orta bal: ${stats.average_quiz_score}%`
+                : 'Cəhd edilməyib'}
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <p className="text-xs font-semibold text-zinc-500 uppercase">Həll edilən məşqlər</p>
+            <p className="mt-1 font-display text-2xl font-extrabold text-[#18181B]">
+              {stats.exercises_passed} / {stats.total_exercises}
+            </p>
+            <p className="text-xs text-zinc-500">Praktik kod tapşırıqları</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <p className="text-xs font-semibold text-zinc-500 uppercase">Tamamlanan tədris vaxtı</p>
+            <p className="mt-1 font-display text-2xl font-extrabold text-[#18181B]">
+              {stats.completed_study_minutes > 0
+                ? formatDurationAz(stats.completed_study_minutes)
+                : '0 dəq'}
+            </p>
+            <p className="text-xs text-zinc-500">Təxmini öyrənmə müddəti</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {lastVisited && (
+        <Card className="border-[#4338CA]/25 bg-[#EEF2FF]/35">
+          <CardContent className="flex flex-col justify-between gap-3 p-5 sm:flex-row sm:items-center">
+            <div className="min-w-0 space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#312E81] uppercase">
+                  <History className="h-3.5 w-3.5" />
+                  Son ziyarət etdiyiniz dərs
+                </span>
+                <Badge variant={lastVisited.status === 'completed' ? 'success' : 'brand'}>
+                  {lastVisited.status === 'completed' ? 'Tamamlanıb' : 'Davam edir'}
+                </Badge>
+              </div>
+              <p className="font-display text-base font-bold text-[#18181B]">
+                {lastVisited.lesson_title}
+              </p>
+              <p className="text-xs text-zinc-600">
+                {lastVisited.course_title} • {lastVisited.module_title} •{' '}
+                {formatDateAz(lastVisited.last_accessed_at)}
+              </p>
+            </div>
+            <ButtonLink
+              to={`/dashboard/courses/${lastVisited.course_slug}/lessons/${lastVisited.lesson_slug}`}
+              variant="primary"
+              size="sm"
+              className="shrink-0"
+            >
+              Dərsi aç
+              <ArrowRight className="h-4 w-4" />
+            </ButtonLink>
+          </CardContent>
+        </Card>
+      )}
 
       {data.courses.length > 0 && (
         <Card>

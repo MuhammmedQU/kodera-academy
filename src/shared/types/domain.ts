@@ -339,14 +339,154 @@ export interface LessonProgressRecord {
   last_accessed_at: string;
 }
 
+export interface StudentVisitedLessonSummary {
+  lesson_id: string;
+  lesson_slug: string;
+  lesson_title: string;
+  module_title: string;
+  course_id: string;
+  course_slug: string;
+  course_title: string;
+  status: ProgressStatus;
+  last_accessed_at: string;
+}
+
 export interface StudentCourseWithProgress {
   enrollment: Enrollment;
   course: Course;
   total_lessons: number;
   completed_lessons: number;
+  in_progress_lessons?: number;
   progress_percent: number;
   next_lesson_slug: string | null;
   next_lesson_title: string | null;
+  next_lesson_module_title?: string | null;
+  last_visited_lesson_slug?: string | null;
+  last_visited_lesson_title?: string | null;
+  last_visited_at?: string | null;
+}
+
+export interface StudentLearningStats {
+  enrolled_courses: number;
+  completed_courses: number;
+  completed_lessons: number;
+  total_lessons: number;
+  overall_progress_percent: number;
+  completed_study_minutes: number;
+  quizzes_passed: number;
+  total_quizzes: number;
+  average_quiz_score: number | null;
+  exercises_passed: number;
+  total_exercises: number;
+  pending_assignments_count: number;
+}
+
+export interface StudentRecommendedLesson {
+  lesson_id: string;
+  lesson_slug: string;
+  lesson_title: string;
+  module_title: string;
+  course_id: string;
+  course_slug: string;
+  course_title: string;
+  estimated_minutes: number;
+  reason: 'resume_in_progress' | 'next_incomplete';
+}
+
+export interface StudentUnfinishedQuiz {
+  quiz_id: string;
+  quiz_title: string;
+  passing_score_percent: number;
+  best_score_percent: number | null;
+  attempts_count: number;
+  lesson_id: string;
+  lesson_slug: string;
+  lesson_title: string;
+  course_slug: string;
+  course_title: string;
+}
+
+export interface StudentUnfinishedExercise {
+  exercise_id: string;
+  exercise_title: string;
+  programming_language: string;
+  attempts_count: number;
+  last_status: AttemptStatus | null;
+  lesson_id: string;
+  lesson_slug: string;
+  lesson_title: string;
+  course_slug: string;
+  course_title: string;
+}
+
+export interface StudentPendingAssignment {
+  id: string;
+  title: string;
+  course_slug: string;
+  course_title: string;
+  due_at: string | null;
+  status: 'pending' | 'submitted' | 'needs_revision';
+}
+
+export interface StudentRoadmapModule {
+  module_id: string;
+  module_title: string;
+  sort_order: number;
+  total_lessons: number;
+  completed_lessons: number;
+  progress_percent: number;
+  status: 'completed' | 'in_progress' | 'upcoming';
+  next_lesson_slug: string | null;
+  next_lesson_title: string | null;
+}
+
+export interface StudentCourseRoadmap {
+  course_id: string;
+  course_slug: string;
+  course_title: string;
+  programming_language: string;
+  total_lessons: number;
+  completed_lessons: number;
+  progress_percent: number;
+  modules: StudentRoadmapModule[];
+}
+
+export interface StudentRecentActivityItem {
+  id: string;
+  type: 'lesson_completed' | 'lesson_visited' | 'quiz_submitted' | 'exercise_attempted';
+  title: string;
+  subtitle: string;
+  course_slug: string;
+  lesson_slug: string | null;
+  status_label: string;
+  status_variant: 'success' | 'brand' | 'amber' | 'danger' | 'neutral';
+  occurred_at: string;
+}
+
+export interface StudentLearningPlan {
+  next_recommended_lesson: StudentRecommendedLesson | null;
+  unfinished_quizzes: StudentUnfinishedQuiz[];
+  unfinished_exercises: StudentUnfinishedExercise[];
+  pending_assignments: StudentPendingAssignment[];
+  roadmap: StudentCourseRoadmap[];
+}
+
+export interface StudentProgressOverview {
+  courses: StudentCourseWithProgress[];
+  completed_lessons: Array<{
+    lesson_id: string;
+    lesson_title: string;
+    lesson_slug: string;
+    course_slug: string;
+    course_title: string;
+    completed_at: string;
+  }>;
+  quiz_attempts: QuizAttemptSummary[];
+  exercise_attempts: ExerciseAttemptSummary[];
+  stats: StudentLearningStats;
+  last_visited_lesson: StudentVisitedLessonSummary | null;
+  learning_plan: StudentLearningPlan;
+  recent_activity: StudentRecentActivityItem[];
 }
 
 export interface LessonViewPayload {

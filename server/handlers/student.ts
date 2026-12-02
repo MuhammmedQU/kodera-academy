@@ -11,6 +11,7 @@ import type { KoderaRepository } from '../lib/repository.js';
 
 const UUID_PATTERN = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 const LESSON_PROGRESS_RE = new RegExp(`^lessons/(${UUID_PATTERN})/progress$`, 'i');
+const LESSON_VISIT_RE = new RegExp(`^lessons/(${UUID_PATTERN})/visit$`, 'i');
 const EXERCISE_ATTEMPT_RE = new RegExp(`^exercises/(${UUID_PATTERN})/attempts$`, 'i');
 const QUIZ_SUBMIT_RE = new RegExp(`^quizzes/(${UUID_PATTERN})/submit$`, 'i');
 
@@ -88,6 +89,18 @@ export async function handleStudentRoute(
     return;
   }
 
+  // POST /api/student/lessons/:lessonId/visit — non-destructive last-visited sync across devices
+  const visitMatch = subPath.match(LESSON_VISIT_RE);
+  if (req.method === 'POST' && visitMatch) {
+    const allowed = await repo.checkRateLimit(`visit:${user.profile.id}`, 'lesson_visit', 60, 120);
+    if (!allowed) {
+      throw new HttpError(429, 'RATE_LIMIT_EXCEEDED', 'Çox tez-tez dərs ziyarət sorğusu göndərirsiniz.');
+    }
+    const record = await repo.recordLessonVisit(user.profile.id, visitMatch[1]!, token);
+    sendJson(res, 200, record);
+    return;
+  }
+
   // PUT /api/student/lessons/:lessonId/progress
   const progMatch = subPath.match(LESSON_PROGRESS_RE);
   if (req.method === 'PUT' && progMatch) {
@@ -96,7 +109,7 @@ export async function handleStudentRoute(
       throw new HttpError(429, 'RATE_LIMIT_EXCEEDED', 'Çox tez-tez irəliləyiş sorğusu göndərirsiniz.');
     }
     const input = lessonProgressUpdateSchema.parse(req.body);
-    const record = await repo.upsertLessonProgress(user.profile.id, progMatch[1]!, input);
+    const record = await repo.upsertLessonProgress(user.profile.id, progMatch[1]!, input, token);
     sendJson(res, 200, record);
     return;
   }

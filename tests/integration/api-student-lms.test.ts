@@ -107,4 +107,154 @@ describe('Phase 6 — Student Dashboard, Course Isolation, Progress & Quiz Gradi
       .completed_lessons;
     expect(completed).toHaveLength(1);
   });
+
+  it('records last-visited lessons across devices without downgrading completed lessons or creating duplicate records', async () => {
+    const token = await loginAs('student@kodera.local');
+
+    // 1. Visiting Lesson 1.1 creates an in_progress record
+    const firstVisit = await callApi({
+      method: 'POST',
+      url: `/api/student/lessons/${SEED_IDS.LES_PY_1_1}/visit`,
+      token,
+    });
+    expect(firstVisit.status).toBe(200);
+    const firstVisitData = (firstVisit.body as {
+      data: { id: string; status: string; completed_at: string | null; last_accessed_at: string };
+    }).data;
+    expect(firstVisitData.status).toBe('in_progress');
+    expect(firstVisitData.completed_at).toBeNull();
+
+    // 2. Completing Lesson 1.1 sets status = 'completed' and completed_at
+    const completeRes = await callApi({
+      method: 'PUT',
+      url: `/api/student/lessons/${SEED_IDS.LES_PY_1_1}/progress`,
+      token,
+      body: { status: 'completed' },
+    });
+    expect(completeRes.status).toBe(200);
+    const completedData = (completeRes.body as {
+      data: { id: string; status: string; completed_at: string | null };
+    }).data;
+    expect(completedData.id).toBe(firstVisitData.id);
+    expect(completedData.status).toBe('completed');
+    expect(completedData.completed_at).toBeTruthy();
+
+    // 3. Revisiting completed Lesson 1.1 MUST preserve 'completed' status & original completed_at (no downgrade, no duplicate)
+    const revisitCompleted = await callApi({
+      method: 'POST',
+      url: `/api/student/lessons/${SEED_IDS.LES_PY_1_1}/visit`,
+      token,
+    });
+    expect(revisitCompleted.status).toBe(200);
+    const revisitedData = (revisitCompleted.body as {
+      data: { id: string; status: string; completed_at: string | null };
+    }).data;
+    expect(revisitedData.id).toBe(firstVisitData.id);
+    expect(revisitedData.status).toBe('completed');
+    expect(revisitedData.completed_at).toBe(completedData.completed_at);
+
+    // 4. Attempting to visit an unassigned SQL lesson is strictly blocked with 403
+    const unassignedVisit = await callApi({
+      method: 'POST',
+      url: `/api/student/lessons/${SEED_IDS.LES_SQL_1_1}/visit`,
+      token,
+    });
+    expect(unassignedVisit.status).toBe(403);
+
+    // 5. Visiting Lesson 1.2 marks it as in_progress and updates last_visited_lesson & next_recommended_lesson
+    const secondVisit = await callApi({
+      method: 'POST',
+      url: `/api/student/lessons/${SEED_IDS.LES_PY_1_2}/visit`,
+      token,
+    });
+    expect(secondVisit.status).toBe(200);
+
+    // 6. Progress overview reflects exact Phase 1 stats, personal learning plan, roadmap, and recent activity
+    const overviewRes = await callApi({ url: '/api/student/progress', token });
+    expect(overviewRes.status).toBe(200);
+    const overview = (overviewRes.body as {
+      data: {
+        completed_lessons: Array<{ lesson_id: string }>;
+        stats: {
+          enrolled_courses: number;
+          completed_lessons: number;
+          total_lessons: number;
+          overall_progress_percent: number;
+          quizzes_passed: number;
+          total_quizzes: number;
+          exercises_passed: number;
+          total_exercises: number;
+          pending_assignments_count: number;
+        };
+        last_visited_lesson: { lesson_id: string; status: string; course_slug: string } | null;
+        learning_plan: {
+          next_recommended_lesson: { lesson_id: string; reason: string } | null;
+          unfinished_quizzes: Array<{ quiz_id: string; course_slug: string }>;
+          unfinished_exercises: Array<{ exercise_id: string; course_slug: string }>;
+          roadmap: Array<{ course_slug: string; modules: Array<{ status: string }> }>;
+        };
+        recent_activity: Array<{ type: string }>;
+      };
+    }).data;
+
+    expect(overview.completed_lessons).toHaveLength(1);
+    expect(overview.stats.enrolled_courses).toBe(1);
+    expect(overview.stats.completed_lessons).toBe(1);
+    expect(overview.stats.total_lessons).toBeGreaterThan(10);
+    expect(overview.stats.overall_progress_percent).toBe(
+      Math.round((1 / overview.stats.total_lessons) * 100),
+    );
+    expect(overview.stats.total_quizzes).toBeGreaterThan(0);
+    expect(overview.stats.total_exercises).toBeGreaterThan(0);
+    expect(overview.stats.pending_assignments_count).toBe(0);
+
+    expect(overview.last_visited_lesson?.lesson_id).toBe(SEED_IDS.LES_PY_1_2);
+    expect(overview.last_visited_lesson?.status).toBe('in_progress');
+    expect(overview.last_visited_lesson?.course_slug).toBe('python-esaslari');
+
+    expect(overview.learning_plan.next_recommended_lesson?.lesson_id).toBe(SEED_IDS.LES_PY_1_2);
+    expect(overview.learning_plan.next_recommended_lesson?.reason).toBe('resume_in_progress');
+
+    // Unassigned SQL course must NEVER leak into roadmap, unfinished quizzes, or unfinished exercises
+    expect(overview.learning_plan.roadmap.map((r) => r.course_slug)).toEqual(['python-esaslari']);
+    expect(
+      overview.learning_plan.unfinished_quizzes.every((q) => q.course_slug === 'python-esaslari'),
+    ).toBe(true);
+    expect(
+      overview.learning_plan.unfinished_exercises.every((e) => e.course_slug === 'python-esaslari'),
+    ).toBe(true);
+    expect(overview.learning_plan.unfinished_quizzes.some((q) => q.quiz_id === SEED_IDS.QUIZ_PY_1_2)).toBe(
+      true,
+    );
+    expect(overview.recent_activity.length).toBeGreaterThanOrEqual(2);
+
+    // 7. Passing QUIZ_PY_1_2 removes it from unfinished_quizzes and increments quizzes_passed
+    const passQuiz = await callApi({
+      method: 'POST',
+      url: `/api/student/quizzes/${SEED_IDS.QUIZ_PY_1_2}/submit`,
+      token,
+      body: {
+        answers: [
+          {
+            question_id: SEED_IDS.Q_PY_1_2_1,
+            selected_option_ids: [SEED_IDS.OPT_PY_1_2_1A],
+          },
+        ],
+      },
+    });
+    expect(passQuiz.status).toBe(201);
+
+    const afterQuizRes = await callApi({ url: '/api/student/progress', token });
+    const afterQuiz = (afterQuizRes.body as {
+      data: {
+        stats: { quizzes_passed: number; average_quiz_score: number | null };
+        learning_plan: { unfinished_quizzes: Array<{ quiz_id: string }> };
+      };
+    }).data;
+    expect(afterQuiz.stats.quizzes_passed).toBe(1);
+    expect(afterQuiz.stats.average_quiz_score).toBe(100);
+    expect(afterQuiz.learning_plan.unfinished_quizzes.some((q) => q.quiz_id === SEED_IDS.QUIZ_PY_1_2)).toBe(
+      false,
+    );
+  });
 });

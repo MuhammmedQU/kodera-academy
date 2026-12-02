@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { Globe, LogOut, Menu, X } from 'lucide-react';
 import { Badge, BrandLogo, Button, ButtonLink } from '@/components/ui';
+import { FloatingWhatsAppButton } from '@/components/support/FloatingWhatsAppButton';
 import { useAuth } from '@/app/AuthContext';
 import { usePlatformSettings } from '@/app/SettingsContext';
 import { cn } from '@/lib/cn';
@@ -19,6 +20,7 @@ interface DashboardLayoutProps {
   badgeText: string;
   badgeVariant?: 'brand' | 'amber';
   navItems: SidebarNavItem[];
+  showWhatsAppSupport?: boolean;
   children: ReactNode;
 }
 
@@ -27,6 +29,7 @@ export function DashboardLayout({
   badgeText,
   badgeVariant = 'brand',
   navItems,
+  showWhatsAppSupport = false,
   children,
 }: DashboardLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -185,10 +188,11 @@ export function DashboardLayout({
           <Badge variant={badgeVariant}>{badgeText}</Badge>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-20 sm:px-6 lg:px-8 lg:py-8 lg:pb-20">
           {children}
         </main>
       </div>
+      {showWhatsAppSupport && <FloatingWhatsAppButton />}
     </div>
   );
 }

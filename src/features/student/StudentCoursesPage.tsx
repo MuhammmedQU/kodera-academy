@@ -78,10 +78,16 @@ export function StudentCoursesPage() {
               <CardContent className="space-y-4">
                 <div className="flex items-center justify-between text-xs text-zinc-600">
                   <span>
-                    {item.completed_lessons} / {item.total_lessons} dərs tamamlanıb
+                    {item.completed_lessons} / {item.total_lessons} dərs tamamlanıb (
+                    {item.progress_percent}%)
                   </span>
                   <span>{formatDurationAz(item.course.estimated_duration_minutes)}</span>
                 </div>
+                {item.last_visited_lesson_title && (
+                  <p className="truncate text-xs text-zinc-500">
+                    Son ziyarət edilən dərs: <strong className="text-zinc-700">{item.last_visited_lesson_title}</strong>
+                  </p>
+                )}
                 <div
                   role="progressbar"
                   aria-valuenow={item.progress_percent}
@@ -95,14 +101,26 @@ export function StudentCoursesPage() {
                     style={{ width: `${item.progress_percent}%` }}
                   />
                 </div>
-                <ButtonLink
-                  to={`/dashboard/courses/${item.course.slug}`}
-                  variant="primary"
-                  className="w-full"
-                >
-                  Kursu aç
-                  <ArrowRight className="h-4 w-4" />
-                </ButtonLink>
+                <div className="flex flex-wrap gap-2">
+                  <ButtonLink
+                    to={`/dashboard/courses/${item.course.slug}`}
+                    variant={item.next_lesson_slug ? 'outline' : 'primary'}
+                    className="flex-1"
+                  >
+                    Kursu aç
+                    <ArrowRight className="h-4 w-4" />
+                  </ButtonLink>
+                  {item.next_lesson_slug && (
+                    <ButtonLink
+                      to={`/dashboard/courses/${item.course.slug}/lessons/${item.next_lesson_slug}`}
+                      variant="primary"
+                      className="flex-1"
+                    >
+                      Davam et
+                      <ArrowRight className="h-4 w-4" />
+                    </ButtonLink>
+                  )}
+                </div>
               </CardContent>
             </Card>
           ))}

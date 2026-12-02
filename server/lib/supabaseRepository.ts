@@ -33,9 +33,18 @@ import type {
   QuizAttemptResult,
   QuizAttemptSummary,
   StudentCourseWithProgress,
+  StudentProgressOverview,
 } from '../../src/shared/types/domain.js';
 import { HttpError, sanitizeIpForDb } from './http.js';
 import type { AuditContext, AuditLogFilter, KoderaRepository } from './repository.js';
+import {
+  buildStudentCoursesWithProgress,
+  buildStudentProgressOverview,
+  type LearningPlanExerciseInput,
+  type LearningPlanLessonInput,
+  type LearningPlanModuleInput,
+  type LearningPlanQuizInput,
+} from './studentLearningPlan.js';
 import type {
   ApplicationReviewInput,
   ContentBlockUpsertInput,
@@ -1705,196 +1714,225 @@ export class SupabaseRepository implements KoderaRepository {
     };
   }
 
-  async listStudentCourses(
-    studentId: string,
-    accessToken?: string,
-  ): Promise<StudentCourseWithProgress[]> {
+  private async loadStudentEnrollmentScope(studentId: string, accessToken?: string) {
     const client = this.readClient(accessToken);
     const { data: enrRows, error } = await client
       .from('enrollments')
       .select('*, courses(*)')
       .eq('student_id', studentId)
-      .in('status', ['active', 'completed']);
+      .in('status', ['active', 'completed'])
+      .order('assigned_at', { ascending: true });
     assertNoDbError(error, 'Təyin olunmuş kurslar yüklənmədi.');
 
     const rows = (enrRows ?? []) as Array<Enrollment & { courses: Course | Course[] | null }>;
-    const results: StudentCourseWithProgress[] = [];
-
+    const enrolledCourses: Array<{ enrollment: Enrollment; course: Course }> = [];
     for (const row of rows) {
       const course = unwrap(row.courses);
       if (!course || !course.is_published) continue;
       const { courses: _omitCourse, ...cleanEnrollment } = row;
       void _omitCourse;
-
-      const { data: modRows, error: modErr } = await client
-        .from('modules')
-        .select('id, sort_order')
-        .eq('course_id', course.id)
-        .eq('is_published', true)
-        .order('sort_order', { ascending: true });
-      assertNoDbError(modErr, 'Kurs modulları yüklənmədi.');
-      const modIds = ((modRows ?? []) as Array<{ id: string }>).map((m) => m.id);
-
-      let allLessons: Array<{ id: string; slug: string; title: string; module_id: string }> = [];
-      if (modIds.length > 0) {
-        const { data: lesRows, error: lesErr } = await client
-          .from('lessons')
-          .select('id, slug, title, module_id, sort_order')
-          .in('module_id', modIds)
-          .eq('is_published', true)
-          .order('sort_order', { ascending: true });
-        assertNoDbError(lesErr, 'Kurs dərsləri yüklənmədi.');
-        allLessons = (lesRows ?? []) as typeof allLessons;
-      }
-      const orderedLessons = modIds.flatMap((mid) => allLessons.filter((l) => l.module_id === mid));
-
-      const { data: progRows, error: progErr } = await client
-        .from('lesson_progress')
-        .select('lesson_id, status, last_accessed_at')
-        .eq('student_id', studentId)
-        .eq('course_id', course.id);
-      assertNoDbError(progErr, 'Dərs irəliləyişi yüklənmədi.');
-
-      const progList = (progRows ?? []) as Array<{
-        lesson_id: string;
-        status: string;
-        last_accessed_at: string;
-      }>;
-      const completedSet = new Set(
-        progList.filter((p) => p.status === 'completed').map((p) => p.lesson_id),
-      );
-      const recentInProgress = progList
-        .filter((p) => p.status === 'in_progress')
-        .sort((a, b) => b.last_accessed_at.localeCompare(a.last_accessed_at))[0];
-
-      const next =
-        (recentInProgress
-          ? orderedLessons.find((l) => l.id === recentInProgress.lesson_id)
-          : undefined) ??
-        orderedLessons.find((l) => !completedSet.has(l.id)) ??
-        orderedLessons[0];
-
-      const total = orderedLessons.length;
-      const completedCount = orderedLessons.filter((l) => completedSet.has(l.id)).length;
-
-      results.push({
-        enrollment: cleanEnrollment,
-        course,
-        total_lessons: total,
-        completed_lessons: completedCount,
-        progress_percent: total > 0 ? Math.round((completedCount / total) * 100) : 0,
-        next_lesson_slug: next?.slug ?? null,
-        next_lesson_title: next?.title ?? null,
-      });
+      enrolledCourses.push({ enrollment: cleanEnrollment, course });
     }
-    return results;
-  }
 
-  async getStudentProgressOverview(studentId: string, accessToken?: string) {
-    const client = this.readClient(accessToken);
-    const courses = await this.listStudentCourses(studentId, accessToken);
-    const [progRes, quizRes, exRes] = await Promise.all([
+    const courseIds = enrolledCourses.map((ec) => ec.course.id);
+    if (courseIds.length === 0) {
+      return {
+        client,
+        enrolledCourses,
+        modules: [] as LearningPlanModuleInput[],
+        lessons: [] as LearningPlanLessonInput[],
+        progressRecords: [] as LessonProgressRecord[],
+      };
+    }
+
+    const [modRes, progRes] = await Promise.all([
+      client
+        .from('modules')
+        .select('id, course_id, title, sort_order')
+        .in('course_id', courseIds)
+        .eq('is_published', true)
+        .order('sort_order', { ascending: true }),
       client
         .from('lesson_progress')
-        .select('lesson_id, completed_at, lessons(title, slug), courses(title, slug)')
+        .select('*')
         .eq('student_id', studentId)
-        .eq('status', 'completed')
-        .order('completed_at', { ascending: false }),
+        .in('course_id', courseIds),
+    ]);
+    assertNoDbError(modRes.error, 'Kurs modulları yüklənmədi.');
+    assertNoDbError(progRes.error, 'Dərs irəliləyişi yüklənmədi.');
+
+    const modules = (modRes.data ?? []) as LearningPlanModuleInput[];
+    const modIds = modules.map((m) => m.id);
+
+    let lessons: LearningPlanLessonInput[] = [];
+    if (modIds.length > 0) {
+      const { data: lesRows, error: lesErr } = await client
+        .from('lessons')
+        .select('id, module_id, slug, title, sort_order, estimated_minutes')
+        .in('module_id', modIds)
+        .eq('is_published', true)
+        .order('sort_order', { ascending: true });
+      assertNoDbError(lesErr, 'Kurs dərsləri yüklənmədi.');
+      lessons = (lesRows ?? []) as LearningPlanLessonInput[];
+    }
+
+    return {
+      client,
+      enrolledCourses,
+      modules,
+      lessons,
+      progressRecords: (progRes.data ?? []) as LessonProgressRecord[],
+    };
+  }
+
+  async listStudentCourses(
+    studentId: string,
+    accessToken?: string,
+  ): Promise<StudentCourseWithProgress[]> {
+    const scope = await this.loadStudentEnrollmentScope(studentId, accessToken);
+    return buildStudentCoursesWithProgress(scope);
+  }
+
+  async getStudentProgressOverview(
+    studentId: string,
+    accessToken?: string,
+  ): Promise<StudentProgressOverview> {
+    const scope = await this.loadStudentEnrollmentScope(studentId, accessToken);
+    const { client, lessons } = scope;
+    const lessonIds = lessons.map((l) => l.id);
+
+    const [quizzesRes, exercisesRes, quizAttemptsRes, exerciseAttemptsRes] = await Promise.all([
+      lessonIds.length > 0
+        ? client
+            .from('quizzes')
+            .select('id, lesson_id, title, passing_score_percent')
+            .in('lesson_id', lessonIds)
+            .eq('is_published', true)
+        : Promise.resolve({ data: [], error: null }),
+      lessonIds.length > 0
+        ? client
+            .from('exercises')
+            .select('id, lesson_id, title, programming_language')
+            .in('lesson_id', lessonIds)
+            .eq('is_published', true)
+        : Promise.resolve({ data: [], error: null }),
       client
         .from('quiz_attempts')
         .select('*, quizzes(title)')
         .eq('student_id', studentId)
-        .order('submitted_at', { ascending: false }),
+        .order('submitted_at', { ascending: false })
+        .limit(100),
       client
         .from('exercise_attempts')
         .select('*, exercises(title)')
         .eq('student_id', studentId)
         .order('created_at', { ascending: false })
-        .limit(50),
+        .limit(150),
     ]);
 
-    assertNoDbError(progRes.error, 'Tamamlanmış dərslər yüklənmədi.');
-    assertNoDbError(quizRes.error, 'Quiz cəhdləri yüklənmədi.');
-    assertNoDbError(exRes.error, 'Məşq cəhdləri yüklənmədi.');
+    assertNoDbError(quizzesRes.error, 'Kurs quizləri yüklənmədi.');
+    assertNoDbError(exercisesRes.error, 'Kurs məşqləri yüklənmədi.');
+    assertNoDbError(quizAttemptsRes.error, 'Quiz cəhdləri yüklənmədi.');
+    assertNoDbError(exerciseAttemptsRes.error, 'Məşq cəhdləri yüklənmədi.');
 
-    const completedLessons = ((progRes.data ?? []) as unknown as Array<{
-      lesson_id: string;
-      completed_at: string | null;
-      lessons: { title: string; slug: string } | Array<{ title: string; slug: string }> | null;
-      courses: { title: string; slug: string } | Array<{ title: string; slug: string }> | null;
-    }>).map((r) => {
-      const les = unwrap(r.lessons);
-      const crs = unwrap(r.courses);
-      return {
-        lesson_id: r.lesson_id,
-        lesson_title: les?.title ?? 'Dərs',
-        lesson_slug: les?.slug ?? '',
-        course_slug: crs?.slug ?? '',
-        course_title: crs?.title ?? 'Kurs',
-        completed_at: r.completed_at ?? '',
-      };
-    });
-
-    const quizAttempts = ((quizRes.data ?? []) as unknown as Array<
+    const quizAttempts = ((quizAttemptsRes.data ?? []) as unknown as Array<
       QuizAttemptSummary & { quizzes: { title: string } | Array<{ title: string }> | null }
     >).map(({ quizzes, ...rest }) => ({
       ...rest,
       quiz_title: unwrap(quizzes)?.title,
     }));
 
-    const exerciseAttempts = ((exRes.data ?? []) as unknown as Array<
+    const exerciseAttempts = ((exerciseAttemptsRes.data ?? []) as unknown as Array<
       ExerciseAttemptSummary & { exercises: { title: string } | Array<{ title: string }> | null }
     >).map(({ exercises, ...rest }) => ({
       ...rest,
       exercise_title: unwrap(exercises)?.title,
     }));
 
-    return {
-      courses,
-      completed_lessons: completedLessons,
-      quiz_attempts: quizAttempts,
-      exercise_attempts: exerciseAttempts,
-    };
+    return buildStudentProgressOverview({
+      enrolledCourses: scope.enrolledCourses,
+      modules: scope.modules,
+      lessons: scope.lessons,
+      progressRecords: scope.progressRecords,
+      quizzes: (quizzesRes.data ?? []) as LearningPlanQuizInput[],
+      exercises: (exercisesRes.data ?? []) as LearningPlanExerciseInput[],
+      quizAttempts,
+      exerciseAttempts,
+    });
   }
 
-  async upsertLessonProgress(
+  private async verifyEnrolledLessonAccess(
     studentId: string,
     lessonId: string,
-    input: LessonProgressUpdateInput,
-  ): Promise<LessonProgressRecord> {
+    accessToken?: string,
+  ): Promise<{ courseId: string }> {
     const { data: les, error: lesErr } = await this.admin
       .from('lessons')
       .select('id, is_published, modules(id, is_published, course_id, courses(id, is_published))')
       .eq('id', lessonId)
       .eq('is_published', true)
       .maybeSingle();
-    assertNoDbError(lesErr, 'Dərs yoxlanmadı.');
 
-    const mod = unwrap(
-      (les as {
-        modules?:
-          | {
-              is_published?: boolean;
-              course_id?: string;
-              courses?: { is_published?: boolean } | Array<{ is_published?: boolean }> | null;
-            }
-          | Array<{
-              is_published?: boolean;
-              course_id?: string;
-              courses?: { is_published?: boolean } | Array<{ is_published?: boolean }> | null;
-            }>
-          | null;
-      } | null)?.modules,
-    );
-    const crs = unwrap(mod?.courses);
-    const courseId = mod?.is_published && crs?.is_published ? mod.course_id : undefined;
-    if (!courseId) throw new HttpError(404, 'LESSON_NOT_FOUND', 'Dərs tapılmadı.');
+    let resolvedCourseId: string | undefined;
+    if (!lesErr) {
+      const mod = unwrap(
+        (les as {
+          modules?:
+            | {
+                is_published?: boolean;
+                course_id?: string;
+                courses?: { is_published?: boolean } | Array<{ is_published?: boolean }> | null;
+              }
+            | Array<{
+                is_published?: boolean;
+                course_id?: string;
+                courses?: { is_published?: boolean } | Array<{ is_published?: boolean }> | null;
+              }>
+            | null;
+        } | null)?.modules,
+      );
+      const crs = unwrap(mod?.courses);
+      resolvedCourseId = mod?.is_published && crs?.is_published ? mod.course_id : undefined;
+    } else if (isServiceRoleTablePrivilegeError(lesErr) && accessToken) {
+      // Fallback to RLS-scoped user read if service_role grants migration hasn't been executed yet
+      const scoped = this.userScopedClient(accessToken);
+      const { data: scopedLes, error: scopedErr } = await scoped
+        .from('lessons')
+        .select('id, is_published, modules(id, is_published, course_id, courses(id, is_published))')
+        .eq('id', lessonId)
+        .eq('is_published', true)
+        .maybeSingle();
+      assertNoDbError(scopedErr, 'Dərs yoxlanmadı.');
+      const mod = unwrap(
+        (scopedLes as {
+          modules?:
+            | {
+                is_published?: boolean;
+                course_id?: string;
+                courses?: { is_published?: boolean } | Array<{ is_published?: boolean }> | null;
+              }
+            | Array<{
+                is_published?: boolean;
+                course_id?: string;
+                courses?: { is_published?: boolean } | Array<{ is_published?: boolean }> | null;
+              }>
+            | null;
+        } | null)?.modules,
+      );
+      const crs = unwrap(mod?.courses);
+      resolvedCourseId = mod?.is_published && crs?.is_published ? mod.course_id : undefined;
+    } else {
+      assertNoDbError(lesErr, 'Dərs yoxlanmadı.');
+    }
 
-    const { data: enr, error: enrErr } = await this.admin
+    if (!resolvedCourseId) throw new HttpError(404, 'LESSON_NOT_FOUND', 'Dərs tapılmadı.');
+
+    const reader = this.readClient(accessToken);
+    const { data: enr, error: enrErr } = await reader
       .from('enrollments')
       .select('id')
       .eq('student_id', studentId)
-      .eq('course_id', courseId)
+      .eq('course_id', resolvedCourseId)
       .in('status', ['active', 'completed'])
       .maybeSingle();
     assertNoDbError(enrErr, 'Kurs təyinatı yoxlanmadı.');
@@ -1902,8 +1940,84 @@ export class SupabaseRepository implements KoderaRepository {
       throw new HttpError(403, 'COURSE_NOT_ASSIGNED', 'Bu kurs hesabınıza təyin olunmayıb.');
     }
 
+    return { courseId: resolvedCourseId };
+  }
+
+  async recordLessonVisit(
+    studentId: string,
+    lessonId: string,
+    accessToken?: string,
+  ): Promise<LessonProgressRecord> {
+    const { courseId } = await this.verifyEnrolledLessonAccess(studentId, lessonId, accessToken);
+    const writer = accessToken ? this.userScopedClient(accessToken) : this.admin;
     const now = new Date().toISOString();
-    const { data, error } = await this.admin
+
+    const { data: existing, error: existingErr } = await writer
+      .from('lesson_progress')
+      .select('*')
+      .eq('student_id', studentId)
+      .eq('lesson_id', lessonId)
+      .maybeSingle();
+    assertNoDbError(existingErr, 'Mövcud dərs irəliləyişi yoxlanmadı.');
+
+    const current = existing as LessonProgressRecord | null;
+    if (current && current.status !== 'not_started') {
+      // Preserve completed status & completed_at; refresh last_accessed_at for cross-device resume
+      const { data: updated, error: updErr } = await writer
+        .from('lesson_progress')
+        .update({ last_accessed_at: now })
+        .eq('student_id', studentId)
+        .eq('lesson_id', lessonId)
+        .select('*')
+        .single();
+      assertNoDbError(updErr, 'Dərs ziyarət vaxtı yenilənmədi.');
+      return updated as LessonProgressRecord;
+    }
+
+    const { data, error } = await writer
+      .from('lesson_progress')
+      .upsert(
+        {
+          student_id: studentId,
+          course_id: courseId,
+          lesson_id: lessonId,
+          status: 'in_progress',
+          completed_at: null,
+          last_accessed_at: now,
+        },
+        { onConflict: 'student_id,lesson_id' },
+      )
+      .select('*')
+      .single();
+    assertNoDbError(error, 'Dərs ziyarəti qeyd edilmədi.');
+    return data as LessonProgressRecord;
+  }
+
+  async upsertLessonProgress(
+    studentId: string,
+    lessonId: string,
+    input: LessonProgressUpdateInput,
+    accessToken?: string,
+  ): Promise<LessonProgressRecord> {
+    const { courseId } = await this.verifyEnrolledLessonAccess(studentId, lessonId, accessToken);
+    const writer = accessToken ? this.userScopedClient(accessToken) : this.admin;
+    const now = new Date().toISOString();
+
+    let completedAt: string | null = input.status === 'completed' ? now : null;
+    if (input.status === 'completed') {
+      const { data: existing } = await writer
+        .from('lesson_progress')
+        .select('completed_at')
+        .eq('student_id', studentId)
+        .eq('lesson_id', lessonId)
+        .maybeSingle();
+      const existingCompletedAt = (existing as { completed_at?: string | null } | null)?.completed_at;
+      if (existingCompletedAt) {
+        completedAt = existingCompletedAt;
+      }
+    }
+
+    const { data, error } = await writer
       .from('lesson_progress')
       .upsert(
         {
@@ -1911,7 +2025,7 @@ export class SupabaseRepository implements KoderaRepository {
           course_id: courseId,
           lesson_id: lessonId,
           status: input.status,
-          completed_at: input.status === 'completed' ? now : null,
+          completed_at: completedAt,
           last_accessed_at: now,
         },
         { onConflict: 'student_id,lesson_id' },

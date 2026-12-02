@@ -12,6 +12,8 @@ try {
 
 let cachedRepo: KoderaRepository | null = null;
 let cachedRepoKey: string | null = null;
+let pendingRepoPromise: Promise<KoderaRepository> | null = null;
+let pendingRepoKey: string | null = null;
 const TEST_OVERRIDE_KEY = '__test_override__';
 
 function cleanEnvValue(raw: string | undefined, stripKeyPrefixes: string[] = []): string {
@@ -289,57 +291,81 @@ export async function getRepository(): Promise<KoderaRepository> {
     return cachedRepo;
   }
 
-  if (explicitSandbox) {
-    const { LocalSandboxRepository } = await import('../dev/localSandboxRepository.js');
-    cachedRepo = new LocalSandboxRepository();
-    cachedRepoKey = desiredKey;
-    return cachedRepo;
+  if (pendingRepoPromise && pendingRepoKey === desiredKey) {
+    return pendingRepoPromise;
   }
 
-  if (hasSupabase) {
-    const appUrl = resolveAppUrl(isProd);
-    const effectiveSupabaseUrl = await pickResolvableSupabaseUrl(candidateUrls, supabaseUrl);
-    cachedRepo = new SupabaseRepository({
-      supabaseUrl: effectiveSupabaseUrl,
-      serviceRoleKey,
-      anonKey,
-      appUrl,
-    });
-    cachedRepoKey = desiredKey;
-    return cachedRepo;
-  }
+  const initPromise = (async (): Promise<KoderaRepository> => {
+    if (explicitSandbox) {
+      const { LocalSandboxRepository } = await import('../dev/localSandboxRepository.js');
+      const repo = new LocalSandboxRepository();
+      cachedRepo = repo;
+      cachedRepoKey = desiredKey;
+      return repo;
+    }
 
-  // SECURITY: Local sandbox is STRICTLY forbidden in production builds & Vercel deployments.
-  // In local development (!isProd), if Supabase credentials are not configured yet and sandbox
-  // is not explicitly disabled, fall back to LocalSandboxRepository so `npm run dev` works cleanly.
-  if (!isProd && rawSandboxFlag !== 'false') {
-    const { LocalSandboxRepository } = await import('../dev/localSandboxRepository.js');
-    cachedRepo = new LocalSandboxRepository();
-    cachedRepoKey = desiredKey;
-    return cachedRepo;
-  }
+    if (hasSupabase) {
+      const appUrl = resolveAppUrl(isProd);
+      const effectiveSupabaseUrl = await pickResolvableSupabaseUrl(candidateUrls, supabaseUrl);
+      const repo = new SupabaseRepository({
+        supabaseUrl: effectiveSupabaseUrl,
+        serviceRoleKey,
+        anonKey,
+        appUrl,
+      });
+      cachedRepo = repo;
+      cachedRepoKey = desiredKey;
+      return repo;
+    }
 
-  cachedRepo = null;
-  cachedRepoKey = null;
+    // SECURITY: Local sandbox is STRICTLY forbidden in production builds & Vercel deployments.
+    // In local development (!isProd), if Supabase credentials are not configured yet and sandbox
+    // is not explicitly disabled, fall back to LocalSandboxRepository so `npm run dev` works cleanly.
+    if (!isProd && rawSandboxFlag !== 'false') {
+      const { LocalSandboxRepository } = await import('../dev/localSandboxRepository.js');
+      const repo = new LocalSandboxRepository();
+      cachedRepo = repo;
+      cachedRepoKey = desiredKey;
+      return repo;
+    }
 
-  const missingVars: string[] = [];
-  if (!hasValidUrl) missingVars.push('SUPABASE_URL');
-  if (!hasValidServiceRole) {
-    if (serviceRoleKey.startsWith('sb_publishable_')) {
-      missingVars.push('SUPABASE_SERVICE_ROLE_KEY (publishable açar əvəzinə service_role açarı olmalıdır)');
-    } else {
-      missingVars.push('SUPABASE_SERVICE_ROLE_KEY');
+    cachedRepo = null;
+    cachedRepoKey = null;
+
+    const missingVars: string[] = [];
+    if (!hasValidUrl) missingVars.push('SUPABASE_URL');
+    if (!hasValidServiceRole) {
+      if (serviceRoleKey.startsWith('sb_publishable_')) {
+        missingVars.push(
+          'SUPABASE_SERVICE_ROLE_KEY (publishable açar əvəzinə service_role açarı olmalıdır)',
+        );
+      } else {
+        missingVars.push('SUPABASE_SERVICE_ROLE_KEY');
+      }
+    }
+
+    throw new HttpError(
+      500,
+      'SERVER_MISCONFIGURED',
+      `Server verilənlər bazası konfiqurasiyası (${missingVars.join(' / ') || 'SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY'}) tamamlanmayıb.`,
+    );
+  })();
+
+  pendingRepoPromise = initPromise;
+  pendingRepoKey = desiredKey;
+  try {
+    return await initPromise;
+  } finally {
+    if (pendingRepoPromise === initPromise) {
+      pendingRepoPromise = null;
+      pendingRepoKey = null;
     }
   }
-
-  throw new HttpError(
-    500,
-    'SERVER_MISCONFIGURED',
-    `Server verilənlər bazası konfiqurasiyası (${missingVars.join(' / ') || 'SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY'}) tamamlanmayıb.`,
-  );
 }
 
 export function resetRepositoryForTests(custom?: KoderaRepository | null): void {
+  pendingRepoPromise = null;
+  pendingRepoKey = null;
   if (custom) {
     cachedRepo = custom;
     cachedRepoKey = TEST_OVERRIDE_KEY;

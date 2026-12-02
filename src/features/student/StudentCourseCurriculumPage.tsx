@@ -14,6 +14,7 @@ import {
   Spinner,
 } from '@/components/ui';
 import { apiRequest, ApiError } from '@/lib/apiClient';
+import { useRegisterWhatsAppSupportContext } from '@/app/WhatsAppSupportContext';
 
 interface CourseDetailPayload {
   course: Course;
@@ -26,6 +27,8 @@ export function StudentCourseCurriculumPage() {
   const [data, setData] = useState<CourseDetailPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  useRegisterWhatsAppSupportContext(data?.course.title);
 
   useEffect(() => {
     if (!slug) return;
@@ -65,6 +68,10 @@ export function StudentCourseCurriculumPage() {
   const allLessons = data.outline.flatMap((m) => m.lessons);
   const completedCount = allLessons.filter((l) => l.progress_status === 'completed').length;
   const percent = allLessons.length > 0 ? Math.round((completedCount / allLessons.length) * 100) : 0;
+  const nextResumeLesson =
+    allLessons.find((l) => l.progress_status === 'in_progress' && l.slug) ??
+    allLessons.find((l) => l.progress_status !== 'completed' && l.slug) ??
+    allLessons.find((l) => Boolean(l.slug));
 
   return (
     <div className="space-y-6">
@@ -83,8 +90,8 @@ export function StudentCourseCurriculumPage() {
       </div>
 
       <Card>
-        <CardContent className="space-y-2 p-5">
-          <div className="flex items-center justify-between text-sm">
+        <CardContent className="space-y-3 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
             <span className="font-semibold text-[#18181B]">Kurs üzrə irəliləyişiniz</span>
             <span className="font-bold text-[#4338CA]">
               {completedCount} / {allLessons.length} dərs ({percent}%)
@@ -100,6 +107,22 @@ export function StudentCourseCurriculumPage() {
           >
             <div className="h-full rounded-full bg-[#4338CA]" style={{ width: `${percent}%` }} />
           </div>
+          {nextResumeLesson?.slug && (
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 pt-3">
+              <p className="text-xs text-zinc-600">
+                Növbəti tövsiyə olunan dərs:{' '}
+                <strong className="text-[#18181B]">{nextResumeLesson.title}</strong>
+              </p>
+              <ButtonLink
+                to={`/dashboard/courses/${data.course.slug}/lessons/${nextResumeLesson.slug}`}
+                variant="primary"
+                size="sm"
+              >
+                <PlayCircle className="h-4 w-4" />
+                Dərsə davam et
+              </ButtonLink>
+            </div>
+          )}
         </CardContent>
       </Card>
 
@@ -118,6 +141,7 @@ export function StudentCourseCurriculumPage() {
             <CardContent className="divide-y divide-zinc-100 pt-0">
               {mod.lessons.map((lesson) => {
                 const isDone = lesson.progress_status === 'completed';
+                const isInProgress = lesson.progress_status === 'in_progress';
                 return (
                   <div
                     key={lesson.id}
@@ -126,11 +150,16 @@ export function StudentCourseCurriculumPage() {
                     <div className="flex min-w-0 items-center gap-3">
                       {isDone ? (
                         <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
+                      ) : isInProgress ? (
+                        <PlayCircle className="h-5 w-5 shrink-0 text-[#4338CA]" />
                       ) : (
                         <Circle className="h-5 w-5 shrink-0 text-zinc-300" />
                       )}
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-[#18181B]">{lesson.title}</p>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="text-sm font-semibold text-[#18181B]">{lesson.title}</p>
+                          {isInProgress && <Badge variant="brand">Davam edir</Badge>}
+                        </div>
                         <p className="flex items-center gap-1 text-xs text-zinc-500">
                           <Clock className="h-3 w-3" />
                           {lesson.estimated_minutes} dəq
@@ -145,7 +174,7 @@ export function StudentCourseCurriculumPage() {
                         size="sm"
                       >
                         <PlayCircle className="h-4 w-4" />
-                        {isDone ? 'Təkrar bax' : 'Dərsi aç'}
+                        {isDone ? 'Təkrar bax' : isInProgress ? 'Davam et' : 'Dərsi aç'}
                       </ButtonLink>
                     )}
                   </div>

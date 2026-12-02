@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { PublicLayout } from '@/components/layout/PublicLayout';
+import { WhatsAppSupportProvider } from '@/app/WhatsAppSupportContext';
 import { Spinner, ToastProvider } from '@/components/ui';
 import { HomePage } from '@/features/public/HomePage';
 import { CoursesPage } from '@/features/public/CoursesPage';
@@ -101,8 +102,9 @@ const AdminAuditLogsPage = lazy(() =>
 export function App() {
   return (
     <ToastProvider>
-      <Suspense fallback={<Spinner fullPage label="Səhifə yüklənir..." />}>
-      <Routes>
+      <WhatsAppSupportProvider>
+        <Suspense fallback={<Spinner fullPage label="Səhifə yüklənir..." />}>
+        <Routes>
         <Route element={<PublicLayout />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/courses" element={<CoursesPage />} />
@@ -161,7 +163,8 @@ export function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
-      </Suspense>
+        </Suspense>
+      </WhatsAppSupportProvider>
     </ToastProvider>
   );
 }

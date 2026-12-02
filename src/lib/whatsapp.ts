@@ -1,8 +1,16 @@
 export const DEFAULT_ADMIN_WHATSAPP_RAW = '0702045610';
 export const DEFAULT_ADMIN_WHATSAPP_INTERNATIONAL = '994702045610';
+export const TEACHER_SUPPORT_WHATSAPP_DISPLAY = '+994702045610';
+export const TEACHER_SUPPORT_WHATSAPP_BASE_URL = `https://wa.me/${DEFAULT_ADMIN_WHATSAPP_INTERNATIONAL}`;
 export const DEFAULT_WHATSAPP_BUTTON_LABEL = 'Contact Admin via WhatsApp';
 export const DEFAULT_WHATSAPP_PREDEFINED_MESSAGE =
   'Hello, I would like to get information about my Kodera Academy registration application.';
+
+export interface TeacherSupportContext {
+  courseTitle?: string | null;
+  lessonTitle?: string | null;
+  exerciseTitle?: string | null;
+}
 
 export interface WhatsAppSettingsLike {
   academy_name?: string;
@@ -99,5 +107,80 @@ export function buildWhatsAppContactUrl(
     url: `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`,
     label: settings.whatsapp_button_label?.trim() || DEFAULT_WHATSAPP_BUTTON_LABEL,
     message,
+  };
+}
+
+function sanitizeContextFragment(value?: string | null, maxLen = 140): string {
+  return (value ?? '').replace(/\s+/g, ' ').trim().slice(0, maxLen);
+}
+
+/**
+ * Builds a clear, teacher-convenient pre-filled WhatsApp message containing
+ * the course name, lesson name, optional exercise name, and a question placeholder.
+ */
+export function buildTeacherSupportMessage(context?: TeacherSupportContext): string {
+  const courseTitle = sanitizeContextFragment(context?.courseTitle, 140);
+  const lessonTitle = sanitizeContextFragment(context?.lessonTitle, 160);
+  const exerciseTitle = sanitizeContextFragment(context?.exerciseTitle, 160);
+
+  if (courseTitle && lessonTitle && exerciseTitle) {
+    return (
+      `Salam! Kodera Academy-də "${courseTitle}" kursunun "${lessonTitle}" dərsindəki "${exerciseTitle}" məşqi üzrə köməyə ehtiyacım var.\n` +
+      'Sualım: '
+    );
+  }
+
+  if (courseTitle && lessonTitle) {
+    return (
+      `Salam! Kodera Academy-də "${courseTitle}" kursunun "${lessonTitle}" dərsini öyrənirəm. Bu mövzunu başa düşməkdə köməyə ehtiyacım var.\n` +
+      'Sualım: '
+    );
+  }
+
+  if (lessonTitle && exerciseTitle) {
+    return (
+      `Salam! Kodera Academy-də "${lessonTitle}" dərsindəki "${exerciseTitle}" məşqi üzrə köməyə ehtiyacım var.\n` +
+      'Sualım: '
+    );
+  }
+
+  if (exerciseTitle) {
+    return (
+      `Salam! Kodera Academy-də "${exerciseTitle}" praktik məşqi üzrə köməyə ehtiyacım var.\n` +
+      'Sualım: '
+    );
+  }
+
+  if (lessonTitle) {
+    return (
+      `Salam! Kodera Academy-də "${lessonTitle}" dərsini öyrənirəm. Bu mövzunu başa düşməkdə köməyə ehtiyacım var.\n` +
+      'Sualım: '
+    );
+  }
+
+  if (courseTitle) {
+    return (
+      `Salam! Kodera Academy-də "${courseTitle}" kursu üzrə müəllimdən köməyə ehtiyacım var.\n` +
+      'Sualım: '
+    );
+  }
+
+  return 'Salam! Kodera Academy platformasında öyrənmə ilə bağlı müəllimdən köməyə ehtiyacım var.\nSualım: ';
+}
+
+/**
+ * Permanent direct WhatsApp teacher-support link (wa.me/994702045610) —
+ * requires zero paid APIs, zero tokens, and zero WhatsApp Business API setup.
+ */
+export function buildTeacherSupportWhatsAppUrl(
+  context?: TeacherSupportContext,
+  phone?: string | null,
+): { url: string; message: string; phone: string } {
+  const cleanPhone = normalizeWhatsAppPhone(phone ?? DEFAULT_ADMIN_WHATSAPP_INTERNATIONAL);
+  const message = buildTeacherSupportMessage(context);
+  return {
+    url: `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`,
+    message,
+    phone: cleanPhone,
   };
 }

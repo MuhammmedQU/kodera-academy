@@ -242,6 +242,17 @@ test.describe('Kodera Academy — Full End-to-End User, Admin, Student & Securit
     await page.getByRole('main').getByRole('button', { name: /Daxil ol/i }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
 
+    // Phase 1 Student Dashboard: stats, learning roadmap, pending tasks & floating WhatsApp support
+    await expect(page.getByTestId('student-stats-grid')).toBeVisible();
+    await expect(page.getByTestId('learning-roadmap-card')).toBeVisible();
+    await expect(page.getByTestId('pending-tasks-card')).toBeVisible();
+    await expect(page.getByTestId('recent-activity-card')).toBeVisible();
+    const floatingWa = page.getByTestId('floating-whatsapp-support-btn');
+    await expect(floatingWa).toBeVisible();
+    expect(
+      (await floatingWa.getAttribute('href'))?.startsWith('https://wa.me/994702045610?text='),
+    ).toBe(true);
+
     // Assigned courses page shows Python, NOT SQL
     await page.getByRole('link', { name: /Mənim kurslarım/i }).first().click();
     await expect(page).toHaveURL(/\/dashboard\/courses$/);
@@ -256,9 +267,14 @@ test.describe('Kodera Academy — Full End-to-End User, Admin, Student & Securit
     await page.goto('/admin');
     await expect(page).toHaveURL(/\/dashboard$/);
 
-    // Open assigned Python Lesson 1.2 -> submit quiz & mark completed
+    // Open assigned Python Lesson 1.2 -> verify contextual WhatsApp links, submit quiz & mark completed
     await page.goto('/dashboard/courses/python-esaslari/lessons/ilk-python-kodu-print');
     await expect(page.getByText(/1.2 İlk Python proqramın/i)).toBeVisible();
+
+    const lessonWaHref =
+      (await page.getByTestId('lesson-whatsapp-support-link').getAttribute('href')) ?? '';
+    expect(lessonWaHref.startsWith('https://wa.me/994702045610?text=')).toBe(true);
+    expect(decodeURIComponent(lessonWaHref)).toContain('1.2 İlk Python proqramın');
 
     await page.getByLabel('print("Salam")').check();
     await page.getByRole('button', { name: /Cavabları yoxla/i }).click();
@@ -266,6 +282,12 @@ test.describe('Kodera Academy — Full End-to-End User, Admin, Student & Securit
 
     await page.getByRole('button', { name: /Dərsi tamamlandı kimi işarələ/i }).click();
     await expect(page.getByText(/Tamamlandı \(geri al\)/i)).toBeVisible();
+
+    // Return to /dashboard -> verify last visited lesson & completed progress synced
+    await page.goto('/dashboard');
+    const lastVisitedCard = page.getByTestId('last-visited-lesson-card');
+    await expect(lastVisitedCard).toBeVisible();
+    await expect(lastVisitedCard).toContainText(/1.2 İlk Python proqramın/i);
   });
 
   test('Mobile (375px), Tablet (768px) & Desktop (1440px) responsive, a11y, 404, and zero console error audit across Public, Student & Admin pages', async ({

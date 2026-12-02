@@ -2,6 +2,11 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { LayoutDashboard, LogOut, Menu, ShieldCheck, X } from 'lucide-react';
 import { BrandLogo, Button, ButtonLink } from '@/components/ui';
+import { FloatingWhatsAppButton } from '@/components/support/FloatingWhatsAppButton';
+import {
+  buildTeacherSupportWhatsAppUrl,
+  TEACHER_SUPPORT_WHATSAPP_DISPLAY,
+} from '@/lib/whatsapp';
 import { useAuth } from '@/app/AuthContext';
 import { usePlatformSettings } from '@/app/SettingsContext';
 import { cn } from '@/lib/cn';
@@ -232,6 +237,17 @@ export function PublicLayout() {
                   </a>
                 </p>
               )}
+              <p className="mt-1.5 text-sm text-zinc-600">
+                Müəllim dəstəyi (WhatsApp):{' '}
+                <a
+                  href={buildTeacherSupportWhatsAppUrl({}, settings.whatsapp_phone).url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-emerald-700 hover:underline"
+                >
+                  {TEACHER_SUPPORT_WHATSAPP_DISPLAY}
+                </a>
+              </p>
             </div>
 
             <div>
@@ -325,6 +341,8 @@ export function PublicLayout() {
           </div>
         </div>
       </footer>
+
+      <FloatingWhatsAppButton />
     </div>
   );
 }

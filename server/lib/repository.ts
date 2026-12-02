@@ -22,8 +22,8 @@ import type {
   PublicExercise,
   PublicPlatformSettings,
   QuizAttemptResult,
-  QuizAttemptSummary,
   StudentCourseWithProgress,
+  StudentProgressOverview,
 } from '../../src/shared/types/domain.js';
 import type {
   ApplicationReviewInput,
@@ -145,23 +145,17 @@ export interface KoderaRepository {
   getStudentProgressOverview(
     studentId: string,
     accessToken?: string,
-  ): Promise<{
-    courses: StudentCourseWithProgress[];
-    completed_lessons: Array<{
-      lesson_id: string;
-      lesson_title: string;
-      lesson_slug: string;
-      course_slug: string;
-      course_title: string;
-      completed_at: string;
-    }>;
-    quiz_attempts: QuizAttemptSummary[];
-    exercise_attempts: ExerciseAttemptSummary[];
-  }>;
+  ): Promise<StudentProgressOverview>;
+  recordLessonVisit(
+    studentId: string,
+    lessonId: string,
+    accessToken?: string,
+  ): Promise<LessonProgressRecord>;
   upsertLessonProgress(
     studentId: string,
     lessonId: string,
     input: LessonProgressUpdateInput,
+    accessToken?: string,
   ): Promise<LessonProgressRecord>;
   recordExerciseAttempt(
     studentId: string,

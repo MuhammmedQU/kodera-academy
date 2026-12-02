@@ -17,6 +17,11 @@ import type {
   QuizAttemptResult,
 } from '@shared/types/domain';
 import { Alert, Badge, Button, ButtonLink, Card, CardContent, Spinner, useToast } from '@/components/ui';
+import {
+  LessonTeacherSupportCard,
+  WhatsAppSupportButton,
+} from '@/components/support/WhatsAppSupportButton';
+import { useRegisterWhatsAppSupportContext } from '@/app/WhatsAppSupportContext';
 import { LessonContentRenderer } from '@/features/lessons/LessonContentRenderer';
 import type { PythonRunOutcome } from '@/features/lessons/ExerciseBlock';
 import { apiRequest, ApiError } from '@/lib/apiClient';
@@ -39,6 +44,8 @@ export function StudentLessonPage() {
   const [progressError, setProgressError] = useState<string | null>(null);
   const [savingProgress, setSavingProgress] = useState(false);
 
+  useRegisterWhatsAppSupportContext(payload?.course.title, payload?.lesson.title);
+
   useEffect(() => {
     if (!slug || !lessonSlug) return;
     const controller = new AbortController();
@@ -60,13 +67,34 @@ export function StudentLessonPage() {
         setPayload(lessonData);
         if (outlineData?.outline) setOutline(outlineData.outline);
 
-        // Record in_progress when first opening a not_started lesson so "Continue learning" tracks last lesson
-        if (lessonData.progress_status === 'not_started') {
-          void apiRequest(`/api/student/lessons/${lessonData.lesson.id}/progress`, {
-            method: 'PUT',
-            body: { status: 'in_progress' },
-          }).catch(() => {});
-        }
+        // Non-destructively record every lesson visit across devices (refreshes last_accessed_at without downgrading completed lessons)
+        void apiRequest<{ status: LessonViewPayload['progress_status'] }>(
+          `/api/student/lessons/${lessonData.lesson.id}/visit`,
+          {
+            method: 'POST',
+          },
+        )
+          .then((visitRecord) => {
+            if (controller.signal.aborted) return;
+            if (lessonData.progress_status === 'not_started' && visitRecord?.status) {
+              setPayload((prev) =>
+                prev && prev.lesson.id === lessonData.lesson.id && prev.progress_status === 'not_started'
+                  ? { ...prev, progress_status: visitRecord.status }
+                  : prev,
+              );
+              setOutline((prev) =>
+                prev.map((mod) => ({
+                  ...mod,
+                  lessons: mod.lessons.map((les) =>
+                    les.id === lessonData.lesson.id && (!les.progress_status || les.progress_status === 'not_started')
+                      ? { ...les, progress_status: visitRecord.status }
+                      : les,
+                  ),
+                })),
+              );
+            }
+          })
+          .catch(() => {});
       })
       .catch((err) => {
         if (controller.signal.aborted) return;
@@ -249,6 +277,14 @@ export function StudentLessonPage() {
                 {showOutline ? 'Mündəricatı gizlət' : 'Mündəricat'}
               </Button>
             )}
+            <WhatsAppSupportButton
+              courseTitle={payload.course.title}
+              lessonTitle={payload.lesson.title}
+              label="Müəllimdən soruş"
+              size="sm"
+              variant="subtle"
+              testId="lesson-header-whatsapp-support-link"
+            />
           </div>
         </div>
 
@@ -306,12 +342,19 @@ export function StudentLessonPage() {
 
       <LessonContentRenderer
         blocks={payload.blocks}
+        courseTitle={payload.course.title}
+        lessonTitle={payload.lesson.title}
         canTrackStudentActions={true}
         previousQuizAttempts={payload.previous_quiz_attempts}
         previousExerciseAttempts={payload.previous_exercise_attempts}
         onRunPython={handleRunPython}
         onQuizSubmitted={handleQuizSubmitted}
         onExerciseAttemptSaved={handleExerciseAttemptSaved}
+      />
+
+      <LessonTeacherSupportCard
+        courseTitle={payload.course.title}
+        lessonTitle={payload.lesson.title}
       />
 
       <div className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-5">

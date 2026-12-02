@@ -10,8 +10,13 @@ import type {
   QuizAttemptResult,
 } from '@shared/types/domain';
 import { Alert, Badge, Button, ButtonLink, Card, CardContent, Spinner } from '@/components/ui';
+import {
+  LessonTeacherSupportCard,
+  WhatsAppSupportButton,
+} from '@/components/support/WhatsAppSupportButton';
 import { useOptionalAuth } from '@/app/AuthContext';
 import { usePlatformSettings } from '@/app/SettingsContext';
+import { useRegisterWhatsAppSupportContext } from '@/app/WhatsAppSupportContext';
 import { LessonContentRenderer } from '@/features/lessons/LessonContentRenderer';
 import { RegistrationInvitationCard } from '@/features/lessons/RegistrationInvitationCard';
 import type { PythonRunOutcome } from '@/features/lessons/ExerciseBlock';
@@ -38,6 +43,8 @@ export function PublicLessonPage() {
   } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  useRegisterWhatsAppSupportContext(payload?.course.title, payload?.lesson.title);
 
   useEffect(() => {
     if (!slug || !lessonSlug) return;
@@ -206,6 +213,14 @@ export function PublicLessonPage() {
                 {showOutline ? 'Kurikulumu gizlət' : 'Kurikulum'}
               </Button>
             )}
+            <WhatsAppSupportButton
+              courseTitle={payload.course.title}
+              lessonTitle={payload.lesson.title}
+              label="Müəllimdən soruş"
+              size="sm"
+              variant="subtle"
+              testId="lesson-header-whatsapp-support-link"
+            />
           </div>
         </div>
 
@@ -274,12 +289,19 @@ export function PublicLessonPage() {
 
       <LessonContentRenderer
         blocks={payload.blocks}
+        courseTitle={payload.course.title}
+        lessonTitle={payload.lesson.title}
         canTrackStudentActions={payload.is_enrolled}
         previousQuizAttempts={payload.previous_quiz_attempts}
         previousExerciseAttempts={payload.previous_exercise_attempts}
         onRunPython={handleRunPython}
         onQuizSubmitted={handleQuizSubmitted}
         onExerciseAttemptSaved={handleExerciseAttemptSaved}
+      />
+
+      <LessonTeacherSupportCard
+        courseTitle={payload.course.title}
+        lessonTitle={payload.lesson.title}
       />
 
       {payload.is_enrolled && (

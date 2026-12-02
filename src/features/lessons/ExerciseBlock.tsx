@@ -11,6 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui';
+import { WhatsAppSupportButton } from '@/components/support/WhatsAppSupportButton';
 import { apiRequest, ApiError } from '@/lib/apiClient';
 import { resetSharedPythonRunner } from '@/features/python-runner/pythonRunner';
 
@@ -32,6 +33,8 @@ export interface PythonRunOutcome {
 
 interface ExerciseBlockProps {
   exercise: PublicExercise;
+  courseTitle?: string;
+  lessonTitle?: string;
   canSaveAttempt: boolean;
   previousAttempts?: ExerciseAttemptSummary[];
   onRunPython?: (
@@ -44,6 +47,8 @@ interface ExerciseBlockProps {
 
 export function ExerciseBlock({
   exercise,
+  courseTitle,
+  lessonTitle,
   canSaveAttempt,
   previousAttempts = [],
   onRunPython,
@@ -288,6 +293,16 @@ export function ExerciseBlock({
                 {showHints ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
               </Button>
             )}
+
+            <WhatsAppSupportButton
+              courseTitle={courseTitle}
+              lessonTitle={lessonTitle}
+              exerciseTitle={exercise.title}
+              label="Müəllimdən soruş"
+              size="sm"
+              variant="outline"
+              testId={`exercise-whatsapp-support-${exercise.id}`}
+            />
           </div>
 
           {previousAttempts.length > 0 && (

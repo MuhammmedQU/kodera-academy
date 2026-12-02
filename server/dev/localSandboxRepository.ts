@@ -29,10 +29,15 @@ import type {
   QuizAttemptResult,
   QuizAttemptSummary,
   StudentCourseWithProgress,
+  StudentProgressOverview,
 } from '../../src/shared/types/domain.js';
 import { buildInitialSeedContent, SEED_IDS, type SeedExercise } from '../content/initialSeed.js';
 import { HttpError } from '../lib/http.js';
 import type { AuditContext, AuditLogFilter, KoderaRepository } from '../lib/repository.js';
+import {
+  buildStudentCoursesWithProgress,
+  buildStudentProgressOverview,
+} from '../lib/studentLearningPlan.js';
 import type {
   ApplicationReviewInput,
   ContentBlockUpsertInput,
@@ -1065,83 +1070,143 @@ export class LocalSandboxRepository implements KoderaRepository {
   }
 
   // --- Student ---
-  async listStudentCourses(studentId: string): Promise<StudentCourseWithProgress[]> {
-    const activeEnrollments = Array.from(this.enrollments.values()).filter(
-      (e) => e.student_id === studentId && (e.status === 'active' || e.status === 'completed'),
-    );
+  private buildSandboxStudentScope(studentId: string) {
+    const activeEnrollments = Array.from(this.enrollments.values())
+      .filter(
+        (e) => e.student_id === studentId && (e.status === 'active' || e.status === 'completed'),
+      )
+      .sort((a, b) => a.assigned_at.localeCompare(b.assigned_at));
 
-    const results: StudentCourseWithProgress[] = [];
+    const enrolledCourses: Array<{ enrollment: Enrollment; course: Course }> = [];
     for (const enr of activeEnrollments) {
       const course = this.courses.get(enr.course_id);
       if (!course || !course.is_published) continue;
-      const mods = Array.from(this.modules.values())
-        .filter((m) => m.course_id === course.id && m.is_published)
-        .sort((a, b) => a.sort_order - b.sort_order);
-
-      const orderedLessons: LessonItem[] = [];
-      for (const m of mods) {
-        orderedLessons.push(
-          ...Array.from(this.lessons.values())
-            .filter((l) => l.module_id === m.id && l.is_published)
-            .sort((a, b) => a.sort_order - b.sort_order),
-        );
-      }
-
-      const completed = orderedLessons.filter(
-        (l) => this.lessonProgress.get(`${studentId}:${l.id}`)?.status === 'completed',
-      );
-      const next =
-        orderedLessons.find(
-          (l) => this.lessonProgress.get(`${studentId}:${l.id}`)?.status !== 'completed',
-        ) ?? orderedLessons[0];
-
-      const total = orderedLessons.length;
-      const percent = total > 0 ? Math.round((completed.length / total) * 100) : 0;
-
-      results.push({
+      enrolledCourses.push({
         enrollment: enr,
         course: this.enrichCourseCounts(course),
-        total_lessons: total,
-        completed_lessons: completed.length,
-        progress_percent: percent,
-        next_lesson_slug: next?.slug ?? null,
-        next_lesson_title: next?.title ?? null,
       });
     }
-    return results;
+
+    const courseIdSet = new Set(enrolledCourses.map((ec) => ec.course.id));
+    const modules = Array.from(this.modules.values())
+      .filter((m) => courseIdSet.has(m.course_id) && m.is_published)
+      .sort((a, b) => a.sort_order - b.sort_order)
+      .map((m) => ({
+        id: m.id,
+        course_id: m.course_id,
+        title: m.title,
+        sort_order: m.sort_order,
+      }));
+
+    const modIdSet = new Set(modules.map((m) => m.id));
+    const lessons = Array.from(this.lessons.values())
+      .filter((l) => modIdSet.has(l.module_id) && l.is_published)
+      .sort((a, b) => a.sort_order - b.sort_order)
+      .map((l) => ({
+        id: l.id,
+        module_id: l.module_id,
+        slug: l.slug,
+        title: l.title,
+        sort_order: l.sort_order,
+        estimated_minutes: l.estimated_minutes,
+      }));
+
+    const progressRecords = Array.from(this.lessonProgress.values()).filter(
+      (p) => p.student_id === studentId && courseIdSet.has(p.course_id),
+    );
+
+    return { enrolledCourses, modules, lessons, progressRecords };
   }
 
-  async getStudentProgressOverview(studentId: string) {
-    const courses = await this.listStudentCourses(studentId);
-    const completedLessons = Array.from(this.lessonProgress.values())
-      .filter((p) => p.student_id === studentId && p.status === 'completed' && p.completed_at)
-      .sort((a, b) => (b.completed_at ?? '').localeCompare(a.completed_at ?? ''))
-      .map((p) => {
-        const lesson = this.lessons.get(p.lesson_id);
-        const course = this.courses.get(p.course_id);
-        return {
-          lesson_id: p.lesson_id,
-          lesson_title: lesson?.title ?? 'Dərs',
-          lesson_slug: lesson?.slug ?? '',
-          course_slug: course?.slug ?? '',
-          course_title: course?.title ?? 'Kurs',
-          completed_at: p.completed_at!,
-        };
-      });
+  async listStudentCourses(studentId: string): Promise<StudentCourseWithProgress[]> {
+    const scope = this.buildSandboxStudentScope(studentId);
+    return buildStudentCoursesWithProgress(scope);
+  }
+
+  async getStudentProgressOverview(studentId: string): Promise<StudentProgressOverview> {
+    const scope = this.buildSandboxStudentScope(studentId);
+    const lessonIdSet = new Set(scope.lessons.map((l) => l.id));
+
+    const quizzes = Array.from(this.quizzes.values())
+      .filter((q) => lessonIdSet.has(q.lesson_id) && q.status === 'published')
+      .map((q) => ({
+        id: q.id,
+        lesson_id: q.lesson_id,
+        title: q.title,
+        passing_score_percent: q.passing_score_percent,
+      }));
+
+    const exercises = Array.from(this.exercises.values())
+      .filter((ex) => lessonIdSet.has(ex.lesson_id))
+      .map((ex) => ({
+        id: ex.id,
+        lesson_id: ex.lesson_id,
+        title: ex.title,
+        programming_language: ex.programming_language,
+      }));
 
     const quizAttempts = this.quizAttempts
       .filter((q) => q.student_id === studentId)
+      .sort((a, b) => b.submitted_at.localeCompare(a.submitted_at))
       .map((q) => ({ ...q, quiz_title: this.quizzes.get(q.quiz_id)?.title }));
+
     const exerciseAttempts = this.exerciseAttempts
       .filter((e) => e.student_id === studentId)
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))
       .map((e) => ({ ...e, exercise_title: this.exercises.get(e.exercise_id)?.title }));
 
-    return {
-      courses,
-      completed_lessons: completedLessons,
-      quiz_attempts: quizAttempts,
-      exercise_attempts: exerciseAttempts,
+    return buildStudentProgressOverview({
+      ...scope,
+      quizzes,
+      exercises,
+      quizAttempts,
+      exerciseAttempts,
+    });
+  }
+
+  async recordLessonVisit(studentId: string, lessonId: string): Promise<LessonProgressRecord> {
+    const viewer = this.buildSessionUser(studentId);
+    const lesson = this.lessons.get(lessonId);
+    if (!lesson || !lesson.is_published) {
+      throw new HttpError(404, 'LESSON_NOT_FOUND', 'Dərs tapılmadı.');
+    }
+    const mod = this.modules.get(lesson.module_id);
+    const course = mod ? this.courses.get(mod.course_id) : undefined;
+    if (!mod || !mod.is_published || !course || !course.is_published) {
+      throw new HttpError(404, 'LESSON_NOT_FOUND', 'Dərs tapılmadı.');
+    }
+    if (!this.isEnrolled(viewer, mod.course_id)) {
+      throw new HttpError(
+        403,
+        'COURSE_NOT_ASSIGNED',
+        'İrəliləyişi qeyd etmək üçün bu kurs hesabınıza təyin olunmalıdır.',
+      );
+    }
+
+    const now = new Date().toISOString();
+    const key = `${studentId}:${lessonId}`;
+    const existing = this.lessonProgress.get(key);
+    if (existing && existing.status !== 'not_started') {
+      const updated: LessonProgressRecord = {
+        ...existing,
+        last_accessed_at: now,
+      };
+      this.lessonProgress.set(key, updated);
+      return updated;
+    }
+
+    const record: LessonProgressRecord = {
+      id: existing?.id ?? crypto.randomUUID(),
+      student_id: studentId,
+      course_id: mod.course_id,
+      lesson_id: lessonId,
+      status: 'in_progress',
+      started_at: existing?.started_at ?? now,
+      completed_at: null,
+      last_accessed_at: now,
     };
+    this.lessonProgress.set(key, record);
+    return record;
   }
 
   async upsertLessonProgress(

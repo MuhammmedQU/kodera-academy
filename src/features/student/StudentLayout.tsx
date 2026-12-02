@@ -17,6 +17,7 @@ export function StudentLayout() {
       badgeText="Tələbə"
       badgeVariant="brand"
       navItems={studentNav}
+      showWhatsAppSupport={true}
     >
       <Outlet />
     </DashboardLayout>

@@ -5,7 +5,7 @@ export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
       className={cn(
-        'rounded-2xl border border-zinc-200/80 bg-white shadow-xs',
+        'min-w-0 rounded-2xl border border-zinc-200/80 bg-white shadow-xs',
         className,
       )}
       {...props}
@@ -14,7 +14,7 @@ export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
 }
 
 export function CardHeader({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('flex flex-col gap-1.5 p-6 pb-3', className)} {...props} />;
+  return <div className={cn('flex min-w-0 flex-col gap-1.5 p-6 pb-3', className)} {...props} />;
 }
 
 export interface CardTitleProps extends HTMLAttributes<HTMLHeadingElement> {
@@ -35,5 +35,5 @@ export function CardDescription({ className, ...props }: HTMLAttributes<HTMLPara
 }
 
 export function CardContent({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('p-6 pt-3', className)} {...props} />;
+  return <div className={cn('min-w-0 p-6 pt-3', className)} {...props} />;
 }

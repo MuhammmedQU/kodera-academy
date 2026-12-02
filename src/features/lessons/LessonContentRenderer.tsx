@@ -30,6 +30,8 @@ import { isSafeImageUrl, isSafeUrl } from '@/lib/formatters';
 interface LessonContentRendererProps {
   blocks: LessonContentBlock[];
   canTrackStudentActions: boolean;
+  courseTitle?: string;
+  lessonTitle?: string;
   previousQuizAttempts?: Record<string, QuizAttemptSummary[]>;
   previousExerciseAttempts?: Record<string, ExerciseAttemptSummary[]>;
   onRunPython?: (
@@ -188,6 +190,8 @@ function asLinksArray(value: unknown): Array<{ label: string; url: string }> {
 export function LessonContentRenderer({
   blocks,
   canTrackStudentActions,
+  courseTitle,
+  lessonTitle,
   previousQuizAttempts = {},
   previousExerciseAttempts = {},
   onRunPython,
@@ -494,6 +498,8 @@ export function LessonContentRenderer({
               <ExerciseBlock
                 key={block.id}
                 exercise={block.exercise}
+                courseTitle={courseTitle}
+                lessonTitle={lessonTitle}
                 canSaveAttempt={canTrackStudentActions}
                 previousAttempts={previousExerciseAttempts[block.exercise.id]}
                 onRunPython={onRunPython}
