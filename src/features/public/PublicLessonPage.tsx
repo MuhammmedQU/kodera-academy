@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Clock, Globe, ListTree, Lock, PlayCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Clock, Globe, ListTree, Lock, PlayCircle, ShieldCheck } from 'lucide-react';
 import type {
   Course,
   CurriculumOutlineModule,
@@ -303,6 +303,25 @@ export function PublicLessonPage() {
         courseTitle={payload.course.title}
         lessonTitle={payload.lesson.title}
       />
+
+      {viewer?.isAdmin && (
+        <Alert variant="info" title="Administrator önizləmə rejimi">
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+            <span className="text-xs">
+              Bu dərsi administrator hesabı ilə önizləyirsiniz. Tələbə WhatsApp dəstək düymələri
+              administrator görünüşündə göstərilmir.
+            </span>
+            <ButtonLink
+              to={`/admin/lessons/${payload.lesson.id}/editor`}
+              variant="secondary"
+              size="sm"
+            >
+              <ShieldCheck className="h-3.5 w-3.5" />
+              CMS Redaktorunda aç
+            </ButtonLink>
+          </div>
+        </Alert>
+      )}
 
       {payload.is_enrolled && (
         <Alert variant="success" title="Bu kurs hesabınıza təyin olunub">

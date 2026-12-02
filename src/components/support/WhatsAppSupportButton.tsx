@@ -1,6 +1,11 @@
 import { ExternalLink } from 'lucide-react';
+import { useOptionalAuth } from '@/app/AuthContext';
 import { usePlatformSettings } from '@/app/SettingsContext';
 import { cn } from '@/lib/cn';
+import {
+  shouldShowContextualTeacherSupport,
+  useOptionalPathname,
+} from '@/lib/portalVisibility';
 import {
   buildTeacherSupportWhatsAppUrl,
   TEACHER_SUPPORT_WHATSAPP_DISPLAY,
@@ -33,7 +38,14 @@ export function WhatsAppSupportButton({
   className,
   testId,
 }: WhatsAppSupportButtonProps) {
+  const pathname = useOptionalPathname();
+  const auth = useOptionalAuth();
   const { settings } = usePlatformSettings();
+
+  if (!shouldShowContextualTeacherSupport(pathname, auth?.user)) {
+    return null;
+  }
+
   const context: TeacherSupportContext = { courseTitle, lessonTitle, exerciseTitle };
   const { url } = buildTeacherSupportWhatsAppUrl(context, settings.whatsapp_phone);
 
@@ -87,6 +99,13 @@ export function LessonTeacherSupportCard({
   lessonTitle,
   className,
 }: LessonTeacherSupportCardProps) {
+  const pathname = useOptionalPathname();
+  const auth = useOptionalAuth();
+
+  if (!shouldShowContextualTeacherSupport(pathname, auth?.user)) {
+    return null;
+  }
+
   return (
     <div
       data-testid="lesson-whatsapp-support-card"

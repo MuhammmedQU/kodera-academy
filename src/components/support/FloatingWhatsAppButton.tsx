@@ -1,5 +1,10 @@
+import { useOptionalAuth } from '@/app/AuthContext';
 import { usePlatformSettings } from '@/app/SettingsContext';
 import { useWhatsAppSupportContext } from '@/app/WhatsAppSupportContext';
+import {
+  shouldShowFloatingWhatsAppSupport,
+  useOptionalPathname,
+} from '@/lib/portalVisibility';
 import {
   buildTeacherSupportWhatsAppUrl,
   TEACHER_SUPPORT_WHATSAPP_DISPLAY,
@@ -10,10 +15,21 @@ import { WhatsAppIcon } from './WhatsAppIcon';
  * Permanent floating WhatsApp teacher-support button available on desktop and mobile.
  * Uses a direct https://wa.me/994702045610 link (no paid API, no fake AI chat, no auto-reply claims)
  * and automatically includes active course/lesson context whenever the user is viewing a lesson.
+ *
+ * Visibility is centrally governed by `shouldShowFloatingWhatsAppSupport`:
+ * - NEVER rendered on any /admin or /admin/* route (including /admin/login & /admin/forgot-password).
+ * - NEVER rendered for authenticated administrators/teachers on any route.
  */
 export function FloatingWhatsAppButton() {
+  const pathname = useOptionalPathname();
+  const auth = useOptionalAuth();
   const { settings } = usePlatformSettings();
   const supportContext = useWhatsAppSupportContext();
+
+  if (!shouldShowFloatingWhatsAppSupport(pathname, auth?.user)) {
+    return null;
+  }
+
   const { url } = buildTeacherSupportWhatsAppUrl(supportContext, settings.whatsapp_phone);
 
   const ariaLabel = supportContext.lessonTitle

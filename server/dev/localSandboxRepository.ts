@@ -213,6 +213,7 @@ export class LocalSandboxRepository implements KoderaRepository {
 
   private enrollments = new Map<string, Enrollment>();
   private lessonProgress = new Map<string, LessonProgressRecord>();
+  private lastProgressEpochMs = 0;
   private exerciseAttempts: ExerciseAttemptSummary[] = [];
   private quizAttempts: QuizAttemptSummary[] = [];
   private auditLogs: AuditLogEntry[] = [];
@@ -1164,6 +1165,12 @@ export class LocalSandboxRepository implements KoderaRepository {
     });
   }
 
+  private nextProgressIso(): string {
+    const nowMs = Date.now();
+    this.lastProgressEpochMs = nowMs > this.lastProgressEpochMs ? nowMs : this.lastProgressEpochMs + 1;
+    return new Date(this.lastProgressEpochMs).toISOString();
+  }
+
   async recordLessonVisit(studentId: string, lessonId: string): Promise<LessonProgressRecord> {
     const viewer = this.buildSessionUser(studentId);
     const lesson = this.lessons.get(lessonId);
@@ -1183,7 +1190,7 @@ export class LocalSandboxRepository implements KoderaRepository {
       );
     }
 
-    const now = new Date().toISOString();
+    const now = this.nextProgressIso();
     const key = `${studentId}:${lessonId}`;
     const existing = this.lessonProgress.get(key);
     if (existing && existing.status !== 'not_started') {
@@ -1232,7 +1239,7 @@ export class LocalSandboxRepository implements KoderaRepository {
       );
     }
 
-    const now = new Date().toISOString();
+    const now = this.nextProgressIso();
     const key = `${studentId}:${lessonId}`;
     const existing = this.lessonProgress.get(key);
     const record: LessonProgressRecord = {

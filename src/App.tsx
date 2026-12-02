@@ -1,8 +1,11 @@
-import { lazy, Suspense } from 'react';
-import { Route, Routes } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { Route, Routes, useLocation } from 'react-router-dom';
+import { AdminAuthLayout } from '@/components/layout/AdminAuthLayout';
 import { PublicLayout } from '@/components/layout/PublicLayout';
+import { usePlatformSettings } from '@/app/SettingsContext';
 import { WhatsAppSupportProvider } from '@/app/WhatsAppSupportContext';
 import { Spinner, ToastProvider } from '@/components/ui';
+import { getDocumentTitle } from '@/lib/portalVisibility';
 import { HomePage } from '@/features/public/HomePage';
 import { CoursesPage } from '@/features/public/CoursesPage';
 import { CourseDetailPage } from '@/features/public/CourseDetailPage';
@@ -99,10 +102,22 @@ const AdminAuditLogsPage = lazy(() =>
   import('@/features/admin/AdminAuditLogsPage').then((m) => ({ default: m.AdminAuditLogsPage })),
 );
 
+function DocumentTitleSync() {
+  const location = useLocation();
+  const { settings } = usePlatformSettings();
+
+  useEffect(() => {
+    document.title = getDocumentTitle(location.pathname, settings.academy_name);
+  }, [location.pathname, settings.academy_name]);
+
+  return null;
+}
+
 export function App() {
   return (
     <ToastProvider>
       <WhatsAppSupportProvider>
+        <DocumentTitleSync />
         <Suspense fallback={<Spinner fullPage label="Səhifə yüklənir..." />}>
         <Routes>
         <Route element={<PublicLayout />}>
@@ -115,13 +130,18 @@ export function App() {
           <Route path="/terms" element={<TermsOfServicePage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/admin/login" element={<AdminLoginPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/auth/callback" element={<AuthCallbackPage />} />
           <Route path="/application-status" element={<ApplicationStatusPage />} />
           <Route path="/pending-approval" element={<ApplicationStatusPage />} />
           <Route path="*" element={<NotFoundPage />} />
+        </Route>
+
+        {/* Dedicated Administrator Auth Shell (no student nav, no WhatsApp support) */}
+        <Route element={<AdminAuthLayout />}>
+          <Route path="/admin/login" element={<AdminLoginPage />} />
+          <Route path="/admin/forgot-password" element={<ForgotPasswordPage />} />
         </Route>
 
         <Route

@@ -1,9 +1,19 @@
-import { ArrowRight, BookOpen, Compass, ShieldCheck, Target } from 'lucide-react';
+import { ArrowRight, BookOpen, Compass, LayoutDashboard, ShieldCheck, Target } from 'lucide-react';
 import { Badge, ButtonLink, Card, CardContent, CardHeader, CardTitle } from '@/components/ui';
+import { useOptionalAuth } from '@/app/AuthContext';
 import { usePlatformSettings } from '@/app/SettingsContext';
+import { getViewerUiRole, shouldShowPublicRegistrationCta } from '@/lib/portalVisibility';
 
 export function AboutPage() {
+  const auth = useOptionalAuth();
+  const viewer = auth?.user ?? null;
+  const viewerRole = getViewerUiRole(viewer);
   const { settings } = usePlatformSettings();
+  const showRegisterCta = shouldShowPublicRegistrationCta(
+    '/about',
+    viewer,
+    settings.registration_enabled,
+  );
 
   return (
     <div className="mx-auto max-w-5xl space-y-12 px-4 py-12 sm:px-6 lg:px-8">
@@ -79,15 +89,34 @@ export function AboutPage() {
           )}
         </div>
         <div className="flex flex-wrap gap-3">
-          <ButtonLink to="/courses" variant="primary">
-            <Compass className="h-4 w-4" />
-            Kurslara bax
-          </ButtonLink>
-          {settings.registration_enabled && (
-            <ButtonLink to="/register" variant="outline">
-              Müraciət et
-              <ArrowRight className="h-4 w-4" />
+          {viewerRole === 'admin' ? (
+            <ButtonLink to="/admin" variant="secondary">
+              <ShieldCheck className="h-4 w-4" />
+              Admin Panelinə keç
             </ButtonLink>
+          ) : viewerRole === 'student' ? (
+            <ButtonLink to="/dashboard" variant="primary">
+              <LayoutDashboard className="h-4 w-4" />
+              Tələbə Panelinə keç
+            </ButtonLink>
+          ) : (
+            <>
+              <ButtonLink to="/courses" variant="primary">
+                <Compass className="h-4 w-4" />
+                Kurslara bax
+              </ButtonLink>
+              {viewerRole === 'applicant' ? (
+                <ButtonLink to="/application-status" variant="outline">
+                  Müraciət statusu
+                  <ArrowRight className="h-4 w-4" />
+                </ButtonLink>
+              ) : showRegisterCta ? (
+                <ButtonLink to="/register" variant="outline">
+                  Müraciət et
+                  <ArrowRight className="h-4 w-4" />
+                </ButtonLink>
+              ) : null}
+            </>
           )}
         </div>
       </div>

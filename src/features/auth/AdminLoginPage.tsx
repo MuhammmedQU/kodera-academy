@@ -144,7 +144,7 @@ export function AdminLoginPage() {
               />
               <div className="text-right">
                 <Link
-                  to="/forgot-password"
+                  to="/admin/forgot-password"
                   className="text-xs font-semibold text-[#4338CA] hover:underline"
                 >
                   Şifrəni unutmusunuz?

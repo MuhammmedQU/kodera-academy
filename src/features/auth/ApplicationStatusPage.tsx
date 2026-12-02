@@ -540,9 +540,13 @@ export function ApplicationStatusPage() {
           )}
 
           <div className="flex flex-wrap justify-between gap-3 border-t border-zinc-100 pt-4 text-sm">
-            <Link to="/courses" className="font-semibold text-[#4338CA] hover:underline">
-              ← Pulsuz dərslərə bax
-            </Link>
+            {!user.isAdmin ? (
+              <Link to="/courses" className="font-semibold text-[#4338CA] hover:underline">
+                ← Pulsuz dərslərə bax
+              </Link>
+            ) : (
+              <span />
+            )}
             {user.isAdmin && (
               <Link to="/admin" className="font-semibold text-[#18181B] hover:underline">
                 Admin Panelinə keç →

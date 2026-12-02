@@ -8,6 +8,7 @@ import {
   Globe,
   Lock,
   PlayCircle,
+  ShieldCheck,
   Users,
 } from 'lucide-react';
 import type { Course, CurriculumOutlineModule } from '@shared/types/domain';
@@ -24,6 +25,7 @@ import {
 } from '@/components/ui';
 import { useOptionalAuth } from '@/app/AuthContext';
 import { usePlatformSettings } from '@/app/SettingsContext';
+import { useRegisterWhatsAppSupportContext } from '@/app/WhatsAppSupportContext';
 import { RegistrationInvitationCard } from '@/features/lessons/RegistrationInvitationCard';
 import { apiRequest, ApiError } from '@/lib/apiClient';
 import { formatDifficultyAz, formatDurationAz } from '@/lib/formatters';
@@ -42,6 +44,8 @@ export function CourseDetailPage() {
   const [data, setData] = useState<CourseDetailData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  useRegisterWhatsAppSupportContext(data?.course.title);
 
   useEffect(() => {
     if (!slug) return;
@@ -138,7 +142,16 @@ export function CourseDetailPage() {
               </ButtonLink>
             ) : null}
 
-            {!is_enrolled && viewer?.isActiveStudent ? (
+            {viewer?.isAdmin ? (
+              <ButtonLink
+                to={`/admin/courses/${course.id}/modules`}
+                variant="secondary"
+                size="lg"
+              >
+                <ShieldCheck className="h-4 w-4" />
+                Admin CMS-də idarə et
+              </ButtonLink>
+            ) : !is_enrolled && viewer?.isActiveStudent ? (
               <ButtonLink to="/dashboard" variant="outline" size="lg">
                 Tələbə Panelinə keç
               </ButtonLink>

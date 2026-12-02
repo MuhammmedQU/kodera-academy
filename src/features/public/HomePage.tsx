@@ -7,6 +7,7 @@ import {
   Compass,
   GraduationCap,
   Layers,
+  LayoutDashboard,
   ShieldCheck,
   Sparkles,
   Terminal,
@@ -23,9 +24,11 @@ import {
   CardTitle,
   Spinner,
 } from '@/components/ui';
+import { useOptionalAuth } from '@/app/AuthContext';
 import { usePlatformSettings } from '@/app/SettingsContext';
 import { apiRequest, ApiError } from '@/lib/apiClient';
 import { formatDifficultyAz, formatDurationAz } from '@/lib/formatters';
+import { getViewerUiRole, shouldShowPublicRegistrationCta } from '@/lib/portalVisibility';
 
 const FUTURE_TRACKS = [
   { name: 'Python', status: 'Aktiv kurs', active: true },
@@ -40,7 +43,11 @@ const FUTURE_TRACKS = [
 ];
 
 export function HomePage() {
+  const auth = useOptionalAuth();
+  const viewer = auth?.user ?? null;
+  const viewerRole = getViewerUiRole(viewer);
   const { settings } = usePlatformSettings();
+  const showRegisterCta = shouldShowPublicRegistrationCta('/', viewer, settings.registration_enabled);
   const [courses, setCourses] = useState<Course[]>([]);
   const [loadingCourses, setLoadingCourses] = useState(true);
   const [coursesError, setCoursesError] = useState<string | null>(null);
@@ -330,15 +337,49 @@ print("Bu gün", hedef, "öyrənirik!")`}
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <ButtonLink to={firstLessonHref} variant="accent" size="lg">
-                <Compass className="h-4 w-4" />
-                Pulsuz dərslərə başla
-              </ButtonLink>
-              {settings.registration_enabled && (
-                <ButtonLink to="/register" variant="outlineLight" size="lg">
-                  <CheckCircle2 className="h-4 w-4" />
-                  Müraciət et
-                </ButtonLink>
+              {viewerRole === 'admin' ? (
+                <>
+                  <ButtonLink to="/admin" variant="accent" size="lg">
+                    <ShieldCheck className="h-4 w-4" />
+                    Admin Panelinə keç
+                  </ButtonLink>
+                  <ButtonLink to="/admin/courses" variant="outlineLight" size="lg">
+                    Kursları idarə et
+                  </ButtonLink>
+                </>
+              ) : viewerRole === 'student' ? (
+                <>
+                  <ButtonLink to="/dashboard" variant="accent" size="lg">
+                    <LayoutDashboard className="h-4 w-4" />
+                    Tələbə Panelinə keç
+                  </ButtonLink>
+                  <ButtonLink to="/dashboard/courses" variant="outlineLight" size="lg">
+                    Mənim kurslarım
+                  </ButtonLink>
+                </>
+              ) : viewerRole === 'applicant' ? (
+                <>
+                  <ButtonLink to={firstLessonHref} variant="accent" size="lg">
+                    <Compass className="h-4 w-4" />
+                    Pulsuz dərslərə başla
+                  </ButtonLink>
+                  <ButtonLink to="/application-status" variant="outlineLight" size="lg">
+                    Müraciət statusuna bax
+                  </ButtonLink>
+                </>
+              ) : (
+                <>
+                  <ButtonLink to={firstLessonHref} variant="accent" size="lg">
+                    <Compass className="h-4 w-4" />
+                    Pulsuz dərslərə başla
+                  </ButtonLink>
+                  {showRegisterCta && (
+                    <ButtonLink to="/register" variant="outlineLight" size="lg">
+                      <CheckCircle2 className="h-4 w-4" />
+                      Müraciət et
+                    </ButtonLink>
+                  )}
+                </>
               )}
             </div>
           </div>

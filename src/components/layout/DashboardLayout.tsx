@@ -1,8 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Globe, LogOut, Menu, X } from 'lucide-react';
 import { Badge, BrandLogo, Button, ButtonLink } from '@/components/ui';
 import { FloatingWhatsAppButton } from '@/components/support/FloatingWhatsAppButton';
+import { shouldShowFloatingWhatsAppSupport } from '@/lib/portalVisibility';
 import { useAuth } from '@/app/AuthContext';
 import { usePlatformSettings } from '@/app/SettingsContext';
 import { cn } from '@/lib/cn';
@@ -35,7 +36,10 @@ export function DashboardLayout({
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { user, logout } = useAuth();
   const { settings } = usePlatformSettings();
+  const location = useLocation();
   const navigate = useNavigate();
+  const canRenderFloatingWhatsApp =
+    showWhatsAppSupport && shouldShowFloatingWhatsAppSupport(location.pathname, user);
 
   useEffect(() => {
     if (!sidebarOpen) return;
@@ -192,7 +196,7 @@ export function DashboardLayout({
           {children}
         </main>
       </div>
-      {showWhatsAppSupport && <FloatingWhatsAppButton />}
+      {canRenderFloatingWhatsApp && <FloatingWhatsAppButton />}
     </div>
   );
 }

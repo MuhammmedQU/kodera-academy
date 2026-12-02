@@ -10,9 +10,19 @@ test.describe('Kodera Academy — Full End-to-End User, Admin, Student & Securit
     await page.goto('/admin');
     await expect(page).toHaveURL(/\/admin\/login$/);
     await expect(page.getByRole('heading', { name: /Administrator Girişi/i })).toBeVisible();
+    // Admin auth pages must NEVER render student WhatsApp teacher-support buttons
+    await expect(page.getByTestId('floating-whatsapp-support-btn')).toHaveCount(0);
+    await expect(page.locator('a[href*="wa.me"]')).toHaveCount(0);
+
+    // Admin forgot-password stays inside /admin/* with zero WhatsApp buttons
+    await page.getByRole('link', { name: /Şifrəni unutmusunuz/i }).click();
+    await expect(page).toHaveURL(/\/admin\/forgot-password$/);
+    await expect(page.getByTestId('floating-whatsapp-support-btn')).toHaveCount(0);
+    await expect(page.locator('a[href*="wa.me"]')).toHaveCount(0);
 
     await page.goto('/');
     await expect(page.getByRole('heading', { name: /Proqramlaşdırmanı sıfırdan/i })).toBeVisible();
+    await expect(page.getByTestId('floating-whatsapp-support-btn')).toBeVisible();
 
     // Navigate to Courses Catalog
     await page.getByRole('link', { name: 'Kurslar', exact: true }).first().click();
@@ -345,11 +355,18 @@ test.describe('Kodera Academy — Full End-to-End User, Admin, Student & Securit
       '/terms',
       '/login',
       '/admin/login',
+      '/admin/forgot-password',
       '/register',
       '/forgot-password',
     ];
     for (const routePath of publicPaths) {
       await assertAllViewportsClean(routePath);
+      if (routePath.startsWith('/admin/')) {
+        await expect(page.getByTestId('floating-whatsapp-support-btn')).toHaveCount(0);
+        await expect(page.locator('a[href*="wa.me"]')).toHaveCount(0);
+      } else {
+        await expect(page.getByTestId('floating-whatsapp-support-btn')).toBeVisible();
+      }
     }
 
     // Mobile public menu open + Escape close
@@ -386,9 +403,10 @@ test.describe('Kodera Academy — Full End-to-End User, Admin, Student & Securit
       await assertAllViewportsClean(stPath);
     }
 
-    // Verify 404 inside /dashboard/* renders NotFoundPage (not blank main)
+    // Verify 404 inside /dashboard/* renders student-scoped NotFoundPage (not blank main)
     await page.goto('/dashboard/nonexistent-page');
     await expect(page.getByRole('heading', { name: /Səhifə tapılmadı/i })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Tələbə Panelinə qayıt/i })).toBeVisible();
 
     // Logout & switch to Admin
     await page.setViewportSize({ width: 375, height: 812 });
@@ -415,7 +433,15 @@ test.describe('Kodera Academy — Full End-to-End User, Admin, Student & Securit
       '/admin/audit-logs',
     ]) {
       await assertAllViewportsClean(admPath);
+      await expect(page.getByTestId('floating-whatsapp-support-btn')).toHaveCount(0);
     }
+
+    // Authenticated Admin viewing public homepage must NOT see floating WhatsApp teacher-support or student registration CTA
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: /Proqramlaşdırmanı sıfırdan/i })).toBeVisible();
+    await expect(page.getByTestId('floating-whatsapp-support-btn')).toHaveCount(0);
+    await expect(page.getByTestId('footer-whatsapp-support-link')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /Müraciət et/i })).toHaveCount(0);
 
     // Verify Admin Course Create modal opens & auto-slug works properly with Azerbaijani diacritics
     await page.goto('/admin/courses');
@@ -424,9 +450,11 @@ test.describe('Kodera Academy — Full End-to-End User, Admin, Student & Securit
     await expect(page.getByLabel(/URL Slug/i)).toHaveValue('sebeke-esaslari');
     await page.keyboard.press('Escape');
 
-    // Verify 404 inside /admin/*
+    // Verify 404 inside /admin/* renders admin-scoped NotFoundPage (zero student WhatsApp support)
     await page.goto('/admin/does-not-exist');
     await expect(page.getByRole('heading', { name: /Səhifə tapılmadı/i })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Admin Panelinə qayıt/i })).toBeVisible();
+    await expect(page.getByTestId('floating-whatsapp-support-btn')).toHaveCount(0);
 
     expect(runtimeErrors, `Uncaught console/page errors: ${runtimeErrors.join('\n')}`).toEqual([]);
   });
