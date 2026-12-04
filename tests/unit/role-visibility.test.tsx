@@ -109,6 +109,9 @@ describe('Global Role-Based & Route-Aware UI Visibility Rules', () => {
       expect(getPortalZone('/')).toBe('public');
       expect(getPortalZone('/courses/python-esaslari')).toBe('public');
       expect(getPortalZone('/dashboard')).toBe('student');
+      expect(getPortalZone('/dashboard/lab')).toBe('student');
+      expect(getPortalZone('/dashboard/projects')).toBe('student');
+      expect(getPortalZone('/dashboard/projects/calculator')).toBe('student');
       expect(getPortalZone('/dashboard/courses/python-esaslari')).toBe('student');
       expect(getPortalZone('/admin')).toBe('admin');
       expect(getPortalZone('/admin/login')).toBe('admin');
@@ -173,6 +176,12 @@ describe('Global Role-Based & Route-Aware UI Visibility Rules', () => {
       }
 
       expect(shouldShowFloatingWhatsAppSupport('/dashboard', ACTIVE_STUDENT_USER)).toBe(true);
+      expect(shouldShowFloatingWhatsAppSupport('/dashboard/lab', ACTIVE_STUDENT_USER)).toBe(true);
+      expect(shouldShowFloatingWhatsAppSupport('/dashboard/lab', ADMIN_USER)).toBe(false);
+      expect(shouldShowFloatingWhatsAppSupport('/dashboard/projects', ACTIVE_STUDENT_USER)).toBe(
+        true,
+      );
+      expect(shouldShowFloatingWhatsAppSupport('/dashboard/projects', ADMIN_USER)).toBe(false);
       expect(
         shouldShowFloatingWhatsAppSupport(
           '/dashboard/courses/python-esaslari/lessons/ilk-python-kodu-print',
@@ -194,6 +203,8 @@ describe('Global Role-Based & Route-Aware UI Visibility Rules', () => {
       expect(getDocumentTitle('/admin/login')).toContain('Administrator Girişi');
       expect(getDocumentTitle('/admin/forgot-password')).toContain('Administrator Şifrə Bərpası');
       expect(getDocumentTitle('/admin/students')).toContain('Admin Paneli');
+      expect(getDocumentTitle('/dashboard/lab')).toContain('Praktika Laboratoriyası');
+      expect(getDocumentTitle('/dashboard/projects')).toContain('Layihələr və Praktika');
       expect(getDocumentTitle('/dashboard')).toContain('Tələbə Paneli');
       expect(getDocumentTitle('/')).toContain('Kodera Academy');
     });

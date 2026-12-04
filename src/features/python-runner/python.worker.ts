@@ -14,12 +14,22 @@ interface PyodideInstance {
   };
 }
 
-const PYODIDE_CDN_MIRRORS = [
-  'https://cdn.jsdelivr.net/pyodide/v0.27.5/full/',
-  'https://fastly.jsdelivr.net/pyodide/v0.27.5/full/',
-] as const;
+const PYODIDE_VERSION = '0.27.5';
 
-const PER_MIRROR_TIMEOUT_MS = 32_000;
+function getPyodideAssetMirrors(): string[] {
+  const mirrors: string[] = [];
+  const origin = typeof self !== 'undefined' ? self.location?.origin : '';
+  if (origin && /^https?:\/\//i.test(origin)) {
+    mirrors.push(`${origin}/pyodide/v${PYODIDE_VERSION}/full/`);
+  }
+  mirrors.push(
+    `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`,
+    `https://fastly.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`,
+  );
+  return mirrors;
+}
+
+const PER_MIRROR_TIMEOUT_MS = 45_000;
 
 function withMirrorTimeout<T>(promise: Promise<T>, ms: number, mirrorUrl: string): Promise<T> {
   return new Promise<T>((resolve, reject) => {
@@ -87,7 +97,7 @@ async function getPyodide(): Promise<PyodideInstance> {
   if (!pyodidePromise) {
     pyodidePromise = (async () => {
       let lastError: unknown = null;
-      for (const mirrorUrl of PYODIDE_CDN_MIRRORS) {
+      for (const mirrorUrl of getPyodideAssetMirrors()) {
         try {
           return await withMirrorTimeout(
             loadPyodideFromMirror(mirrorUrl),
@@ -99,7 +109,7 @@ async function getPyodide(): Promise<PyodideInstance> {
         }
       }
       pyodidePromise = null;
-      throw lastError ?? new Error('Pyodide CDN mənbələrinə qoşulmaq mümkün olmadı.');
+      throw lastError ?? new Error('Pyodide mühiti heç bir mənbədən yüklənə bilmədi.');
     })();
   }
   return pyodidePromise;
@@ -133,17 +143,19 @@ async function handleRequest(req: WorkerRunRequest): Promise<void> {
     pyodide.globals.set('_kodera_user_code', req.code);
     pyodide.globals.set('_kodera_test_cases_json', JSON.stringify(req.testCases));
     pyodide.globals.set('_kodera_max_out', req.maxOutputChars);
+    pyodide.globals.set('_kodera_default_stdin', req.stdin ?? '');
 
     let rawJson: string;
     try {
       rawJson = (await pyodide.runPythonAsync(
-        '_kodera_run(_kodera_user_code, _kodera_test_cases_json, _kodera_max_out)',
+        '_kodera_run(_kodera_user_code, _kodera_test_cases_json, _kodera_max_out, _kodera_default_stdin)',
       )) as string;
     } finally {
       try {
         pyodide.globals.delete('_kodera_user_code');
         pyodide.globals.delete('_kodera_test_cases_json');
         pyodide.globals.delete('_kodera_max_out');
+        pyodide.globals.delete('_kodera_default_stdin');
       } catch {
         // ignore if already cleared
       }

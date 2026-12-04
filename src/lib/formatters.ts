@@ -128,6 +128,7 @@ export function formatAuditActionAz(action: string): string {
     'quiz.updated': 'Quiz yeniləndi',
     'quiz.deleted': 'Quiz silindi',
     'media.uploaded': 'Media faylı yükləndi',
+    'project.reviewed': 'Layihə göndərişi yoxlanıldı',
     'settings.updated': 'Platforma tənzimləmələri yeniləndi',
   };
   return labels[action] ?? action;

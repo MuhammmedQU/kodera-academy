@@ -6,7 +6,9 @@ import {
   CheckCircle2,
   Circle,
   Clock,
+  Database,
   ListTree,
+  Terminal,
 } from 'lucide-react';
 import type {
   Course,
@@ -276,6 +278,38 @@ export function StudentLessonPage() {
                 <ListTree className="h-3.5 w-3.5" />
                 {showOutline ? 'Mündəricatı gizlət' : 'Mündəricat'}
               </Button>
+            )}
+            {payload.course.programming_language === 'python' && (
+              <ButtonLink
+                to="/dashboard/lab"
+                state={{
+                  tab: 'python',
+                  courseTitle: payload.course.title,
+                  lessonTitle: payload.lesson.title,
+                }}
+                variant="outline"
+                size="sm"
+                data-testid="lesson-open-lab-link"
+              >
+                <Terminal className="h-3.5 w-3.5 text-[#4338CA]" />
+                Laboratoriyada sına
+              </ButtonLink>
+            )}
+            {payload.course.programming_language === 'sql' && (
+              <ButtonLink
+                to="/dashboard/lab?tab=sql"
+                state={{
+                  tab: 'sql',
+                  courseTitle: payload.course.title,
+                  lessonTitle: payload.lesson.title,
+                }}
+                variant="outline"
+                size="sm"
+                data-testid="lesson-open-sql-lab-link"
+              >
+                <Database className="h-3.5 w-3.5 text-[#4338CA]" />
+                SQL Playground-da sına
+              </ButtonLink>
             )}
             <WhatsAppSupportButton
               courseTitle={payload.course.title}

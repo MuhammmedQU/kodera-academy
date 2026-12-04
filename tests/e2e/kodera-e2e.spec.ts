@@ -6,6 +6,16 @@ test.describe('Kodera Academy — Full End-to-End User, Admin, Student & Securit
   test('Public visitor explores homepage, catalog, free Python Module 1 & 2, is blocked from Module 3, and unauthenticated /admin redirects to /admin/login', async ({
     page,
   }) => {
+    // Unauthenticated visitor accessing /dashboard/lab & /dashboard/projects is redirected to /login
+    await page.goto('/dashboard/lab');
+    await expect(page).toHaveURL(/\/login$/);
+    await page.goto('/dashboard/lab?tab=sql');
+    await expect(page).toHaveURL(/\/login$/);
+    await page.goto('/dashboard/projects');
+    await expect(page).toHaveURL(/\/login$/);
+    await page.goto('/dashboard/projects/calculator');
+    await expect(page).toHaveURL(/\/login$/);
+
     // Unauthenticated visitor accessing /admin is redirected to /admin/login
     await page.goto('/admin');
     await expect(page).toHaveURL(/\/admin\/login$/);
@@ -136,8 +146,14 @@ test.describe('Kodera Academy — Full End-to-End User, Admin, Student & Securit
     await page.getByRole('main').getByRole('button', { name: /Admin panelinə daxil ol/i }).click();
     await expect(page).toHaveURL(/\/admin$/);
 
-    // Admin cannot use /dashboard as an alternative student interface -> redirected to /admin
+    // Admin cannot use /dashboard, /dashboard/lab, or /dashboard/projects -> redirected to /admin
     await page.goto('/dashboard');
+    await expect(page).toHaveURL(/\/admin$/);
+    await page.goto('/dashboard/lab');
+    await expect(page).toHaveURL(/\/admin$/);
+    await page.goto('/dashboard/lab?tab=sql');
+    await expect(page).toHaveURL(/\/admin$/);
+    await page.goto('/dashboard/projects');
     await expect(page).toHaveURL(/\/admin$/);
 
     // Verify Admin Dashboard calculates real database-backed counts (1 newly registered pending student, 0 active students)
@@ -394,6 +410,11 @@ test.describe('Kodera Academy — Full End-to-End User, Admin, Student & Securit
     for (const stPath of [
       '/dashboard',
       '/dashboard/courses',
+      '/dashboard/lab',
+      '/dashboard/lab?tab=sql',
+      '/dashboard/projects',
+      '/dashboard/projects/calculator',
+      '/dashboard/projects/database-driven-lms',
       '/dashboard/courses/python-esaslari',
       '/dashboard/courses/python-esaslari/lessons/ilk-python-kodu-print',
       '/dashboard/progress',
@@ -426,6 +447,7 @@ test.describe('Kodera Academy — Full End-to-End User, Admin, Student & Securit
     for (const admPath of [
       '/admin',
       '/admin/applications',
+      '/admin/project-reviews',
       '/admin/students',
       '/admin/enrollments',
       '/admin/courses',
@@ -434,6 +456,7 @@ test.describe('Kodera Academy — Full End-to-End User, Admin, Student & Securit
     ]) {
       await assertAllViewportsClean(admPath);
       await expect(page.getByTestId('floating-whatsapp-support-btn')).toHaveCount(0);
+      await expect(page.locator('a[href*="wa.me"]')).toHaveCount(0);
     }
 
     // Authenticated Admin viewing public homepage must NOT see floating WhatsApp teacher-support or student registration CTA
@@ -463,7 +486,7 @@ test.describe('Kodera Academy — Full End-to-End User, Admin, Student & Securit
     page,
     context,
   }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(180_000);
     const uniqueEmail = `e2e.python.wasm.${Date.now()}@example.com`;
 
     // 1. Register a new student
@@ -576,12 +599,15 @@ test.describe('Kodera Academy — Full End-to-End User, Admin, Student & Securit
     await expect(stdoutEl).toContainText('Salam, Kodera!');
     await expect(stdoutEl).toContainText('Python öyrənirəm!');
 
-    // 7. Execute invalid Python code on the warm worker -> verify Python traceback in stderr without freezing UI
+    // 7. Execute invalid Python code on the warm worker -> verify Python traceback + Azerbaijani explanation without freezing UI
     await editor.fill('print(10 / 0)');
     await page.getByRole('button', { name: /Kodu işə sal və yoxla/i }).first().click();
     const stderrEl = page.getByTestId('python-stderr');
     await expect(stderrEl).toBeVisible({ timeout: 15_000 });
     await expect(stderrEl).toContainText('ZeroDivisionError');
+    await expect(page.getByTestId('python-error-explanation')).toContainText(
+      /Sıfıra bölmə xətası/i,
+    );
 
     // 8. Re-run valid Python code immediately -> verify warm worker remains healthy
     await editor.fill('print("Salam, Kodera!")\nprint("Python öyrənirəm!")');
@@ -593,5 +619,343 @@ test.describe('Kodera Academy — Full End-to-End User, Admin, Student & Securit
     await page.getByLabel('print("Salam")').check();
     await page.getByRole('button', { name: /Cavabları yoxla/i }).click();
     await expect(page.getByText(/Quiz-dən keçdiniz \(100%\)/i)).toBeVisible();
+
+    // 10. Open Praktika Laboratoriyası (/dashboard/lab) -> verify real CodeMirror 6 editor, interactive input() via stdin, and infinite-loop timeout protection
+    await page.getByTestId('lesson-open-lab-link').click();
+    await expect(page).toHaveURL(/\/dashboard\/lab$/);
+    await expect(page.getByRole('heading', { name: /Praktika Laboratoriyası/i })).toBeVisible();
+
+    const labEditor = page.getByTestId('python-sandbox-editor');
+    await expect(labEditor).toBeVisible();
+    await expect(labEditor).toHaveAttribute('data-editor-engine', 'codemirror');
+
+    // Run interactive input() preset with real stdin
+    await page.getByTestId('python-preset-interactive-input').click();
+    await page.getByTestId('sandbox-run-btn').click();
+    await expect(page.getByTestId('sandbox-stdout')).toContainText('Hesablama: 24.0 + 6.0 = 30.0', {
+      timeout: 30_000,
+    });
+
+    // Verify infinite loop is cleanly terminated by worker timeout without freezing browser UI
+    await page.getByLabel('İcra vaxtı limiti').selectOption('3000');
+    await labEditor.fill('while True:\n    pass');
+    await page.getByTestId('sandbox-run-btn').click();
+    await expect(page.getByTestId('sandbox-status-badge')).toContainText(/Vaxt limiti bitdi/i, {
+      timeout: 15_000,
+    });
+    await expect(page.getByTestId('sandbox-error-explanation')).toContainText(
+      /İcra vaxtı limiti aşıldı/i,
+    );
+
+    // Verify sandbox recovers cleanly right after infinite-loop termination
+    await labEditor.fill('print("Sandbox bərpa olundu!")');
+    await page.getByTestId('sandbox-run-btn').click();
+    await expect(page.getByTestId('sandbox-stdout')).toContainText('Sandbox bərpa olundu!', {
+      timeout: 45_000,
+    });
+
+    // Verify contextual WhatsApp teacher-support link is present in Praktika Laboratoriyası
+    const labWaHref =
+      (await page.getByTestId('lab-whatsapp-support-link').getAttribute('href')) ?? '';
+    expect(labWaHref.startsWith('https://wa.me/994702045610?text=')).toBe(true);
+
+    // 11. Stage 3: Navigate from assigned SQL lesson to Isolated Browser SQL Playground (/dashboard/lab?tab=sql)
+    await page.goto('/dashboard/courses/sql-verilenler-bazasi/lessons/select-sorgusu');
+    await expect(page.getByTestId('lesson-open-sql-lab-link')).toBeVisible();
+    await page.getByTestId('lesson-open-sql-lab-link').click();
+    await expect(page).toHaveURL(/\/dashboard\/lab\?tab=sql$/);
+
+    // Verify self-hosted sql.js 1.17.0 Web Worker loads fictional schema & CodeMirror 6 SQL editor
+    const sqlEditor = page.getByTestId('sql-playground-editor');
+    await expect(sqlEditor).toBeVisible();
+    await expect(sqlEditor).toHaveAttribute('data-editor-engine', 'codemirror');
+    await expect(page.getByTestId('schema-rowcount-students_demo')).toHaveText('8 sətir', {
+      timeout: 15_000,
+    });
+
+    // Execute SELECT query & verify sortable result table
+    await page.getByTestId('sql-run-btn').click();
+    const sqlTable = page.getByTestId('sql-result-table-1');
+    await expect(sqlTable).toBeVisible({ timeout: 10_000 });
+    await expect(sqlTable).toContainText('Aysel Həsənova');
+    const gpaHeaderBtn = sqlTable.getByRole('button', { name: 'gpa' });
+    await gpaHeaderBtn.click();
+    await expect(gpaHeaderBtn.locator('..')).toHaveAttribute('aria-sort', 'ascending');
+
+    // Execute INSERT DML -> verify live rowcount updates to 9 -> click Reset Database -> restores cleanly to 8
+    await sqlEditor.fill(
+      "INSERT INTO students_demo (full_name, city, age, gpa, enrolled_year, is_scholarship) VALUES ('E2E Tələbə', 'Bakı', 21, 90, 2025, 1);",
+    );
+    await page.getByTestId('sql-run-btn').click();
+    await expect(page.getByTestId('schema-rowcount-students_demo')).toHaveText('9 sətir', {
+      timeout: 10_000,
+    });
+    await page.getByTestId('sql-reset-db-btn').click();
+    await expect(page.getByTestId('schema-rowcount-students_demo')).toHaveText('8 sətir', {
+      timeout: 10_000,
+    });
+
+    // Run invalid SQL -> verify Azerbaijani error explanation
+    await sqlEditor.fill('SELECT * FROM olmayan_cedvel;');
+    await page.getByTestId('sql-run-btn').click();
+    await expect(page.getByTestId('sql-error-explanation')).toContainText(/olmayan_cedvel/i, {
+      timeout: 10_000,
+    });
+
+    // Run infinite recursive CTE -> verify 3,000 ms timeout cleanly terminates SQL Web Worker and recovers
+    await sqlEditor.fill(
+      'WITH RECURSIVE cnt(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM cnt) SELECT SUM(x) FROM cnt;',
+    );
+    await page.getByTestId('sql-run-btn').click();
+    await expect(page.getByTestId('sql-status-badge')).toContainText(/Vaxt limiti bitdi/i, {
+      timeout: 10_000,
+    });
+    await sqlEditor.fill('SELECT full_name FROM students_demo WHERE id = 1;');
+    await page.getByTestId('sql-run-btn').click();
+    await expect(page.getByTestId('sql-result-table-1')).toContainText('Aysel Həsənova', {
+      timeout: 10_000,
+    });
+
+    // Switch to SQL Exercises mode -> solve WHERE exercise & verify authoritative server-side confirmation
+    await page.getByTestId('sql-mode-exercises-btn').click();
+    await page.getByTestId('sql-exercise-btn-where-filter').click();
+    await sqlEditor.fill("SELECT full_name, gpa FROM students_demo WHERE city = 'Bakı' AND gpa >= 85;");
+    await page.getByTestId('sql-validate-btn').click();
+    await expect(page.getByTestId('sql-validation-banner')).toContainText(
+      /SQL həlliniz bütün yoxlamalardan keçdi/i,
+      { timeout: 10_000 },
+    );
+    await expect(page.getByTestId('sql-server-verified-badge')).toBeVisible({ timeout: 10_000 });
+
+    // Save cross-device SQL draft to server
+    await page.getByTestId('sql-save-draft-btn').click();
+    await expect(page.getByTestId('sql-draft-saved-notice')).toBeVisible({ timeout: 10_000 });
+
+    // Open SQLite vs PostgreSQL comparison guide & verify WhatsApp contextual support
+    await page.getByTestId('toggle-dialect-guide-btn').click();
+    await expect(page.getByTestId('sqlite-vs-postgresql-card')).toContainText('PostgreSQL');
+    const sqlWaHref =
+      (await page.getByTestId('sql-whatsapp-support-link').getAttribute('href')) ?? '';
+    expect(sqlWaHref.startsWith('https://wa.me/994702045610?text=')).toBe(true);
+
+    // 12. Stage 4: Project-Based Learning Library (/dashboard/projects) -> 24 projects, Python auto_tests + SQL hybrid teacher_review
+    await page.goto('/dashboard/projects');
+    await expect(page.getByRole('heading', { name: /Layihələr və Praktika/i })).toBeVisible();
+    await expect(page.getByTestId('projects-result-count')).toContainText('24 layihə');
+
+    // Filter Beginner (8) and open Calculator project
+    await page.getByTestId('projects-difficulty-beginner').click();
+    await expect(page.getByTestId('projects-result-count')).toContainText('8 layihə');
+    await page.getByTestId('open-project-calculator').click();
+    await expect(page).toHaveURL(/\/dashboard\/projects\/calculator$/);
+
+    // Reveal progressive hint, check step 1, run real Pyodide tests on working solution -> auto-completes!
+    await expect(page.getByTestId('project-hint-0')).toHaveCount(0);
+    await page.getByTestId('project-reveal-hint-btn').click();
+    await expect(page.getByTestId('project-hint-0')).toBeVisible();
+    await page.getByTestId('project-step-checkbox-0').check();
+
+    const projEditor = page.getByTestId('project-code-editor');
+    await expect(projEditor).toHaveAttribute('data-editor-engine', 'codemirror');
+    await projEditor.fill(
+      [
+        'def calculate(a, b, operator):',
+        '    op = operator.strip()',
+        '    if op == "+": return a + b',
+        '    if op == "-": return a - b',
+        '    if op == "*": return a * b',
+        '    if op == "/":',
+        '        if b == 0: raise ZeroDivisionError("0")',
+        '        return a / b',
+        '    if op == "**": return a ** b',
+        '    raise ValueError("bad")',
+        'def format_calculation(a, b, operator):',
+        '    return f"{a} {operator} {b} = {calculate(a, b, operator)}"',
+      ].join('\n'),
+    );
+    await page.getByTestId('project-save-draft-btn').click();
+    await expect(page.getByTestId('project-draft-saved-alert')).toBeVisible();
+
+    await page.getByTestId('project-run-tests-btn').click();
+    // SECURITY: Browser Python tests are client-reported (NEVER auto-complete without teacher approval!)
+    await expect(page.getByTestId('project-client-reported-banner')).toBeVisible({
+      timeout: 30_000,
+    });
+    await expect(page.getByTestId('project-completed-banner')).toHaveCount(0);
+    await expect(page.getByTestId('project-detail-status-badge')).toContainText('Göndərilib');
+    await expect(page.getByTestId('project-verification-badge')).toContainText(
+      /Brauzer nəticəsi/i,
+    );
+
+    // Verify saved client-reported submission persists across reload (still NOT completed)
+    await page.reload();
+    await expect(page.getByTestId('project-detail-status-badge')).toContainText('Göndərilib');
+    await expect(page.getByTestId('project-verification-badge')).toContainText(
+      /Brauzer nəticəsi/i,
+    );
+
+    // Open SQL Hybrid project #19 (database-driven-lms) -> pass real sql.js checks + submit for teacher review
+    await page.goto('/dashboard/projects/database-driven-lms');
+    const lmsEditor = page.getByTestId('project-code-editor');
+    await expect(lmsEditor).toHaveAttribute('data-editor-engine', 'codemirror');
+    await lmsEditor.fill(
+      [
+        'PRAGMA foreign_keys = ON;',
+        'CREATE TABLE lms_students (id INTEGER PRIMARY KEY, full_name TEXT NOT NULL, email TEXT NOT NULL UNIQUE);',
+        'CREATE TABLE lms_courses (id INTEGER PRIMARY KEY, slug TEXT NOT NULL UNIQUE, title TEXT NOT NULL);',
+        'CREATE TABLE lms_enrollments (id INTEGER PRIMARY KEY, student_id INTEGER NOT NULL, course_id INTEGER NOT NULL, progress_percent INTEGER NOT NULL CHECK (progress_percent >= 0 AND progress_percent <= 100), FOREIGN KEY (student_id) REFERENCES lms_students(id), FOREIGN KEY (course_id) REFERENCES lms_courses(id));',
+        "INSERT INTO lms_students VALUES (1, 'Aysel', 'a@t.az'), (2, 'Elvin', 'e@t.az'), (3, 'Nigar', 'n@t.az');",
+        "INSERT INTO lms_courses VALUES (1, 'py', 'Python'), (2, 'sql', 'SQL');",
+        'INSERT INTO lms_enrollments VALUES (1, 1, 1, 100), (2, 1, 2, 85), (3, 2, 1, 70), (4, 3, 2, 95);',
+        'SELECT s.full_name, c.title, e.progress_percent FROM lms_enrollments e INNER JOIN lms_students s ON s.id = e.student_id INNER JOIN lms_courses c ON c.id = e.course_id;',
+      ].join('\n'),
+    );
+    await page.getByTestId('project-run-tests-btn').click();
+    await expect(page.getByTestId('project-sql-status-badge')).toContainText(
+      /Bütün SQL yoxlamaları keçdi/i,
+      { timeout: 15_000 },
+    );
+    // Hybrid project must NOT auto-complete -> submit notes + https URL for teacher review
+    await expect(page.getByTestId('project-detail-status-badge')).toContainText('Davam edir');
+    await page
+      .getByTestId('project-repo-url-input')
+      .fill('https://github.com/kodera-student/lms-sql');
+    await page
+      .getByTestId('project-notes-textarea')
+      .fill('Relasiya sxemi 3 cədvəl, FOREIGN KEY və CHECK qaydaları ilə tam quruldu.');
+    await page.getByTestId('project-submit-review-btn').click();
+    await expect(page.getByTestId('project-submitted-banner')).toBeVisible();
+    await expect(page.getByTestId('project-detail-status-badge')).toContainText('Göndərilib');
+
+    const projWaHref =
+      (await page.getByTestId('project-whatsapp-support-link').getAttribute('href')) ?? '';
+    expect(projWaHref.startsWith('https://wa.me/994702045610?text=')).toBe(true);
+
+    // 13. Stage 5: Verify Student Dashboard distinguishes unverified client-reported submissions vs official completion,
+    //     then run full Teacher Review Workflow (Approve Python + Revision -> Resubmit -> Approve SQL) + Cross-Device Persistence
+    await page.goto('/dashboard');
+    await expect(page.getByTestId('dashboard-sql-solved-count')).toContainText('1 / 12');
+    // Neither Python (client_reported) nor SQL hybrid is officially completed before Teacher Approval!
+    await expect(page.getByTestId('dashboard-projects-completed-count')).toContainText('0 / 24');
+    await expect(page.getByTestId('student-phase2-resume-card')).toContainText(
+      /Verilənlər Bazası Əsaslı/i,
+    );
+    await expect(page.getByTestId('dashboard-project-verification-badge')).toContainText(
+      /Server SQL təsdiqli/i,
+    );
+
+    // Log out Student -> Log in as Admin and open Teacher Project Review Queue (/admin/project-reviews)
+    await page.getByRole('button', { name: /Hesabdan çıx|Çıxış/i }).first().click();
+    await page.goto('/admin/login');
+    await page.getByLabel(/Administrator email ünvanı/i).fill('koderaaz@gmail.com');
+    await page.getByLabel(/Şifrə/i).fill(sandboxPassword);
+    await page.getByRole('main').getByRole('button', { name: /Admin panelinə daxil ol/i }).click();
+    await expect(page).toHaveURL(/\/admin$/);
+
+    await page.getByRole('link', { name: /Layihə yoxlaması/i }).first().click();
+    await expect(page).toHaveURL(/\/admin\/project-reviews$/);
+    await expect(page.locator('a[href*="wa.me"]')).toHaveCount(0);
+
+    // Verify Python submission shows untrusted client-reported warning, then Teacher approves it!
+    await expect(page.getByTestId('submission-row-calculator')).toBeVisible({ timeout: 10_000 });
+    await page.getByTestId('submission-row-calculator').click();
+    await expect(page.getByTestId('admin-verification-source-badge')).toContainText(
+      /Brauzer nəticəsi/i,
+    );
+    await expect(page.getByTestId('admin-untrusted-evidence-notice')).toBeVisible();
+    await page.getByTestId('review-decision-completed').click();
+    await page
+      .getByTestId('admin-teacher-feedback-input')
+      .fill('Python kalkulyator kodu yoxlanıldı, bütün funksiyalar düzgündür.');
+    await page.getByTestId('admin-submit-review-btn').click();
+    await expect(page.getByText(/Layihə tamamlandı kimi təsdiqləndi/i).first()).toBeVisible({
+      timeout: 10_000,
+    });
+
+    // Verify SQL submission shows authoritative Server SQL verification (no untrusted warning), then request revision
+    await expect(page.getByTestId('submission-row-database-driven-lms')).toBeVisible({
+      timeout: 10_000,
+    });
+    await page.getByTestId('submission-row-database-driven-lms').click();
+    await expect(page.getByTestId('admin-verification-source-badge')).toContainText(
+      /Server SQL təsdiqli/i,
+    );
+    await expect(page.getByTestId('admin-untrusted-evidence-notice')).toHaveCount(0);
+
+    // Admin requests revision (`needs_revision`) with teacher feedback
+    await page.getByTestId('review-decision-needs-revision').click();
+    await page
+      .getByTestId('admin-teacher-feedback-input')
+      .fill('JOIN sorğusuna ORDER BY əlavə edib yenidən təslim edin.');
+    await page.getByTestId('admin-submit-review-btn').click();
+    await expect(page.getByText(/Düzəliş tələbi tələbəyə göndərildi/i).first()).toBeVisible({
+      timeout: 10_000,
+    });
+    await page.getByRole('button', { name: /Hesabdan çıx|Çıxış/i }).first().click();
+
+    // Simulate a BRAND NEW DEVICE by clearing localStorage before Student logs back in!
+    await page.evaluate(() => window.localStorage.clear());
+    await page.goto('/login');
+    await page.getByLabel(/Email ünvanı/i).fill(uniqueEmail);
+    await page.getByLabel(/Şifrə/i).fill('Kodera2026!');
+    await page.getByRole('main').getByRole('button', { name: /Daxil ol/i }).click();
+    await expect(page).toHaveURL(/\/dashboard$/);
+
+    // Cross-device verification: SQL progress, teacher-approved calculator (1/24), AND teacher revision feedback persist straight from server!
+    await expect(page.getByTestId('dashboard-sql-solved-count')).toContainText('1 / 12');
+    await expect(page.getByTestId('dashboard-projects-completed-count')).toContainText('1 / 24');
+    await expect(page.getByTestId('student-phase2-resume-card')).toContainText(
+      /JOIN sorğusuna ORDER BY əlavə edib/i,
+    );
+
+    // Open project page -> verify teacher feedback banner & `Düzəliş tələb olunur` status, then resubmit
+    await page.goto('/dashboard/projects/database-driven-lms');
+    await expect(page.getByTestId('project-detail-status-badge')).toContainText(
+      'Düzəliş tələb olunur',
+      { timeout: 10_000 },
+    );
+    await expect(page.getByTestId('project-teacher-feedback-card')).toContainText(
+      /JOIN sorğusuna ORDER BY əlavə edib/i,
+    );
+    await page
+      .getByTestId('project-notes-textarea')
+      .fill('Müəllimin rəyi əsasında ORDER BY əlavə edildi və təkrar yoxlandı.');
+    await page.getByTestId('project-submit-review-btn').click();
+    await expect(page.getByTestId('project-detail-status-badge')).toContainText('Göndərilib', {
+      timeout: 10_000,
+    });
+
+    // Admin logs back in and APPROVES (`completed`) the revised submission
+    await page.getByRole('button', { name: /Hesabdan çıx|Çıxış/i }).first().click();
+    await page.goto('/admin/login');
+    await page.getByLabel(/Administrator email ünvanı/i).fill('koderaaz@gmail.com');
+    await page.getByLabel(/Şifrə/i).fill(sandboxPassword);
+    await page.getByRole('main').getByRole('button', { name: /Admin panelinə daxil ol/i }).click();
+    await page.goto('/admin/project-reviews');
+    await page.getByTestId('submission-row-database-driven-lms').click();
+    await page.getByTestId('review-decision-completed').click();
+    await page
+      .getByTestId('admin-teacher-feedback-input')
+      .fill('Əla iş! Sxem və sorğular tam təsdiqləndi.');
+    await page.getByTestId('admin-submit-review-btn').click();
+    await expect(page.getByText(/Layihə tamamlandı kimi təsdiqləndi/i).first()).toBeVisible({
+      timeout: 10_000,
+    });
+    await page.getByRole('button', { name: /Hesabdan çıx|Çıxış/i }).first().click();
+
+    // Student logs back in -> sees 2 / 24 completed projects & approval feedback!
+    await page.goto('/login');
+    await page.getByLabel(/Email ünvanı/i).fill(uniqueEmail);
+    await page.getByLabel(/Şifrə/i).fill('Kodera2026!');
+    await page.getByRole('main').getByRole('button', { name: /Daxil ol/i }).click();
+    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page.getByTestId('dashboard-projects-completed-count')).toContainText('2 / 24');
+    await page.goto('/dashboard/projects/database-driven-lms');
+    await expect(page.getByTestId('project-detail-status-badge')).toContainText('Tamamlanıb', {
+      timeout: 10_000,
+    });
+    await expect(page.getByTestId('project-teacher-feedback-card')).toContainText(
+      /Sxem və sorğular tam təsdiqləndi/i,
+    );
   });
 });

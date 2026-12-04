@@ -1,5 +1,15 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { ChevronDown, ChevronUp, Code2, Lightbulb, Play, RotateCcw, Square } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useInRouterContext } from 'react-router-dom';
+import {
+  ChevronDown,
+  ChevronUp,
+  Code2,
+  Lightbulb,
+  Play,
+  RotateCcw,
+  Square,
+  Terminal,
+} from 'lucide-react';
 import type { ExerciseAttemptSummary, PublicExercise } from '@shared/types/domain';
 import {
   Alert,
@@ -11,8 +21,12 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui';
+import { CodeEditor } from '@/components/code-editor/CodeEditor';
 import { WhatsAppSupportButton } from '@/components/support/WhatsAppSupportButton';
+import { useOptionalAuth } from '@/app/AuthContext';
 import { apiRequest, ApiError } from '@/lib/apiClient';
+import { isAdminRoute, useOptionalPathname } from '@/lib/portalVisibility';
+import { explainPythonError } from '@/features/python-runner/errorExplainer';
 import { resetSharedPythonRunner } from '@/features/python-runner/pythonRunner';
 
 export interface PythonRunOutcome {
@@ -54,6 +68,10 @@ export function ExerciseBlock({
   onRunPython,
   onAttemptSaved,
 }: ExerciseBlockProps) {
+  const auth = useOptionalAuth();
+  const pathname = useOptionalPathname();
+  const inRouter = useInRouterContext();
+
   const [code, setCode] = useState(
     () => previousAttempts[0]?.submitted_code ?? exercise.starter_code,
   );
@@ -66,8 +84,10 @@ export function ExerciseBlock({
 
   const mountedRef = useRef(true);
   const runningRef = useRef(false);
-  const escapeTabRef = useRef(false);
+  const codeRef = useRef(code);
   const prevExerciseIdRef = useRef(exercise.id);
+
+  codeRef.current = code;
 
   useEffect(() => {
     if (prevExerciseIdRef.current !== exercise.id) {
@@ -77,7 +97,6 @@ export function ExerciseBlock({
       setOutcome(null);
       setSaveMessage(null);
       setSaveError(null);
-      escapeTabRef.current = false;
     }
   }, [exercise.id, exercise.starter_code, previousAttempts]);
 
@@ -92,7 +111,8 @@ export function ExerciseBlock({
   }, []);
 
   const handleRun = async () => {
-    if (!onRunPython) return;
+    if (!onRunPython || runningRef.current) return;
+    const currentCode = codeRef.current;
     runningRef.current = true;
     setRunning(true);
     setLoadingStage('Python icra olunur...');
@@ -101,7 +121,7 @@ export function ExerciseBlock({
 
     let res: PythonRunOutcome;
     try {
-      res = await onRunPython(code, exercise, (stage) => {
+      res = await onRunPython(currentCode, exercise, (stage) => {
         if (mountedRef.current) setLoadingStage(stage);
       });
     } catch (err) {
@@ -139,7 +159,7 @@ export function ExerciseBlock({
           {
             method: 'POST',
             body: {
-              submitted_code: code.slice(0, 50000),
+              submitted_code: currentCode.slice(0, 50000),
               status: res.status,
               passed_tests: passedTests,
               total_tests: res.testResults.length,
@@ -166,33 +186,11 @@ export function ExerciseBlock({
     }
   };
 
-  const handleEditorKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Escape') {
-      escapeTabRef.current = true;
-      return;
-    }
-    if (
-      e.key === 'Tab' &&
-      !e.shiftKey &&
-      !e.ctrlKey &&
-      !e.altKey &&
-      !e.metaKey &&
-      !escapeTabRef.current
-    ) {
-      e.preventDefault();
-      const target = e.currentTarget;
-      const currentVal = target.value;
-      const start = target.selectionStart;
-      const end = target.selectionEnd;
-      const next = `${currentVal.slice(0, start)}    ${currentVal.slice(end)}`;
-      setCode(next);
-      requestAnimationFrame(() => {
-        target.selectionStart = start + 4;
-        target.selectionEnd = start + 4;
-      });
-      return;
-    }
-    escapeTabRef.current = false;
+  const handleResetCode = () => {
+    setCode(exercise.starter_code);
+    setOutcome(null);
+    setSaveMessage(null);
+    setSaveError(null);
   };
 
   const handleStop = () => {
@@ -203,6 +201,20 @@ export function ExerciseBlock({
     resetSharedPythonRunner();
     void handleRun();
   };
+
+  const errorExplanation = useMemo(() => {
+    if (!outcome || outcome.runtimeError || outcome.cancelled) return null;
+    if (exercise.programming_language !== 'python') return null;
+    return explainPythonError(outcome.stderr);
+  }, [outcome, exercise.programming_language]);
+
+  const canOpenInLab = Boolean(
+    inRouter &&
+      (exercise.programming_language === 'python' || exercise.programming_language === 'sql') &&
+      auth?.user?.isActiveStudent &&
+      !auth.user.isAdmin &&
+      !isAdminRoute(pathname),
+  );
 
   return (
     <Card className="border-zinc-300/90">
@@ -223,41 +235,61 @@ export function ExerciseBlock({
       </CardHeader>
 
       <CardContent className="space-y-4 pt-5">
-        <div>
-          <div className="mb-1.5 flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
             <label
               htmlFor={`ex-editor-${exercise.id}`}
               className="text-xs font-semibold text-zinc-600 uppercase"
             >
               Kod redaktoru (Brauzerdə izolyasiya olunmuş Web Worker)
             </label>
-            <button
-              type="button"
-              onClick={() => {
-                setCode(exercise.starter_code);
-                setOutcome(null);
-                setSaveMessage(null);
-                setSaveError(null);
-              }}
-              className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-zinc-500 hover:text-[#18181B]"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Sıfırla
-            </button>
+            {canOpenInLab && (
+              <Link
+                to={exercise.programming_language === 'sql' ? '/dashboard/lab?tab=sql' : '/dashboard/lab'}
+                state={
+                  exercise.programming_language === 'sql'
+                    ? {
+                        tab: 'sql',
+                        sql: code,
+                        title: exercise.title,
+                        courseTitle,
+                        lessonTitle,
+                      }
+                    : {
+                        tab: 'python',
+                        code,
+                        title: exercise.title,
+                        courseTitle,
+                        lessonTitle,
+                      }
+                }
+                data-testid={`open-in-lab-${exercise.id}`}
+                className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-[#4338CA] hover:underline"
+              >
+                <Terminal className="h-3.5 w-3.5" />
+                {exercise.programming_language === 'sql' ? 'SQL Playground-da aç' : 'Laboratoriyada aç'}
+              </Link>
+            )}
           </div>
-          <textarea
+          <CodeEditor
             id={`ex-editor-${exercise.id}`}
             value={code}
-            onChange={(e) => setCode(e.target.value)}
-            onKeyDown={handleEditorKeyDown}
-            rows={7}
-            spellCheck={false}
-            aria-label={`${exercise.title} kod redaktoru`}
-            className="w-full rounded-xl border border-zinc-800 bg-[#18181B] p-4 font-mono text-sm leading-relaxed text-zinc-100 focus:border-[#4338CA] focus:ring-2 focus:ring-[#4338CA]/30 focus:outline-none"
+            onChange={setCode}
+            language={exercise.programming_language === 'sql' ? 'sql' : 'python'}
+            ariaLabel={`${exercise.title} kod redaktoru`}
+            filename={exercise.programming_language === 'sql' ? 'query.sql' : 'exercise.py'}
+            minHeight="170px"
+            maxHeight="360px"
+            onRun={
+              onRunPython && exercise.execution_mode === 'pyodide_worker'
+                ? () => void handleRun()
+                : undefined
+            }
+            onReset={handleResetCode}
           />
-          <p className="mt-1 text-[11px] text-zinc-500">
-            Tab düyməsi 4 boşluq əlavə edir (redaktordan çıxmaq üçün Shift+Tab və ya Esc + Tab sıxın).
-            Kodunuz yalnız brauzerinizdə izolyasiya olunmuş Web Worker-də icra olunur.
+          <p className="mt-1.5 text-[11px] text-zinc-500">
+            Tab düyməsi 4 boşluq əlavə edir (redaktordan çıxmaq üçün Esc + Tab sıxın, icra üçün
+            Ctrl+Enter). Kodunuz yalnız brauzerinizdə izolyasiya olunmuş Web Worker-də icra olunur.
           </p>
         </div>
 
@@ -392,6 +424,18 @@ export function ExerciseBlock({
                 >
                   {outcome.stderr}
                 </pre>
+              </div>
+            )}
+
+            {errorExplanation && (
+              <div
+                data-testid="python-error-explanation"
+                className="rounded-xl border border-amber-200 bg-amber-50/85 p-3 text-xs text-amber-950"
+              >
+                <p className="font-semibold text-amber-950">
+                  İzah ({errorExplanation.errorType}): {errorExplanation.title}
+                </p>
+                <p className="mt-0.5 leading-relaxed text-amber-900/90">{errorExplanation.hint}</p>
               </div>
             )}
 

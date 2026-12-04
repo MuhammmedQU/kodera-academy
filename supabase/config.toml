@@ -1,15 +1,16 @@
-# Kodera Academy — Supabase CLI Configuration for kodera-akademiya-dev (No Secrets)
-# Development Project Name: kodera-akademiya-dev
-# Development Project ID:   ogyevclobjbtkhxjeody
-# Development Project URL:  https://ogyevclobjbtkhxjeody.supabase.co
-# For cloud staging (`kodera-akademiya-dev`), also configure Site URL and exact Redirect URLs
+# Kodera Academy — Supabase CLI Configuration for kodera-dev (No Secrets)
+# Staging / Development Project Name: kodera-dev
+# Staging / Development Project ID:   dvweztlcosxpickghhoi
+# Staging / Development Project URL:  https://dvweztlcosxpickghhoi.supabase.co
+# STRICT RULE: NEVER link staging configuration to Production (`ogyevclobjbtkhxjeody`).
+# For cloud staging (`kodera-dev`), also configure Site URL and exact Redirect URLs
 # in Supabase Dashboard -> Authentication -> URL Configuration:
 #   Site URL: https://<your-staging-preview-domain>.vercel.app
 #   Redirect URLs:
 #     https://<your-staging-preview-domain>.vercel.app/login
 #     https://<your-staging-preview-domain>.vercel.app/admin/login
 #     https://<your-staging-preview-domain>.vercel.app/reset-password
-project_id = "kodera-akademiya-dev"
+project_id = "kodera-dev"
 
 [api]
 enabled = true

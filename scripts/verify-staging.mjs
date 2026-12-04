@@ -11,36 +11,86 @@
  *   npm run staging:verify
  */
 
+import fs from 'node:fs';
+import path from 'node:path';
+
+const PRODUCTION_SUPABASE_REF = 'ogyevclobjbtkhxjeody';
+const EXPECTED_STAGING_REF = 'dvweztlcosxpickghhoi';
+const PRODUCTION_HOST = 'kodera-academy-delta.vercel.app';
+
+const stagingEnvPath = path.resolve(process.cwd(), '.env.staging.local');
+const fileVars = {};
+if (fs.existsSync(stagingEnvPath)) {
+  for (const line of fs.readFileSync(stagingEnvPath, 'utf8').split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    const eqIdx = trimmed.indexOf('=');
+    if (eqIdx <= 0) continue;
+    const key = trimmed.slice(0, eqIdx).trim();
+    const val = trimmed.slice(eqIdx + 1).trim().replace(/^['"]|['"]$/g, '');
+    fileVars[key] = val;
+  }
+}
+
 function parseArg(name) {
   const prefix = `--${name}=`;
   const match = process.argv.slice(2).find((a) => a.startsWith(prefix));
   return match ? match.slice(prefix.length).trim() : undefined;
 }
 
-const rawStagingUrl = (parseArg('url') ?? process.env.STAGING_URL ?? '').replace(/\/+$/, '');
+const rawStagingUrl = (
+  parseArg('url') ??
+  process.env.STAGING_URL ??
+  fileVars.STAGING_URL ??
+  fileVars.VITE_APP_URL ??
+  ''
+).replace(/\/+$/, '');
 const rawSupabaseUrl = (
   parseArg('supabase-url') ??
   process.env.STAGING_SUPABASE_URL ??
+  fileVars.STAGING_SUPABASE_URL ??
+  fileVars.SUPABASE_URL ??
+  fileVars.VITE_SUPABASE_URL ??
   ''
 ).replace(/\/+$/, '');
-const anonKey = (parseArg('anon-key') ?? process.env.STAGING_SUPABASE_ANON_KEY ?? '').trim();
+const anonKey = (
+  parseArg('anon-key') ??
+  process.env.STAGING_SUPABASE_ANON_KEY ??
+  fileVars.STAGING_SUPABASE_ANON_KEY ??
+  fileVars.VITE_SUPABASE_ANON_KEY ??
+  fileVars.SUPABASE_ANON_KEY ??
+  ''
+).trim();
 
-if (!rawStagingUrl) {
+if (!rawStagingUrl || rawStagingUrl.includes('YOUR-VERCEL-PREVIEW-URL')) {
   console.log(`Kodera Staging Verifier — Usage:
   PowerShell:
     $env:STAGING_URL="https://<your-vercel-preview>.vercel.app"
-    $env:STAGING_SUPABASE_URL="https://<your-kodera-dev>.supabase.co"
+    $env:STAGING_SUPABASE_URL="https://${EXPECTED_STAGING_REF}.supabase.co"
     $env:STAGING_SUPABASE_ANON_KEY="<your-kodera-dev-anon-key>"
     npm run staging:verify
 
-  Optional CLI flags:
-    node scripts/verify-staging.mjs --url=https://... --supabase-url=https://... --anon-key=...
+  Or populate .env.staging.local and pass --url=https://<preview>.vercel.app
 `);
   process.exit(1);
 }
 
 if (!rawStagingUrl.startsWith('https://')) {
   console.error('FAIL: STAGING_URL must start with https:// (never test production/staging over plain HTTP).');
+  process.exit(1);
+}
+
+if (rawStagingUrl.toLowerCase().includes(PRODUCTION_HOST)) {
+  console.error(
+    `FAIL: Refusing to run staging verification against Production URL (${PRODUCTION_HOST})! Provide a Vercel Preview URL.`,
+  );
+  process.exit(1);
+}
+
+if (rawSupabaseUrl.toLowerCase().includes(PRODUCTION_SUPABASE_REF)) {
+  console.error(
+    `FAIL: Refusing to run staging verification against Production Supabase (${PRODUCTION_SUPABASE_REF})! Staging must use ${EXPECTED_STAGING_REF}.`,
+  );
   process.exit(1);
 }
 
@@ -70,7 +120,7 @@ function assert(cond, message) {
 console.log(`\n=== Kodera Staging Verification ===`);
 console.log(`Target Staging URL: ${rawStagingUrl}\n`);
 
-// 1. Health endpoint & mode
+// 1. Health endpoint, mode & live DB check
 await check('GET /api/health returns 200 with mode="supabase" & Cache-Control: no-store', async () => {
   const res = await fetch(`${rawStagingUrl}/api/health`);
   assert(res.status === 200, `Expected 200, got ${res.status}`);
@@ -81,6 +131,38 @@ await check('GET /api/health returns 200 with mode="supabase" & Cache-Control: n
   assert(body.status === 'ok', `Expected status="ok", got ${JSON.stringify(body)}`);
   assert(body.mode === 'supabase', `Expected mode="supabase", got "${body.mode}" (sandbox MUST be off!)`);
   return `mode=${body.mode}`;
+});
+
+await check('GET /api/health?check=db confirms live Supabase connectivity', async () => {
+  const res = await fetch(`${rawStagingUrl}/api/health?check=db`);
+  assert(res.status === 200, `Expected 200, got ${res.status}`);
+  const json = await res.json();
+  const body = json?.data ?? json;
+  assert(body.db_connected === true, `Expected db_connected=true, got ${JSON.stringify(body)}`);
+  return 'db_connected=true';
+});
+
+// 1b. Self-hosted pinned Pyodide 0.27.5 & sql.js 1.17.0 WebAssembly static assets
+await check('Self-hosted Pyodide 0.27.5 and sql.js 1.17.0 WASM assets return 200 + immutable + nosniff', async () => {
+  const [pyRes, sqlRes] = await Promise.all([
+    fetch(`${rawStagingUrl}/pyodide/v0.27.5/full/pyodide.mjs`, { method: 'HEAD' }),
+    fetch(`${rawStagingUrl}/sql/v1.17.0/sql-wasm-browser.wasm`, { method: 'HEAD' }),
+  ]);
+  assert(pyRes.status === 200, `/pyodide/v0.27.5/full/pyodide.mjs expected 200, got ${pyRes.status}`);
+  assert(sqlRes.status === 200, `/sql/v1.17.0/sql-wasm-browser.wasm expected 200, got ${sqlRes.status}`);
+  assert(
+    (pyRes.headers.get('cache-control') ?? '').includes('immutable'),
+    'Pyodide asset missing immutable Cache-Control',
+  );
+  assert(
+    (sqlRes.headers.get('cache-control') ?? '').includes('immutable'),
+    'sql.js WASM asset missing immutable Cache-Control',
+  );
+  assert(
+    (sqlRes.headers.get('x-content-type-options') ?? '').toLowerCase() === 'nosniff',
+    'sql.js WASM asset missing nosniff header',
+  );
+  return 'Pyodide 0.27.5 & sql.js 1.17.0 served same-origin with immutable cache';
 });
 
 // 2. HTTP Security Headers & Tightened CSP
@@ -143,21 +225,31 @@ await check('Restricted Python Module 3 lesson returns 403 for anonymous visitor
   return '403 Forbidden';
 });
 
-// 6. Auth & Admin endpoints reject unauthenticated calls with 401 + no-store
-await check('Unauthenticated /api/admin/students, /api/admin/stats, /api/auth/admin-verify and /api/student/overview return 401 + no-store', async () => {
-  const [adm, stats, verify, stu] = await Promise.all([
-    fetch(`${rawStagingUrl}/api/admin/students`),
-    fetch(`${rawStagingUrl}/api/admin/stats`),
-    fetch(`${rawStagingUrl}/api/auth/admin-verify`, { method: 'POST' }),
-    fetch(`${rawStagingUrl}/api/student/overview`),
-  ]);
-  assert(adm.status === 401, `/api/admin/students expected 401, got ${adm.status}`);
-  assert(stats.status === 401, `/api/admin/stats expected 401, got ${stats.status}`);
-  assert(verify.status === 401, `/api/auth/admin-verify expected 401, got ${verify.status}`);
-  assert(stu.status === 401, `/api/student/overview expected 401, got ${stu.status}`);
-  assert((adm.headers.get('cache-control') ?? '').includes('no-store'), 'Admin response missing no-store');
-  assert((stu.headers.get('cache-control') ?? '').includes('no-store'), 'Student response missing no-store');
-  return 'All 401 + no-store';
+// 6. Auth, Admin & Phase 2 Stage 5 endpoints reject unauthenticated calls with 401 + no-store
+await check('Unauthenticated Admin, Student & Phase 2 endpoints return 401 + no-store', async () => {
+  const endpoints = [
+    { url: '/api/admin/students', method: 'GET' },
+    { url: '/api/admin/stats', method: 'GET' },
+    { url: '/api/admin/project-submissions', method: 'GET' },
+    { url: '/api/auth/admin-verify', method: 'POST' },
+    { url: '/api/student/progress', method: 'GET' },
+    { url: '/api/student/drafts', method: 'GET' },
+    { url: '/api/student/sql-exercises', method: 'GET' },
+    { url: '/api/student/projects', method: 'GET' },
+  ];
+  const responses = await Promise.all(
+    endpoints.map((ep) => fetch(`${rawStagingUrl}${ep.url}`, { method: ep.method })),
+  );
+  for (let i = 0; i < endpoints.length; i += 1) {
+    const ep = endpoints[i];
+    const res = responses[i];
+    assert(res.status === 401, `${ep.method} ${ep.url} expected 401, got ${res.status}`);
+    assert(
+      (res.headers.get('cache-control') ?? '').includes('no-store'),
+      `${ep.method} ${ep.url} missing Cache-Control: no-store`,
+    );
+  }
+  return `All ${endpoints.length} protected endpoints returned 401 + no-store`;
 });
 
 // 7. Malformed JSON handling returns 400 (never 500)
@@ -194,6 +286,9 @@ if (rawSupabaseUrl && anonKey) {
     'platform_settings',
     'audit_logs',
     'rate_limit_events',
+    'student_code_drafts',
+    'sql_exercise_attempts',
+    'student_project_progress',
   ];
 
   await check(`Anon direct PostgREST SELECT blocked/empty on all ${privateTables.length} private tables`, async () => {

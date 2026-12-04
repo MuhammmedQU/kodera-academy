@@ -2,6 +2,7 @@ import { Outlet } from 'react-router-dom';
 import {
   BookOpen,
   ClipboardCheck,
+  FileCheck2,
   FileClock,
   GraduationCap,
   LayoutDashboard,
@@ -16,6 +17,11 @@ const adminNav: SidebarNavItem[] = [
     to: '/admin/applications',
     label: 'Müraciətlər',
     icon: <ClipboardCheck className="h-4 w-4" />,
+  },
+  {
+    to: '/admin/project-reviews',
+    label: 'Layihə yoxlaması',
+    icon: <FileCheck2 className="h-4 w-4" />,
   },
   { to: '/admin/students', label: 'Tələbələr', icon: <Users className="h-4 w-4" /> },
   {

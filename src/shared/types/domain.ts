@@ -9,8 +9,106 @@ export type ContentStatus = 'draft' | 'published' | 'archived';
 export type EnrollmentStatus = 'active' | 'revoked' | 'completed';
 export type ProgressStatus = 'not_started' | 'in_progress' | 'completed';
 export type AttemptStatus = 'passed' | 'failed' | 'error' | 'timeout';
-export type ExerciseExecutionMode = 'pyodide_worker' | 'static_review';
+export type ExerciseExecutionMode = 'pyodide_worker' | 'sqlite_worker' | 'static_review';
 export type QuizQuestionType = 'single_choice' | 'multiple_choice' | 'true_false';
+export type CodeDraftScope = 'python_sandbox' | 'sql_playground' | 'lesson_exercise' | 'project';
+export type ProjectProgressStatus =
+  | 'not_started'
+  | 'in_progress'
+  | 'submitted'
+  | 'needs_revision'
+  | 'completed';
+export type ProjectVerificationSource =
+  | 'none'
+  | 'client_reported'
+  | 'server_sql_verified'
+  | 'teacher_approved';
+
+export interface StudentCodeDraft {
+  id: string;
+  student_id: string;
+  scope_type: CodeDraftScope;
+  scope_key: string;
+  language: 'python' | 'sql';
+  code: string;
+  stdin_text: string | null;
+  dataset_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SqlExerciseAttemptRecord {
+  id: string;
+  student_id: string;
+  exercise_slug: string;
+  dataset_id: string;
+  submitted_sql: string;
+  status: AttemptStatus;
+  is_passed: boolean;
+  server_verified: boolean;
+  rows_affected: number;
+  error_message: string | null;
+  validation_summary: string | null;
+  execution_time_ms: number | null;
+  created_at: string;
+}
+
+export interface StudentSqlExercisesSummary {
+  solved_exercise_ids: string[];
+  total_exercises: number;
+  recent_attempts: SqlExerciseAttemptRecord[];
+}
+
+export interface ProjectTestEvidenceItem {
+  label: string;
+  passed: boolean;
+  error?: string | null;
+}
+
+export interface StudentProjectProgressRow {
+  id: string;
+  student_id: string;
+  project_slug: string;
+  validation_mode: 'auto_tests' | 'hybrid' | 'teacher_review';
+  status: ProjectProgressStatus;
+  saved_code: string;
+  submitted_code: string | null;
+  checked_steps: number[];
+  repo_url: string | null;
+  student_notes: string | null;
+  passed_tests: number;
+  total_tests: number;
+  last_test_status: AttemptStatus | null;
+  test_evidence: ProjectTestEvidenceItem[];
+  verification_source: ProjectVerificationSource;
+  server_verified: boolean;
+  last_run_at: string | null;
+  submitted_at: string | null;
+  teacher_feedback: string | null;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  completed_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AdminProjectSubmissionView {
+  submission: StudentProjectProgressRow;
+  student: {
+    id: string;
+    full_name: string;
+    email: string;
+    account_status: AccountStatus;
+  };
+  project: {
+    slug: string;
+    title: string;
+    difficulty: CourseDifficulty;
+    language: 'python' | 'sql' | 'python_sql';
+    validation_mode: 'auto_tests' | 'hybrid' | 'teacher_review';
+  };
+  reviewer_name?: string | null;
+}
 
 export type ContentBlockType =
   | 'heading'
@@ -379,6 +477,15 @@ export interface StudentLearningStats {
   exercises_passed: number;
   total_exercises: number;
   pending_assignments_count: number;
+  saved_drafts_count?: number;
+  sql_exercises_solved?: number;
+  total_sql_exercises?: number;
+  projects_started?: number;
+  projects_submitted?: number;
+  projects_needs_revision?: number;
+  projects_completed?: number;
+  projects_client_reported?: number;
+  total_projects?: number;
 }
 
 export interface StudentRecommendedLesson {
@@ -424,8 +531,10 @@ export interface StudentPendingAssignment {
   title: string;
   course_slug: string;
   course_title: string;
+  project_slug?: string;
   due_at: string | null;
   status: 'pending' | 'submitted' | 'needs_revision';
+  teacher_feedback?: string | null;
 }
 
 export interface StudentRoadmapModule {
@@ -453,14 +562,38 @@ export interface StudentCourseRoadmap {
 
 export interface StudentRecentActivityItem {
   id: string;
-  type: 'lesson_completed' | 'lesson_visited' | 'quiz_submitted' | 'exercise_attempted';
+  type:
+    | 'lesson_completed'
+    | 'lesson_visited'
+    | 'quiz_submitted'
+    | 'exercise_attempted'
+    | 'sql_exercise_attempted'
+    | 'project_updated'
+    | 'project_submitted'
+    | 'project_reviewed'
+    | 'project_completed';
   title: string;
   subtitle: string;
   course_slug: string;
   lesson_slug: string | null;
+  project_slug?: string | null;
+  target_path?: string | null;
   status_label: string;
   status_variant: 'success' | 'brand' | 'amber' | 'danger' | 'neutral';
   occurred_at: string;
+}
+
+export interface StudentLastOpenedProjectSummary {
+  project_slug: string;
+  project_title: string;
+  difficulty: CourseDifficulty;
+  status: ProjectProgressStatus;
+  verification_source: ProjectVerificationSource;
+  server_verified: boolean;
+  passed_tests: number;
+  total_tests: number;
+  teacher_feedback: string | null;
+  updated_at: string;
 }
 
 export interface StudentLearningPlan {
@@ -485,6 +618,10 @@ export interface StudentProgressOverview {
   exercise_attempts: ExerciseAttemptSummary[];
   stats: StudentLearningStats;
   last_visited_lesson: StudentVisitedLessonSummary | null;
+  last_opened_project?: StudentLastOpenedProjectSummary | null;
+  saved_drafts?: StudentCodeDraft[];
+  sql_solved_exercise_ids?: string[];
+  project_submissions?: StudentProjectProgressRow[];
   learning_plan: StudentLearningPlan;
   recent_activity: StudentRecentActivityItem[];
 }
@@ -553,6 +690,7 @@ export interface AdminDashboardStats {
   published_lessons: number;
   total_lessons: number;
   completed_lessons: number;
+  pending_project_reviews?: number;
   recent_audit_logs: AuditLogEntry[];
   recent_students?: AdminRecentStudentSummary[];
   recent_applications?: AdminRecentApplicationSummary[];

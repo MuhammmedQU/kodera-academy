@@ -290,7 +290,7 @@ export function buildInitialSeedContent(): InitialSeedContent {
       content: {
         language: 'sql',
         filename: 'query.sql',
-        code: 'SELECT full_name, email\nFROM profiles\nWHERE account_status = \'active\';',
+        code: "SELECT full_name, city, gpa\nFROM students_demo\nWHERE gpa >= 85\nORDER BY gpa DESC;",
       },
       exercise_id: null,
       quiz_id: null,

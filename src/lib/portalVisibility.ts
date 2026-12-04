@@ -124,6 +124,12 @@ export function getDocumentTitle(pathname: string, academyName = 'Kodera Academy
   if (normalized === '/admin' || normalized.startsWith('/admin/')) {
     return `Admin Paneli — ${brand}`;
   }
+  if (normalized === '/dashboard/lab' || normalized.startsWith('/dashboard/lab/')) {
+    return `Praktika Laboratoriyası — ${brand}`;
+  }
+  if (normalized === '/dashboard/projects' || normalized.startsWith('/dashboard/projects/')) {
+    return `Layihələr və Praktika — ${brand}`;
+  }
   if (normalized === '/dashboard' || normalized.startsWith('/dashboard/')) {
     return `Tələbə Paneli — ${brand}`;
   }

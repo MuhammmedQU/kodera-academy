@@ -1,3 +1,5 @@
+import { ALL_PROJECTS, getProjectBySlug } from '../../src/shared/content/projects/index.js';
+import { SQL_PRACTICE_EXERCISES, getSqlExerciseById } from '../../src/features/sql-runner/sqlExercises.js';
 import type {
   Course,
   Enrollment,
@@ -5,9 +7,14 @@ import type {
   LessonProgressRecord,
   ProgressStatus,
   QuizAttemptSummary,
+  SqlExerciseAttemptRecord,
+  StudentCodeDraft,
   StudentCourseRoadmap,
   StudentCourseWithProgress,
+  StudentLastOpenedProjectSummary,
+  StudentPendingAssignment,
   StudentProgressOverview,
+  StudentProjectProgressRow,
   StudentRecentActivityItem,
   StudentRecommendedLesson,
   StudentRoadmapModule,
@@ -55,6 +62,9 @@ export interface StudentProgressCalculationInput {
   exercises: LearningPlanExerciseInput[];
   quizAttempts: QuizAttemptSummary[];
   exerciseAttempts: ExerciseAttemptSummary[];
+  codeDrafts?: StudentCodeDraft[];
+  sqlExerciseAttempts?: SqlExerciseAttemptRecord[];
+  projectProgress?: StudentProjectProgressRow[];
 }
 
 interface OrderedLessonContext {
@@ -541,6 +551,173 @@ export function buildStudentProgressOverview(
     });
   }
 
+  // Phase 2 aggregations: SQL practice exercises, saved code drafts, and 24-project progress
+  const codeDrafts = (input.codeDrafts ?? [])
+    .slice()
+    .sort((a, b) => b.updated_at.localeCompare(a.updated_at));
+
+  const sqlAttempts = (input.sqlExerciseAttempts ?? [])
+    .slice()
+    .sort((a, b) => b.created_at.localeCompare(a.created_at));
+  const sqlSolvedSet = new Set<string>();
+  for (const att of sqlAttempts) {
+    if (att.is_passed && att.server_verified) {
+      sqlSolvedSet.add(att.exercise_slug);
+    }
+  }
+  const sqlSolvedExerciseIds = Array.from(sqlSolvedSet);
+
+  const projectRows = (input.projectProgress ?? [])
+    .slice()
+    .sort((a, b) => b.updated_at.localeCompare(a.updated_at));
+
+  const projectsStartedCount = projectRows.filter((p) => p.status !== 'not_started').length;
+  const projectsSubmittedCount = projectRows.filter((p) => p.status === 'submitted').length;
+  const projectsNeedsRevisionCount = projectRows.filter(
+    (p) => p.status === 'needs_revision',
+  ).length;
+  const projectsCompletedCount = projectRows.filter(
+    (p) =>
+      p.status === 'completed' &&
+      (p.verification_source === 'teacher_approved' ||
+        (p.verification_source === 'server_sql_verified' && p.server_verified)),
+  ).length;
+  const projectsClientReportedCount = projectRows.filter(
+    (p) => p.status === 'submitted' && p.verification_source === 'client_reported',
+  ).length;
+
+  const latestProjectRow = projectRows.find((p) => p.status !== 'not_started') ?? null;
+  const latestProjectDef = latestProjectRow
+    ? getProjectBySlug(latestProjectRow.project_slug)
+    : undefined;
+  const lastOpenedProject: StudentLastOpenedProjectSummary | null =
+    latestProjectRow && latestProjectDef
+      ? {
+          project_slug: latestProjectRow.project_slug,
+          project_title: latestProjectDef.title,
+          difficulty: latestProjectDef.difficulty,
+          status: latestProjectRow.status,
+          verification_source: latestProjectRow.verification_source ?? 'none',
+          server_verified: Boolean(latestProjectRow.server_verified),
+          passed_tests: latestProjectRow.passed_tests,
+          total_tests: latestProjectRow.total_tests,
+          teacher_feedback: latestProjectRow.teacher_feedback,
+          updated_at: latestProjectRow.updated_at,
+        }
+      : null;
+
+  const pendingAssignments: StudentPendingAssignment[] = projectRows
+    .filter((row) => row.status === 'needs_revision' || row.status === 'submitted')
+    .sort((a, b) => {
+      // Surface teacher revision requests first so students see actionable feedback immediately
+      if (a.status === 'needs_revision' && b.status !== 'needs_revision') return -1;
+      if (b.status === 'needs_revision' && a.status !== 'needs_revision') return 1;
+      return b.updated_at.localeCompare(a.updated_at);
+    })
+    .map((row) => {
+      const def = getProjectBySlug(row.project_slug);
+      return {
+        id: row.id,
+        title: def?.title ?? row.project_slug,
+        course_slug: '',
+        course_title: 'Layihə Kitabxanası',
+        project_slug: row.project_slug,
+        due_at: null,
+        status: row.status === 'needs_revision' ? 'needs_revision' : 'submitted',
+        teacher_feedback: row.teacher_feedback,
+      };
+    });
+
+  for (const att of sqlAttempts.slice(0, 10)) {
+    const sqlEx = getSqlExerciseById(att.exercise_slug);
+    activityEvents.push({
+      id: `sql-ex-${att.id}`,
+      type: 'sql_exercise_attempted',
+      title: sqlEx?.title ?? att.exercise_slug,
+      subtitle: `SQL Playground • ${sqlEx?.topic ?? att.dataset_id}`,
+      course_slug: '',
+      lesson_slug: null,
+      target_path: '/dashboard/lab?tab=sql',
+      status_label: att.is_passed ? 'Keçdi' : 'Keçmədi',
+      status_variant: att.is_passed ? 'success' : 'danger',
+      occurred_at: att.created_at,
+    });
+  }
+
+  for (const row of projectRows.slice(0, 10)) {
+    const def = getProjectBySlug(row.project_slug);
+    const title = def?.title ?? row.project_slug;
+    const targetPath = `/dashboard/projects/${row.project_slug}`;
+
+    if (
+      row.reviewed_at &&
+      row.teacher_feedback &&
+      (!row.submitted_at || row.reviewed_at >= row.submitted_at)
+    ) {
+      activityEvents.push({
+        id: `project-reviewed-${row.id}-${row.reviewed_at}`,
+        type: 'project_reviewed',
+        title,
+        subtitle:
+          row.status === 'completed'
+            ? 'Müəllim layihəni təsdiqlədi'
+            : 'Müəllim düzəliş rəyi göndərdi',
+        course_slug: '',
+        lesson_slug: null,
+        project_slug: row.project_slug,
+        target_path: targetPath,
+        status_label: row.status === 'completed' ? 'Təsdiqləndi' : 'Düzəliş lazımdır',
+        status_variant: row.status === 'completed' ? 'success' : 'amber',
+        occurred_at: row.reviewed_at,
+      });
+    } else if (row.status === 'completed' && row.completed_at) {
+      activityEvents.push({
+        id: `project-completed-${row.id}`,
+        type: 'project_completed',
+        title,
+        subtitle: `Layihə tamamlandı • ${row.passed_tests}/${row.total_tests} test`,
+        course_slug: '',
+        lesson_slug: null,
+        project_slug: row.project_slug,
+        target_path: targetPath,
+        status_label: 'Tamamlandı',
+        status_variant: 'success',
+        occurred_at: row.completed_at,
+      });
+    } else if (row.status === 'submitted' && row.submitted_at) {
+      activityEvents.push({
+        id: `project-submitted-${row.id}`,
+        type: 'project_submitted',
+        title,
+        subtitle:
+          row.verification_source === 'server_sql_verified'
+            ? 'Server SQL təsdiqli • Müəllim yoxlamasına göndərildi'
+            : 'Brauzer nəticəsi bildirildi • Müəllim təsdiqi gözləyir',
+        course_slug: '',
+        lesson_slug: null,
+        project_slug: row.project_slug,
+        target_path: targetPath,
+        status_label: 'Göndərilib',
+        status_variant: 'brand',
+        occurred_at: row.submitted_at,
+      });
+    } else if (row.status === 'in_progress') {
+      activityEvents.push({
+        id: `project-updated-${row.id}`,
+        type: 'project_updated',
+        title,
+        subtitle: 'Layihə qaralaması yeniləndi',
+        course_slug: '',
+        lesson_slug: null,
+        project_slug: row.project_slug,
+        target_path: targetPath,
+        status_label: 'Davam edir',
+        status_variant: 'neutral',
+        occurred_at: row.updated_at,
+      });
+    }
+  }
+
   const recentActivity = activityEvents
     .sort((a, b) => b.occurred_at.localeCompare(a.occurred_at))
     .slice(0, 12);
@@ -563,14 +740,27 @@ export function buildStudentProgressOverview(
       average_quiz_score: averageQuizScore,
       exercises_passed: exercisesPassedCount,
       total_exercises: enrolledExercises.length,
-      pending_assignments_count: 0,
+      pending_assignments_count: pendingAssignments.length,
+      saved_drafts_count: codeDrafts.length,
+      sql_exercises_solved: sqlSolvedExerciseIds.length,
+      total_sql_exercises: SQL_PRACTICE_EXERCISES.length,
+      projects_started: projectsStartedCount,
+      projects_submitted: projectsSubmittedCount,
+      projects_needs_revision: projectsNeedsRevisionCount,
+      projects_completed: projectsCompletedCount,
+      projects_client_reported: projectsClientReportedCount,
+      total_projects: ALL_PROJECTS.length,
     },
     last_visited_lesson: lastVisitedLesson,
+    last_opened_project: lastOpenedProject,
+    saved_drafts: codeDrafts.slice(0, 8),
+    sql_solved_exercise_ids: sqlSolvedExerciseIds,
+    project_submissions: projectRows,
     learning_plan: {
       next_recommended_lesson: nextRecommendedLesson,
       unfinished_quizzes: unfinishedQuizzes,
       unfinished_exercises: unfinishedExercises,
-      pending_assignments: [],
+      pending_assignments: pendingAssignments,
       roadmap,
     },
     recent_activity: recentActivity,

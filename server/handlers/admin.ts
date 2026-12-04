@@ -1,5 +1,6 @@
 import type { ServerResponse } from 'node:http';
 import {
+  adminProjectReviewSchema,
   applicationNoteSchema,
   applicationReviewSchema,
   assignEnrollmentSchema,
@@ -43,6 +44,10 @@ const LESSON_BY_ID_RE = new RegExp(`^lessons/(${UUID_PATTERN})$`, 'i');
 const BLOCK_BY_ID_RE = new RegExp(`^blocks/(${UUID_PATTERN})$`, 'i');
 const EXERCISE_BY_ID_RE = new RegExp(`^exercises/(${UUID_PATTERN})$`, 'i');
 const QUIZ_BY_ID_RE = new RegExp(`^quizzes/(${UUID_PATTERN})$`, 'i');
+const PROJECT_SUBMISSION_REVIEW_RE = new RegExp(
+  `^project-submissions/(${UUID_PATTERN})/review$`,
+  'i',
+);
 const ISO_DATE_ONLY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 function sanitizeDateParam(raw: string | null): string | undefined {
@@ -387,6 +392,34 @@ export async function handleAdminRoute(
   if (req.method === 'PUT' && subPath === 'settings') {
     const input = platformSettingsUpdateSchema.parse(req.body);
     const updated = await repo.updateAdminSettings(input, audit);
+    sendJson(res, 200, updated);
+    return;
+  }
+
+  // --- PHASE 2 STAGE 5: TEACHER PROJECT SUBMISSION REVIEW WORKFLOW ---
+  if (req.method === 'GET' && subPath === 'project-submissions') {
+    const list = await repo.listAdminProjectSubmissions(
+      {
+        status: req.query.get('status') ?? undefined,
+        projectSlug: req.query.get('project_slug') ?? undefined,
+        validationMode: req.query.get('validation_mode') ?? undefined,
+        search: req.query.get('search') ?? undefined,
+      },
+      token,
+    );
+    sendJson(res, 200, list);
+    return;
+  }
+
+  const projectReviewMatch = subPath.match(PROJECT_SUBMISSION_REVIEW_RE);
+  if (req.method === 'POST' && projectReviewMatch) {
+    const input = adminProjectReviewSchema.parse(req.body);
+    const updated = await repo.reviewStudentProjectSubmission(
+      projectReviewMatch[1]!,
+      input,
+      audit,
+      token,
+    );
     sendJson(res, 200, updated);
     return;
   }

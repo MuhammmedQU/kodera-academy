@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   ClipboardList,
   Database,
+  FileCheck2,
   FileClock,
   FileEdit,
   GraduationCap,
@@ -199,6 +200,15 @@ export function AdminOverviewPage() {
       icon: ClipboardList,
       tone: 'text-[#D97706] bg-[#FEF3C7]',
       link: '/admin/applications',
+    },
+    {
+      id: 'pending_project_reviews',
+      label: 'Gözləyən layihə yoxlamaları',
+      value: stats.pending_project_reviews ?? 0,
+      subtitle: 'Müəllim rəyi gözləyən tələbə layihələri',
+      icon: FileCheck2,
+      tone: 'text-[#4338CA] bg-[#EEF2FF]',
+      link: '/admin/project-reviews',
     },
     {
       id: 'approved_applications',

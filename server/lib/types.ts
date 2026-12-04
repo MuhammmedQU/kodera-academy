@@ -1,6 +1,8 @@
 import type { z } from 'zod';
 import type {
+  adminProjectReviewSchema,
   applicationReviewSchema,
+  codeDraftUpsertSchema,
   contentBlockUpsertSchema,
   courseUpsertSchema,
   exerciseAttemptCreateSchema,
@@ -13,11 +15,14 @@ import type {
   oauthSandboxSchema,
   platformSettingsUpdateSchema,
   profileUpdateSchema,
+  projectDraftSaveSchema,
+  projectSubmitSchema,
   quizPatchSchema,
   quizSubmitSchema,
   quizUpsertSchema,
   reapplySchema,
   registerSchema,
+  sqlExerciseAttemptSubmitSchema,
 } from '../../src/shared/validation/schemas.js';
 
 export type RegisterInput = z.infer<typeof registerSchema>;
@@ -38,3 +43,8 @@ export type PlatformSettingsUpdateInput = z.infer<typeof platformSettingsUpdateS
 export type QuizSubmitInput = z.infer<typeof quizSubmitSchema>;
 export type LessonProgressUpdateInput = z.infer<typeof lessonProgressUpdateSchema>;
 export type ExerciseAttemptCreateInput = z.infer<typeof exerciseAttemptCreateSchema>;
+export type CodeDraftUpsertInput = z.infer<typeof codeDraftUpsertSchema>;
+export type SqlExerciseAttemptSubmitInput = z.infer<typeof sqlExerciseAttemptSubmitSchema>;
+export type ProjectDraftSaveInput = z.infer<typeof projectDraftSaveSchema>;
+export type ProjectSubmitInput = z.infer<typeof projectSubmitSchema>;
+export type AdminProjectReviewInput = z.infer<typeof adminProjectReviewSchema>;

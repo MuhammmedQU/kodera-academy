@@ -252,7 +252,7 @@ describe('Phase 10 & Independent Audit — Extended Security & Static SQL RLS Ve
     }
   });
 
-  it('verifies all 10 sequential SQL migrations, RLS policies, and audit hardening rules exist', () => {
+  it('verifies all 11 sequential SQL migrations, RLS policies, and audit hardening rules exist', () => {
     const migDir = path.resolve(process.cwd(), 'supabase/migrations');
     const files = fs.readdirSync(migDir).filter((f) => f.endsWith('.sql')).sort();
     expect(files).toEqual([
@@ -266,10 +266,52 @@ describe('Phase 10 & Independent Audit — Extended Security & Static SQL RLS Ve
       '20261123000008_official_academy_contact_and_admin_stats.sql',
       '20261126000009_repair_service_role_grants_and_stats.sql',
       '20261127000010_approval_oauth_rls_and_notifications.sql',
+      '20261203000011_phase2_coding_lab_sql_projects.sql',
     ]);
     for (const file of files) {
       expect(file).toMatch(/^\d{14}_[a-z0-9_]+\.sql$/);
     }
+
+    // Verify Migration 0011 Phase 2 strict additive security & RLS invariants
+    const mig0011 = fs.readFileSync(
+      path.join(migDir, '20261203000011_phase2_coding_lab_sql_projects.sql'),
+      'utf8',
+    );
+    const mig0011Executable = mig0011.replace(/--.*$/gm, '');
+    expect(mig0011).toContain("ADD VALUE IF NOT EXISTS 'sqlite_worker'");
+    expect(mig0011).toContain('CREATE TABLE IF NOT EXISTS public.student_code_drafts');
+    expect(mig0011).toContain('CREATE TABLE IF NOT EXISTS public.sql_exercise_attempts');
+    expect(mig0011).toContain('CREATE TABLE IF NOT EXISTS public.student_project_progress');
+    expect(mig0011).toContain('ALTER TABLE public.student_code_drafts ENABLE ROW LEVEL SECURITY;');
+    expect(mig0011).toContain('ALTER TABLE public.student_code_drafts FORCE ROW LEVEL SECURITY;');
+    expect(mig0011).toContain('ALTER TABLE public.sql_exercise_attempts ENABLE ROW LEVEL SECURITY;');
+    expect(mig0011).toContain('ALTER TABLE public.sql_exercise_attempts FORCE ROW LEVEL SECURITY;');
+    expect(mig0011).toContain('ALTER TABLE public.student_project_progress ENABLE ROW LEVEL SECURITY;');
+    expect(mig0011).toContain('ALTER TABLE public.student_project_progress FORCE ROW LEVEL SECURITY;');
+    expect(mig0011).toContain('CREATE TYPE public.project_verification_source AS ENUM');
+    expect(mig0011).toContain('chk_project_completed_consistency');
+    expect(mig0011).toContain('chk_project_completed_requires_trusted_verification');
+    expect(mig0011).toContain('chk_project_client_reported_not_authoritative');
+    expect(mig0011).toContain('chk_project_server_sql_verified_flag');
+    expect(mig0011).toContain('chk_project_teacher_approved_requires_review');
+    expect(mig0011).toContain('chk_project_revision_feedback_required');
+    expect(mig0011).toContain('^https://');
+    expect(mig0011).toContain('GRANT SELECT ON TABLE public.sql_exercise_attempts TO authenticated;');
+    expect(mig0011).toContain('GRANT SELECT ON TABLE public.student_project_progress TO authenticated;');
+    // Students MUST NOT get direct PostgREST INSERT/UPDATE/DELETE on sql_exercise_attempts or student_project_progress
+    expect(mig0011Executable).not.toMatch(
+      /GRANT\s+[^;]*(INSERT|UPDATE|DELETE)[^;]*ON\s+public\.(sql_exercise_attempts|student_project_progress)\s+TO\s+authenticated/i,
+    );
+    // Verify EVERY DROP TRIGGER IF EXISTS in Migration 0011 targets ONLY newly created Phase 2 tables
+    const dropTriggerMatches = Array.from(
+      mig0011Executable.matchAll(/DROP\s+TRIGGER\s+IF\s+EXISTS\s+([a-z0-9_]+)\s+ON\s+([a-z0-9_.]+)/gi),
+    ).map((m) => ({ trigger: m[1], table: m[2] }));
+    expect(dropTriggerMatches).toEqual([
+      { trigger: 'trg_student_code_drafts_updated_at', table: 'public.student_code_drafts' },
+      { trigger: 'trg_student_project_progress_updated_at', table: 'public.student_project_progress' },
+    ]);
+    expect(mig0011Executable).not.toMatch(/\b(current_user|session_user)\b/);
+    expect(mig0011Executable).not.toMatch(/\b(DROP TABLE|TRUNCATE|DELETE FROM)\b/i);
 
     const mig0009 = fs.readFileSync(
       path.join(migDir, '20261126000009_repair_service_role_grants_and_stats.sql'),
@@ -664,23 +706,23 @@ describe('Phase 10 & Independent Audit — Extended Security & Static SQL RLS Ve
 
       // Verify Dashboard URL auto-normalizes to API URL and multi-line / Bearer-prefixed keys are cleaned
       process.env.SUPABASE_URL =
-        'SUPABASE_URL="https://supabase.com/dashboard/project/ogyevclobjbtkhxjeody/settings/api"';
+        'SUPABASE_URL="https://supabase.com/dashboard/project/dvweztlcosxpickghhoi/settings/api"';
       process.env.SUPABASE_SERVICE_ROLE_KEY =
         'Bearer sb_secret_valid_multiline_\r\n  key_9876543210';
       const cleanedEnv = resolveServerSupabaseEnv();
       expect(cleanedEnv.hasSupabase).toBe(true);
-      expect(cleanedEnv.supabaseUrl).toBe('https://ogyevclobjbtkhxjeody.supabase.co');
+      expect(cleanedEnv.supabaseUrl).toBe('https://dvweztlcosxpickghhoi.supabase.co');
       expect(cleanedEnv.serviceRoleKey).toBe('sb_secret_valid_multiline_key_9876543210');
 
       // Verify canonical 20-char VITE_SUPABASE_URL takes priority over a 19-char typo in SUPABASE_URL
-      process.env.SUPABASE_URL = 'https://ogyevclobjtkhxjeody.supabase.co';
-      process.env.VITE_SUPABASE_URL = 'https://ogyevclobjbtkhxjeody.supabase.co';
+      process.env.SUPABASE_URL = 'https://dvweztlcosxpickghho.supabase.co';
+      process.env.VITE_SUPABASE_URL = 'https://dvweztlcosxpickghhoi.supabase.co';
       const prioritizedEnv = resolveServerSupabaseEnv();
-      expect(prioritizedEnv.supabaseUrl).toBe('https://ogyevclobjbtkhxjeody.supabase.co');
+      expect(prioritizedEnv.supabaseUrl).toBe('https://dvweztlcosxpickghhoi.supabase.co');
       delete process.env.VITE_SUPABASE_URL;
 
       // Verify direct Postgres URI or db.* host is rejected as invalid SUPABASE_URL
-      process.env.SUPABASE_URL = 'https://db.ogyevclobjbtkhxjeody.supabase.co';
+      process.env.SUPABASE_URL = 'https://db.dvweztlcosxpickghhoi.supabase.co';
       resetRepositoryForTests(null);
       await expect(getRepository()).rejects.toThrow(/SUPABASE_URL/);
     } finally {
