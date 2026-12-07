@@ -2,7 +2,8 @@
 -- Kodera Academy — Migration 0011: Phase 2 Coding Lab, SQL Playground &
 --                                  Project-Based Learning Persistence + RLS
 --
--- STATUS: PREPARED FOR REVIEW ONLY — DO NOT EXECUTE WITHOUT EXPLICIT APPROVAL.
+-- STATUS: VERIFIED ON STAGING (dvweztlcosxpickghhoi) — READY FOR APPROVED PRODUCTION ROLLOUT.
+--         DO NOT EXECUTE ON PRODUCTION WITHOUT EXPLICIT APPROVAL.
 -- SAFETY: 100% additive DDL (zero DROP, zero TRUNCATE, zero destructive changes
 --         to existing tables, rows, or existing RLS policies).
 -- PREREQUISITE:
