@@ -52,6 +52,12 @@ const lesson1: PedagogicalLessonSpec = {
     technicalNote:
       'Bu, yalnız bənzətmədir. Python-da "boşqab" yoxdur: dövr dəyişəni sadəcə dəyər saxlayan dəyişəndir (məsələn 0, 1, 2...). Real fərq: Python hər təkrardan əvvəl dövr dəyişəninə növbəti dəyəri avtomatik mənimsədir, sən bunu əllə etmirsən. Dövr bitəndən sonra dəyişən sonuncu dəyərini saxlayır.',
   },
+  diagram: {
+    title: 'Diaqram: for dövrünün addım-addım icra izləmə cədvəli',
+    url: '/diagrams/python-loops-trace.svg',
+    alt: 'for i in range(1, 5) dövründə i və cem dəyişənlərinin hər addımda necə dəyişdiyini göstərən cədvəl',
+    caption: 'Hər dövr addımında i növbəti dəyəri alır və cem dəyişəni üzərinə toplanır; 5 daxil olmadığı üçün dövr 4-dən sonra bitir.',
+  },
   technicalHeading: 'Texniki izah: for, range() və girinti',
   technicalExplanation:
     '**Sintaksis:** `for dəyişən in ardıcıllıq:` sətri iki nöqtə ilə bitməlidir. Ondan sonrakı bədən sətirləri eyni miqdarda (adətən 4 boşluq) içəridən yazılır.\n\n**range() üç şəkildə yazılır:**\n- `range(stop)` — 0-dan başlayır, 1-1 artır, `stop`-a çatmadan dayanır. `range(4)` → 0, 1, 2, 3.\n- `range(start, stop)` — `start`-dan başlayır, `stop`-a çatmadan dayanır. `range(2, 6)` → 2, 3, 4, 5.\n- `range(start, stop, step)` — `step` qədər addımlayır. `range(0, 10, 3)` → 0, 3, 6, 9. Addım **mənfi** ola bilər: `range(5, 0, -1)` → 5, 4, 3, 2, 1 (geriyə sayım). Mənfi addımda start stop-dan böyük olmalıdır, yoxsa heç bir təkrar olmur.\n\nHər üç halda **stop heç vaxt daxil olmur**. Düz 1-dən 5-ə qədər saymaq üçün `range(1, 6)` yazılır.\n\nRange-in içindəki ədədlər tam ədəd olmalıdır. `input()` mətn qaytardığı üçün onu `int()` ilə ədədə çevirmək lazımdır.\n\n**Mətn üzərində dövr:** `for harf in metn:` yazanda mətnin hər simvolu soldan sağa bir-bir `harf` dəyişəninə düşür.\n\n**Cəm şablonu:** `cem = 0` (dövrdən əvvəl), sonra dövrün içində `cem = cem + i`. Bu sətir "cem-in köhnə dəyərinə i-ni əlavə et və nəticəni yenə cem-ə yaz" deməkdir.',

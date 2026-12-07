@@ -1,14 +1,14 @@
 -- ============================================================================
--- KODERA LMS — Initial Python Course & First Two Public Modules Seed
--- Generated from server/content/initialSeed.ts (Module 1 & Module 2: 8 lessons)
--- Idempotent (ON CONFLICT DO NOTHING). Run AFTER migrations 0001-0006.
+-- KODERA LMS — Full Python Course (Modules 1–12) & Intro SQL Seed
+-- Generated from server/content/initialSeed.ts
+-- Idempotent (ON CONFLICT DO NOTHING). Run AFTER migrations 0001-0011.
 -- ============================================================================
 
 BEGIN;
 
 -- 1. Courses
 INSERT INTO public.courses (id, slug, locale, title, subtitle, description, learning_objectives, target_audience, programming_language, difficulty, estimated_duration_minutes, sort_order, status, published_at)
-VALUES ('10000000-0000-4000-8000-000000000001', 'python-esaslari', 'az', 'Python Proqramlaşdırma — Sıfırdan Başlanğıc', 'Proqramlaşdırmaya heç vaxt başlamayanlar üçün sadə, praktik və ardıcıl Python kursu', 'Bu kurs proqramlaşdırma təcrübəsi olmayan tələbələr üçün hazırlanıb. İlk iki modul tamamilə pulsuzdur: əsas anlayışları, dəyişənləri, məlumat növlərini, istifadəçi ilə dialoqu və şərtləri real məşqlərlə özünüz yazaraq öyrənəcəksiniz.', '["Proqramlaşdırma düşüncə tərzini sıfırdan, heç bir texniki jarqona boğulmadan qazanmaq","Python sintaksisi, dəyişənlər, məlumat növləri, input() və if/elif/else şərtləri ilə sərbəst işləmək","Brauzerdə izolyasiya olunmuş mühitdə real kod yazıb avtomatik testlərlə yoxlamaq","Dövrlər, siyahılar, funksiyalar və praktiki mini-layihələrlə möhkəm təməl qurmaq"]'::jsonb, 'Məktəblilər, tələbələr və proqramlaşdırmaya sıfırdan başlamaq istəyən hər kəs.', 'python', 'beginner', 600, 1, 'published', now())
+VALUES ('10000000-0000-4000-8000-000000000001', 'python-esaslari', 'az', 'Python Proqramlaşdırma — Sıfırdan Başlanğıc', 'Sıfırdan peşəkar səviyyəyə qədər ardıcıl, praktik və 12 modulluq tam Python proqramı', 'Bu kurs heç bir proqramlaşdırma təcrübəsi olmayanları sıfırdan peşəkar Python mühəndisliyinə aparır. İlk iki modul tamamilə pulsuzdur; 12 modul boyunca əsas anlayışlardan başlayaraq OOP, tipləmə (type hints), unittest, generator/dekorator mexanizmləri, SQLite təhlükəsizliyi, REST API/FastAPI, Big-O və asyncio mövzularını real məşqlər və buraxılış layihələri ilə öyrənəcəksiniz.', '["Proqramlaşdırma düşüncə tərzini sıfırdan, heç bir texniki jarqona boğulmadan qazanmaq","Python sintaksisi, dəyişənlər, dövrlər, kolleksiyalar, funksiyalar, fayllar və OOP ilə sərbəst işləmək","Tip işarələri (type hints), dataclasses, təmiz kod (PEP 8), unittest və Python-un dərin mexanizmlərini (generatorlar, dekoratorlar, kontekst menecerləri) mənimsəmək","SQLite/SQL Injection müdafiəsi, REST API/FastAPI, Big-O performansı, asyncio və real capstone layihələri qurmaq"]'::jsonb, 'Məktəblilər, tələbələr və sıfırdan peşəkar Python öyrənmək istəyən hər kəs.', 'python', 'beginner', 1707, 1, 'published', now())
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.courses (id, slug, locale, title, subtitle, description, learning_objectives, target_audience, programming_language, difficulty, estimated_duration_minutes, sort_order, status, published_at)
 VALUES ('10000000-0000-4000-8000-000000000002', 'sql-verilenler-bazasi', 'az', 'SQL və Verilənlər Bazası Əsasları', 'Real layihələrdə məlumatları sorğulamaq, filtrləmək və analiz etmək', 'SQL vasitəsilə cədvəllər, əlaqələr, SELECT/JOIN/GROUP BY sorğuları və verilənlər bazası məntiqini praktik tapşırıqlarla öyrənin.', '["Relasiyalı verilənlər bazalarının necə işlədiyini anlamaq","SELECT, WHERE, ORDER BY, JOIN və aqreqat sorğular yazmaq"]'::jsonb, 'Backend, Data Analytics və proqramlaşdırma öyrənənlər.', 'sql', 'beginner', 420, 2, 'published', now())
@@ -43,33 +43,42 @@ INSERT INTO public.modules (id, course_id, slug, title, description, sort_order,
 VALUES ('20000000-0000-4000-8000-000000000010', '10000000-0000-4000-8000-000000000001', 'modul-9-praktik-layiheler-ve-capstone', 'Modul 9: Müasir Python, Praktik Layihələr və Yekun Buraxılış Layihəsi', 'List/Dict Comprehension, enumerate() və zip(), Kontakt Meneceri tətbiqi və bütün kursu birləşdirən Yekun Buraxılış Layihəsi (Capstone).', 9, false, 'published')
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.modules (id, course_id, slug, title, description, sort_order, is_public, status)
+VALUES ('1f9080e4-6866-4f2f-8dc4-1115adf0e12d', '10000000-0000-4000-8000-000000000001', 'modul-10-tiplendirme-temiz-kod-ve-testetme', 'Modul 10: Tipləmə (Typing), Təmiz Kod və Vahid Testləri (unittest)', 'Tip işarələri (list[int], dict[str, float], Optional, Union), dataclasses, *args/**kwargs, PEP 8, docstrings, venv/pip/requirements.txt və unittest ilə avtomatik testetmə.', 10, false, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.modules (id, course_id, slug, title, description, sort_order, is_public, status)
+VALUES ('b39a5c23-7d6b-4ecf-845e-315c567467cd', '10000000-0000-4000-8000-000000000001', 'modul-11-python-derin-mexanizmleri-ve-standart-kitabxana', 'Modul 11: Python-un Dərin Mexanizmləri və Standart Kitabxana', 'İteratorlar, generatorlar (yield), closures, dekoratorlar və functools.wraps, kontekst menecerləri (__enter__/__exit__), xüsusi istisnalar, regex (re) və datetime/pathlib/csv/collections.', 11, false, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.modules (id, course_id, slug, title, description, sort_order, is_public, status)
+VALUES ('3ae0607f-4227-429d-886f-60df39769f99', '10000000-0000-4000-8000-000000000001', 'modul-12-real-dunya-python-backend-ve-paralellik', 'Modul 12: Real Dünya Python, Backend API, Big-O, Asinxronluq və Final Layihə', 'SQLite (sqlite3) və SQL Injection müdafiəsi, HTTP/REST API, status kodları və FastAPI əsasları, Big-O performansı, asyncio (async/await) və Final Advanced Capstone layihəsi.', 12, false, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.modules (id, course_id, slug, title, description, sort_order, is_public, status)
 VALUES ('20000000-0000-4000-8000-000000000004', '10000000-0000-4000-8000-000000000002', 'modul-1-sql-giris', 'Modul 1: SQL-ə Giriş və İlk Sorğular', 'Cədvəllər, sətirlər, sütunlar və ilk SELECT sorğusu.', 1, false, 'published')
 ON CONFLICT (id) DO NOTHING;
 
 -- 3. Lessons
 INSERT INTO public.lessons (id, module_id, slug, title, summary, estimated_minutes, sort_order, status, published_at)
-VALUES ('30000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', 'proqramlasdirma-nedir', '1.1 Proqramlaşdırma nədir və kompüter bizi necə başa düşür?', 'Heç bir texniki jarqon olmadan proqramlaşdırmanın mahiyyəti, resept analogiyası və niyə məhz Python-dan başlamağın ən rahat yol olduğu.', 8, 1, 'published', now())
+VALUES ('30000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', 'proqramlasdirma-nedir', '1.1 Proqramlaşdırma nədir və kompüter bizi necə başa düşür?', 'Heç bir texniki jarqon olmadan proqramlaşdırmanın mahiyyəti, resept analogiyası və niyə məhz Python-dan başlamağın ən rahat yol olduğu.', 12, 1, 'published', now())
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lessons (id, module_id, slug, title, summary, estimated_minutes, sort_order, status, published_at)
-VALUES ('30000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000001', 'ilk-python-kodu-print', '1.2 İlk Python proqramın: print() ilə ekrana yazmaq', 'Kompüterlə ilk ünsiyyət: print() funksiyası, dırnaq işarələri, ardıcıl sətirlər və başlanğıcda ən çox edilən xətalar.', 12, 2, 'published', now())
+VALUES ('30000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000001', 'ilk-python-kodu-print', '1.2 İlk Python proqramın: print() ilə ekrana yazmaq', 'Kompüterlə ilk ünsiyyət: print() funksiyası, dırnaq işarələri, ardıcıl sətirlər və başlanğıcda ən çox edilən xətalar.', 18, 2, 'published', now())
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lessons (id, module_id, slug, title, summary, estimated_minutes, sort_order, status, published_at)
-VALUES ('30000000-0000-4000-8000-000000000003', '20000000-0000-4000-8000-000000000001', 'deyisenler-variables', '1.3 Məlumatı yadda saxlamaq: Dəyişənlər (Variables)', 'Dəyişənlər niyə lazımdır? Etiketli qutu analogiyası, dəyişən yaratmaq, dəyərini yeniləmək və düzgün adlandırma qaydaları.', 14, 3, 'published', now())
+VALUES ('30000000-0000-4000-8000-000000000003', '20000000-0000-4000-8000-000000000001', 'deyisenler-variables', '1.3 Məlumatı yadda saxlamaq: Dəyişənlər (Variables)', 'Dəyişənlər niyə lazımdır? Etiketli qutu analogiyası, dəyişən yaratmaq, dəyərini yeniləmək və düzgün adlandırma qaydaları.', 20, 3, 'published', now())
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lessons (id, module_id, slug, title, summary, estimated_minutes, sort_order, status, published_at)
-VALUES ('30000000-0000-4000-8000-000000000004', '20000000-0000-4000-8000-000000000001', 'melumat-novleri-metn-ve-reqem', '1.4 Məlumat növləri: Mətn (str), Tam ədəd (int) və Kəsr (float)', 'Niyə "5" + "5" nəticəsi "55", amma 5 + 5 nəticəsi 10 olur? Əsas məlumat növləri və fərqli növləri təhlükəsiz birləşdirmək.', 15, 4, 'published', now())
+VALUES ('30000000-0000-4000-8000-000000000004', '20000000-0000-4000-8000-000000000001', 'melumat-novleri-metn-ve-reqem', '1.4 Məlumat növləri: Mətn (str), Tam ədəd (int) və Kəsr (float)', 'Niyə "5" + "5" nəticəsi "55", amma 5 + 5 nəticəsi 10 olur? Əsas məlumat növləri və fərqli növləri təhlükəsiz birləşdirmək.', 22, 4, 'published', now())
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lessons (id, module_id, slug, title, summary, estimated_minutes, sort_order, status, published_at)
-VALUES ('30000000-0000-4000-8000-000000000005', '20000000-0000-4000-8000-000000000002', 'istifadeciden-melumat-almaq-input', '2.1 İstifadəçidən məlumat almaq: input()', 'Proqramı interaktiv etmək: istifadəçinin adını soruşmaq, cavabı dəyişəndə saxlamaq və fərdi salamlaşma yaratmaq.', 12, 1, 'published', now())
+VALUES ('30000000-0000-4000-8000-000000000005', '20000000-0000-4000-8000-000000000002', 'istifadeciden-melumat-almaq-input', '2.1 İstifadəçidən məlumat almaq: input()', 'Proqramı interaktiv etmək: istifadəçinin adını soruşmaq, cavabı dəyişəndə saxlamaq və fərdi salamlaşma yaratmaq.', 16, 1, 'published', now())
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lessons (id, module_id, slug, title, summary, estimated_minutes, sort_order, status, published_at)
-VALUES ('30000000-0000-4000-8000-000000000006', '20000000-0000-4000-8000-000000000002', 'riyazi-emeliyyatlar-ve-cevirmeler', '2.2 Hesablamalar və int() / float() çevirmələri', 'input() həmişə mətn qaytarır! Onu necə ədədə çeviririk və Python-da toplama, çıxma, vurma, bölmə ilə real kalkulyator yazırıq.', 15, 2, 'published', now())
+VALUES ('30000000-0000-4000-8000-000000000006', '20000000-0000-4000-8000-000000000002', 'riyazi-emeliyyatlar-ve-cevirmeler', '2.2 Hesablamalar və int() / float() çevirmələri', 'input() həmişə mətn qaytarır! Onu necə ədədə çeviririk və Python-da toplama, çıxma, vurma, bölmə ilə real kalkulyator yazırıq.', 22, 2, 'published', now())
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lessons (id, module_id, slug, title, summary, estimated_minutes, sort_order, status, published_at)
-VALUES ('30000000-0000-4000-8000-000000000007', '20000000-0000-4000-8000-000000000002', 'qerar-vermek-if-else', '2.3 Proqramın qərar verməsi: if, elif və else', 'Şərtlər, müqayisə işarələri (==, >, <, >=), Python-da 4 boşluq (indentation) qaydası və real imtahan/balans qərarları.', 16, 3, 'published', now())
+VALUES ('30000000-0000-4000-8000-000000000007', '20000000-0000-4000-8000-000000000002', 'qerar-vermek-if-else', '2.3 Proqramın qərar verməsi: if, elif və else', 'Şərtlər, müqayisə işarələri (==, >, <, >=), Python-da 4 boşluq (indentation) qaydası və real imtahan/balans qərarları.', 24, 3, 'published', now())
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lessons (id, module_id, slug, title, summary, estimated_minutes, sort_order, status, published_at)
-VALUES ('30000000-0000-4000-8000-000000000008', '20000000-0000-4000-8000-000000000002', 'modul-2-yekun-mini-layihe', '2.4 Yekun Mini-Layihə: Ağıllı Bilet Qiymət Kalkulyatoru', 'Modul 1 və Modul 2-də öyrəndiyiniz bütün bilikləri birləşdirərək ilk tam funksional Python proqramınızı yazın!', 18, 4, 'published', now())
+VALUES ('30000000-0000-4000-8000-000000000008', '20000000-0000-4000-8000-000000000002', 'modul-2-yekun-mini-layihe', '2.4 Yekun Mini-Layihə: Ağıllı Bilet Qiymət Kalkulyatoru', 'Modul 1 və Modul 2-də öyrəndiyiniz bütün bilikləri birləşdirərək ilk tam funksional Python proqramınızı yazın!', 28, 4, 'published', now())
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lessons (id, module_id, slug, title, summary, estimated_minutes, sort_order, status, published_at)
 VALUES ('7c1394dc-7b6f-4279-83d0-20c92fb3c986', '20000000-0000-4000-8000-000000000005', 'metnlerle-isleyirik-indeks-dilim-metodlar', '3.1 Mətnlərlə işləmək: uzunluq, indeks, dilimləmə və metodlar', 'Mətn (str) simvolların sırasıdır. Uzunluğu tapmaq, hərfə nömrə ilə çatmaq, mətnin hissəsini kəsmək, böyük/kiçik hərfə çevirmək və f-string ilə mətn qurmaq.', 30, 1, 'published', now())
@@ -156,10 +165,71 @@ INSERT INTO public.lessons (id, module_id, slug, title, summary, estimated_minut
 VALUES ('72d3749e-1548-47eb-8db8-320acb242789', '20000000-0000-4000-8000-000000000010', 'yekun-buraxilis-layihesi-capstone', '9.3 Yekun Buraxılış Layihəsi (Capstone): Kodera Akademiya İdarəetmə və Analitika Sistemi', 'Bütün kursu (dəyişənlər, şərtlər, dövrlər, kolleksiyalar, funksiyalar, try/except və OOP sinifləri) birləşdirən Yekun Buraxılış Layihəsi.', 60, 3, 'published', now())
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lessons (id, module_id, slug, title, summary, estimated_minutes, sort_order, status, published_at)
+VALUES ('cd5de9e4-4a50-4c38-8663-e6b6c2ec942b', '1f9080e4-6866-4f2f-8dc4-1115adf0e12d', 'tip-isareleri-type-hints-optional-union', '10.1 Tip işarələri (Type Hints): list[int], dict[str, float], Optional və Union', 'Funksiyalara və dəyişənlərə aydın tip anotasiyaları yazmaq, kolleksiya tiplərini (list[int], dict[str, float]), Optional və Union/birlik tiplərini düzgün işlətmək.', 30, 1, 'published', now())
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lessons (id, module_id, slug, title, summary, estimated_minutes, sort_order, status, published_at)
+VALUES ('0a567ad3-e93c-4b28-8bb1-7533baa55a05', '1f9080e4-6866-4f2f-8dc4-1115adf0e12d', 'dataclasses-args-kwargs-cevik-funksiyalar', '10.2 dataclasses, *args və **kwargs: Çevik və Təmiz Məlumat Modelləri', '@dataclass ilə təkrarlanan __init__/__repr__/__eq__ kodundan qurtulmaq, field(default_factory=...) istifadə etmək, *args və **kwargs ilə çevik funksiyalar yazmaq.', 30, 2, 'published', now())
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lessons (id, module_id, slug, title, summary, estimated_minutes, sort_order, status, published_at)
+VALUES ('0e718f32-b581-4bec-89eb-2b99f3cf1073', '1f9080e4-6866-4f2f-8dc4-1115adf0e12d', 'temiz-kod-pep8-docstrings-venv-pip', '10.3 Təmiz Kod, PEP 8, Docstrings və Virtual Mühitlər (venv, pip, requirements.txt)', 'PEP 8 üslub qaydaları, funksiyalara docstring yazmaq, təmiz kod prinsipləri (SRP, sabitlər) və real layihələrdə venv, pip və requirements.txt iş axını.', 30, 3, 'published', now())
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lessons (id, module_id, slug, title, summary, estimated_minutes, sort_order, status, published_at)
+VALUES ('434f54f9-939c-460f-8e79-987cadcdd590', '1f9080e4-6866-4f2f-8dc4-1115adf0e12d', 'vahid-testleri-unittest-assertions', '10.4 Vahid Testləri (unittest): TestCase, Assertions və Sərhəd Hallarının Testi', 'Python standart kitabxanasının unittest modulu ilə avtomatlaşdırılmış test sinifləri yazmaq, assertEqual/assertRaises yoxlamaları və Arrange-Act-Assert yanaşması.', 35, 4, 'published', now())
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lessons (id, module_id, slug, title, summary, estimated_minutes, sort_order, status, published_at)
+VALUES ('8802af5c-4b43-4ba7-8537-1b00af99508a', 'b39a5c23-7d6b-4ecf-845e-315c567467cd', 'iteratorlar-generatorlar-yield', '11.1 İteratorlar, Generatorlar (yield) və Generator İfadələri', 'Iterable və Iterator protokolunu (__iter__, __next__, StopIteration), yield ilə yaddaşa qənaət edən generator funksiyalarını və generator ifadələrini öyrənin.', 35, 1, 'published', now())
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lessons (id, module_id, slug, title, summary, estimated_minutes, sort_order, status, published_at)
+VALUES ('cc2a2486-854c-4ee4-84b4-bbf4fa445176', 'b39a5c23-7d6b-4ecf-845e-315c567467cd', 'closures-dekoratorlar-functools-wraps', '11.2 Qapanmalar (Closures), Dekoratorlar (@decorator) və functools.wraps', 'Funksiyaları obyekt kimi ötürmək, nonlocal ilə qapanmalar (closures) yaratmaq, @decorator yazmaq və functools.wraps ilə funksiya metadatasını qorumaq.', 35, 2, 'published', now())
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lessons (id, module_id, slug, title, summary, estimated_minutes, sort_order, status, published_at)
+VALUES ('b0308526-8622-41b3-8242-134cf0f70646', 'b39a5c23-7d6b-4ecf-845e-315c567467cd', 'kontekst-menecerleri-ve-xususi-istisnalar', '11.3 Kontekst Menecerləri (__enter__, __exit__) və Xüsusi İstisnalar', 'Öz with bloklarınızı (__enter__/__exit__ və @contextmanager) yaratmaq, resursu xəta halında belə etibarlı bağlamaq və layihəyə məxsus xüsusi istisna sinifləri qurmaq.', 35, 3, 'published', now())
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lessons (id, module_id, slug, title, summary, estimated_minutes, sort_order, status, published_at)
+VALUES ('f61942f9-2696-4e69-8a04-2b8b07563c86', 'b39a5c23-7d6b-4ecf-845e-315c567467cd', 'regex-ve-standart-kitabxana-datetime-pathlib-csv-collections', '11.4 Regex (re) və Praktik Standart Kitabxana (datetime, pathlib, csv, collections)', 'Mətn axtarışı üçün re (Regular Expressions), tarix hesablamaları (datetime/timedelta), müasir fayl yolları (pathlib), CSV emalı (csv) və collections (Counter, defaultdict).', 40, 4, 'published', now())
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lessons (id, module_id, slug, title, summary, estimated_minutes, sort_order, status, published_at)
+VALUES ('42aeb8c1-cfc0-4952-86ad-825d04413fc4', '3ae0607f-4227-429d-886f-60df39769f99', 'sqlite3-parametrlestirilmis-sorgular-sql-injection', '12.1 SQLite (sqlite3), Parametrləşdirilmiş Sorğular və SQL Injection Müdafiəsi', 'Python-da sqlite3 ilə verilənlər bazasına qoşulmaq, parametrləşdirilmiş sorğularla SQL Injection hücumlarının qarşısını almaq və Python məntiqini Kodera SQL Playground ilə əlaqələndirmək.', 35, 1, 'published', now())
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lessons (id, module_id, slug, title, summary, estimated_minutes, sort_order, status, published_at)
+VALUES ('b30a3931-c38b-4f68-802a-9674859924c5', '3ae0607f-4227-429d-886f-60df39769f99', 'http-rest-api-status-kodlari-fastapi', '12.2 HTTP, REST API, Status Kodları, JSON Cavabları və FastAPI Əsasları', 'REST API dizaynı (GET/POST/PUT/DELETE), HTTP status kodları (200/201/400/401/403/404/422/500), ardıcıl JSON cavab strukturları və müasir Python FastAPI nümunələri.', 35, 2, 'published', now())
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lessons (id, module_id, slug, title, summary, estimated_minutes, sort_order, status, published_at)
+VALUES ('cac662ca-797e-42dc-8169-527c0b01e694', '3ae0607f-4227-429d-886f-60df39769f99', 'big-o-murekkebliyi-list-set-dict-siralama', '12.3 Big-O Mürəkkəbliyi: list vs set vs dict, Rekursiya və Sıralama Seçimləri', 'Alqoritm sürətini Big-O notasiyası ilə ölçmək, O(n) siyahı axtarışını O(1) set/dict ilə əvəzləmək, @lru_cache memoizasiyası və Timsort (O(n log n)) ticarətləri.', 35, 3, 'published', now())
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lessons (id, module_id, slug, title, summary, estimated_minutes, sort_order, status, published_at)
+VALUES ('eb7330eb-1456-47d8-87bd-c0949ea26e8a', '3ae0607f-4227-429d-886f-60df39769f99', 'asyncio-async-await-paralellik', '12.4 asyncio Əsasları: async / await və Asinxron Paralellik Konseptləri', 'Sinxron gözləmə ilə asinxron kooperativ paralellik arasındakı fərq, async def / await korutinləri, Event Loop, asyncio.gather() və Pyodide brauzer mühitində asinxron icra.', 35, 4, 'published', now())
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lessons (id, module_id, slug, title, summary, estimated_minutes, sort_order, status, published_at)
+VALUES ('b3b041d9-6b1b-4fe7-8f3a-5988ea5a7f0b', '3ae0607f-4227-429d-886f-60df39769f99', 'advanced-capstone-backend-sifaris-muherriki', '12.5 Final Buraxılış Layihəsi (Advanced Capstone): Kodera Mini Backend Sifariş & Analitika Mühərriki', 'Modullar 10–12-də öyrəndiyiniz Type Hints, @dataclass, xüsusi istisnalar, Counter/defaultdict, O(1) indeksləmə, JSON REST cavabları və unittest bacarıqlarını vahid peşəkar layihədə birləşdirin.', 45, 5, 'published', now())
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lessons (id, module_id, slug, title, summary, estimated_minutes, sort_order, status, published_at)
 VALUES ('30000000-0000-4000-8000-000000000010', '20000000-0000-4000-8000-000000000004', 'select-sorgusu', '1.1 SELECT sorğusu ilə məlumat oxumaq', 'Yalnız SQL kursu təyin olunmuş tələbələr üçün məhdud dərs.', 12, 1, 'published', now())
 ON CONFLICT (id) DO NOTHING;
 
 -- 4. Exercises, Admin-only Reference Solutions & Test Cases
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('a3e20392-ec52-472a-820a-d347c23ecf2e', '30000000-0000-4000-8000-000000000001', 'az', 'İlk ardıcıl alqoritm: Çay dəmləmə addımları', 'Kompüter təlimatları yuxarıdan aşağıya doğru ardıcıl icra edir. 3 ayrı `print()` əmri ilə ekrana dəqiq bu ardıcıllıqla 3 sətir çıxarın:
+1. Su qaynat
+2. Çay dəmlə
+3. Stəkana süz', 'python', '# 3 addımı düzgün ardıcıllıqla print() ilə çap edin
+print("1. Su qaynat")
+', '["Hər addım üçün ayrıca `print(\"...\")` sətri yazın.","Sətirlərin sırasına, rəqəmlərə və nöqtələrdən sonrakı boşluğa diqqət edin."]'::jsonb, 'pyodide_worker', 3000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('a3e20392-ec52-472a-820a-d347c23ecf2e', 'print("1. Su qaynat")
+print("2. Çay dəmlə")
+print("3. Stəkana süz")
+') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('7c95e7e1-6d09-47c9-8bc3-2c647044cf44', 'a3e20392-ec52-472a-820a-d347c23ecf2e', '3 addım dəqiq ardıcıllıqla çap olunmalıdır', '', '1. Su qaynat
+2. Çay dəmlə
+3. Stəkana süz', NULL, false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('17a187e7-0230-446e-8877-2af57754fbef', 'a3e20392-ec52-472a-820a-d347c23ecf2e', 'Gizli yoxlama: 3 sətir ardıcıl icra olunur', '', '1. Su qaynat
+2. Çay dəmlə
+3. Stəkana süz', 'assert True', true, 2)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('40000000-0000-4000-8000-000000000001', '30000000-0000-4000-8000-000000000002', 'az', 'İlk salamlaşma proqramını yaz', 'print() əmrindən istifadə edərək ekrana dəqiq olaraq iki sətir çıxarın: 1-ci sətirdə "Salam, Kodera!", 2-ci sətirdə isə "Python öyrənirəm!" yazılsın.', 'python', '# 1-ci sətir: Salam, Kodera!
 print("")
@@ -173,6 +243,47 @@ print("Python öyrənirəm!")
 INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
 VALUES ('41000000-0000-4000-8000-000000000001', '40000000-0000-4000-8000-000000000001', 'Hər iki salamlaşma sətri düzgün çap olunmalıdır', '', 'Salam, Kodera!
 Python öyrənirəm!', NULL, false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('39e43eff-b10d-45c7-8659-3fe8795c60a6', '40000000-0000-4000-8000-000000000001', 'Gizli yoxlama: artıq boşluq və səhv hərf olmamalıdır', '', 'Salam, Kodera!
+Python öyrənirəm!', 'assert callable(print)', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('fa5243fc-7725-4c0f-85ff-9460f1bac7e5', '30000000-0000-4000-8000-000000000002', 'az', 'Dırnaq içində dırnaq və çoxsətirli vizit kartı', '`print()` ilə 3 sətirlik vizit kartı çıxarın. 2-ci sətirdə sözün ətrafında tək dırnaq (`''Python''`) görünməlidir:
+Ad: Aysel
+Kurs: ''Python'' Əsasları
+Şəhər: Bakı', 'python', '# Qoşa dırnaq içində tək dırnaqdan istifadə edə bilərsiniz
+', '["Mətnin içində tək dırnaq (`''`) göstərmək üçün kənarda qoşa dırnaq (`\"...\"`) yazın.","Hər məlumatı yeni `print(...)` sətrində yazın."]'::jsonb, 'pyodide_worker', 3000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('fa5243fc-7725-4c0f-85ff-9460f1bac7e5', 'print("Ad: Aysel")
+print("Kurs: ''Python'' Əsasları")
+print("Şəhər: Bakı")
+') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('a0d51df3-4ce6-46be-8bdf-4b27cba75ae8', 'fa5243fc-7725-4c0f-85ff-9460f1bac7e5', 'Vizit kartının bütün 3 sətri tək dırnaqla birlikdə çap olunmalıdır', '', 'Ad: Aysel
+Kurs: ''Python'' Əsasları
+Şəhər: Bakı', NULL, false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('8c63273d-d745-423e-817d-b0e10c15e8ad', 'fa5243fc-7725-4c0f-85ff-9460f1bac7e5', 'Gizli yoxlama: 2-ci sətirdə tək dırnaqlar dəqiq qorunmalıdır', '', 'Ad: Aysel
+Kurs: ''Python'' Əsasları
+Şəhər: Bakı', 'assert True', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('2917384f-1932-4d14-8ad0-84fc6e59cca9', '30000000-0000-4000-8000-000000000002', 'az', 'print() ilə vergüllü çıxış və sep parametri', 'Bir `print()` çağırışında `"2026"`, `"12"`, `"07"` dəyərlərini `sep="-"` parametri ilə tireli tarix kimi (`2026-12-07`), ikinci sətirdə isə `print("Kodera", "Python", sep=" | ")` ilə `Kodera | Python` çap edin.', 'python', '# sep parametrindən istifadə edin
+print("2026", "12", "07", sep="-")
+', '["`print(a, b, sep=\"-\")` vergüllə ayrılmış dəyərlərin arasına boşluq əvəzinə `-` qoyur.","2-ci sətirdə `sep=\" | \"` (ətrafında boşluq olan şaquli xətt) yazın."]'::jsonb, 'pyodide_worker', 3000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('2917384f-1932-4d14-8ad0-84fc6e59cca9', 'print("2026", "12", "07", sep="-")
+print("Kodera", "Python", sep=" | ")
+') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('0aaa5a0d-2edd-49cc-8896-3a3192e5612e', '2917384f-1932-4d14-8ad0-84fc6e59cca9', 'Tarix və bölmə başlığı düzgün ayırıcılarla çap olunmalıdır', '', '2026-12-07
+Kodera | Python', NULL, false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('9d734cb6-4826-4bcb-8061-97908593b9e1', '2917384f-1932-4d14-8ad0-84fc6e59cca9', 'Gizli yoxlama: çıxış formatı tam uyğun gəlməlidir', '', '2026-12-07
+Kodera | Python', 'assert True', true, 2)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('40000000-0000-4000-8000-000000000002', '30000000-0000-4000-8000-000000000003', 'az', 'Tələbə kartı dəyişənləri', 'ad adlı dəyişənə "Murad", seher adlı dəyişənə "Bakı" yazın. Sonra print() ilə ekrana "Murad - Bakı" çıxarın.', 'python', '# Dəyişənləri yaradın
@@ -189,6 +300,47 @@ print(ad, "-", seher)
 INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
 VALUES ('41000000-0000-4000-8000-000000000002', '40000000-0000-4000-8000-000000000002', 'ad və seher dəyişənləri düzgün təyin edilməli və "Murad - Bakı" çap olunmalıdır', '', 'Murad - Bakı', 'assert ad == "Murad" and seher == "Bakı"', false, 1)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('02c3bd28-775d-4388-8b24-a1d4cc4fb946', '40000000-0000-4000-8000-000000000002', 'Gizli yoxlama: hər iki dəyişən str növündə olmalıdır', '', 'Murad - Bakı', 'assert isinstance(ad, str) and isinstance(seher, str)', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('daab4775-68d6-4004-81e1-14259a2a21cf', '30000000-0000-4000-8000-000000000003', 'az', 'Oyun xalının yenilənməsi (reassignment)', '`xal` dəyişəninə əvvəlcə `10` yazın və ekrana `Başlanğıc: 10` çap edin. Sonra `xal` dəyişənini `xal + 15` ilə yeniləyin və `Yeni xal: 25` çap edin.', 'python', 'xal = 10
+print("Başlanğıc:", xal)
+# xal dəyişənini 15 artırın və yeni dəyərini çap edin
+', '["Dəyişəni öz üzərindən artırmaq üçün `xal = xal + 15` (və ya `xal += 15`) yazın.","2-ci sətirdə `print(\"Yeni xal:\", xal)` istifadə edin."]'::jsonb, 'pyodide_worker', 3000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('daab4775-68d6-4004-81e1-14259a2a21cf', 'xal = 10
+print("Başlanğıc:", xal)
+xal = xal + 15
+print("Yeni xal:", xal)
+') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('86d52d42-161e-48ef-8ad3-1ee0d0503ab0', 'daab4775-68d6-4004-81e1-14259a2a21cf', 'Başlanğıc və yeni xal düzgün çap olunmalıdır', '', 'Başlanğıc: 10
+Yeni xal: 25', 'assert xal == 25', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('3b47fa77-0ed7-403b-8562-d1c8b672891a', 'daab4775-68d6-4004-81e1-14259a2a21cf', 'Gizli yoxlama: xal tam ədəd (int) olaraq 25 saxlamalıdır', '', 'Başlanğıc: 10
+Yeni xal: 25', 'assert type(xal) is int and xal == 25', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('c7f56e2f-bac6-428e-8b5e-72c93602f558', '30000000-0000-4000-8000-000000000003', 'az', 'İki dəyişənin dəyərini dəyişdirmək (Swap)', 'Başlanğıcda `birinci = "Çay"` və `ikinci = "Qəhvə"` verilib. Onların dəyərlərinin yerini dəyişin (nəticədə `birinci` → `"Qəhvə"`, `ikinci` → `"Çay"` olsun) və `print(birinci, ikinci)` ilə çap edin.', 'python', 'birinci = "Çay"
+ikinci = "Qəhvə"
+# Yerini dəyişin (məs., müvəqqəti dəyişən və ya a, b = b, a ilə)
+
+print(birinci, ikinci)
+', '["Python-da iki dəyişənin yerini bir sətirdə dəyişmək olar: `birinci, ikinci = ikinci, birinci`.","Alternativ olaraq 3-cü müvəqqəti dəyişən (`muveqqeti = birinci`) istifadə edə bilərsiniz."]'::jsonb, 'pyodide_worker', 3000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('c7f56e2f-bac6-428e-8b5e-72c93602f558', 'birinci = "Çay"
+ikinci = "Qəhvə"
+birinci, ikinci = ikinci, birinci
+print(birinci, ikinci)
+') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('203c374b-cb23-4b36-8f30-b3668967da4e', 'c7f56e2f-bac6-428e-8b5e-72c93602f558', 'birinci="Qəhvə", ikinci="Çay" olmalı və "Qəhvə Çay" çap olunmalıdır', '', 'Qəhvə Çay', 'assert birinci == "Qəhvə" and ikinci == "Çay"', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('19984c14-a5f0-477b-8327-44531f1f22c0', 'c7f56e2f-bac6-428e-8b5e-72c93602f558', 'Gizli yoxlama: hər iki dəyişənin dəyəri həqiqətən dəyişməlidir', '', 'Qəhvə Çay', 'assert birinci != ikinci and birinci == "Qəhvə"', true, 2)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('40000000-0000-4000-8000-000000000003', '30000000-0000-4000-8000-000000000004', 'az', 'Alış-veriş hesabını hesabla', 'defter_qiymeti dəyişəninə 2.5 (kəsr ədəd), say dəyişəninə 4 (tam ədəd) yazın. cemi dəyişənində onların hasilini hesablayın və ekrana "Cəmi: 10.0 AZN" çıxarın.', 'python', 'defter_qiymeti = 2.5
 say = 4
@@ -202,6 +354,49 @@ print("Cəmi:", cemi, "AZN")
 ') ON CONFLICT (exercise_id) DO NOTHING;
 INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
 VALUES ('41000000-0000-4000-8000-000000000003', '40000000-0000-4000-8000-000000000003', 'cemi 10.0 olmalı və ekrana "Cəmi: 10.0 AZN" çıxmalıdır', '', 'Cəmi: 10.0 AZN', 'assert cemi == 10.0', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('208fca21-88f6-4578-84a3-33f13a20cd4d', '40000000-0000-4000-8000-000000000003', 'Gizli yoxlama: defter_qiymeti float, say int, cemi float olmalıdır', '', 'Cəmi: 10.0 AZN', 'assert type(defter_qiymeti) is float and type(say) is int and type(cemi) is float', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('e984a2fb-699f-4c65-89c9-e407d4b1e074', '30000000-0000-4000-8000-000000000004', 'az', 'Mətn ədədləri çevirmək: int() və float()', 'Sizə mətn şəklində `qiymet_metn = "12.5"` və `eded_metn = "3"` verilib. Onları müvafiq olaraq `float` (`qiymet`) və `int` (`eded`) növlərinə çevirin, `toplam = qiymet * eded` hesablayın və `print(toplam)` çap edin.', 'python', 'qiymet_metn = "12.5"
+eded_metn = "3"
+# Çevirmə edin və toplamı hesablayın
+', '["`qiymet = float(qiymet_metn)` və `eded = int(eded_metn)` yazın.","`toplam = qiymet * eded` nəticəsi `37.5` olacaq."]'::jsonb, 'pyodide_worker', 3000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('e984a2fb-699f-4c65-89c9-e407d4b1e074', 'qiymet_metn = "12.5"
+eded_metn = "3"
+qiymet = float(qiymet_metn)
+eded = int(eded_metn)
+toplam = qiymet * eded
+print(toplam)
+') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('9bd3e709-cc6e-40b9-8abd-4ab2f1cd2add', 'e984a2fb-699f-4c65-89c9-e407d4b1e074', 'Çevirmə və vurma nəticəsi 37.5 çap olunmalıdır', '', '37.5', 'assert type(qiymet) is float and type(eded) is int and toplam == 37.5', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('5eddeb99-13a4-4eed-8cce-43bcbaf1d74c', 'e984a2fb-699f-4c65-89c9-e407d4b1e074', 'Gizli yoxlama: qiymet_metn və eded_metn orijinal str olaraq qalmalıdır', '', '37.5', 'assert isinstance(qiymet_metn, str) and isinstance(eded_metn, str) and abs(toplam - 37.5) < 1e-9', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('893a3a72-e77f-46fe-89de-ff0d3bac2a1c', '30000000-0000-4000-8000-000000000004', 'az', 'Kafe çeki: Endirimli yekun və f-string', '`mehsul = "Latte"`, `qiymet = 5.40`, `say = 2`, `endirim = 1.30` dəyişənlərini yaradın. `yekun = round(qiymet * say - endirim, 2)` hesablayın və f-string ilə ekrana `Latte (2 ədəd): 9.5 AZN` çıxarın.', 'python', 'mehsul = "Latte"
+qiymet = 5.40
+say = 2
+endirim = 1.30
+# yekun hesablayın və f-string ilə çap edin
+', '["`yekun = round(qiymet * say - endirim, 2)` kəsr yuvarlaqlaşdırmasını təmiz saxlayır.","`print(f\"{mehsul} ({say} ədəd): {yekun} AZN\")` f-string-i mətnlə ədədi rahat birləşdirir."]'::jsonb, 'pyodide_worker', 3000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('893a3a72-e77f-46fe-89de-ff0d3bac2a1c', 'mehsul = "Latte"
+qiymet = 5.40
+say = 2
+endirim = 1.30
+yekun = round(qiymet * say - endirim, 2)
+print(f"{mehsul} ({say} ədəd): {yekun} AZN")
+') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('422e26a9-bc22-4c9f-87b9-9932573a307f', '893a3a72-e77f-46fe-89de-ff0d3bac2a1c', 'Çek sətri "Latte (2 ədəd): 9.5 AZN" çıxmalıdır', '', 'Latte (2 ədəd): 9.5 AZN', 'assert yekun == 9.5', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('c6bdb7c1-cefe-4ff8-8065-2dee103960af', '893a3a72-e77f-46fe-89de-ff0d3bac2a1c', 'Gizli yoxlama: bütün dəyişənlər düzgün növdə hesablanmalıdır', '', 'Latte (2 ədəd): 9.5 AZN', 'assert mehsul == "Latte" and say == 2 and type(yekun) is float and abs(yekun - 9.5) < 1e-9', true, 2)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('40000000-0000-4000-8000-000000000004', '30000000-0000-4000-8000-000000000005', 'az', 'Fərdi salamlaşma proqramı', 'input() ilə istifadəçinin adını oxuyub `ad` dəyişəninə yazın. Sonra ekrana "Xoş gəldin, <ad>!" formatında salamlaşma çıxarın (məs., ad "Ləman" olduqda "Xoş gəldin, Ləman!").', 'python', '# İstifadəçidən adı oxuyun
@@ -219,6 +414,31 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
 VALUES ('41000000-0000-4000-8000-000000000005', '40000000-0000-4000-8000-000000000004', 'Orxan daxil edildikdə "Xoş gəldin, Orxan!" çıxmalıdır', 'Orxan', 'Xoş gəldin, Orxan!', NULL, false, 2)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('8bfc2039-2aa7-4f11-8731-0d856cffd931', '40000000-0000-4000-8000-000000000004', 'Gizli test: başqa adla dinamik işləməlidir', 'Səbinə', 'Xoş gəldin, Səbinə!', 'assert ad == "Səbinə"', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('68c86b82-5721-478c-86d8-31c40614da22', '30000000-0000-4000-8000-000000000005', 'az', 'İki məlumatla tələbə təqdimatı', 'İstifadəçidən iki sətir oxuyun: 1-ci `input()` tələbənin adı, 2-ci `input()` onun şəhəridir. Ekrana `<ad> (<seher>) Kodera kursuna qoşuldu.` cümləsini çap edin.', 'python', 'ad = input()
+seher = input()
+# Təqdimat cümləsini çap edin
+', '["İki dəfə `input()` çağıranda birinci sətir `ad`-a, ikinci sətir `seher`-ə düşür.","`print(f\"{ad} ({seher}) Kodera kursuna qoşuldu.\")` formatlamağı asanlaşdırır."]'::jsonb, 'pyodide_worker', 3000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('68c86b82-5721-478c-86d8-31c40614da22', 'ad = input()
+seher = input()
+print(f"{ad} ({seher}) Kodera kursuna qoşuldu.")
+') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('6a1f907f-2bf4-49af-87d5-29a418d75a2c', '68c86b82-5721-478c-86d8-31c40614da22', 'Aysel + Bakı', 'Aysel
+Bakı', 'Aysel (Bakı) Kodera kursuna qoşuldu.', NULL, false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('a98c9d9b-42af-4553-8461-5cfdba9dd672', '68c86b82-5721-478c-86d8-31c40614da22', 'Elvin + Gəncə', 'Elvin
+Gəncə', 'Elvin (Gəncə) Kodera kursuna qoşuldu.', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('912c66a2-7cdd-44d4-86a0-1fe685dfef71', '68c86b82-5721-478c-86d8-31c40614da22', 'Gizli test: Sumqayıt tələbəsi', 'Tural
+Sumqayıt', 'Tural (Sumqayıt) Kodera kursuna qoşuldu.', NULL, true, 3)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('40000000-0000-4000-8000-000000000005', '30000000-0000-4000-8000-000000000006', 'az', 'Yaş hesablama kalkulyatoru', 'İstifadəçidən doğum ilini `input()` ilə alın, `int()` ilə tam ədədə çevirin və 2026-cı ildəki yaşını (`2026 - dogum_ili`) hesablayıb yalnız rəqəmi çap edin.', 'python', 'dogum_ili = int(input())
 # Yaşı hesablayıb çap edin
@@ -233,6 +453,56 @@ VALUES ('41000000-0000-4000-8000-000000000006', '40000000-0000-4000-8000-0000000
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
 VALUES ('41000000-0000-4000-8000-000000000007', '40000000-0000-4000-8000-000000000005', '2000 daxil edildikdə 26 çıxmalıdır', '2000', '26', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('1a8b4172-137b-4e7f-8547-4eaf05c99fab', '40000000-0000-4000-8000-000000000005', 'Gizli test: 1995 daxil edildikdə 31 çıxmalıdır', '1995', '31', 'assert type(dogum_ili) is int', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('fa837c20-761f-4654-840f-23611a0cac3e', '30000000-0000-4000-8000-000000000006', 'az', 'Düzbucaqlının sahəsi və perimetri', 'İstifadəçidən 2 kəsr ədəd (`float(input())`) oxuyun: 1-ci `en`, 2-ci `uzunluq`. 1-ci sətirdə `Sahə: <sahe>`, 2-ci sətirdə `Perimetr: <perimetr>` çap edin (`sahe = en * uzunluq`, `perimetr = 2 * (en + uzunluq)`).', 'python', 'en = float(input())
+uzunluq = float(input())
+# Sahə və perimetri hesablayıb çap edin
+', '["Mötərizə vacibdir: `2 * (en + uzunluq)` əvvəl toplamanı, sonra vurmanı edir.","Hər nəticəni ayrı `print(...)` sətrində çıxarın."]'::jsonb, 'pyodide_worker', 3000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('fa837c20-761f-4654-840f-23611a0cac3e', 'en = float(input())
+uzunluq = float(input())
+sahe = en * uzunluq
+perimetr = 2 * (en + uzunluq)
+print("Sahə:", sahe)
+print("Perimetr:", perimetr)
+') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('21d1670e-8535-4486-8cec-c770018bf93c', 'fa837c20-761f-4654-840f-23611a0cac3e', 'en=3, uzunluq=4 -> Sahə: 12.0, Perimetr: 14.0', '3
+4', 'Sahə: 12.0
+Perimetr: 14.0', NULL, false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('5d8ecdd1-87bf-47bf-8ea6-7498bdb8d72e', 'fa837c20-761f-4654-840f-23611a0cac3e', 'en=2.5, uzunluq=4.0 -> Sahə: 10.0, Perimetr: 13.0', '2.5
+4.0', 'Sahə: 10.0
+Perimetr: 13.0', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('f9d0d184-d760-4c7e-813f-8cadbec08753', 'fa837c20-761f-4654-840f-23611a0cac3e', 'Gizli test: en=1.5, uzunluq=2.0', '1.5
+2.0', 'Sahə: 3.0
+Perimetr: 7.0', NULL, true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('abd82734-0050-4632-8f4a-d08c8843ab46', '30000000-0000-4000-8000-000000000006', 'az', 'Dəqiqəni saat və dəqiqəyə çevir (// və %)', 'İstifadəçidən ümumi dəqiqə sayını (`int(input())`) oxuyun. Tam bölmə (`//`) ilə neçə tam saat, qalıq (`%`) ilə neçə dəqiqə qaldığını tapıb `<saat> saat <deqiqe> dəqiqə` formatında çap edin.', 'python', 'toplam_deqiqe = int(input())
+# // və % operatorları ilə saat və qalıq dəqiqəni tapın
+', '["1 saat = 60 dəqiqədir: `saat = toplam_deqiqe // 60`.","Artıq qalan dəqiqələr: `deqiqe = toplam_deqiqe % 60`."]'::jsonb, 'pyodide_worker', 3000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('abd82734-0050-4632-8f4a-d08c8843ab46', 'toplam_deqiqe = int(input())
+saat = toplam_deqiqe // 60
+deqiqe = toplam_deqiqe % 60
+print(saat, "saat", deqiqe, "dəqiqə")
+') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('487ceeab-82b6-44f4-8129-61102b66f6d0', 'abd82734-0050-4632-8f4a-d08c8843ab46', '135 dəqiqə -> "2 saat 15 dəqiqə"', '135', '2 saat 15 dəqiqə', NULL, false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('2f4569c2-7b93-4605-8bb7-92c105c801c6', 'abd82734-0050-4632-8f4a-d08c8843ab46', '60 dəqiqə -> "1 saat 0 dəqiqə"', '60', '1 saat 0 dəqiqə', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('3012a9ce-b127-4561-83d5-1fed7f6ac623', 'abd82734-0050-4632-8f4a-d08c8843ab46', 'Gizli test: 45 dəqiqə -> "0 saat 45 dəqiqə"', '45', '0 saat 45 dəqiqə', NULL, true, 3)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('40000000-0000-4000-8000-000000000006', '30000000-0000-4000-8000-000000000007', 'az', 'İmtahan nəticəsi yoxlayıcısı', 'İstifadəçidən imtahan balını (`int(input())`) oxuyun. Əgər bal 51 və ya daha yüksəkdirsə (`bal >= 51`), ekrana "Keçdiniz", əks halda "Yenidən cəhd edin" yazdırın.', 'python', 'bal = int(input())
@@ -254,6 +524,85 @@ VALUES ('41000000-0000-4000-8000-000000000009', '40000000-0000-4000-8000-0000000
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
 VALUES ('41000000-0000-4000-8000-000000000010', '40000000-0000-4000-8000-000000000006', '40 bal -> "Yenidən cəhd edin"', '40', 'Yenidən cəhd edin', NULL, false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('ff916c07-4628-478f-8c14-fde3dea40a1c', '40000000-0000-4000-8000-000000000006', 'Gizli sərhəd testi: 50 bal -> "Yenidən cəhd edin"', '50', 'Yenidən cəhd edin', NULL, true, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('7bf075f8-9b45-44bb-8d0e-cbb80cf1d962', '30000000-0000-4000-8000-000000000007', 'az', 'Ədədin işarəsini təyin et (if / elif / else)', 'İstifadəçidən tam ədəd (`int(input())`) oxuyun. Ədəd `0`-dan böyükdürsə `Müsbət`, `0`-dan kiçikdirsə `Mənfi`, `0`-a bərabərdirsə `Sıfır` çap edin.', 'python', 'n = int(input())
+# if / elif / else ilə 3 halı yoxlayın
+', '["3 fərqli hal üçün `if n > 0:`, `elif n < 0:`, `else:` strukturundan istifadə edin.","Sıfır nə müsbət, nə də mənfi deyil — `else` qoluna düşür."]'::jsonb, 'pyodide_worker', 3000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('7bf075f8-9b45-44bb-8d0e-cbb80cf1d962', 'n = int(input())
+if n > 0:
+    print("Müsbət")
+elif n < 0:
+    print("Mənfi")
+else:
+    print("Sıfır")
+') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('71a26487-2794-49f3-84fe-b8f9e674c285', '7bf075f8-9b45-44bb-8d0e-cbb80cf1d962', '14 -> Müsbət', '14', 'Müsbət', NULL, false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('ead9bef4-bcd6-44e0-8076-c15ea0e3d46f', '7bf075f8-9b45-44bb-8d0e-cbb80cf1d962', '-7 -> Mənfi', '-7', 'Mənfi', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('7ca78cb0-3f5a-4549-8740-ec81fdc8a825', '7bf075f8-9b45-44bb-8d0e-cbb80cf1d962', 'Gizli sərhəd testi: 0 -> Sıfır', '0', 'Sıfır', NULL, true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('5e356dc8-0230-4004-8ad3-7d6e1bab76fc', '30000000-0000-4000-8000-000000000007', 'az', 'İmtahan qiymət şkalası (A / B / C / Kəsildi)', 'İmtahan balını (`int(input())`) oxuyun və aşağıdakı şkala ilə qiymət çıxarın:
+- `bal >= 90` → `Əla (A)`
+- `bal >= 75` → `Yaxşı (B)`
+- `bal >= 51` → `Kafi (C)`
+- digər hallarda → `Kəsildi`', 'python', 'bal = int(input())
+# Yuxarıdan aşağıya düzgün ardıcıllıqla if / elif / else yazın
+', '["Ən yüksək həddən (`>= 90`) aşağıya doğru yoxlayın ki, `>= 51` şərti `95`-i qabaqlamasın.","Sərhəd dəyərləri (`90`, `75`, `51`, `50`) mütləq yoxlayın."]'::jsonb, 'pyodide_worker', 3000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('5e356dc8-0230-4004-8ad3-7d6e1bab76fc', 'bal = int(input())
+if bal >= 90:
+    print("Əla (A)")
+elif bal >= 75:
+    print("Yaxşı (B)")
+elif bal >= 51:
+    print("Kafi (C)")
+else:
+    print("Kəsildi")
+') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('10889e5d-6a5d-4319-8819-5008c02657a5', '5e356dc8-0230-4004-8ad3-7d6e1bab76fc', '95 bal -> Əla (A)', '95', 'Əla (A)', NULL, false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('7cfc3467-4237-444d-8a07-a743aac16f94', '5e356dc8-0230-4004-8ad3-7d6e1bab76fc', '75 bal (sərhəd) -> Yaxşı (B)', '75', 'Yaxşı (B)', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('9373d101-8af9-4d9d-8e7d-af9bb1a3b76e', '5e356dc8-0230-4004-8ad3-7d6e1bab76fc', 'Gizli sərhəd testi: 51 bal -> Kafi (C)', '51', 'Kafi (C)', NULL, true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('82275125-5bd0-420e-858d-69a151c1474a', '5e356dc8-0230-4004-8ad3-7d6e1bab76fc', 'Gizli sərhəd testi: 50 bal -> Kəsildi', '50', 'Kəsildi', NULL, true, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('10690ef4-4140-42b6-8d72-dc51329ab265', '30000000-0000-4000-8000-000000000008', 'az', 'İsinmə tapşırığı: Kuryer çatdırılma haqqı', 'Əsas layihədən əvvəl oxşar sadə ssenarini yazaq: sifariş məbləğini (`float(input())`) oxuyun. Əgər məbləğ `50` AZN və ya çoxdursa çatdırılma `0` AZN (pulsuz), `20` AZN və ya çoxdursa `3` AZN, əks halda `5` AZN-dir. Çıxış: `Çatdırılma: <haqq> AZN`.', 'python', 'mebleg = float(input())
+# Çatdırılma haqqını hesablayıb çap edin
+', '["Əvvəl `mebleg >= 50`, sonra `elif mebleg >= 20`, sonra `else:` yazın.","Hər budaqda `haqq` dəyişənini təyin edib sonda bir dəfə `print(\"Çatdırılma:\", haqq, \"AZN\")` yazmaq kodu təmiz saxlayır."]'::jsonb, 'pyodide_worker', 3000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('10690ef4-4140-42b6-8d72-dc51329ab265', 'mebleg = float(input())
+if mebleg >= 50:
+    haqq = 0
+elif mebleg >= 20:
+    haqq = 3
+else:
+    haqq = 5
+print("Çatdırılma:", haqq, "AZN")
+') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('fb992149-0341-47c7-81cd-cd4cf8d5cab6', '10690ef4-4140-42b6-8d72-dc51329ab265', '65.0 AZN -> Çatdırılma: 0 AZN', '65.0', 'Çatdırılma: 0 AZN', NULL, false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('08de6de7-8285-400f-8735-a35a08dee02e', '10690ef4-4140-42b6-8d72-dc51329ab265', '20.0 AZN (sərhəd) -> Çatdırılma: 3 AZN', '20.0', 'Çatdırılma: 3 AZN', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('66125b2d-6dbf-4686-853b-a6a094ba3fbf', '10690ef4-4140-42b6-8d72-dc51329ab265', 'Gizli sərhəd testi: 19.5 AZN -> Çatdırılma: 5 AZN', '19.5', 'Çatdırılma: 5 AZN', NULL, true, 3)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('40000000-0000-4000-8000-000000000007', '30000000-0000-4000-8000-000000000008', 'az', 'Mini-Layihə: Ağıllı Bilet Qiymət Kalkulyatoru', 'Kino zalı üçün bilet proqramı yazın. 1-ci input: yaş (`int`), 2-ci input: bilet sayı (`int`). Qayda: yaş < 12 olarsa 1 bilet 5 AZN; 12 <= yaş < 65 olarsa 10 AZN; yaş >= 65 olarsa 6 AZN. Ümumi məbləği hesablayıb "Ödəniş: <məbləğ> AZN" çap edin.', 'python', 'yas = int(input())
@@ -287,6 +636,14 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
 VALUES ('41000000-0000-4000-8000-000000000013', '40000000-0000-4000-8000-000000000007', 'Yaşlı (70 yaş, 2 bilet) -> "Ödəniş: 12 AZN"', '70
 2', 'Ödəniş: 12 AZN', NULL, false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('0743d656-7bd5-421e-81ac-1d1b5c21ddc5', '40000000-0000-4000-8000-000000000007', 'Gizli sərhəd testi: tam 12 yaş, 4 bilet -> "Ödəniş: 40 AZN"', '12
+4', 'Ödəniş: 40 AZN', NULL, true, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('ba617425-56d5-493b-8266-c49ec1f76ca4', '40000000-0000-4000-8000-000000000007', 'Gizli sərhəd testi: tam 65 yaş, 3 bilet -> "Ödəniş: 18 AZN"', '65
+3', 'Ödəniş: 18 AZN', NULL, true, 5)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('a3548b3c-cb30-471f-8d7d-7c7c2112f0e2', '7c1394dc-7b6f-4279-83d0-20c92fb3c986', 'az', 'Birinci hərf, sonuncu hərf, uzunluq', 'İstifadəçidən bir söz oxuyun (`input()`, sual mətni yazmayın). Üç sətirdə çap edin: sözün birinci hərfi, sonuncu hərfi və uzunluğu.', 'python', 'soz = input()
@@ -452,6 +809,9 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
 VALUES ('74ad6036-9926-4c5e-8496-5f741d2d5485', '7cb36652-7aae-40f0-81c1-dfd8394c2004', '0 → Sıfır', '0', 'Sıfır', NULL, false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('640c6432-b0db-4fdf-87df-0d85fcd7a944', '7cb36652-7aae-40f0-81c1-dfd8394c2004', 'Gizli test: -100 → Mənfi', '-100', 'Mənfi', NULL, true, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('0a4254ba-6cf7-4180-812f-4b2e5fb8a9cf', 'f0deb767-b5f8-4df6-8c2e-89a0cb9ca019', 'az', 'Kino bileti: yaş və tələbə kartı', 'Əvvəl yaş (tam ədəd), sonra tələbə kartı barədə cavab (`beli` və ya `xeyr`) oxuyun (hər biri ayrı sətirdə). Qayda: yaş 12-dən kiçikdirsə bilet 5 AZN; əks halda tələbə kartı varsa 7 AZN, yoxdursa 10 AZN. `Qiymət: <məbləğ> AZN` çap edin.', 'python', 'yas = int(input())
 kart = input()
@@ -612,6 +972,12 @@ VALUES ('09c3022f-ef7f-47df-8978-336f0ab399b6', '52000bc8-56d3-4707-873a-386ea39
 4
 5', NULL, false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('279cdd11-fbfe-4df9-818c-59fde11e9ca3', '52000bc8-56d3-4707-873a-386ea39ebe9f', 'Gizli test: N = 4', '4', '1
+2
+3
+4', NULL, true, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('4048cc8e-5646-43a2-82d2-c7395f442f3d', '30000000-0000-4000-8000-000000000009', 'az', 'Geriyə sayım', 'İstifadəçi N ədədini daxil edir. N-dən 1-ə qədər geriyə say (hər biri ayrı sətirdə), sonda isə `Başladı!` çap et.
 
@@ -637,6 +1003,13 @@ INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, exp
 VALUES ('be9e9a6a-b949-4f11-8f5a-6c2aa74e11bf', '4048cc8e-5646-43a2-82d2-c7395f442f3d', 'N = 1', '1', '1
 Başladı!', NULL, false, 2)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('d37da2c3-0205-49a5-8367-f810d00d3eff', '4048cc8e-5646-43a2-82d2-c7395f442f3d', 'Gizli test: N = 4', '4', '4
+3
+2
+1
+Başladı!', NULL, true, 3)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('04a520f2-e753-46fc-80ed-b90c247709ae', '30000000-0000-4000-8000-000000000009', 'az', '1-dən N-ə qədər cüt ədədlərin cəmi', 'İstifadəçi N ədədi daxil edir. 1-dən N-ə qədər olan cüt ədədlərin cəmini tap və yalnız həmin cəmi çap et.
 
@@ -658,6 +1031,9 @@ VALUES ('2f8eb13c-655b-41f3-8eb4-2e11fb0b2382', '04a520f2-e753-46fc-80ed-b90c247
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
 VALUES ('2acc6d75-dbef-481d-8671-4f6452a17156', '04a520f2-e753-46fc-80ed-b90c247709ae', 'N = 9', '9', '20', NULL, false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('7d257476-a205-43d8-8d3f-86cfb8a23453', '04a520f2-e753-46fc-80ed-b90c247709ae', 'Gizli test: N = 10 → 30', '10', '30', NULL, true, 4)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('75416472-99bd-4906-8bbc-64023d0cb6fd', '30000000-0000-4000-8000-000000000009', 'az', 'Sait hərfləri say', 'İstifadəçi kiçik hərflərlə bir söz daxil edir. Sözdəki sait hərflərin (a, e, ə, ı, i, o, ö, u, ü) sayını for dövrü ilə tap və yalnız sayı çap et.
@@ -682,6 +1058,9 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
 VALUES ('395a0b72-4c3c-4a7a-86f7-03a7b83a9945', '75416472-99bd-4906-8bbc-64023d0cb6fd', 'azərbaycan', 'azərbaycan', '4', NULL, false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('e542e9ae-31d6-4e88-81f0-5c94801b0ce9', '75416472-99bd-4906-8bbc-64023d0cb6fd', 'Gizli test: proqramlaşdırma → 5', 'proqramlaşdırma', '5', NULL, true, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('a6554e67-18cf-410d-89f1-57a8a4450ea3', '48693cb3-121b-441e-84f6-bb120070f3fd', 'az', 'while ilə geriyə sayım', 'İstifadəçi N ədədini daxil edir (N ≥ 1). while dövrü ilə N-dən 1-ə qədər geriyə say (hər biri ayrı sətirdə), sonda `Start` çap et.', 'python', 'n = int(input())
 # while dövrünü bura yaz
@@ -701,6 +1080,14 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
 VALUES ('8e19b412-a9bf-4e8d-82ba-1e23095b448b', 'a6554e67-18cf-410d-89f1-57a8a4450ea3', 'N = 1', '1', '1
 Start', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('357d0317-7044-41c1-8b22-c0efffcaf8b7', 'a6554e67-18cf-410d-89f1-57a8a4450ea3', 'Gizli test: N = 5', '5', '5
+4
+3
+2
+1
+Start', NULL, true, 3)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('59414e31-0933-4ee6-885c-804d1ec8f6a1', '48693cb3-121b-441e-84f6-bb120070f3fd', 'az', '0 yazılana qədər ədədləri topla', 'İstifadəçi ədədlər daxil edir. 0 daxil edəndə proqram dayanır. Daxil edilmiş ədədlərin cəmini çap et (0 cəmə təsir etmir). `input()` içinə mətn yazma.', 'python', 'cem = 0
@@ -729,6 +1116,12 @@ VALUES ('1f796ed2-837a-451b-82ba-19fcb309736c', '59414e31-0933-4ee6-885c-804d1ec
 7
 0', '7', NULL, false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('816725de-93c3-462b-87a8-f8114945827d', '59414e31-0933-4ee6-885c-804d1ec8f6a1', 'Gizli test: 12, -5, 8, 0 → 15', '12
+-5
+8
+0', '15', NULL, true, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('12164621-00e1-4e0b-8d06-dacf20f1a2a2', '48693cb3-121b-441e-84f6-bb120070f3fd', 'az', 'Ədədin rəqəmlərini say', 'İstifadəçi müsbət tam ədəd daxil edir. Ədədin neçə rəqəmdən ibarət olduğunu while dövrü ilə tap və çap et (len() və ya str() istifadə etmə).
 
@@ -751,6 +1144,9 @@ VALUES ('a50718bc-70a6-4182-8918-11b98216d7ab', '12164621-00e1-4e0b-8d06-dacf20f
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
 VALUES ('e9a7aefa-b1c4-470d-8ac6-6aef5826c2b6', '12164621-00e1-4e0b-8d06-dacf20f1a2a2', '1000', '1000', '4', NULL, false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('91b6e853-3d58-4022-8d97-bf4a8f84133b', '12164621-00e1-4e0b-8d06-dacf20f1a2a2', 'Gizli test: 987654 → 6', '987654', '6', NULL, true, 4)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('6d728c51-9e54-4303-8c08-86113b605041', '48693cb3-121b-441e-84f6-bb120070f3fd', 'az', 'Ən böyük ədədi tap', 'İstifadəçi müsbət ədədlər daxil edir və sonda 0 yazır. Daxil edilən ədədlər arasında ən böyüyünü çap et. Ən azı bir müsbət ədəd daxil ediləcək. Əgər ilk ədəd dərhal 0-dırsa, 0 çap et.', 'python', 'eded = int(input())
@@ -782,6 +1178,12 @@ VALUES ('69e1a6ac-2bb7-4024-8e74-fc1d061b40e1', '6d728c51-9e54-4303-8c08-86113b6
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
 VALUES ('ff6c0ddd-3a14-4efe-86c0-022cec252428', '6d728c51-9e54-4303-8c08-86113b605041', 'Dərhal 0', '0', '0', NULL, false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('04656483-169a-4c04-8f1f-52f6f3cfd636', '6d728c51-9e54-4303-8c08-86113b605041', 'Gizli test: yalnız mənfi ədədlər (-10, -3, -25, 0) → -3', '-10
+-3
+-25
+0', '-3', NULL, true, 5)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('75c1a21c-c16b-4342-8be8-395e2440ec17', 'cf17e462-4c6c-4830-89ed-e6cde6b46ce5', 'az', '3-ə bölünənləri ötür', 'İstifadəçi N ədədi daxil edir (N ≥ 1). 1-dən N-ə qədər (N daxil) ədədləri çap et, amma 3-ə tam bölünən ədədləri `continue` ilə ötür.', 'python', 'n = int(input())
@@ -1216,6 +1618,12 @@ VALUES ('163e82b3-2686-4d6b-80e6-0e567e96b990', 'ff912664-208f-4733-82df-f49a420
 -5 0
 3 3', '(-5, 0)', NULL, false, 2)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('d5fcf470-229e-4bcc-8639-d6d724ed8e3d', 'ff912664-208f-4733-82df-f49a42018339', 'Gizli test: (0,-6), (4,4), (2,-5) → (0, -6)', '3
+0 -6
+4 4
+2 -5', '(0, -6)', NULL, true, 3)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('160101e2-a855-4203-8e22-3d698d2d826e', '39c6f156-3eb5-4564-84ec-a9c105720431', 'az', 'Valyuta məzənnə sorğusu', 'Məzənnə lüğəti verilib: `mez = {"USD": 1.7, "EUR": 1.85, "TRY": 0.05}`. İstifadəçi valyuta kodunu (məsələn `USD` və ya `GBP`) daxil edir. Kod lüğətdə varsa məzənnəsini, yoxdursa `Tapılmadı` çap et.', 'python', 'mez = {"USD": 1.7, "EUR": 1.85, "TRY": 0.05}
 kod = input().strip()
@@ -1285,6 +1693,12 @@ VALUES ('b9634e7f-5b01-404b-8f57-ae60a9580592', '019b6f85-7a92-4b5c-8d26-c4bdd69
 çay 5
 süd 2', '6', NULL, false, 2)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('724f758c-3832-4b25-82cf-b016d2c25aeb', '019b6f85-7a92-4b5c-8d26-c4bdd6931a20', 'Gizli test: çörək 4 + süd 2 + banan 10 → 10', '3
+çörək 4
+süd 2
+banan 10', '10', NULL, true, 3)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('d3d0c7e7-dd72-42dc-8704-aa84be1b8354', 'f06ee23c-d08c-44c6-86c0-ebb560b4c723', 'az', '2x2 cədvəlin (matrisin) bütün ədədlərinin cəmi', '2 sətir verilir, hər sətirdə boşluqla ayrılmış 2 tam ədəd var. Onları iç-içə siyahı (`[[a, b], [c, d]]`) kimi yığ və bütün 4 ədədin cəmini çap et.', 'python', 'matris = []
 # 2 sətri oxuyub matris-ə əlavə et və bütün elementlərin cəmini tap
@@ -1306,6 +1720,10 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
 VALUES ('ed239887-40ef-441e-8f88-f907c50922c0', 'd3d0c7e7-dd72-42dc-8704-aa84be1b8354', '10 -5 / 0 8 → 13', '10 -5
 0 8', '13', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('c7d4938f-779d-4372-8b53-06209514aa2b', 'd3d0c7e7-dd72-42dc-8704-aa84be1b8354', 'Gizli test: mənfi və müsbət ədədlərin cəmi 0', '-3 -7
+4 6', '0', NULL, true, 3)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('4f32e79b-89bb-47fe-87a5-2e93e74d1958', 'f06ee23c-d08c-44c6-86c0-ebb560b4c723', 'az', 'Modul 5 Layihəsi: Sinif Jurnalı və Əlaçı Tələbə', 'Əvvəl N (N ≥ 1), sonra N sətirdə `<ad> <bal>` (məsələn `Aysel 90`) daxil edilir. Eyni tələbənin adı bir neçə dəfə gələ bilər!
@@ -1381,6 +1799,10 @@ INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, exp
 VALUES ('4de184d3-9a7a-4e8f-87e1-41d693b1486d', 'b2e93d23-4fc3-4469-8edc-8000c9557314', '10 və 0 → 0', '10
 0', '0', 'assert sahe(6, 6) == 36', false, 2)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('bb61a40a-271c-484d-8113-250f1ab8291a', 'b2e93d23-4fc3-4469-8edc-8000c9557314', 'Gizli test: 7 və 9 → 63 (+ funksiya yoxlaması)', '7
+9', '63', 'assert sahe(12, 4) == 48 and sahe(0, 99) == 0', true, 3)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('1eb74d8f-2664-4b5f-8824-c8e569ec81ef', 'a736ad27-b438-4985-811f-c907175a9c53', 'az', 'Cütdürmü? (bool qaytaran funksiya)', '`cutdur(n)` adlı funksiya yaz: əgər `n` cüt ədəddirsə `True`, təkdirsə `False` `return` etsin. Sonra istifadəçidən bir tam ədəd oxu və `print(cutdur(x))` ilə nəticəni çap et.', 'python', 'def cutdur(n):
     # True və ya False return et
@@ -1399,6 +1821,9 @@ VALUES ('1e76a9fa-0af0-4b7d-82e6-5d8ac934e759', '1eb74d8f-2664-4b5f-8824-c8e569e
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
 VALUES ('851eec49-fc69-49fd-870d-8b9b7f583c4a', '1eb74d8f-2664-4b5f-8824-c8e569ec81ef', '5 → False', '5', 'False', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('9770caad-f5d8-440d-81d2-e5d5a0538038', '1eb74d8f-2664-4b5f-8824-c8e569ec81ef', 'Gizli test: 0 və mənfi ədədlər', '0', 'True', 'assert cutdur(0) is True and cutdur(-6) is True and cutdur(-3) is False', true, 3)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('e7e960a5-e1f6-4270-8e2d-df4c2a91eea3', 'a736ad27-b438-4985-811f-c907175a9c53', 'az', 'Siyahıdakı cüt ədədlərin cəmi funksiyası', '`cut_cem(siyahi)` adlı funksiya yaz — siyahıdakı yalnız cüt ədədlərin cəmini hesablayıb `return` etsin. Sonra bir sətirdə boşluqla ayrılmış tam ədədləri oxu, ədəd siyahısına çevir və `print(cut_cem(ededler))` ilə çap et.', 'python', 'def cut_cem(siyahi):
@@ -1425,6 +1850,9 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
 VALUES ('48cabd91-a5fd-4a7e-81f8-5818c65993b2', 'e7e960a5-e1f6-4270-8e2d-df4c2a91eea3', '1 3 5 → 0', '1 3 5', '0', NULL, false, 2)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('9e362cf3-6955-4107-8691-76ff879aa98c', 'e7e960a5-e1f6-4270-8e2d-df4c2a91eea3', 'Gizli test: mənfi və boş siyahı halları', '-4 3 10 7 2', '8', 'assert cut_cem([]) == 0 and cut_cem([-2, 4, 5]) == 2', true, 3)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('060d33fd-6f82-42f4-85fc-ce78b05d5efa', '76629bce-8a61-477f-854d-58829604ed2a', 'az', 'Endirimli qiymət funksiyası (default parametr)', '`endirimli_qiymet(qiymet, faiz=10)` adlı funksiya yaz — `qiymet - qiymet * faiz / 100` dəyərini `return` etsin. İstifadəçidən bir qiymət (`float`) oxu; əvvəl funksiyanı yalnız `qiymet` ilə (10% default endirimlə), ikinci sətirdə isə `25` faiz endirimlə çağırıb çap et.', 'python', 'def endirimli_qiymet(qiymet, faiz=10):
     # hesabla və return et
@@ -1447,6 +1875,10 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
 VALUES ('ec1b3016-d6d6-4745-8e1b-7bbda5f0b34f', '060d33fd-6f82-42f4-85fc-ce78b05d5efa', '80 → 72.0 və 60.0', '80', '72.0
 60.0', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('c1770c20-05a3-4bd6-8578-a9e64c022652', '060d33fd-6f82-42f4-85fc-ce78b05d5efa', 'Gizli test: 400 → 360.0 və 300.0', '400', '360.0
+300.0', 'assert endirimli_qiymet(200, faiz=0) == 200.0 and endirimli_qiymet(50, 20) == 40.0', true, 3)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('45ebaf92-e2aa-40b0-8224-05ff85f04bcd', '76629bce-8a61-477f-854d-58829604ed2a', 'az', 'Tam bölmə və qalığı birlikdə qaytar', '`bol_ve_qaliq(a, b)` adlı funksiya yaz — `a // b` və `a % b` dəyərlərini birlikdə `return` etsin. İstifadəçidən iki tam ədəd oxu, funksiyanı çağır və `Tam: <tam>, Qalıq: <qalıq>` çap et.', 'python', 'def bol_ve_qaliq(a, b):
@@ -1471,6 +1903,10 @@ INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, exp
 VALUES ('afd8e5a2-248b-469a-86a4-1cf20bcca403', '45ebaf92-e2aa-40b0-8224-05ff85f04bcd', '10 və 2 → Tam: 5, Qalıq: 0', '10
 2', 'Tam: 5, Qalıq: 0', NULL, false, 2)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('e1a5d0e7-26eb-4dcc-8343-04557e7d5904', '45ebaf92-e2aa-40b0-8224-05ff85f04bcd', 'Gizli test: 25 və 4 → Tam: 6, Qalıq: 1', '25
+4', 'Tam: 6, Qalıq: 1', 'assert bol_ve_qaliq(7, 10) == (0, 7)', true, 3)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('4f2d0cae-804f-4f18-8f03-e7d8b37779a0', '76629bce-8a61-477f-854d-58829604ed2a', 'az', 'Siyahı statistikası (cəm, min, maks)', '`statistika(siyahi)` funksiyası yaz — siyahının `(sum, min, max)` üçlüyünü `return` etsin. Bir sətirdə boşluqla ayrılmış tam ədədləri oxu, siyahıya çevir, funksiyadan qayıdan 3 dəyəri açılışla qəbul edib `<cəm> <min> <maks>` çap et.', 'python', 'def statistika(siyahi):
     # sum, min, max qaytar
@@ -1490,6 +1926,9 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
 VALUES ('a83928bf-04f8-45c3-8bf6-118ed7721517', '4f2d0cae-804f-4f18-8f03-e7d8b37779a0', '7 7 → 14 7 7', '7 7', '14 7 7', NULL, false, 2)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('4fecb89d-0b2c-4257-81d9-01f384f036be', '4f2d0cae-804f-4f18-8f03-e7d8b37779a0', 'Gizli test: mənfi ədədlərlə statistika', '-5 0 12 -2', '5 -5 12', 'assert statistika([-3, -1, -9]) == (-13, -9, -1)', true, 3)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('d3958b1c-617d-4afb-8d66-25fa29ca96de', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'Sözləri uzunluğuna görə sırala (lambda)', 'İstifadəçi bir sətirdə boşluqla ayrılmış sözlər daxil edir. `sorted(..., key=lambda s: len(s))` istifadə edərək sözləri qısadan uzuna doğru sırala və boşluqla birləşdirib çap et.', 'python', 'sozler = input().split()
 # sorted və key=lambda ilə sırala
@@ -1503,6 +1942,9 @@ VALUES ('47ce7f14-5b18-42c4-815e-c5b5ca040237', 'd3958b1c-617d-4afb-8d66-25fa29c
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
 VALUES ('4d912efb-e821-45ff-845d-cba5b5328fc0', 'd3958b1c-617d-4afb-8d66-25fa29ca96de', 'alma su nar → su nar alma', 'alma su nar', 'su nar alma', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('fba63274-74f0-487f-81d2-e2b35659bbbe', 'd3958b1c-617d-4afb-8d66-25fa29ca96de', 'Gizli test: azerbaycan dil kodu a', 'azerbaycan dil kodu a', 'a dil kodu azerbaycan', NULL, true, 3)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('47445a4f-ce7e-430e-825e-49d18fa4b594', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'Rekursiya ilə rəqəmlərin cəmi', '`reqem_cemi(n)` adlı REKURSİV funksiya yaz (n ≥ 0): baza halı `n < 10` olduqda `n`-in özünü qaytarsın; əks halda `(n % 10) + reqem_cemi(n // 10)` qaytarsın. İstifadəçidən tam ədəd oxu və funksiyanın nəticəsini çap et.', 'python', 'def reqem_cemi(n):
@@ -1523,6 +1965,9 @@ VALUES ('1557ef59-467c-4642-8151-015b1c28b7c5', '47445a4f-ce7e-430e-825e-49d18fa
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
 VALUES ('159767ab-4e03-45f8-829b-96b8410bb36d', '47445a4f-ce7e-430e-825e-49d18fa4b594', '0 → 0', '0', '0', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('af21fbc7-d8da-4579-871e-4df991f98b4d', '47445a4f-ce7e-430e-825e-49d18fa4b594', 'Gizli test: 9999 → 36 (+ sərhəd halları)', '9999', '36', 'assert reqem_cemi(10005) == 6 and reqem_cemi(0) == 0', true, 3)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('b33545c0-46a5-4efd-83ec-287d82db165a', '0939359d-2dc2-4c37-8c05-2c883e8ae159', 'az', 'Modul 6 Layihəsi: Sifariş və Çek Hesablayıcı', 'Dərsdəki 3 funksiyanı dəqiq adlarla yaz:
@@ -1575,6 +2020,10 @@ INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, exp
 VALUES ('b0519de4-e7c5-4729-8dc1-e09d97547770', 'b33545c0-46a5-4efd-83ec-287d82db165a', '30 40 / vip → 66.5 (5% endirim)', '30 40
 vip', '66.5', NULL, false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('9f1d0110-0822-4ba2-8e5f-c0ed830f2daf', 'b33545c0-46a5-4efd-83ec-287d82db165a', 'Gizli test: sərhəd 100 AZN + VIP → 85.0', '100
+vip', '85.0', 'assert yekun_hesabla([40, 60], vip=False) == 90.0 and yekun_hesabla([25, 25], vip=False) == 50.0', true, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('7f1e4102-ab7a-44c0-8f41-c5f10e30817e', 'f09bc33c-1378-4d4e-8207-a0a4a5d3e8b2', 'az', 'Qutuların sayı (math.ceil)', '1-ci sətirdə ümumi məhsul sayı, 2-ci sətirdə bir qutunun tutumu verilir. Bütün məhsulları yerləşdirmək üçün ən azı neçə qutu lazım olduğunu `math.ceil()` ilə tapıb çap et.', 'python', 'import math
 mehsul = int(input())
@@ -1613,6 +2062,9 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
 VALUES ('37c1f00d-4013-4a68-8edb-12546f031be0', 'a99813de-0d2f-42c3-88c1-43f6902be81c', 'Qələm 2 * 10 → Qələm: 20', '{"ad": "Qələm", "qiymet": 2, "say": 10}', 'Qələm: 20', NULL, false, 2)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('2cebc52f-c9e0-402a-852b-1ffb22461005', 'a99813de-0d2f-42c3-88c1-43f6902be81c', 'Gizli test: Dəftər 4 * 7 → Dəftər: 28', '{"ad": "Dəftər", "qiymet": 4, "say": 7}', 'Dəftər: 28', NULL, true, 3)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('1e1a0b2b-fc99-47f2-8077-0e88d1a0fcb4', 'd9953ab3-50c9-436b-8d9d-4058016a683f', 'az', 'Modul quruluşu: çevrənin uzunluğu və sahəsi', '`math` modulunu import et. `cevre_uzunlugu(r)` (`round(2 * math.pi * r, 2)`) və `daire_sahesi(r)` (`round(math.pi * r * r, 2)`) adlı iki funksiya yaz. `if __name__ == "__main__":` blokunun içində istifadəçidən `r` (`float`) oxu və iki ayrı sətirdə əvvəl uzunluğu, sonra sahəni çap et.', 'python', 'import math
 
@@ -1647,6 +2099,55 @@ INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, exp
 VALUES ('cc63f9fc-251a-44d1-8d45-6b8b0eac5735', '1e1a0b2b-fc99-47f2-8077-0e88d1a0fcb4', 'r = 1 → 6.28 və 3.14', '1', '6.28
 3.14', NULL, false, 2)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('a549f324-40b2-4f92-8dba-8a7f89525427', '1e1a0b2b-fc99-47f2-8077-0e88d1a0fcb4', 'Gizli test: r = 2.5 → 15.71 və 19.63', '2.5', '15.71
+19.63', NULL, true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('566438ad-e5f9-4e91-8375-c2f4889140f6', 'd9953ab3-50c9-436b-8d9d-4058016a683f', 'az', 'Yenidən istifadə olunan modul: Valyuta və faiz köməkçisi', 'Başqa layihələrə `import` edilə biləcək təmiz modul yazın: `azn_to_usd(mebleg, kurs=1.7)` (`round(mebleg / kurs, 2)`) və `fayl_adi_uygundurmu(ad)` (ad `.py` ilə bitirsə sonunu kəsib `{"math", "random", "json", "os", "sys"}` siyahısında OLMADIĞINI `bool` kimi qaytarır) funksiyalarını təyin edin. `if __name__ == "__main__":` daxilində 1-ci sətirdən `mebleg` (`float`), 2-ci sətirdən `fayl_adi` oxuyun və iki sətirdə uyğun nəticələri çap edin.', 'python', 'QADAGAN_MODULLAR = {"math", "random", "json", "os", "sys"}
+
+def azn_to_usd(mebleg, kurs=1.7):
+    pass
+
+def fayl_adi_uygundurmu(ad):
+    pass
+
+if __name__ == "__main__":
+    mebleg = float(input())
+    fayl = input().strip()
+    print(azn_to_usd(mebleg))
+    print(fayl_adi_uygundurmu(fayl))
+', '["`ad.endswith(\".py\")` şərti ilə `.py` uzantısını `ad[:-3]` şəklində ayırın.","`round(mebleg / kurs, 2)` yuvarlaqlaşdırılmış USD dəyərini qaytarır."]'::jsonb, 'pyodide_worker', 4000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('566438ad-e5f9-4e91-8375-c2f4889140f6', 'QADAGAN_MODULLAR = {"math", "random", "json", "os", "sys"}
+
+def azn_to_usd(mebleg, kurs=1.7):
+    return round(mebleg / kurs, 2)
+
+def fayl_adi_uygundurmu(ad):
+    temiz = ad[:-3] if ad.endswith(".py") else ad
+    return len(temiz) > 0 and temiz not in QADAGAN_MODULLAR
+
+if __name__ == "__main__":
+    mebleg = float(input())
+    fayl = input().strip()
+    print(azn_to_usd(mebleg))
+    print(fayl_adi_uygundurmu(fayl))') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('4795d6f3-60e2-4a68-8a3a-2d6385599507', '566438ad-e5f9-4e91-8375-c2f4889140f6', '170 AZN və hesab.py → 100.0 və True', '170
+hesab.py', '100.0
+True', 'assert azn_to_usd(340, 1.7) == 200.0 and fayl_adi_uygundurmu("math.py") is False', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('fb57842a-d41a-485c-83ef-b2a7fac613ed', '566438ad-e5f9-4e91-8375-c2f4889140f6', '85 AZN və random.py → 50.0 və False', '85
+random.py', '50.0
+False', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('e0c15f08-f9a0-4bc8-8a7a-a325ee1dc4a2', '566438ad-e5f9-4e91-8375-c2f4889140f6', 'Gizli test: 51 AZN və json.py → 30.0 və False + xüsusi kurs', '51
+json.py', '30.0
+False', 'assert azn_to_usd(100, 2.0) == 50.0 and fayl_adi_uygundurmu("kodera_utils.py") is True', true, 3)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('855a2b2b-0640-49d9-827c-fef751e7d212', 'd80d93f2-7ac2-4b11-8b37-e53b6b97a721', 'az', 'Fayla yaz və sətir sayını oxu', 'İstifadəçi əvvəl N (N ≥ 1), sonra N sətir mətn daxil edir. Onları `"qeydler.txt"` adlı fayla hər biri ayrı sətirdə (`\n` ilə) yaz. Sonra `"qeydler.txt"` faylını `"r"` rejimində açıb içindəki boş olmayan sətirlərin sayını və ilk sətri çap et.', 'python', 'n = int(input())
 # 1) "qeydler.txt" faylına yaz
@@ -1677,6 +2178,11 @@ B
 C', '3
 A', NULL, false, 2)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('d57ca86a-d6b3-4c30-8a2b-ac82bd506a59', '855a2b2b-0640-49d9-827c-fef751e7d212', 'Gizli test: tək sətirli fayl', '1
+YalnızBir', '1
+YalnızBir', NULL, true, 3)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('88c947a6-49e1-4783-8780-e4a804aabf0a', 'd80d93f2-7ac2-4b11-8b37-e53b6b97a721', 'az', 'Xərclər faylından ümumi məbləği hesabla', 'Əvvəl N, sonra N sətirdə `<kateqoriya> <məbləğ>` (məsələn `Yemək 15`) verilir. Əvvəlcə bu sətirləri `"xercler.txt"` faylına yaz. Sonra `"xercler.txt"` faylını oxuyaraq bütün məbləğlərin cəmini hesablayıb çap et.', 'python', 'n = int(input())
 # "xercler.txt" faylına yaz, sonra faylı oxuyub məbləğlərin cəmini çap et
@@ -1703,6 +2209,13 @@ VALUES ('39fb045d-cd37-45de-8bf7-78b6d82e0afe', '88c947a6-49e1-4783-8780-e4a804a
 A 10
 B 20
 C 30', '60', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('832064a3-2048-4cf0-8824-c91da874ecf5', '88c947a6-49e1-4783-8780-e4a804aabf0a', 'Gizli test: 4 xərc → 20', '4
+Kitab 12
+Çay 3
+Metro 1
+Qələm 4', '20', NULL, true, 3)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('dee686a4-6b3c-443a-8bfa-d602454caa6c', '836541dc-2af9-405c-8cce-a08056293b66', 'az', 'Təhlükəsiz tam ədəd oxuyucu', 'İstifadəçi bir sətir daxil edir. `try / except ValueError:` istifadə edərək onu `int()`-ə çevir: uğurlu olarsa ədədin kvadratını (`x * x`), xəta baş verərsə `Ədəd deyil` çap et.', 'python', 's = input()
@@ -1771,6 +2284,10 @@ INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, exp
 VALUES ('da21e942-eb00-4406-8a5f-8e10967ac33d', '5835ae91-0ea2-4068-8089-e1f5f0c1f2fb', 'Tapılmır → -1', '1 2 3
 9', '-1', NULL, false, 2)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('c2cf2686-b094-4872-8c22-96b70ea10a52', '5835ae91-0ea2-4068-8089-e1f5f0c1f2fb', 'Gizli test: təkrarlanan elementdə ilk indeks (0) və boş siyahı', '7 7 7
+7', '0', 'assert xetti_axtar([], 5) == -1 and xetti_axtar([9, 3, 9], 9) == 0', true, 3)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('a83e7981-d6ce-4aa6-8aae-d1ed67e57d33', 'cc7ef8e3-7799-4b19-863e-bc37351d1ed7', 'az', 'İkilik axtarışda neçə yoxlama addımı atıldı?', 'Artan sıra ilə düzülmüş tam ədədlər siyahısı (1-ci sətir) və `hedef` (2-ci sətir) verilir. İkilik axtarışla `hedef`-i axtar və `<indeks> <addım_sayı>` formatında çap et (tapılmasa indeks `-1` olsun, amma yenə də neçə orta-yoxlama addımı atıldığını göstər).', 'python', 'a = [int(h) for h in input().split()]
 hedef = int(input())
@@ -1838,6 +2355,10 @@ INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, exp
 VALUES ('ce84839a-4668-4fb8-876f-0732b5e08fac', '2e3fc4ba-09d0-47c4-8788-4de9f9a8c7c5', '10 və 2 → 20 24', '10
 2', '20 24', NULL, false, 2)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('1e7d22b4-c192-40f9-81b9-464cc9cf94d2', '2e3fc4ba-09d0-47c4-8788-4de9f9a8c7c5', 'Gizli test: 7 və 7 kvadrat → 49 28', '7
+7', '49 28', 'r = Duzbucaqli(1, 9); assert r.sahe() == 9 and r.perimetr() == 20', true, 3)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('7419012c-b9ee-4db0-8ed2-6611f499c639', 'af185990-e820-4be7-8bcd-d027d6f01b3a', 'az', 'Sayğac (Counter) sinfi', '`Saygac` sinfi yarat:
 - `__init__(self, baslangic=0)` konstruktoru `self.deyer = baslangic` təyin etsin;
@@ -1867,6 +2388,9 @@ VALUES ('30986a25-f2ba-4c60-858a-f61afdf4f8bb', '7419012c-b9ee-4db0-8ed2-6611f49
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
 VALUES ('4b7c5fb3-4139-431f-84d1-b7fff8413f3a', '7419012c-b9ee-4db0-8ed2-6611f499c639', 'N = 0 → 0', '0', '0', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('da8f7bf8-9006-4202-85c6-99df0ea89dcb', '7419012c-b9ee-4db0-8ed2-6611f499c639', 'Gizli test: N = 3 və sifirla() davranışı', '3', '3', 'c = Saygac(); c.artir(); c.artir(); assert c.deyer == 2; c.sifirla(); assert c.deyer == 0', true, 3)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('beae3948-5d19-401c-8c7d-77793c84f5e5', 'f152ea55-eb86-41e8-810e-186b49715853', 'az', 'Modul 8 Layihəsi: BankHesabi sinfi və əməliyyatlar', '`BankHesabi` sinfi yarat:
@@ -1919,6 +2443,14 @@ VALUES ('4032edbe-7cbe-4012-855d-04885d652b12', 'beae3948-5d19-401c-8c7d-77793c8
 1
 yatir 40', 'Murad: 40', NULL, false, 2)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('62b5b887-fe03-4375-8044-756cf27625d2', 'beae3948-5d19-401c-8c7d-77793c84f5e5', 'Gizli test: mənfi yatırım, 0 çıxarış və tam balansı çəkmək', 'Nigar 200
+4
+yatir -50
+cek 0
+cek 200
+yatir 15', 'Nigar: 15', 'b = BankHesabi("K", 100); b.yatir(-10); assert b.balans() == 100 and b.cek(100) is True and b.balans() == 0', true, 3)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('a986c888-48b2-4c40-8796-79f99ff80140', 'f152ea55-eb86-41e8-810e-186b49715853', 'az', 'İrsiyyət və Polimorfizm: İşçi və Menecer maaşı', '`Isci` sinfi yarat: `__init__(self, ad, maas)` və `gelir(self)` (`self.maas` qaytarır). Ondan miras alan `Menecer(Isci)` sinfi yarat: `__init__(self, ad, maas, bonus)` içində `super().__init__(ad, maas)` çağırsın və `gelir(self)` metodunu `self.maas + self.bonus` qaytaracaq şəkildə yenidən təyin etsin. İstifadəçidən `<ad> <maas> <bonus>` oxu, `Menecer` obyekti yaradıb `m.gelir()` dəyərini çap et.', 'python', 'class Isci:
     pass
@@ -1952,6 +2484,9 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
 VALUES ('4d527377-2f63-494d-8b8e-598f97683317', 'a986c888-48b2-4c40-8796-79f99ff80140', 'Orxan 2000 0 → 2000', 'Orxan 2000 0', '2000', NULL, false, 2)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('f3cfe28f-b691-476f-8d10-7c6952e6d49d', 'a986c888-48b2-4c40-8796-79f99ff80140', 'Gizli test: irsiyyət yoxlaması (isinstance) və bonuslu maaş', 'Ləman 1800 350', '2150', 'm = Menecer("X", 900, 150); assert isinstance(m, Isci) and m.gelir() == 1050', true, 3)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('73f5840e-024a-4ef4-8f4f-6d76ce5f1d5c', 'f004b955-e99f-4ba7-8d0c-1d2e4ba808dd', 'az', 'Tək ədədlərin kvadratları (List Comprehension)', 'İstifadəçi bir sətirdə boşluqla ayrılmış tam ədədlər daxil edir. Yalnız TƏK ədədlərin (`x % 2 != 0`) kvadratlarını (`x * x`) list comprehension ilə siyahıya yığ və `print(netice)` ilə çap et.', 'python', 'ededler = [int(h) for h in input().split()]
 # [x * x for x in ededler if ...] yaz
@@ -1965,6 +2500,9 @@ VALUES ('88bb3a43-5ab4-4fcb-8563-25afc8a7a080', '73f5840e-024a-4ef4-8f4f-6d76ce5
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
 VALUES ('11ae84c6-23d5-4538-8892-6a020fe63539', '73f5840e-024a-4ef4-8f4f-6d76ce5f1d5c', '2 4 6 → []', '2 4 6', '[]', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('c137d5eb-7d46-41d2-8100-2bed426c8d10', '73f5840e-024a-4ef4-8f4f-6d76ce5f1d5c', 'Gizli test: mənfi və sıfır daxil → [9, 49]', '-3 -2 0 7', '[9, 49]', NULL, true, 3)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('6beecc1f-2df8-4ba8-81cd-4488a1a32d84', 'f004b955-e99f-4ba7-8d0c-1d2e4ba808dd', 'az', 'İki siyahını zip() ilə birləşdir', '1-ci sətirdə tələbə adları, 2-ci sətirdə onların balları boşluqla ayrılaraq verilir. `enumerate(zip(adlar, ballar), start=1)` istifadə edərək hər tələbəni `<sıra>. <ad>: <bal>` formatında çap et.', 'python', 'adlar = input().split()
@@ -1984,6 +2522,12 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
 VALUES ('46dc4757-5694-408c-8505-216d605adb16', '6beecc1f-2df8-4ba8-81cd-4488a1a32d84', 'Ləman / 100', 'Ləman
 100', '1. Ləman: 100', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('1349e183-5f2d-4c43-8a50-88bb0bccf639', '6beecc1f-2df8-4ba8-81cd-4488a1a32d84', 'Gizli test: 3 tələbənin nömrələnmiş siyahısı', 'Nigar Orxan Tural
+77 84 91', '1. Nigar: 77
+2. Orxan: 84
+3. Tural: 91', NULL, true, 3)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('6b46878b-dbfc-44a5-8a1f-e723c43f911b', '8f9724fb-4a5f-490e-8e91-e8e0200cda69', 'az', 'Layihə: İnteraktiv Kontakt Meneceri', 'Dərsdə təsvir olunan 5 əmri (`elave <ad> <nomre>`, `axtar <ad>`, `sil <ad>`, `hamisi`, `cixis`) icra edən Kontakt Meneceri proqramını yaz:
@@ -2049,6 +2593,18 @@ VALUES ('d8b128b1-4351-41f1-8e65-48d960bc3a3e', '6b46878b-dbfc-44a5-8a1f-e723c43
 sil Kimse
 cixis', 'Kitabça boşdur
 Tapılmadı: Kimse', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('1c7d0317-eda1-4973-8158-5ab6fde213b2', '6b46878b-dbfc-44a5-8a1f-e723c43f911b', 'Gizli test: nömrə yeniləmə və son kontaktı silmə', 'elave Aysel 111
+elave Aysel 999
+axtar Aysel
+sil Aysel
+hamisi
+cixis', 'Saxlanıldı: Aysel
+Saxlanıldı: Aysel
+Aysel: 999
+Silindi: Aysel
+Kitabça boşdur', NULL, true, 3)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
 VALUES ('85f107b3-0167-455d-83be-44ed57322eaa', '72d3749e-1548-47eb-8db8-320acb242789', 'az', 'Yekun Buraxılış Layihəsi (Capstone): Kodera Akademiya Analitika Sistemi', 'Dərsdə təsvir olunan `Telebe` sinfini (`__init__`, `bal_elave_et`, `orta_bal`, `status`) və giriş emalını tam yaz.
@@ -2131,10 +2687,1515 @@ Nigar 85', 'Orxan: orta=51.0, status=Keçdi
 Nigar: orta=85.0, status=Əlaçı
 Lider: Nigar', NULL, false, 2)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('b4cc2f3b-cc19-437a-897a-b34b343cc302', '85f107b3-0167-455d-83be-44ed57322eaa', 'Gizli test: mənfi balın süzülməsi, sərhəd 51.0/85.0 və boş tələbə', '5
+Tural -5
+Tural 50
+Tural 52
+Samir 85
+Samir abc', 'Tural: orta=51.0, status=Keçdi
+Samir: orta=85.0, status=Əlaçı
+Lider: Samir', 't = Telebe("Bos"); assert t.orta_bal() == 0.0 and t.status() == "Kəsildi"', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('bf19fe4f-2893-4e2d-8608-0206b92d64c3', 'cd5de9e4-4a50-4c38-8663-e6b6c2ec942b', 'az', 'Tip anotasiyalı kassa cəmi (`list[float]` → `float`)', '`sebet_cemi(qiymetler: list[float], endirim_faizi: float = 0.0) -> float` funksiyasını tam tip anotasiyaları ilə yazın. Funksiya siyahıdakı qiymətlərin cəminə `endirim_faizi` qədər endirim tətbiq edib `round(..., 2)` ilə `float` qaytarmalıdır. Girişdə 1-ci sətirdən boşluqla ayrılmış qiymətləri (`float`), 2-ci sətirdən `endirim_faizi` (`float`) oxuyub nəticəni çap edin.', 'python', 'def sebet_cemi(qiymetler: list[float], endirim_faizi: float = 0.0) -> float:
+    pass
+
+if __name__ == "__main__":
+    qiymetler = [float(x) for x in input().split()]
+    faiz = float(input())
+    print(sebet_cemi(qiymetler, faiz))
+', '["Endirimli məbləğ: `sum(qiymetler) * (1 - endirim_faizi / 100)`.","Parametr və `-> float` tip işarələrini başlıqda saxlayın."]'::jsonb, 'pyodide_worker', 4000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('bf19fe4f-2893-4e2d-8608-0206b92d64c3', 'def sebet_cemi(qiymetler: list[float], endirim_faizi: float = 0.0) -> float:
+    cem = sum(qiymetler)
+    return round(cem * (1 - endirim_faizi / 100), 2)
+
+if __name__ == "__main__":
+    qiymetler = [float(x) for x in input().split()]
+    faiz = float(input())
+    print(sebet_cemi(qiymetler, faiz))') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('9b0cca00-83a2-4c86-8658-8d21c66cf4e2', 'bf19fe4f-2893-4e2d-8608-0206b92d64c3', '10.0 20.0 30.0 / 10% → 54.0', '10.0 20.0 30.0
+10', '54.0', 'assert "qiymetler" in sebet_cemi.__annotations__ and "return" in sebet_cemi.__annotations__ and sebet_cemi([50.0, 50.0]) == 100.0', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('aacd747b-12c7-48f1-8804-7ccd4aeb8458', 'bf19fe4f-2893-4e2d-8608-0206b92d64c3', '15.5 4.5 / 0% → 20.0', '15.5 4.5
+0', '20.0', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('e8c4e8f4-94d1-41a6-87d3-583a22efe21e', 'bf19fe4f-2893-4e2d-8608-0206b92d64c3', 'Gizli test: 12.34 7.66 / 25% → 15.0 və boş siyahı', '12.34 7.66
+25', '15.0', 'assert sebet_cemi([], 15.0) == 0.0 and sebet_cemi([80.0], 5.0) == 76.0', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('d8ebd23e-767f-4ca9-8c9c-5b3db2dd4476', 'cd5de9e4-4a50-4c38-8663-e6b6c2ec942b', 'az', '`Optional` ilə təhlükəsiz qiymət axtarışı (`dict[str, float]`)', '`from typing import Optional` istifadə edərək `mehsul_qiymeti(katalog: dict[str, float], ad: str) -> Optional[float]` funksiyasını yazın. Məhsul kataloqda varsa qiymətini, yoxdursa `None` qaytarsın. Girişdə 1-ci sətirdə `n`, növbəti `n` sətirdə `ad qiymet`, son sətirdə axtarılan məhsul adı verilir. Nəticə `None` deyilsə qiyməti, `None`-dursa `"Tapılmadı"` çap edin.', 'python', 'from typing import Optional
+
+def mehsul_qiymeti(katalog: dict[str, float], ad: str) -> Optional[float]:
+    pass
+
+if __name__ == "__main__":
+    n = int(input())
+    katalog: dict[str, float] = {}
+    for _ in range(n):
+        h = input().split()
+        katalog[h[0]] = float(h[1])
+    axtar = input().strip()
+    netice = mehsul_qiymeti(katalog, axtar)
+    print("Tapılmadı" if netice is None else netice)
+', '["`katalog.get(ad)` birbaşa `float | None` qaytarır.","`None` yoxlamasını həmişə `netice is None` ilə yazın (çünki `0.0` da falsy-dir!)."]'::jsonb, 'pyodide_worker', 4000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('d8ebd23e-767f-4ca9-8c9c-5b3db2dd4476', 'from typing import Optional
+
+def mehsul_qiymeti(katalog: dict[str, float], ad: str) -> Optional[float]:
+    return katalog.get(ad)
+
+if __name__ == "__main__":
+    n = int(input())
+    katalog: dict[str, float] = {}
+    for _ in range(n):
+        h = input().split()
+        katalog[h[0]] = float(h[1])
+    axtar = input().strip()
+    netice = mehsul_qiymeti(katalog, axtar)
+    print("Tapılmadı" if netice is None else netice)') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('a26b10e6-4bc6-4756-8bef-d46ebdb7e78a', 'd8ebd23e-767f-4ca9-8c9c-5b3db2dd4476', 'Kataloqda olan məhsul → 2.5', '2
+alma 2.5
+süd 3.2
+alma', '2.5', 'assert mehsul_qiymeti({"a": 0.0}, "a") == 0.0 and mehsul_qiymeti({"a": 1.0}, "b") is None', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('ec929718-6a69-454b-839e-6bdf77162884', 'd8ebd23e-767f-4ca9-8c9c-5b3db2dd4476', 'Olmayan məhsul → Tapılmadı', '2
+alma 2.5
+süd 3.2
+çay', 'Tapılmadı', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('1ae38062-2efe-4423-840d-dd5bc184f920', 'd8ebd23e-767f-4ca9-8c9c-5b3db2dd4476', 'Gizli test: 0.0 qiymətli məhsul Tapılmadı olmamalıdır', '1
+su 0.0
+su', '0.0', 'assert "katalog" in mehsul_qiymeti.__annotations__ and "return" in mehsul_qiymeti.__annotations__', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('f8f2db98-991d-4259-823c-f42f622d8e5a', '0a567ad3-e93c-4b28-8bb1-7533baa55a05', 'az', '`@dataclass` ilə `Sifaris` modeli (`field(default_factory=list)`)', '`@dataclass` istifadə edərək `Sifaris` sinfi yaradın: `musteri: str`, `qiymetler: list[float] = field(default_factory=list)` sahələri olsun. `elave_et(self, qiymet: float) -> None` (müsbətdirsə əlavə edir) və `cem(self) -> float` (`round(sum(self.qiymetler), 2)`) metodlarını yazın. Girişdə 1-ci sətirdə müştəri adı, 2-ci sətirdə boşluqla ayrılmış qiymətlər verilir; `"{musteri}: {cem}"` çap edin.', 'python', 'from dataclasses import dataclass, field
+
+@dataclass
+class Sifaris:
+    musteri: str
+    qiymetler: list[float] = field(default_factory=list)
+
+    def elave_et(self, qiymet: float) -> None:
+        pass
+
+    def cem(self) -> float:
+        pass
+
+if __name__ == "__main__":
+    ad = input().strip()
+    s = Sifaris(ad)
+    for x in input().split():
+        s.elave_et(float(x))
+    print(f"{s.musteri}: {s.cem()}")
+', '["`if qiymet > 0:` şərti ilə mənfi qiymətləri rədd edin.","`from dataclasses import is_dataclass` ilə sinfin həqiqətən dataclass olduğu test edilir."]'::jsonb, 'pyodide_worker', 4000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('f8f2db98-991d-4259-823c-f42f622d8e5a', 'from dataclasses import dataclass, field
+
+@dataclass
+class Sifaris:
+    musteri: str
+    qiymetler: list[float] = field(default_factory=list)
+
+    def elave_et(self, qiymet: float) -> None:
+        if qiymet > 0:
+            self.qiymetler.append(qiymet)
+
+    def cem(self) -> float:
+        return round(sum(self.qiymetler), 2)
+
+if __name__ == "__main__":
+    ad = input().strip()
+    s = Sifaris(ad)
+    for x in input().split():
+        s.elave_et(float(x))
+    print(f"{s.musteri}: {s.cem()}")') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('037800b2-7953-4c1c-8049-1fa68e8afdbb', 'f8f2db98-991d-4259-823c-f42f622d8e5a', 'Aysel / 12.5 7.5 -3 → Aysel: 20.0', 'Aysel
+12.5 7.5 -3', 'Aysel: 20.0', 'from dataclasses import is_dataclass; assert is_dataclass(Sifaris); a = Sifaris("A"); b = Sifaris("B"); a.elave_et(10); assert b.qiymetler == []', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('34626f11-c9a5-47c7-8ba0-bf163e4c6910', 'f8f2db98-991d-4259-823c-f42f622d8e5a', 'Murad / 4.25 5.75 10 → Murad: 20.0', 'Murad
+4.25 5.75 10', 'Murad: 20.0', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('1eb57846-a01e-4664-8c5f-848534eb3f87', 'f8f2db98-991d-4259-823c-f42f622d8e5a', 'Gizli test: yalnız mənfi/sıfır dəyərlər → 0.0 və bərabərlik yoxlaması', 'Nigar
+-5 0 -1.5', 'Nigar: 0', 'assert Sifaris("X", [1.0]) == Sifaris("X", [1.0]) and Sifaris("X").cem() == 0', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('91b95a62-3b38-426f-8653-08cf37f34561', '0a567ad3-e93c-4b28-8bb1-7533baa55a05', 'az', '`*args` və `**kwargs` ilə çevik hesabat formatlayıcı', '`hesabat_yarat(basliq: str, *deyerler: int, **parametrler: str) -> str` funksiyasını yazın. Funksiya `"<basliq> | cem=<deyerlerin cemi>"` sətrini qursun; əgər `parametrler` boş deyilsə, açarları əlifba sırası ilə düzüb `" | k1=v1, k2=v2"` hissəsini sonuna əlavə etsin. Girişdə 1-ci sətirdə `basliq`, 2-ci sətirdə tam ədədlər, 3-cü sətirdə `k=v` cütlükləri (və ya parametr yoxdursa `"-"`) verilir. Nəticəni çap edin.', 'python', 'def hesabat_yarat(basliq: str, *deyerler: int, **parametrler: str) -> str:
+    pass
+
+if __name__ == "__main__":
+    basliq = input().strip()
+    ededler = [int(x) for x in input().split()]
+    meta_xett = input().strip()
+    meta = {}
+    if meta_xett and meta_xett != "-":
+        for item in meta_xett.split():
+            k, v = item.split("=")
+            meta[k] = v
+    print(hesabat_yarat(basliq, *ededler, **meta))
+', '["`sum(deyerler)` `*args` kortejindəki bütün ədədləri toplayır (boş olsa `0`).","`sorted(parametrler.items())` açarları əlifba sırası ilə düzür."]'::jsonb, 'pyodide_worker', 4000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('91b95a62-3b38-426f-8653-08cf37f34561', 'def hesabat_yarat(basliq: str, *deyerler: int, **parametrler: str) -> str:
+    metn = f"{basliq} | cem={sum(deyerler)}"
+    if parametrler:
+        hisseler = [f"{k}={v}" for k, v in sorted(parametrler.items())]
+        metn += " | " + ", ".join(hisseler)
+    return metn
+
+if __name__ == "__main__":
+    basliq = input().strip()
+    ededler = [int(x) for x in input().split()]
+    meta_xett = input().strip()
+    meta = {}
+    if meta_xett and meta_xett != "-":
+        for item in meta_xett.split():
+            k, v = item.split("=")
+            meta[k] = v
+    print(hesabat_yarat(basliq, *ededler, **meta))') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('20683ca5-099a-4687-85f2-2346880f700a', '91b95a62-3b38-426f-8653-08cf37f34561', 'Satış / 10 20 30 / seher=Baki valyuta=AZN', 'Satış
+10 20 30
+seher=Baki valyuta=AZN', 'Satış | cem=60 | seher=Baki, valyuta=AZN', 'assert hesabat_yarat("Test", 5, 7, b="2", a="1") == "Test | cem=12 | a=1, b=2" and hesabat_yarat("Bos") == "Bos | cem=0"', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('008cca46-7139-4087-886f-a54e110f24db', '91b95a62-3b38-426f-8653-08cf37f34561', 'Parametrsiz hal (-)', 'Xərc
+4 6
+-', 'Xərc | cem=10', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('98f93844-d261-4e96-87d2-4ee82a109031', '91b95a62-3b38-426f-8653-08cf37f34561', 'Gizli test: sıralanmamış kwargs açarları əlifba sırasına düşür', 'Audit
+1 2 3 4
+zone=EU env=staging app=lms', 'Audit | cem=10 | app=lms, env=staging, zone=EU', NULL, true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('e58fabb4-b4de-4676-8534-d28c376b4a63', '0e718f32-b581-4bec-89eb-2b99f3cf1073', 'az', '`requirements.txt` oxuyucu və paket versiyası analizatoru', '`parse_requirements(metn: str) -> dict[str, str]` funksiyasını docstring ilə birlikdə yazın. Funksiya çoxsətirli `requirements.txt` mətnini qəbul edir: boş sətirləri və `#` ilə başlayan şərhləri ötürməli, `paket==versiya` sətirlərini kənar boşluqlarını təmizləyərək paket adını kiçik hərflə açar, versiyanı isə dəyər kimi `dict[str, str]` şəklində qaytarmalıdır (`==` olmayan paket adları üçün dəyər `"latest"` olsun). Girişdə `n` və ardınca `n` sətir verilir; nəticəni açarların əlifba sırası ilə `ad: versiya` şəklində çap edin.', 'python', 'def parse_requirements(metn: str) -> dict[str, str]:
+    """requirements.txt mətnini paket -> versiya lüğətinə çevirir."""
+    pass
+
+if __name__ == "__main__":
+    n = int(input())
+    setirler = [input() for _ in range(n)]
+    paketler = parse_requirements("\n".join(setirler))
+    for ad, ver in sorted(paketler.items()):
+        print(f"{ad}: {ver}")
+', '["`metn.splitlines()` mətni sətirlərə bölür.","`if not setir or setir.startswith(\"#\"): continue` ilə şərhləri ötürün."]'::jsonb, 'pyodide_worker', 4000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('e58fabb4-b4de-4676-8534-d28c376b4a63', 'def parse_requirements(metn: str) -> dict[str, str]:
+    """requirements.txt mətnini paket -> versiya lüğətinə çevirir."""
+    netice: dict[str, str] = {}
+    for xam in metn.splitlines():
+        setir = xam.strip()
+        if not setir or setir.startswith("#"):
+            continue
+        if "==" in setir:
+            ad, ver = setir.split("==", 1)
+            netice[ad.strip().lower()] = ver.strip()
+        else:
+            netice[setir.lower()] = "latest"
+    return netice
+
+if __name__ == "__main__":
+    n = int(input())
+    setirler = [input() for _ in range(n)]
+    paketler = parse_requirements("\n".join(setirler))
+    for ad, ver in sorted(paketler.items()):
+        print(f"{ad}: {ver}")') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('d0d9ed28-c230-4b7b-8d75-ed41816e9bd4', 'e58fabb4-b4de-4676-8534-d28c376b4a63', 'Şərh, boş sətir, sabit versiya və versiyasız paket', '4
+# Backend paketləri
+FastAPI==0.115.0
+
+pytest', 'fastapi: 0.115.0
+pytest: latest', 'assert bool(parse_requirements.__doc__) and parse_requirements("  Flask==3.0.0  \n# comment") == {"flask": "3.0.0"}', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('15153455-ba1b-4b79-8172-26c6519a52da', 'e58fabb4-b4de-4676-8534-d28c376b4a63', 'İki sabit paket əlifba sırası ilə', '2
+uvicorn==0.30.1
+black==24.4.2', 'black: 24.4.2
+uvicorn: 0.30.1', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('80ad8547-1d2a-4a1f-8577-26e7d1654c2b', 'e58fabb4-b4de-4676-8534-d28c376b4a63', 'Gizli test: yalnız şərhlər və boşluqlar → boş lüğət', '2
+# qeyd
+   ', '', 'assert parse_requirements("# only comment\n   \n") == {}', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('b193482b-e3d4-4888-867f-686a25646432', '0e718f32-b581-4bec-89eb-2b99f3cf1073', 'az', 'Təmiz kod refaktorinqi: PEP 8 sabitləri və docstring ilə vergi kalkulyatoru', 'Aşağıdakı sabitləri modul səviyyəsində təyin edin: `VERGI_FAIZI = 0.14`, `SOSIAL_FAIZ = 0.03`. İki sənədləşdirilmiş (`docstring`-li) funksiya yazın: `tutulma_hesabla(brut: float) -> float` (`round(brut * (VERGI_FAIZI + SOSIAL_FAIZ), 2)`) və `xalis_maas(brut: float) -> float` (`round(brut - tutulma_hesabla(brut), 2)`). Girişdən `brut` (`float`) oxuyub `xalis_maas(brut)` dəyərini çap edin.', 'python', 'VERGI_FAIZI = 0.14
+SOSIAL_FAIZ = 0.03
+
+def tutulma_hesabla(brut: float) -> float:
+    """Ümumi vergi və sosial tutulmanı hesablayır."""
+    pass
+
+def xalis_maas(brut: float) -> float:
+    """Brüt maaşdan tutulmaları çıxaraq xalis maaşı qaytarır."""
+    pass
+
+if __name__ == "__main__":
+    print(xalis_maas(float(input())))
+', '["Hər iki funksiyanın ilk sətrində docstring (`\"\"\"...\"\"\"`) saxlayın.","`xalis_maas` daxilində `tutulma_hesabla(brut)` funksiyasını çağırın."]'::jsonb, 'pyodide_worker', 4000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('b193482b-e3d4-4888-867f-686a25646432', 'VERGI_FAIZI = 0.14
+SOSIAL_FAIZ = 0.03
+
+def tutulma_hesabla(brut: float) -> float:
+    """Ümumi vergi və sosial tutulmanı hesablayır."""
+    return round(brut * (VERGI_FAIZI + SOSIAL_FAIZ), 2)
+
+def xalis_maas(brut: float) -> float:
+    """Brüt maaşdan tutulmaları çıxaraq xalis maaşı qaytarır."""
+    return round(brut - tutulma_hesabla(brut), 2)
+
+if __name__ == "__main__":
+    print(xalis_maas(float(input())))') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('550452a5-677b-4ebb-89b6-fb5251fa46f7', 'b193482b-e3d4-4888-867f-686a25646432', '1000 → 830.0', '1000', '830.0', 'assert bool(tutulma_hesabla.__doc__) and bool(xalis_maas.__doc__) and tutulma_hesabla(1000) == 170.0', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('307f2105-ea1f-46fe-805a-3d32bdc6cd69', 'b193482b-e3d4-4888-867f-686a25646432', '2500 → 2075.0', '2500', '2075.0', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('a65e165a-3efa-4478-8426-9a398844e088', 'b193482b-e3d4-4888-867f-686a25646432', 'Gizli test: 0 və kəsr maaş (1234.5)', '1234.5', '1024.63', 'assert xalis_maas(0) == 0.0 and tutulma_hesabla(200) == 34.0', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('55eb3738-8242-40a9-81cc-d44f4b6f31d2', '434f54f9-939c-460f-8e79-987cadcdd590', 'az', '`unittest.TestCase` ilə parol yoxlayıcısı testi', 'Sizə `parol_gucludurmu(parol: str) -> bool` funksiyası verilib: uzunluq ən az 8 olmalı, içində ən az 1 rəqəm və ən az 1 böyük hərf olmalıdır; əgər `parol` `str` deyilsə `TypeError` qaldırır. `TestParol(unittest.TestCase)` sinfi yaradın və ən az 3 `test_*` metodu yazın: (1) güclü parolun `True` qaytarması, (2) zəif parolların (qısa, rəqəmsiz, böyük hərfsiz) `False` qaytarması, (3) `str` olmayan girişdə (`12345678`) `assertRaises(TypeError)` yoxlaması. Sonda test paketini `TextTestRunner` ilə işlədib `res.wasSuccessful()` dəyərini çap edin.', 'python', 'import io
+import unittest
+
+def parol_gucludurmu(parol: str) -> bool:
+    if not isinstance(parol, str):
+        raise TypeError("Parol mətn olmalıdır")
+    if len(parol) < 8:
+        return False
+    reqem_var = any(c.isdigit() for c in parol)
+    boyuk_var = any(c.isupper() for c in parol)
+    return reqem_var and boyuk_var
+
+class TestParol(unittest.TestCase):
+    # Ən az 3 test_* metodu yazın
+    pass
+
+if __name__ == "__main__":
+    suite = unittest.defaultTestLoader.loadTestsFromTestCase(TestParol)
+    res = unittest.TextTestRunner(stream=io.StringIO()).run(suite)
+    print(res.wasSuccessful())
+', '["Metod adları mütləq `test_` ilə başlamalıdır (`test_guclu`, `test_zeif`, `test_tip_xetasi`).","Xəta testi üçün `with self.assertRaises(TypeError): parol_gucludurmu(12345678)` yazın."]'::jsonb, 'pyodide_worker', 4000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('55eb3738-8242-40a9-81cc-d44f4b6f31d2', 'import io
+import unittest
+
+def parol_gucludurmu(parol: str) -> bool:
+    if not isinstance(parol, str):
+        raise TypeError("Parol mətn olmalıdır")
+    if len(parol) < 8:
+        return False
+    reqem_var = any(c.isdigit() for c in parol)
+    boyuk_var = any(c.isupper() for c in parol)
+    return reqem_var and boyuk_var
+
+class TestParol(unittest.TestCase):
+    def test_guclu_parol(self) -> None:
+        self.assertTrue(parol_gucludurmu("Kodera2026"))
+
+    def test_zeif_parollar(self) -> None:
+        self.assertFalse(parol_gucludurmu("Ab1"))
+        self.assertFalse(parol_gucludurmu("kodera2026"))
+        self.assertFalse(parol_gucludurmu("KoderaAz"))
+
+    def test_tip_xetasi(self) -> None:
+        with self.assertRaises(TypeError):
+            parol_gucludurmu(12345678)
+
+if __name__ == "__main__":
+    suite = unittest.defaultTestLoader.loadTestsFromTestCase(TestParol)
+    res = unittest.TextTestRunner(stream=io.StringIO()).run(suite)
+    print(res.wasSuccessful())') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('ac2778e4-5812-45fc-8fd3-905303f96873', '55eb3738-8242-40a9-81cc-d44f4b6f31d2', 'TestParol sinfində ən az 3 test işləyir və hamısı keçir', '', 'True', 's = unittest.defaultTestLoader.loadTestsFromTestCase(TestParol); r = unittest.TextTestRunner(stream=io.StringIO()).run(s); assert r.testsRun >= 3 and r.wasSuccessful()', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('bac72e76-e4d8-40b4-85d9-e783e883ed5a', '55eb3738-8242-40a9-81cc-d44f4b6f31d2', 'Gizli test: TestParol sinfi zədəli funksiyanı (həmişə True qaytaran) uğurla tutmalıdır', '', 'True', '_orig = parol_gucludurmu
+globals()["parol_gucludurmu"] = lambda p: True
+try:
+    s2 = unittest.defaultTestLoader.loadTestsFromTestCase(TestParol)
+    r2 = unittest.TextTestRunner(stream=io.StringIO()).run(s2)
+    assert not r2.wasSuccessful(), "Testləriniz səhv funksiyanı tutmadı!"
+finally:
+    globals()["parol_gucludurmu"] = _orig', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('bac270f1-2be4-4581-8299-2595ec210ad1', '434f54f9-939c-460f-8e79-987cadcdd590', 'az', 'TDD: `Kassa` sinfi və onun `TestKassa` vahid testləri', '`Kassa` sinfi yazın: `elave_et(self, qiymet: float)` (mənfidirsə `ValueError` qaldırır), `endirim_tetbiq_et(self, faiz: float)` (`0 <= faiz <= 100` deyilsə `ValueError` qaldırır, yekunu hesablayıb `round(..., 2)` qaytarır). Sonra `TestKassa(unittest.TestCase)` sinfi yazıb `setUp()` və ən az 2 `test_*` metodu əlavə edin. `main` blokunda testləri işlədib `f"OK:{res.testsRun >= 2 and res.wasSuccessful()}"` çap edin.', 'python', 'import io
+import unittest
+
+class Kassa:
+    def __init__(self) -> None:
+        self.mebleg = 0.0
+
+    def elave_et(self, qiymet: float) -> None:
+        pass
+
+    def endirim_tetbiq_et(self, faiz: float) -> float:
+        pass
+
+class TestKassa(unittest.TestCase):
+    def setUp(self) -> None:
+        self.kassa = Kassa()
+    # test_* metodlarını yazın
+
+if __name__ == "__main__":
+    suite = unittest.defaultTestLoader.loadTestsFromTestCase(TestKassa)
+    res = unittest.TextTestRunner(stream=io.StringIO()).run(suite)
+    print(f"OK:{res.testsRun >= 2 and res.wasSuccessful()}")
+', '["`if not (0 <= faiz <= 100): raise ValueError(...)` ilə yanlış endirim faizlərini bloklayın.","`assertAlmostEqual` və `assertRaises(ValueError)` istifadə edin."]'::jsonb, 'pyodide_worker', 4000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('bac270f1-2be4-4581-8299-2595ec210ad1', 'import io
+import unittest
+
+class Kassa:
+    def __init__(self) -> None:
+        self.mebleg = 0.0
+
+    def elave_et(self, qiymet: float) -> None:
+        if qiymet < 0:
+            raise ValueError("Qiymət mənfi ola bilməz")
+        self.mebleg += qiymet
+
+    def endirim_tetbiq_et(self, faiz: float) -> float:
+        if not (0 <= faiz <= 100):
+            raise ValueError("Faiz 0–100 aralığında olmalıdır")
+        return round(self.mebleg * (1 - faiz / 100), 2)
+
+class TestKassa(unittest.TestCase):
+    def setUp(self) -> None:
+        self.kassa = Kassa()
+
+    def test_hesablama(self) -> None:
+        self.kassa.elave_et(60.0)
+        self.kassa.elave_et(40.0)
+        self.assertAlmostEqual(self.kassa.endirim_tetbiq_et(15), 85.0)
+
+    def test_xetali_girisler(self) -> None:
+        with self.assertRaises(ValueError):
+            self.kassa.elave_et(-1.0)
+        with self.assertRaises(ValueError):
+            self.kassa.endirim_tetbiq_et(120)
+
+if __name__ == "__main__":
+    suite = unittest.defaultTestLoader.loadTestsFromTestCase(TestKassa)
+    res = unittest.TextTestRunner(stream=io.StringIO()).run(suite)
+    print(f"OK:{res.testsRun >= 2 and res.wasSuccessful()}")') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('b2ac78e8-3bd7-4646-8c06-0d06ffe9985a', 'bac270f1-2be4-4581-8299-2595ec210ad1', 'Kassa + TestKassa keçir', '', 'OK:True', 'k = Kassa(); k.elave_et(200); assert k.endirim_tetbiq_et(25) == 150.0 and k.endirim_tetbiq_et(0) == 200.0', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('09859fbc-d950-479f-80f3-55f7af5775a7', 'bac270f1-2be4-4581-8299-2595ec210ad1', 'Gizli test: mənfi qiymət və 105% endirim ValueError qaldırmalıdır', '', 'OK:True', 'k = Kassa()
+for bad in (-0.1, -50):
+    try:
+        k.elave_et(bad)
+        raise AssertionError("Mənfi qiymət rədd edilmədi")
+    except ValueError:
+        pass
+for bad_p in (-1, 101):
+    try:
+        k.endirim_tetbiq_et(bad_p)
+        raise AssertionError("Səhv faiz rədd edilmədi")
+    except ValueError:
+        pass', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('e99ea996-072f-494a-8c3e-544e9e688b32', '8802af5c-4b43-4ba7-8537-1b00af99508a', 'az', '`yield` ilə Fibonaççi generatoru (`fibonacci_gen`)', '`fibonacci_gen(n: int)` adlı generator funksiyası (`yield` ilə!) yazın: ilk `n` Fibonaççi ədədini (`0, 1, 1, 2, 3, 5, ...`) ardıcıl istehsal etsin (`n <= 0` olarsa heç nə verməsin). Girişdən `n` (`int`) oxuyun və `list(fibonacci_gen(n))` nəticəsini boşluqla birləşdirib çap edin (boşdursa boş sətir).', 'python', 'def fibonacci_gen(n: int):
+    # yield istifadə edin
+    pass
+
+if __name__ == "__main__":
+    n = int(input())
+    print(" ".join(str(x) for x in fibonacci_gen(n)))
+', '["`a, b = 0, 1` başlanğıc dəyərləri ilə başlayın.","Hər addımda `yield a`, sonra `a, b = b, a + b` yeniləməsi aparın."]'::jsonb, 'pyodide_worker', 4000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('e99ea996-072f-494a-8c3e-544e9e688b32', 'def fibonacci_gen(n: int):
+    a, b = 0, 1
+    for _ in range(n):
+        yield a
+        a, b = b, a + b
+
+if __name__ == "__main__":
+    n = int(input())
+    print(" ".join(str(x) for x in fibonacci_gen(n)))') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('eaea446c-c867-4ec5-880c-dc64b48a156e', 'e99ea996-072f-494a-8c3e-544e9e688b32', 'n = 6 → 0 1 1 2 3 5', '6', '0 1 1 2 3 5', 'import inspect; assert inspect.isgeneratorfunction(fibonacci_gen); g = fibonacci_gen(4); assert next(g) == 0 and list(g) == [1, 1, 2]', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('96daa83b-8538-4c6a-8c73-29dbc09aa417', 'e99ea996-072f-494a-8c3e-544e9e688b32', 'n = 1 → 0', '1', '0', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('18327b48-ec18-4242-8459-f6c8ccffb03b', 'e99ea996-072f-494a-8c3e-544e9e688b32', 'Gizli test: n = 0 və n = 8', '8', '0 1 1 2 3 5 8 13', 'assert list(fibonacci_gen(0)) == [] and list(fibonacci_gen(-3)) == []', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('bc074eec-a229-40e6-88a6-0b4665f122d9', '8802af5c-4b43-4ba7-8537-1b00af99508a', 'az', 'Tənbəl (lazy) log filtr generatoru', '`xeta_setirleri(setirler)` generator funksiyası yazın: verilmiş iterable-dakı hər sətri kənar boşluqlarını təmizləyib yoxlasın və yalnız `"ERROR:"` ilə başlayan sətirləri `yield` etsin. Girişdə 1-ci sətirdə `n`, növbəti `n` sətirdə log mesajları verilir. Yalnız ilk uyğun xəta sətrini `next(xeta_setirleri(loglar), "Xəta yoxdur")` ilə tapıb çap edin.', 'python', 'def xeta_setirleri(setirler):
+    # yield istifadə edin
+    pass
+
+if __name__ == "__main__":
+    n = int(input())
+    loglar = [input() for _ in range(n)]
+    print(next(xeta_setirleri(loglar), "Xəta yoxdur"))
+', '["`s.strip()` və `.startswith(\"ERROR:\")` istifadə edin.","Funksiya siyahı qaytarmamalı, `yield temiz` etməlidir."]'::jsonb, 'pyodide_worker', 4000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('bc074eec-a229-40e6-88a6-0b4665f122d9', 'def xeta_setirleri(setirler):
+    for s in setirler:
+        temiz = s.strip()
+        if temiz.startswith("ERROR:"):
+            yield temiz
+
+if __name__ == "__main__":
+    n = int(input())
+    loglar = [input() for _ in range(n)]
+    print(next(xeta_setirleri(loglar), "Xəta yoxdur"))') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('15780327-154c-4b1b-8037-202092d8f858', 'bc074eec-a229-40e6-88a6-0b4665f122d9', 'İlk ERROR sətrini tapır', '3
+INFO: Başladı
+ERROR: Baza bağlandı
+ERROR: Vaxt bitdi', 'ERROR: Baza bağlandı', 'import inspect; assert inspect.isgeneratorfunction(xeta_setirleri); assert list(xeta_setirleri(["INFO: a", "  ERROR: b  ", "ERROR: c"])) == ["ERROR: b", "ERROR: c"]', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('065276f1-23b8-47ad-8044-c396984ee5ff', 'bc074eec-a229-40e6-88a6-0b4665f122d9', 'Heç xəta yoxdursa → Xəta yoxdur', '2
+INFO: OK
+WARN: Yavaş', 'Xəta yoxdur', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('a619ab03-09a0-43da-81b3-9e0cafa5d342', 'bc074eec-a229-40e6-88a6-0b4665f122d9', 'Gizli test: tənbəl icra (sonsuz iteratorda ilk ERROR-da dayanmalıdır!)', '2
+  ERROR: İlk  
+INFO: Sonra', 'ERROR: İlk', 'def sonsuz():
+    yield "INFO: 1"
+    yield "ERROR: Tapıldı"
+    raise AssertionError("Generator artıq element oxudu!")
+assert next(xeta_setirleri(sonsuz())) == "ERROR: Tapıldı"', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('cc517895-109f-477b-847d-3fa8d297b48e', 'cc2a2486-854c-4ee4-84b4-bbf4fa445176', 'az', 'Qapanma (Closure) ilə məhdudiyyətli endirim fabriki', '`endirim_fabrikasi(faiz: float)` adlı qapanma funksiyası yazın: bu funksiya `tetbiq_et(qiymet: float) -> float` adlı daxili funksiya qaytarsın. `tetbiq_et` verilmiş qiymətə `faiz` endirim tətbiq edib `round(qiymet * (1 - faiz / 100), 2)` qaytarmalıdır. Girişdə 1-ci sətirdə `faiz`, 2-ci sətirdə boşluqla ayrılmış qiymətlər verilir; hər qiymətin endirimli dəyərini boşluqla çap edin.', 'python', 'def endirim_fabrikasi(faiz: float):
+    pass
+
+if __name__ == "__main__":
+    faiz = float(input())
+    qiymetler = [float(x) for x in input().split()]
+    hesabla = endirim_fabrikasi(faiz)
+    print(" ".join(str(hesabla(q)) for q in qiymetler))
+', '["Daxili funksiyanı `return tetbiq_et` (mötərizəsiz!) şəklində qaytarın.","`round(qiymet * (1 - faiz / 100), 2)` düsturundan istifadə edin."]'::jsonb, 'pyodide_worker', 4000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('cc517895-109f-477b-847d-3fa8d297b48e', 'def endirim_fabrikasi(faiz: float):
+    def tetbiq_et(qiymet: float) -> float:
+        return round(qiymet * (1 - faiz / 100), 2)
+    return tetbiq_et
+
+if __name__ == "__main__":
+    faiz = float(input())
+    qiymetler = [float(x) for x in input().split()]
+    hesabla = endirim_fabrikasi(faiz)
+    print(" ".join(str(hesabla(q)) for q in qiymetler))') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('6eaa09eb-0807-4380-8cb9-ac84da3551aa', 'cc517895-109f-477b-847d-3fa8d297b48e', '20% endirim: 100 50 → 80.0 40.0', '20
+100 50', '80.0 40.0', 'f10 = endirim_fabrikasi(10); f50 = endirim_fabrikasi(50); assert f10(200) == 180.0 and f50(200) == 100.0', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('05726a0f-f40d-47e5-8fec-269ebfc8380c', 'cc517895-109f-477b-847d-3fa8d297b48e', '0% endirim: 12.5 → 12.5', '0
+12.5', '12.5', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('faa49c56-951c-411a-807f-b725b9b66428', 'cc517895-109f-477b-847d-3fa8d297b48e', 'Gizli test: 15% endirim və qapanma izolyasiyası', '15
+200 40 10', '170.0 34.0 8.5', 'assert callable(endirim_fabrikasi(5)) and endirim_fabrikasi(25)(80) == 60.0', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('793f3970-4346-4497-86a2-c4c678f5a9b0', 'cc2a2486-854c-4ee4-84b4-bbf4fa445176', 'az', '`@functools.wraps` ilə çağırış sayan dekorator (`cagiris_say`)', '`from functools import wraps` istifadə edərək `cagiris_say(func)` dekoratorunu yazın. Dekorator `@wraps(func)` ilə `wrapper(*args, **kwargs)` yaratmalı, hər çağırışda `wrapper.say` atributunu 1 artırmalı (başlanğıcda `wrapper.say = 0`) və orijinal funksiyanın nəticəsini qaytarmalıdır. `@cagiris_say` ilə bəzədilmiş `topla(a: int, b: int) -> int` funksiyasını (docstring ilə!) yazın. Girişdə `n` sətirdə `a b` cütləri verilir; hər cütün cəmini, sonda isə `f"Cəmi çağırış: {topla.say}"` çap edin.', 'python', 'from functools import wraps
+
+def cagiris_say(func):
+    pass
+
+@cagiris_say
+def topla(a: int, b: int) -> int:
+    """İki ədədi toplayır."""
+    return a + b
+
+if __name__ == "__main__":
+    n = int(input())
+    for _ in range(n):
+        a, b = map(int, input().split())
+        print(topla(a, b))
+    print(f"Cəmi çağırış: {topla.say}")
+', '["`wrapper`-in içində `wrapper.say += 1` edib `return func(*args, **kwargs)` qaytarın.","`@wraps(func)` əlavə etməsəniz gizli testdə `topla.__name__` yoxlaması kəsiləcək!"]'::jsonb, 'pyodide_worker', 4000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('793f3970-4346-4497-86a2-c4c678f5a9b0', 'from functools import wraps
+
+def cagiris_say(func):
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        wrapper.say += 1
+        return func(*args, **kwargs)
+    wrapper.say = 0
+    return wrapper
+
+@cagiris_say
+def topla(a: int, b: int) -> int:
+    """İki ədədi toplayır."""
+    return a + b
+
+if __name__ == "__main__":
+    n = int(input())
+    for _ in range(n):
+        a, b = map(int, input().split())
+        print(topla(a, b))
+    print(f"Cəmi çağırış: {topla.say}")') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('83872d0f-cb44-49ee-8248-a74bee9628a7', '793f3970-4346-4497-86a2-c4c678f5a9b0', '2 çağırış: (3,4) və (10,5)', '2
+3 4
+10 5', '7
+15
+Cəmi çağırış: 2', 'assert topla.__name__ == "topla" and bool(topla.__doc__) and topla.say == 2', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('ffa119be-5998-4f35-8b45-e795a05ce4af', '793f3970-4346-4497-86a2-c4c678f5a9b0', '0 çağırış → Cəmi çağırış: 0', '0', 'Cəmi çağırış: 0', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('db07add8-46a0-4580-89be-4e263c518692', '793f3970-4346-4497-86a2-c4c678f5a9b0', 'Gizli test: dekorator başqa funksiyada da (kwargs ilə) işləməlidir', '1
+-5 8', '3
+Cəmi çağırış: 1', '@cagiris_say
+def salam(ad, nida="!"):
+    """Salam verir."""
+    return f"Salam {ad}{nida}"
+assert salam("Aysel", nida="?") == "Salam Aysel?" and salam.say == 1 and salam.__name__ == "salam"', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('b22de447-543e-44b7-8433-3abf947903f5', 'b0308526-8622-41b3-8242-134cf0f70646', 'az', 'Tranzaksiya qoruyucusu kontekst meneceri (`SiyahiTranzaksiyasi`)', '`SiyahiTranzaksiyasi` kontekst meneceri sinfi yazın: `__init__(self, siyahi: list)` orijinal siyahını saxlayır; `__enter__` həmin siyahının müvəqqəti surətini (`self.muveqqeti = list(self.siyahi)`) qaytarır; `__exit__(self, exc_type, exc_val, exc_tb)` əgər `exc_type is None` olarsa (xəta baş verməyibsə!) orijinal siyahını `self.siyahi[:] = self.muveqqeti` ilə yeniləyir (COMMIT), xəta baş veribsə orijinal siyahıya toxunmur (ROLLBACK) və `False` qaytarır. Girişdə 1-ci sətirdə ilkin ədədlər, 2-ci sətirdə əlavə ediləcək dəyərlər (biri tam ədəd olmasa `int()` `ValueError` verəcək) verilir. `try/except ValueError` altında `with SiyahiTranzaksiyasi(ededler) as tmp:` işlədib sonda `ededler` siyahısını çap edin.', 'python', 'class SiyahiTranzaksiyasi:
+    def __init__(self, siyahi: list) -> None:
+        self.siyahi = siyahi
+
+    def __enter__(self) -> list:
+        pass
+
+    def __exit__(self, exc_type, exc_val, exc_tb) -> bool:
+        pass
+
+if __name__ == "__main__":
+    ededler = [int(x) for x in input().split()]
+    yeniler = input().split()
+    try:
+        with SiyahiTranzaksiyasi(ededler) as tmp:
+            for token in yeniler:
+                tmp.append(int(token))
+    except ValueError:
+        pass
+    print(ededler)
+', '["`self.siyahi[:] = self.muveqqeti` orijinal siyahının məzmununu yerində yeniləyir.","`__exit__` sonda `return False` qaytarmalıdır ki, `ValueError` gizlədilməsin."]'::jsonb, 'pyodide_worker', 4000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('b22de447-543e-44b7-8433-3abf947903f5', 'class SiyahiTranzaksiyasi:
+    def __init__(self, siyahi: list) -> None:
+        self.siyahi = siyahi
+        self.muveqqeti: list = []
+
+    def __enter__(self) -> list:
+        self.muveqqeti = list(self.siyahi)
+        return self.muveqqeti
+
+    def __exit__(self, exc_type, exc_val, exc_tb) -> bool:
+        if exc_type is None:
+            self.siyahi[:] = self.muveqqeti
+        return False
+
+if __name__ == "__main__":
+    ededler = [int(x) for x in input().split()]
+    yeniler = input().split()
+    try:
+        with SiyahiTranzaksiyasi(ededler) as tmp:
+            for token in yeniler:
+                tmp.append(int(token))
+    except ValueError:
+        pass
+    print(ededler)') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('90d492f3-7d12-49bf-873b-2d041f29efd4', 'b22de447-543e-44b7-8433-3abf947903f5', 'Xətasız COMMIT: [1, 2] + 3 4 → [1, 2, 3, 4]', '1 2
+3 4', '[1, 2, 3, 4]', 'a = [10]; 
+with SiyahiTranzaksiyasi(a) as t:
+    t.append(20)
+assert a == [10, 20]', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('8d4cec6a-b03a-4ffd-864a-af42dd0099de', 'b22de447-543e-44b7-8433-3abf947903f5', 'Xətalı ROLLBACK: [1, 2] + 3 xeta → [1, 2]', '1 2
+3 xeta', '[1, 2]', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('0f551730-58e3-4ebc-8bb8-90a1f481f105', 'b22de447-543e-44b7-8433-3abf947903f5', 'Gizli test: __exit__ xətanı gizlətməməlidir (return False) və rollback tam işləməlidir', '5 6 7
+8 9 bad 10', '[5, 6, 7]', 'b = [1]
+caught = False
+try:
+    with SiyahiTranzaksiyasi(b) as t:
+        t.append(99)
+        raise RuntimeError("stop")
+except RuntimeError:
+    caught = True
+assert caught and b == [1]', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('da96908c-6596-4ded-85f9-90a20bfc0be7', 'b0308526-8622-41b3-8242-134cf0f70646', 'az', 'Xüsusi istisna iyerarxiyası ilə ödəniş yoxlayıcısı', 'İki xüsusi istisna sinfi yazın: `OdenisXetasi(Exception)` (ana sinif), `YanlisMeblegXetasi(OdenisXetasi)` və `BalansCatismirXetasi(OdenisXetasi)`. `ode(balans: float, mebleg: float) -> float` funksiyası yazın: `mebleg <= 0` olarsa `YanlisMeblegXetasi("Məbləğ müsbət olmalıdır")`, `mebleg > balans` olarsa `BalansCatismirXetasi("Balans çatmır")` qaldırsın, əks halda `round(balans - mebleg, 2)` qaytarsın. Girişdə `balans` və `mebleg` oxuyun; uğurlu olarsa qalıq balansı, xəta olarsa `f"{type(e).__name__}: {e}"` çap edin.', 'python', 'class OdenisXetasi(Exception):
+    pass
+
+class YanlisMeblegXetasi(OdenisXetasi):
+    pass
+
+class BalansCatismirXetasi(OdenisXetasi):
+    pass
+
+def ode(balans: float, mebleg: float) -> float:
+    pass
+
+if __name__ == "__main__":
+    b = float(input())
+    m = float(input())
+    try:
+        print(ode(b, m))
+    except OdenisXetasi as e:
+        print(f"{type(e).__name__}: {e}")
+', '["Əvvəlcə `mebleg <= 0`, sonra `mebleg > balans` yoxlayın.","İstisnaları `raise SinifAdi(\"mesaj\")` ilə qaldırın."]'::jsonb, 'pyodide_worker', 4000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('da96908c-6596-4ded-85f9-90a20bfc0be7', 'class OdenisXetasi(Exception):
+    pass
+
+class YanlisMeblegXetasi(OdenisXetasi):
+    pass
+
+class BalansCatismirXetasi(OdenisXetasi):
+    pass
+
+def ode(balans: float, mebleg: float) -> float:
+    if mebleg <= 0:
+        raise YanlisMeblegXetasi("Məbləğ müsbət olmalıdır")
+    if mebleg > balans:
+        raise BalansCatismirXetasi("Balans çatmır")
+    return round(balans - mebleg, 2)
+
+if __name__ == "__main__":
+    b = float(input())
+    m = float(input())
+    try:
+        print(ode(b, m))
+    except OdenisXetasi as e:
+        print(f"{type(e).__name__}: {e}")') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('9179bd39-f996-4093-8b57-4194aa3662f4', 'da96908c-6596-4ded-85f9-90a20bfc0be7', 'Uğurlu ödəniş: 100 / 35.5 → 64.5', '100
+35.5', '64.5', 'assert issubclass(YanlisMeblegXetasi, OdenisXetasi) and issubclass(BalansCatismirXetasi, OdenisXetasi) and issubclass(OdenisXetasi, Exception)', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('12cf11fa-0262-43d2-8660-004587250af6', 'da96908c-6596-4ded-85f9-90a20bfc0be7', 'Balans çatmır: 50 / 80', '50
+80', 'BalansCatismirXetasi: Balans çatmır', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('d147fee5-b0cb-4b38-8bb3-e421296f259c', 'da96908c-6596-4ded-85f9-90a20bfc0be7', 'Gizli test: 0 və mənfi məbləğ → YanlisMeblegXetasi', '100
+0', 'YanlisMeblegXetasi: Məbləğ müsbət olmalıdır', 'try:
+    ode(10, -5)
+    raise AssertionError("Xəta qaldırılmadı")
+except YanlisMeblegXetasi:
+    pass', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('75739559-d88e-42a2-86ac-84b8b64512b6', 'f61942f9-2696-4e69-8a04-2b8b07563c86', 'az', '`re` ilə sifariş kodlarını çıxarmaq və artıq boşluqları təmizləmək', '`re` modulundan istifadə edərək iki funksiya yazın:
+1) `kodlari_tap(metn: str) -> list[str]` — mətndəki bütün `AZ-XXXX` formatlı kodları (`AZ-` ardınca dəqiq 4 rəqəm) sırası ilə siyahıda qaytarsın.
+2) `bosluqlari_temizle(metn: str) -> str` — ardıcıl bütün boşluqları (`\s+`) tək boşluqla əvəzləyib kənarlarını `.strip()` etsin.
+Girişdən 1 sətir mətn oxuyun: 1-ci sətirdə təmizlənmiş mətni, 2-ci sətirdə tapılan kodları vergül+boşluqla (`", ".join(...)`, yoxdursa `"Yoxdur"`) çap edin.', 'python', 'import re
+
+def kodlari_tap(metn: str) -> list[str]:
+    pass
+
+def bosluqlari_temizle(metn: str) -> str:
+    pass
+
+if __name__ == "__main__":
+    xam = input()
+    print(bosluqlari_temizle(xam))
+    kodlar = kodlari_tap(xam)
+    print(", ".join(kodlar) if kodlar else "Yoxdur")
+', '["Söz sərhədi `\\b` əlavə etmək 5 rəqəmli kodların qismən uyğunlaşmasının qarşısını alır.","`re.sub(r\"\\s+\", \" \", metn).strip()` bütün ardıcıl boşluqları tək boşluq edir."]'::jsonb, 'pyodide_worker', 4000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('75739559-d88e-42a2-86ac-84b8b64512b6', 'import re
+
+def kodlari_tap(metn: str) -> list[str]:
+    return re.findall(r"AZ-\d{4}\b", metn)
+
+def bosluqlari_temizle(metn: str) -> str:
+    return re.sub(r"\s+", " ", metn).strip()
+
+if __name__ == "__main__":
+    xam = input()
+    print(bosluqlari_temizle(xam))
+    kodlar = kodlari_tap(xam)
+    print(", ".join(kodlar) if kodlar else "Yoxdur")') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('345bd542-e643-4bcd-8a18-bdcaad16c3c2', '75739559-d88e-42a2-86ac-84b8b64512b6', '2 kod və artıq boşluqlar', '   Sifariş   AZ-1024   və   AZ-9088   hazırdır  ', 'Sifariş AZ-1024 və AZ-9088 hazırdır
+AZ-1024, AZ-9088', 'assert kodlari_tap("AZ-123 AZ-12345 AZ-4321") == ["AZ-4321"]', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('824a7829-d293-4310-8724-e27265802923', '75739559-d88e-42a2-86ac-84b8b64512b6', 'Kod tapılmadıqda → Yoxdur', '  Salam    Kodera  ', 'Salam Kodera
+Yoxdur', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('5c3b8d2f-21cb-4d7c-82b5-e14f0e135e9d', '75739559-d88e-42a2-86ac-84b8b64512b6', 'Gizli test: 5 rəqəmli kod ötürülməli, 4 rəqəmli tutulmalıdır', 'Kodlar:  AZ-99999   AZ-0007', 'Kodlar: AZ-99999 AZ-0007
+AZ-0007', NULL, true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('662a9cde-7ee0-4b62-87d6-b2e7baa63725', 'f61942f9-2696-4e69-8a04-2b8b07563c86', 'az', '`datetime` və `timedelta` ilə abunəlik bitmə tarixi kalkulyatoru', '`from datetime import date, timedelta` istifadə edərək `bitme_tarixi(baslama_iso: str, gun_sayi: int) -> str` funksiyası yazın: ISO tarixindən (`"YYYY-MM-DD"`) `gun_sayi` gün sonrakı tarixi ISO formatında (`"YYYY-MM-DD"`) qaytarsın. Həmçinin `qalan_gun(bugun_iso: str, son_iso: str) -> int` funksiyası `(son - bugun).days` qaytarsın. Girişdə 3 sətir verilir: `baslama_iso`, `gun_sayi`, `bugun_iso`. 1-ci sətirdə bitmə tarixini, 2-ci sətirdə `bugun_iso`-dan bitmə tarixinə qalan gün sayını çap edin.', 'python', 'from datetime import date, timedelta
+
+def bitme_tarixi(baslama_iso: str, gun_sayi: int) -> str:
+    pass
+
+def qalan_gun(bugun_iso: str, son_iso: str) -> int:
+    pass
+
+if __name__ == "__main__":
+    baslama = input().strip()
+    gun = int(input())
+    bugun = input().strip()
+    son = bitme_tarixi(baslama, gun)
+    print(son)
+    print(qalan_gun(bugun, son))
+', '["`date.fromisoformat(\"2026-01-31\")` mətni `date` obyektinə çevirir.","`(son_date - bugun_date).days` tam gün fərqini verir (keçibsə mənfi)."]'::jsonb, 'pyodide_worker', 4000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('662a9cde-7ee0-4b62-87d6-b2e7baa63725', 'from datetime import date, timedelta
+
+def bitme_tarixi(baslama_iso: str, gun_sayi: int) -> str:
+    d = date.fromisoformat(baslama_iso)
+    return (d + timedelta(days=gun_sayi)).isoformat()
+
+def qalan_gun(bugun_iso: str, son_iso: str) -> int:
+    return (date.fromisoformat(son_iso) - date.fromisoformat(bugun_iso)).days
+
+if __name__ == "__main__":
+    baslama = input().strip()
+    gun = int(input())
+    bugun = input().strip()
+    son = bitme_tarixi(baslama, gun)
+    print(son)
+    print(qalan_gun(bugun, son))') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('bc40e4c6-102e-427f-85ec-d7dc8aa9e25d', '662a9cde-7ee0-4b62-87d6-b2e7baa63725', 'Ay keçidi: 2026-01-25 + 10 gün → 2026-02-04', '2026-01-25
+10
+2026-02-01', '2026-02-04
+3', 'assert bitme_tarixi("2024-02-28", 1) == "2024-02-29"', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('0805b0a0-ce4c-4641-8781-c9ae3b7eaf20', '662a9cde-7ee0-4b62-87d6-b2e7baa63725', 'Vaxtı keçmiş abunəlik (mənfi fərq)', '2026-03-01
+5
+2026-03-10', '2026-03-06
+-4', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('6f5a3a76-0ed2-484e-888d-0bb04ecd9eaa', '662a9cde-7ee0-4b62-87d6-b2e7baa63725', 'Gizli test: il keçidi (2026-12-28 + 5 gün → 2027-01-02)', '2026-12-28
+5
+2026-12-30', '2027-01-02
+3', NULL, true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('c9fcd501-f9a3-4a85-8175-4fc23f56b273', 'f61942f9-2696-4e69-8a04-2b8b07563c86', 'az', '`pathlib`, `csv`, `Counter` və `defaultdict` ilə satış analitikası', 'Girişdə 1-ci sətirdə `n`, növbəti `n` sətirdə CSV sətirləri verilir (`kateqoriya,mehsul,mebleg`, 1-ci sətir başlıqdır). Bu CSV mətnini `Path("satis_demo.csv")` faylına yazıb `csv.DictReader` ilə oxuyun (sonra `.unlink()` ilə təmizləyin!). `collections.defaultdict(int)` ilə hər kateqoriyanın ümumi məbləğini, `collections.Counter` ilə isə ən çox satılan məhsulun adını (bərabərlikdə əlifba sırası ilə birincini) tapın. Əvvəlcə kateqoriyaları əlifba sırası ilə `kateqoriya: cem` şəklində, ən sonda isə `Top: <mehsul> (<say>)` çap edin.', 'python', 'import csv
+from collections import Counter, defaultdict
+from pathlib import Path
+
+if __name__ == "__main__":
+    n = int(input())
+    csv_metn = "\n".join(input() for _ in range(n))
+    # Path, csv.DictReader, defaultdict(int), Counter istifadə edin
+', '["`defaultdict(int)` olmayan açar üçün avtomatik `0` verir (`kat_cem[k] += ...`).","Bərabərlikdə əlifba sırası üçün `sorted(mehsul_say.items(), key=lambda x: (-x[1], x[0]))[0]` yazın."]'::jsonb, 'pyodide_worker', 4000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('c9fcd501-f9a3-4a85-8175-4fc23f56b273', 'import csv
+from collections import Counter, defaultdict
+from pathlib import Path
+
+if __name__ == "__main__":
+    n = int(input())
+    csv_metn = "\n".join(input() for _ in range(n))
+    fayl = Path("satis_demo.csv")
+    fayl.write_text(csv_metn, encoding="utf-8")
+    kat_cem: defaultdict[str, int] = defaultdict(int)
+    mehsul_say: Counter[str] = Counter()
+    try:
+        with fayl.open("r", encoding="utf-8", newline="") as f:
+            for setir in csv.DictReader(f):
+                kat_cem[setir["kateqoriya"]] += int(setir["mebleg"])
+                mehsul_say[setir["mehsul"]] += 1
+    finally:
+        if fayl.exists():
+            fayl.unlink()
+    for kat, cem in sorted(kat_cem.items()):
+        print(f"{kat}: {cem}")
+    top_ad, top_say = sorted(mehsul_say.items(), key=lambda x: (-x[1], x[0]))[0]
+    print(f"Top: {top_ad} ({top_say})")') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('bcfac5bc-f56b-4acc-8fe9-149d6ba55140', 'c9fcd501-f9a3-4a85-8175-4fc23f56b273', 'Kitab və Texnika kateqoriyaları', '5
+kateqoriya,mehsul,mebleg
+Kitab,Python,25
+Texnika,Siçan,30
+Kitab,Python,25
+Texnika,Klaviatura,70', 'Kitab: 50
+Texnika: 100
+Top: Python (2)', NULL, false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('fbbace77-c168-4405-8268-c1ab36791d8a', 'c9fcd501-f9a3-4a85-8175-4fc23f56b273', 'Say bərabərliyində əlifba sırası (Alma vs Banan → Alma)', '3
+kateqoriya,mehsul,mebleg
+Meyvə,Banan,4
+Meyvə,Alma,3', 'Meyvə: 7
+Top: Alma (1)', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('152ec7ec-c7d7-439e-8ee6-7fcf68cae72a', 'c9fcd501-f9a3-4a85-8175-4fc23f56b273', 'Gizli test: 3 kateqoriya və təmizlik (fayl qalmamalıdır)', '5
+kateqoriya,mehsul,mebleg
+C,Z,10
+A,X,20
+B,Y,15
+A,Y,5', 'A: 25
+B: 15
+C: 10
+Top: Y (2)', 'assert not Path("satis_demo.csv").exists()', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('a23129b9-b24b-4844-8c49-5b43d87176e3', '42aeb8c1-cfc0-4952-86ad-825d04413fc4', 'az', 'Təhlükəsiz parametrləşdirilmiş SQL bağlayıcısı (`bind_sql`)', '`bind_sql(template: str, params: tuple) -> str` funksiyasını yazın. Funksiya `template` daxilindəki `?` sayının `len(params)` ilə bərabər olduğunu yoxlamalıdır (fərqlidirsə `ValueError("Parametr sayı uyğun gəlmir")` qaldırsın). Hər `?` işarəsini növbə ilə uyğun parametrlə təhlükəsiz əvəzləsin: `None` → `"NULL"`, `int`/`float` (amma `bool` deyil) → `str(p)`, `str` → tək dırnaqları `''` → `''''` edərək `''...''` şəklində. Girişdə 1-ci sətirdə SQL şablonu, 2-ci sətirdə 1 ədəd `str` parametr verilir; nəticəni çap edin.', 'python', 'def bind_sql(template: str, params: tuple) -> str:
+    pass
+
+if __name__ == "__main__":
+    sql = input()
+    param = input()
+    print(bind_sql(sql, (param,)))
+', '["`template.replace(\"?\", ..., 1)` əvəzinə `template.split(\"?\")` istifadə edin ki, parametrin içində `?` varsa təkrar əvəzlənməsin!","Mətn parametrlərində `.replace(\"''\", \"''''\")` edin."]'::jsonb, 'pyodide_worker', 4000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('a23129b9-b24b-4844-8c49-5b43d87176e3', 'def bind_sql(template: str, params: tuple) -> str:
+    if template.count("?") != len(params):
+        raise ValueError("Parametr sayı uyğun gəlmir")
+    hisseler = template.split("?")
+    netice = [hisseler[0]]
+    for p, sonraki in zip(params, hisseler[1:]):
+        if p is None:
+            deyer = "NULL"
+        elif isinstance(p, bool):
+            raise TypeError("bool dəstəklənmir")
+        elif isinstance(p, (int, float)):
+            deyer = str(p)
+        elif isinstance(p, str):
+            deyer = "''" + p.replace("''", "''''") + "''"
+        else:
+            raise TypeError("Dəstəklənməyən tip")
+        netice.append(deyer)
+        netice.append(sonraki)
+    return "".join(netice)
+
+if __name__ == "__main__":
+    sql = input()
+    param = input()
+    print(bind_sql(sql, (param,)))') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('7b580c5b-f155-4de1-8307-e93a31c5221c', 'a23129b9-b24b-4844-8c49-5b43d87176e3', 'Normal ad: Aysel', 'SELECT * FROM students_demo WHERE full_name = ?
+Aysel', 'SELECT * FROM students_demo WHERE full_name = ''Aysel''', 'assert bind_sql("SELECT * FROM t WHERE a = ? AND b = ?", ("x?", 10)) == "SELECT * FROM t WHERE a = ''x?'' AND b = 10" and bind_sql("INSERT VALUES (?)", (None,)) == "INSERT VALUES (NULL)"', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('c68dc41e-d7ec-4a63-8deb-1cde456725fd', 'a23129b9-b24b-4844-8c49-5b43d87176e3', 'SQL Injection cəhdi: '' OR ''1''=''1 təhlükəsiz qaçırılır', 'SELECT * FROM users WHERE name = ?
+'' OR ''1''=''1', 'SELECT * FROM users WHERE name = '''''' OR ''''1''''=''''1''', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('f3fb3ced-ced6-4198-8176-d7614b71783a', 'a23129b9-b24b-4844-8c49-5b43d87176e3', 'Gizli test: parametr sayı uyğunsuzluğu ValueError qaldırmalıdır', 'SELECT * FROM t WHERE k = ?
+O''Brien', 'SELECT * FROM t WHERE k = ''O''''Brien''', 'try:
+    bind_sql("SELECT ? ?", (1,))
+    raise AssertionError("ValueError qaldırılmadı")
+except ValueError:
+    pass', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('7f8c3c2a-117c-4cb1-8468-3ba446746ae5', '42aeb8c1-cfc0-4952-86ad-825d04413fc4', 'az', 'SQL Injection-a davamlı yaddaş cədvəli (`MiniCedvel`)', '`MiniCedvel` sinfi yazın: `__init__(self)` boş `self.setirler: list[dict]` yaradır; `elave_et(self, **sutunlar)` sətir əlavə edir; `sec(self, sutun: str, deyer) -> list[dict]` yalnız `s.get(sutun) == deyer` olan sətirləri qaytarır (dəqiq parametr müqayisəsi — SQL Injection mümkün deyil!). Girişdə `n`, növbəti `n` sətirdə `ad seher bal`, son sətirdə axtarılan `seher` verilir. Uyğun tələbələrin adlarını vergül+boşluqla (yoxdursa `"Tapılmadı"`) çap edin.', 'python', 'class MiniCedvel:
+    def __init__(self) -> None:
+        self.setirler: list[dict] = []
+
+    def elave_et(self, **sutunlar) -> None:
+        pass
+
+    def sec(self, sutun: str, deyer) -> list[dict]:
+        pass
+
+if __name__ == "__main__":
+    cedvel = MiniCedvel()
+    n = int(input())
+    for _ in range(n):
+        ad, seher, bal = input().split()
+        cedvel.elave_et(ad=ad, seher=seher, bal=int(bal))
+    hedef = input().strip()
+    tapilan = cedvel.sec("seher", hedef)
+    print(", ".join(r["ad"] for r in tapilan) if tapilan else "Tapılmadı")
+', '["`elave_et` içində `self.setirler.append(dict(sutunlar))` yazın.","`sec` içində list comprehension ilə `s.get(sutun) == deyer` süzün."]'::jsonb, 'pyodide_worker', 4000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('7f8c3c2a-117c-4cb1-8468-3ba446746ae5', 'class MiniCedvel:
+    def __init__(self) -> None:
+        self.setirler: list[dict] = []
+
+    def elave_et(self, **sutunlar) -> None:
+        self.setirler.append(dict(sutunlar))
+
+    def sec(self, sutun: str, deyer) -> list[dict]:
+        return [s for s in self.setirler if s.get(sutun) == deyer]
+
+if __name__ == "__main__":
+    cedvel = MiniCedvel()
+    n = int(input())
+    for _ in range(n):
+        ad, seher, bal = input().split()
+        cedvel.elave_et(ad=ad, seher=seher, bal=int(bal))
+    hedef = input().strip()
+    tapilan = cedvel.sec("seher", hedef)
+    print(", ".join(r["ad"] for r in tapilan) if tapilan else "Tapılmadı")') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('b6742701-58bb-43ed-8f1e-306a5efae4e3', '7f8c3c2a-117c-4cb1-8468-3ba446746ae5', 'Bakı tələbələri → Aysel, Nigar', '3
+Aysel Bakı 95
+Murad Gəncə 80
+Nigar Bakı 88
+Bakı', 'Aysel, Nigar', NULL, false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('b9f68110-917b-47cd-8835-7dee288446bd', '7f8c3c2a-117c-4cb1-8468-3ba446746ae5', 'SQL Injection girişi → Tapılmadı (məlumat sızmır!)', '2
+Aysel Bakı 95
+Murad Gəncə 80
+'' OR ''1''=''1', 'Tapılmadı', 't = MiniCedvel(); t.elave_et(ad="X", seher="Sumqayıt"); assert t.sec("seher", "'' OR 1=1 --") == [] and len(t.sec("seher", "Sumqayıt")) == 1', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('39196c4f-a873-4287-8fc7-207db6d3d2bd', '7f8c3c2a-117c-4cb1-8468-3ba446746ae5', 'Gizli test: olmayan sütun axtarışı xəta verməməlidir', '1
+Orxan Şəki 77
+Şəki', 'Orxan', 't = MiniCedvel(); t.elave_et(ad="A"); assert t.sec("olmayan", "A") == []', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('6606b832-29b8-4009-8228-abe415427dcb', 'b30a3931-c38b-4f68-802a-9674859924c5', 'az', 'HTTP Status sinifləndiricisi və JSON cavab qurucusu', 'İki funksiya yazın:
+1) `status_sinfi(kod: int) -> str` — `200 <= kod < 300` → `"success"`, `400 <= kod < 500` → `"client_error"`, `500 <= kod < 600` → `"server_error"`, əks halda `"other"`.
+2) `api_cavab(kod: int, data=None, error: str | None = None) -> str` — JSON sətiri qaytarsın (`ensure_ascii=False`, `sort_keys=True`): `error` verilərsə `{"error": error, "ok": False, "status": kod}`, əks halda `{"data": data, "ok": True, "status": kod}`.
+Girişdə 1-ci sətirdə `kod` (`int`), 2-ci sətirdə `mesaj` verilir: `kod >= 400` isə `error=mesaj`, əks halda `data={"mesaj": mesaj}` ilə `api_cavab` nəticəsini, 2-ci sətirdə isə `status_sinfi(kod)` çap edin.', 'python', 'import json
+
+def status_sinfi(kod: int) -> str:
+    pass
+
+def api_cavab(kod: int, data=None, error: str | None = None) -> str:
+    pass
+
+if __name__ == "__main__":
+    kod = int(input())
+    mesaj = input().strip()
+    if kod >= 400:
+        print(api_cavab(kod, error=mesaj))
+    else:
+        print(api_cavab(kod, data={"mesaj": mesaj}))
+    print(status_sinfi(kod))
+', '["`json.dumps(payload, ensure_ascii=False, sort_keys=True)` istifadə edin.","Status aralıqları: `200..299`, `400..499`, `500..599`."]'::jsonb, 'pyodide_worker', 4000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('6606b832-29b8-4009-8228-abe415427dcb', 'import json
+
+def status_sinfi(kod: int) -> str:
+    if 200 <= kod < 300:
+        return "success"
+    if 400 <= kod < 500:
+        return "client_error"
+    if 500 <= kod < 600:
+        return "server_error"
+    return "other"
+
+def api_cavab(kod: int, data=None, error: str | None = None) -> str:
+    if error is not None:
+        payload = {"error": error, "ok": False, "status": kod}
+    else:
+        payload = {"data": data, "ok": True, "status": kod}
+    return json.dumps(payload, ensure_ascii=False, sort_keys=True)
+
+if __name__ == "__main__":
+    kod = int(input())
+    mesaj = input().strip()
+    if kod >= 400:
+        print(api_cavab(kod, error=mesaj))
+    else:
+        print(api_cavab(kod, data={"mesaj": mesaj}))
+    print(status_sinfi(kod))') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('4e70a1ac-1e75-4716-89cf-97d7d571f1c2', '6606b832-29b8-4009-8228-abe415427dcb', '201 Created → success', '201
+Yaradıldı', '{"data": {"mesaj": "Yaradıldı"}, "ok": true, "status": 201}
+success', NULL, false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('488288b4-daa4-4262-8644-ffffc6e529e4', '6606b832-29b8-4009-8228-abe415427dcb', '404 Not Found → client_error', '404
+Tapılmadı', '{"error": "Tapılmadı", "ok": false, "status": 404}
+client_error', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('08bafef3-18ca-47ea-8679-11566a2e714a', '6606b832-29b8-4009-8228-abe415427dcb', 'Gizli test: 500 server_error və 301 other', '500
+Daxili xəta', '{"error": "Daxili xəta", "ok": false, "status": 500}
+server_error', 'assert status_sinfi(301) == "other" and status_sinfi(422) == "client_error"', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('a98ae65f-794f-4cda-8bcd-e7348b776775', 'b30a3931-c38b-4f68-802a-9674859924c5', 'az', 'Mini REST API Router (`MiniAPI` — GET & POST simulyatoru)', '`MiniAPI` sinfi yazın: `__init__(self)` boş `self.db: dict[int, dict]` və `self._next_id = 1` saxlasın. `handle(self, method: str, path: str, body_json: str = "") -> tuple[int, dict]` metodu:
+- `POST /items`: `body_json`-u `json.loads` ilə oxusun; əgər JSON səhvdirsə və ya `"ad"` açarı boş/yoxdursa `(400, {"error": "Yanlış giriş"})`; əks halda yeni `id` verib `self.db[id] = {"id": id, "ad": data["ad"]}` saxlasın və `(201, self.db[id])` qaytarsın.
+- `GET /items/<id>`: `id` varsa `(200, self.db[id])`, yoxdursa `(404, {"error": "Tapılmadı"})`.
+- Digər yollar üçün `(404, {"error": "Marşrut yoxdur"})`.
+Girişdə `n` sətir verilir: `METHOD PATH [JSON]`. Hər sorğunun `status` və `json.dumps(body, ensure_ascii=False, sort_keys=True)` nəticəsini `f"{status} {body_str}"` şəklində çap edin.', 'python', 'import json
+
+class MiniAPI:
+    def __init__(self) -> None:
+        self.db: dict[int, dict] = {}
+        self._next_id = 1
+
+    def handle(self, method: str, path: str, body_json: str = "") -> tuple[int, dict]:
+        pass
+
+if __name__ == "__main__":
+    api = MiniAPI()
+    n = int(input())
+    for _ in range(n):
+        h = input().split(" ", 2)
+        method, path = h[0], h[1]
+        body = h[2] if len(h) > 2 else ""
+        st, res = api.handle(method, path, body)
+        print(f"{st} {json.dumps(res, ensure_ascii=False, sort_keys=True)}")
+', '["`POST /items` zamanı `try/except ValueError` ilə pozulmuş JSON-u tutub `400` qaytarın.","`GET /items/<id>` üçün `path.startswith(\"/items/\")` və `int(...)` yoxlaması aparın."]'::jsonb, 'pyodide_worker', 4000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('a98ae65f-794f-4cda-8bcd-e7348b776775', 'import json
+
+class MiniAPI:
+    def __init__(self) -> None:
+        self.db: dict[int, dict] = {}
+        self._next_id = 1
+
+    def handle(self, method: str, path: str, body_json: str = "") -> tuple[int, dict]:
+        if method == "POST" and path == "/items":
+            try:
+                data = json.loads(body_json)
+            except (ValueError, TypeError):
+                return 400, {"error": "Yanlış giriş"}
+            if not isinstance(data, dict) or not str(data.get("ad", "")).strip():
+                return 400, {"error": "Yanlış giriş"}
+            item_id = self._next_id
+            self._next_id += 1
+            self.db[item_id] = {"id": item_id, "ad": str(data["ad"]).strip()}
+            return 201, self.db[item_id]
+        if method == "GET" and path.startswith("/items/"):
+            try:
+                item_id = int(path.split("/", 2)[2])
+            except ValueError:
+                return 404, {"error": "Tapılmadı"}
+            if item_id in self.db:
+                return 200, self.db[item_id]
+            return 404, {"error": "Tapılmadı"}
+        return 404, {"error": "Marşrut yoxdur"}
+
+if __name__ == "__main__":
+    api = MiniAPI()
+    n = int(input())
+    for _ in range(n):
+        h = input().split(" ", 2)
+        method, path = h[0], h[1]
+        body = h[2] if len(h) > 2 else ""
+        st, res = api.handle(method, path, body)
+        print(f"{st} {json.dumps(res, ensure_ascii=False, sort_keys=True)}")') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('558f66b4-4d6d-44bf-8c54-0e8783b4f399', 'a98ae65f-794f-4cda-8bcd-e7348b776775', 'POST 201, GET 200, GET 404', '3
+POST /items {"ad": "Kitab"}
+GET /items/1
+GET /items/99', '201 {"ad": "Kitab", "id": 1}
+200 {"ad": "Kitab", "id": 1}
+404 {"error": "Tapılmadı"}', NULL, false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('313fc2f4-77b3-4826-8e6e-f6ff0f3e97eb', 'a98ae65f-794f-4cda-8bcd-e7348b776775', 'Pozulmuş JSON və boş ad → 400', '2
+POST /items {sehv
+POST /items {"ad": ""}', '400 {"error": "Yanlış giriş"}
+400 {"error": "Yanlış giriş"}', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('ec7138a9-3b00-4540-85b7-69412b27e725', 'a98ae65f-794f-4cda-8bcd-e7348b776775', 'Gizli test: ardıcıl ID artımı və naməlum marşrut', '3
+POST /items {"ad": "A"}
+POST /items {"ad": "B"}
+GET /unknown', '201 {"ad": "A", "id": 1}
+201 {"ad": "B", "id": 2}
+404 {"error": "Marşrut yoxdur"}', NULL, true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('101b475b-8f9d-44a5-8612-ff33bbd73967', 'cac662ca-797e-42dc-8169-527c0b01e694', 'az', '`O(n)` Two-Sum: Hədəf cəmi verən iki indeks (`dict` ilə)', '`iki_cem_indeksi(ededler: list[int], hedef: int) -> tuple[int, int] | None` funksiyasını `O(n)` vaxtda (`dict` istifadə edərək!) yazın: siyahıda `ededler[i] + ededler[j] == hedef` (`i < j`) şərtini ödəyən ilk cütlüyün `(i, j)` indekslərini qaytarsın, yoxdursa `None`. Girişdə 1-ci sətirdə boşluqla ayrılmış ədədlər, 2-ci sətirdə `hedef` verilir. Tapılarsa `f"{i} {j}"`, tapılmazsa `"Yoxdur"` çap edin.', 'python', 'def iki_cem_indeksi(ededler: list[int], hedef: int) -> tuple[int, int] | None:
+    pass
+
+if __name__ == "__main__":
+    ededler = [int(x) for x in input().split()]
+    hedef = int(input())
+    res = iki_cem_indeksi(ededler, hedef)
+    print(f"{res[0]} {res[1]}" if res is not None else "Yoxdur")
+', '["`indeksler[deyer] = indeks` lüğəti saxlayın.","Hər `(j, x)` üçün əvvəlcə `hedef - x` lüğətdə varmı yoxlayın, sonra `x`-i əlavə edin (özü-özü ilə cütləşməsin!)."]'::jsonb, 'pyodide_worker', 4000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('101b475b-8f9d-44a5-8612-ff33bbd73967', 'def iki_cem_indeksi(ededler: list[int], hedef: int) -> tuple[int, int] | None:
+    indeksler: dict[int, int] = {}
+    for j, x in enumerate(ededler):
+        lazim = hedef - x
+        if lazim in indeksler:
+            return (indeksler[lazim], j)
+        if x not in indeksler:
+            indeksler[x] = j
+    return None
+
+if __name__ == "__main__":
+    ededler = [int(x) for x in input().split()]
+    hedef = int(input())
+    res = iki_cem_indeksi(ededler, hedef)
+    print(f"{res[0]} {res[1]}" if res is not None else "Yoxdur")') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('e3cff4c2-85da-4a96-8b01-131c312d11b9', '101b475b-8f9d-44a5-8612-ff33bbd73967', '2 7 11 15 / 9 → 0 1', '2 7 11 15
+9', '0 1', 'assert iki_cem_indeksi([3, 3], 6) == (0, 1) and iki_cem_indeksi([3, 2, 4], 6) == (1, 2)', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('d91e758d-dd43-4f93-8ccd-6c283b197969', '101b475b-8f9d-44a5-8612-ff33bbd73967', 'Tapılmayan cüt → Yoxdur', '1 2 3
+10', 'Yoxdur', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('2f6b0d4a-089a-4b5a-8f0b-3a98eb3e1042', '101b475b-8f9d-44a5-8612-ff33bbd73967', 'Gizli test: 5000 elementli performans testi (O(n) olmalıdır!)', '-5 4 9 12
+7', '0 3', 'big = list(range(5000))
+assert iki_cem_indeksi(big, 9997) == (4998, 4999) and iki_cem_indeksi(big, -1) is None', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('718a975e-509e-4da1-817c-8347bd710d02', 'cac662ca-797e-42dc-8169-527c0b01e694', 'az', '`@lru_cache` ilə sürətli rekursiya: Pilləkən yolları', '`n` pilləli pilləkəni hər addımda 1 və ya 2 pillə çıxaraq neçə fərqli üsulla qalxmaq olar? (`n=1 → 1`, `n=2 → 2`, `n=3 → 3`, `n=4 → 5`, ümumi halda `yollar(n) = yollar(n-1) + yollar(n-2)`). `@lru_cache(maxsize=None)` dekoratoru ilə `pilleken_yollari(n: int) -> int` rekursiv funksiyasını yazın (`n <= 0` üçün `0`). Girişdən `n` oxuyub cavabı çap edin. (Gizli testdə `n = 60` yoxlanacaq — memoizasiyasız vaxt bitəcək!)', 'python', 'from functools import lru_cache
+
+@lru_cache(maxsize=None)
+def pilleken_yollari(n: int) -> int:
+    pass
+
+if __name__ == "__main__":
+    print(pilleken_yollari(int(input())))
+', '["Baza halları: `n <= 0 → 0`, `n == 1 → 1`, `n == 2 → 2`.","`@lru_cache(maxsize=None)` mütləq funksiyanın üzərində olmalıdır."]'::jsonb, 'pyodide_worker', 4000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('718a975e-509e-4da1-817c-8347bd710d02', 'from functools import lru_cache
+
+@lru_cache(maxsize=None)
+def pilleken_yollari(n: int) -> int:
+    if n <= 0:
+        return 0
+    if n <= 2:
+        return n
+    return pilleken_yollari(n - 1) + pilleken_yollari(n - 2)
+
+if __name__ == "__main__":
+    print(pilleken_yollari(int(input())))') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('9ce211d5-5cc6-4a4d-81ee-9eb06fb4fb51', '718a975e-509e-4da1-817c-8347bd710d02', 'n = 5 → 8', '5', '8', NULL, false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('00d13366-8bb1-4f72-8e91-13ab7c4c35ed', '718a975e-509e-4da1-817c-8347bd710d02', 'n = 10 → 89', '10', '89', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('74ed7dc1-a23d-4cd9-8812-bbb666d52d01', '718a975e-509e-4da1-817c-8347bd710d02', 'Gizli test: n = 60 (memoizasiya sürət testi)', '60', '2504730781961', 'assert pilleken_yollari(0) == 0 and pilleken_yollari(50) == 20365011074', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('b2da8482-5abe-4048-8318-dec7fdc31f35', 'eb7330eb-1456-47d8-87bd-c0949ea26e8a', 'az', '`async def` və `await` zənciri: Asinxron istifadəçi profili yığımı', 'İki əsl korutin funksiyası (`async def`) yazın:
+1) `ad_normallasdir(xam_ad: str) -> str` — kənar boşluqları silib `.title()` qaytarsın.
+2) `profil_yarat(xam_ad: str, bal: int) -> dict` — içində `temiz = await ad_normallasdir(xam_ad)` çağırıb `{"ad": temiz, "status": "Keçdi" if bal >= 51 else "Kəsildi"}` qaytarsın.
+Verilmiş `icra_et(coro)` köməkçisi ilə girişdən oxunan `ad` və `bal` üçün `profil_yarat`-ı icra edib `f"{res[''ad'']}: {res[''status'']}"` çap edin.', 'python', 'def icra_et(coro):
+    try:
+        while True:
+            coro.send(None)
+    except StopIteration as done:
+        return done.value
+
+async def ad_normallasdir(xam_ad: str) -> str:
+    pass
+
+async def profil_yarat(xam_ad: str, bal: int) -> dict:
+    pass
+
+if __name__ == "__main__":
+    ad = input()
+    bal = int(input())
+    res = icra_et(profil_yarat(ad, bal))
+    print(f"{res[''ad'']}: {res[''status'']}")
+', '["Hər iki funksiyanı `async def` ilə təyin edin.","`profil_yarat` içində `await ad_normallasdir(xam_ad)` yazın."]'::jsonb, 'pyodide_worker', 4000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('b2da8482-5abe-4048-8318-dec7fdc31f35', 'def icra_et(coro):
+    try:
+        while True:
+            coro.send(None)
+    except StopIteration as done:
+        return done.value
+
+async def ad_normallasdir(xam_ad: str) -> str:
+    return xam_ad.strip().title()
+
+async def profil_yarat(xam_ad: str, bal: int) -> dict:
+    temiz = await ad_normallasdir(xam_ad)
+    return {"ad": temiz, "status": "Keçdi" if bal >= 51 else "Kəsildi"}
+
+if __name__ == "__main__":
+    ad = input()
+    bal = int(input())
+    res = icra_et(profil_yarat(ad, bal))
+    print(f"{res[''ad'']}: {res[''status'']}")') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('68e851b5-bca7-4a95-810c-417b001e43e2', 'b2da8482-5abe-4048-8318-dec7fdc31f35', '  aysel  / 88 → Aysel: Keçdi', '  aysel  
+88', 'Aysel: Keçdi', 'import inspect; assert inspect.iscoroutinefunction(ad_normallasdir) and inspect.iscoroutinefunction(profil_yarat)', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('51fa9de5-7dc7-4c95-8268-570bce9ca21f', 'b2da8482-5abe-4048-8318-dec7fdc31f35', 'murad / 40 → Murad: Kəsildi', 'murad
+40', 'Murad: Kəsildi', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('6314f2b9-d7d7-4f8c-871c-d62583ffb10f', 'b2da8482-5abe-4048-8318-dec7fdc31f35', 'Gizli test: sərhəd balı 51 və çoxsözlü ad', '  nigar əliyeva 
+51', 'Nigar Əliyeva: Keçdi', 'assert icra_et(profil_yarat("  test ", 50)) == {"ad": "Test", "status": "Kəsildi"}', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('e1c8e09f-4020-4971-8218-99bb2d04e1ba', 'eb7330eb-1456-47d8-87bd-c0949ea26e8a', 'az', 'Kooperativ Event Loop planlayıcısı (`paralel_icra`)', 'Sizə `NovbeVer` awaitable sinfi verilib. İki hissə yazın:
+1) `async def tapsiriq(ad: str, addim_sayi: int, iz: list[str]) -> str` — `1`-dən `addim_sayi`-na qədər hər addımda `iz.append(f"{ad}:{i}")` yazsın və `await NovbeVer()` ilə növbəni digər korutinə ötürsün; sonda `f"{ad}-bitdi"` qaytarsın.
+2) `paralel_icra(korutinler: list) -> list` — `collections.deque` ilə round-robin Event Loop işlətsin və bütün korutinlərin qayıdış dəyərlərini ilkin sırada siyahı kimi qaytarsın.
+Girişdə `n` sətirdə `ad addim_sayi` verilir; 1-ci sətirdə növbələşmiş `iz`-i boşluqla, 2-ci sətirdə nəticələri vergül+boşluqla çap edin.', 'python', 'from collections import deque
+
+class NovbeVer:
+    def __await__(self):
+        yield
+
+async def tapsiriq(ad: str, addim_sayi: int, iz: list[str]) -> str:
+    pass
+
+def paralel_icra(korutinler: list) -> list:
+    pass
+
+if __name__ == "__main__":
+    n = int(input())
+    iz: list[str] = []
+    korutinler = []
+    for _ in range(n):
+        ad, say = input().split()
+        korutinler.append(tapsiriq(ad, int(say), iz))
+    neticeler = paralel_icra(korutinler)
+    print(" ".join(iz))
+    print(", ".join(neticeler))
+', '["`deque(enumerate(korutinler))` hər korutinin orijinal indeksini saxlayır.","`coro.send(None)` `StopIteration` qaldıranda `neticeler[idx] = done.value` yazın, əks halda növbənin sonuna əlavə edin."]'::jsonb, 'pyodide_worker', 4000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('e1c8e09f-4020-4971-8218-99bb2d04e1ba', 'from collections import deque
+
+class NovbeVer:
+    def __await__(self):
+        yield
+
+async def tapsiriq(ad: str, addim_sayi: int, iz: list[str]) -> str:
+    for i in range(1, addim_sayi + 1):
+        iz.append(f"{ad}:{i}")
+        await NovbeVer()
+    return f"{ad}-bitdi"
+
+def paralel_icra(korutinler: list) -> list:
+    novbe = deque(enumerate(korutinler))
+    neticeler = [None] * len(korutinler)
+    while novbe:
+        idx, coro = novbe.popleft()
+        try:
+            coro.send(None)
+            novbe.append((idx, coro))
+        except StopIteration as done:
+            neticeler[idx] = done.value
+    return neticeler
+
+if __name__ == "__main__":
+    n = int(input())
+    iz: list[str] = []
+    korutinler = []
+    for _ in range(n):
+        ad, say = input().split()
+        korutinler.append(tapsiriq(ad, int(say), iz))
+    neticeler = paralel_icra(korutinler)
+    print(" ".join(iz))
+    print(", ".join(neticeler))') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('9697ce81-fe71-4ed2-81d7-470801f57e0e', 'e1c8e09f-4020-4971-8218-99bb2d04e1ba', 'A(2) və B(2) növbələşir: A:1 B:1 A:2 B:2', '2
+A 2
+B 2', 'A:1 B:1 A:2 B:2
+A-bitdi, B-bitdi', 'import inspect; assert inspect.iscoroutinefunction(tapsiriq)', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('844b7e15-2aae-4bf3-8ccb-df10e3b98d44', 'e1c8e09f-4020-4971-8218-99bb2d04e1ba', 'Fərqli uzunluqlu tapşırıqlar: A(1) tez bitir, B(3) davam edir', '2
+A 1
+B 3', 'A:1 B:1 B:2 B:3
+A-bitdi, B-bitdi', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('bfa49f2a-9dd2-4ffb-86bf-f725ea6fde2f', 'e1c8e09f-4020-4971-8218-99bb2d04e1ba', 'Gizli test: 3 tapşırıq və ilkin nəticə sırası qorunur (B tez bitsə belə)', '3
+X 2
+Y 1
+Z 2', 'X:1 Y:1 Z:1 X:2 Z:2
+X-bitdi, Y-bitdi, Z-bitdi', NULL, true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercises (id, lesson_id, locale, title, instructions, programming_language, starter_code, hints, execution_mode, time_limit_ms, max_output_chars, status)
+VALUES ('c90adf0a-1312-45b9-8df6-17d5ef4bfa88', 'b3b041d9-6b1b-4fe7-8f3a-5988ea5a7f0b', 'az', 'Advanced Capstone: Kodera Mini Backend Sifariş & Analitika Mühərriki', 'Tam `SifarisServisi` mühərrikini yazın:
+1. `@dataclass class Mehsul` (`kod: str`, `qiymet: float`, `stok: int`).
+2. İstisnalar: `SifarisXetasi(Exception)`, `MehsulTapilmadiXetasi(SifarisXetasi)`, `StokCatismirXetasi(SifarisXetasi)`.
+3. `SifarisServisi` metodları:
+   - `mehsul_elave_et(self, mehsul: Mehsul) -> None`
+   - `sifaris_ver(self, kod: str, say: int) -> float` (validasiya + stok azaltma + `Counter` və `umumi_gelir` yeniləmə)
+   - `api_sifaris(self, kod: str, say: int) -> tuple[int, str]` — `201` (`{"kod": kod, "mebleg": m, "ok": True}`), `404` (`MehsulTapilmadiXetasi`), `400` (`StokCatismirXetasi` və ya `SifarisXetasi`) — `json.dumps(..., ensure_ascii=False, sort_keys=True)`.
+   - `analitika(self) -> dict` — `{"gelir": round(self.umumi_gelir, 2), "top_kod": <ən çox satılan kod və ya None>}`.
+Girişdə əvvəlcə `k` (məhsul sayı) və `k` sətirdə `kod qiymet stok`, sonra `m` (sifariş sayı) və `m` sətirdə `kod say` verilir. Hər sifariş üçün `f"{status} {body}"`, ən sonda isə `f"ANALITIKA {json.dumps(servis.analitika(), ensure_ascii=False, sort_keys=True)}"` çap edin.', 'python', 'from collections import Counter
+from dataclasses import dataclass
+import json
+
+@dataclass
+class Mehsul:
+    kod: str
+    qiymet: float
+    stok: int
+
+class SifarisXetasi(Exception):
+    pass
+
+class MehsulTapilmadiXetasi(SifarisXetasi):
+    pass
+
+class StokCatismirXetasi(SifarisXetasi):
+    pass
+
+class SifarisServisi:
+    def __init__(self) -> None:
+        self.katalog: dict[str, Mehsul] = {}
+        self.satis_sayi: Counter[str] = Counter()
+        self.umumi_gelir: float = 0.0
+
+    def mehsul_elave_et(self, mehsul: Mehsul) -> None:
+        pass
+
+    def sifaris_ver(self, kod: str, say: int) -> float:
+        pass
+
+    def api_sifaris(self, kod: str, say: int) -> tuple[int, str]:
+        pass
+
+    def analitika(self) -> dict:
+        pass
+
+if __name__ == "__main__":
+    servis = SifarisServisi()
+    k = int(input())
+    for _ in range(k):
+        kod, q, st = input().split()
+        servis.mehsul_elave_et(Mehsul(kod, float(q), int(st)))
+    m = int(input())
+    for _ in range(m):
+        kod, say = input().split()
+        status, body = servis.api_sifaris(kod, int(say))
+        print(f"{status} {body}")
+    print("ANALITIKA " + json.dumps(servis.analitika(), ensure_ascii=False, sort_keys=True))
+', '["`api_sifaris` içində `except MehsulTapilmadiXetasi` mütləq `except SifarisXetasi`-dən əvvəl gəlməlidir.","Heç satış olmadıqda `analitika()` `{\"gelir\": 0.0, \"top_kod\": None}` qaytarmalıdır."]'::jsonb, 'pyodide_worker', 4000, 10000, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_solutions (exercise_id, solution_code) VALUES ('c90adf0a-1312-45b9-8df6-17d5ef4bfa88', 'from collections import Counter
+from dataclasses import dataclass
+import json
+
+@dataclass
+class Mehsul:
+    kod: str
+    qiymet: float
+    stok: int
+
+class SifarisXetasi(Exception):
+    pass
+
+class MehsulTapilmadiXetasi(SifarisXetasi):
+    pass
+
+class StokCatismirXetasi(SifarisXetasi):
+    pass
+
+class SifarisServisi:
+    def __init__(self) -> None:
+        self.katalog: dict[str, Mehsul] = {}
+        self.satis_sayi: Counter[str] = Counter()
+        self.umumi_gelir: float = 0.0
+
+    def mehsul_elave_et(self, mehsul: Mehsul) -> None:
+        self.katalog[mehsul.kod] = mehsul
+
+    def sifaris_ver(self, kod: str, say: int) -> float:
+        if say <= 0:
+            raise SifarisXetasi("Say müsbət olmalıdır")
+        mehsul = self.katalog.get(kod)
+        if mehsul is None:
+            raise MehsulTapilmadiXetasi("Məhsul tapılmadı")
+        if say > mehsul.stok:
+            raise StokCatismirXetasi("Stok çatmır")
+        mehsul.stok -= say
+        mebleg = round(mehsul.qiymet * say, 2)
+        self.satis_sayi[kod] += say
+        self.umumi_gelir = round(self.umumi_gelir + mebleg, 2)
+        return mebleg
+
+    def api_sifaris(self, kod: str, say: int) -> tuple[int, str]:
+        try:
+            mebleg = self.sifaris_ver(kod, say)
+            return 201, json.dumps(
+                {"kod": kod, "mebleg": mebleg, "ok": True},
+                ensure_ascii=False,
+                sort_keys=True,
+            )
+        except MehsulTapilmadiXetasi as e:
+            return 404, json.dumps({"error": str(e), "ok": False}, ensure_ascii=False, sort_keys=True)
+        except SifarisXetasi as e:
+            return 400, json.dumps({"error": str(e), "ok": False}, ensure_ascii=False, sort_keys=True)
+
+    def analitika(self) -> dict:
+        if not self.satis_sayi:
+            return {"gelir": 0.0, "top_kod": None}
+        top_kod = sorted(self.satis_sayi.items(), key=lambda x: (-x[1], x[0]))[0][0]
+        return {"gelir": round(self.umumi_gelir, 2), "top_kod": top_kod}
+
+if __name__ == "__main__":
+    servis = SifarisServisi()
+    k = int(input())
+    for _ in range(k):
+        kod, q, st = input().split()
+        servis.mehsul_elave_et(Mehsul(kod, float(q), int(st)))
+    m = int(input())
+    for _ in range(m):
+        kod, say = input().split()
+        status, body = servis.api_sifaris(kod, int(say))
+        print(f"{status} {body}")
+    print("ANALITIKA " + json.dumps(servis.analitika(), ensure_ascii=False, sort_keys=True))') ON CONFLICT (exercise_id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('4a9e80b3-d4b3-43f5-8449-8f60fb5852d2', 'c90adf0a-1312-45b9-8df6-17d5ef4bfa88', 'Tam ssenari: uğurlu 201, stok xətası 400, tapılmayan 404 + analitika', '2
+PY 25.0 5
+SQL 20.0 2
+4
+PY 2
+SQL 3
+NOPE 1
+SQL 2', '201 {"kod": "PY", "mebleg": 50.0, "ok": true}
+400 {"error": "Stok çatmır", "ok": false}
+404 {"error": "Məhsul tapılmadı", "ok": false}
+201 {"kod": "SQL", "mebleg": 40.0, "ok": true}
+ANALITIKA {"gelir": 90.0, "top_kod": "PY"}', 'from dataclasses import is_dataclass; assert is_dataclass(Mehsul) and issubclass(MehsulTapilmadiXetasi, SifarisXetasi) and issubclass(StokCatismirXetasi, SifarisXetasi)', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('39c8ad2a-d041-453c-87bf-6ee6c32d51f0', 'c90adf0a-1312-45b9-8df6-17d5ef4bfa88', 'Satış olmayan hal → gelir: 0.0, top_kod: null', '1
+K1 10.0 3
+1
+K1 0', '400 {"error": "Say müsbət olmalıdır", "ok": false}
+ANALITIKA {"gelir": 0.0, "top_kod": null}', NULL, false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.exercise_test_cases (id, exercise_id, label, stdin_input, expected_stdout, assertion_code, is_hidden, sort_order)
+VALUES ('194a999b-9f7d-43c4-8634-6672cdaf1d20', 'c90adf0a-1312-45b9-8df6-17d5ef4bfa88', 'Gizli test: stok tükənməsi ardıcıllığı və bərabər satışda əlifba sırası', '2
+B1 12.5 2
+A1 10.0 2
+3
+B1 2
+B1 1
+A1 2', '201 {"kod": "B1", "mebleg": 25.0, "ok": true}
+400 {"error": "Stok çatmır", "ok": false}
+201 {"kod": "A1", "mebleg": 20.0, "ok": true}
+ANALITIKA {"gelir": 45.0, "top_kod": "A1"}', 'srv = SifarisServisi(); srv.mehsul_elave_et(Mehsul("T", 5.0, 1)); assert srv.sifaris_ver("T", 1) == 5.0 and srv.katalog["T"].stok == 0', true, 3)
+ON CONFLICT (id) DO NOTHING;
 
 -- 5. Quizzes, Questions & Options
 INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
-VALUES ('50000000-0000-4000-8000-000000000011', '30000000-0000-4000-8000-000000000001', 'az', '1.1 Anlayış Yoxlaması', 'Proqramlaşdırmanın təməl məntiqini necə qavradığınızı yoxlayın.', 70, NULL, 'published')
+VALUES ('50000000-0000-4000-8000-000000000011', '30000000-0000-4000-8000-000000000001', 'az', '1.1 Anlayış Yoxlaması', 'Proqramlaşdırmanın təməl məntiqini, alqoritm və icra ardıcıllığını yoxlayın.', 70, NULL, 'published')
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('51000000-0000-4000-8000-000000000111', '50000000-0000-4000-8000-000000000011', 'single_choice', 'Proqramlaşdırmanı gündəlik həyatda ən yaxşı hansı anlayışa bənzətmək olar?', NULL, NULL, 'Proqram kompüterə addım-addım, dəqiq ardıcıllıqla yerinə yetirməsi üçün verilən təlimatlar siyahısıdır — eynilə yemək resepti kimi.', 1, 1)
@@ -2148,8 +4209,52 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('52000000-0000-4000-8000-000000000113', '51000000-0000-4000-8000-000000000111', 'Yalnız yüksək riyaziyyat düsturlarını əzbərləməyə', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('17b0368b-67b3-4394-895c-eb1967f17b80', '51000000-0000-4000-8000-000000000111', 'Kompüterin fiziki hissələrini lehimləməyə', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('9ae1542a-1974-407a-8d84-539a3077dd77', '50000000-0000-4000-8000-000000000011', 'single_choice', 'Python aşağıdakı 3 sətirlik proqramı hansı ardıcıllıqla icra edir?', 'print("A")
+print("B")
+print("C")', 'python', 'Python proqramı əlavə idarəetmə əmrləri olmadıqda həmişə yuxarıdan aşağıya doğru 1-ci sətirdən başlayaraq ardıcıl icra edir.', 1, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('bf28b567-ceee-48d1-8ed6-833b501b1577', '9ae1542a-1974-407a-8d84-539a3077dd77', 'Yuxarıdan aşağıya: əvvəl "A", sonra "B", sonra "C"', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('f748df0d-a7ce-4f8c-84dc-0467092cb0ca', '9ae1542a-1974-407a-8d84-539a3077dd77', 'Aşağıdan yuxarıya: əvvəl "C", sonra "B", sonra "A"', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('6cf50474-3df7-44f3-8850-c2721c2c8fcb', '9ae1542a-1974-407a-8d84-539a3077dd77', 'Təsadüfi sıra ilə', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('97bb54b7-1b38-4d6d-8c41-6234b1ad4e9d', '9ae1542a-1974-407a-8d84-539a3077dd77', 'Yalnız ən uzun sətri seçib icra edir', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('f2d1d79c-9488-4115-8776-5ba0cb924cd7', '50000000-0000-4000-8000-000000000011', 'true_false', 'Doğru, yoxsa Yanlış: Kompüter yazdığımız kodda kiçik hərf səhvi olsa belə, nə demək istədiyimizi özü təxmin edib düzəldir.', NULL, NULL, 'Yanlışdır. Kompüter təxmin etmir — qaydadan kənar simvol və ya səhv əmr gördükdə icranı dayandırıb xəta mesajı göstərir.', 1, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('de06f102-6492-4306-885c-0e38b01443fd', 'f2d1d79c-9488-4115-8776-5ba0cb924cd7', 'Doğru', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('be3a2727-16a5-419f-8168-2585e7b95b91', 'f2d1d79c-9488-4115-8776-5ba0cb924cd7', 'Yanlış', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('315419a5-3dd3-4f27-8061-e0066f899843', '50000000-0000-4000-8000-000000000011', 'multiple_choice', 'Python proqramlaşdırma dili real dünyada hansı sahələrdə geniş istifadə olunur? (Bütün doğru cavabları seçin)', NULL, NULL, 'Python veb backend tətbiqlərində, məlumat analitikasında və gündəlik işlərin avtomatlaşdırılmasında geniş istifadə olunur; yalnız məktəb dərsi üçün yaradılmayıb.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('9c1200a9-dc8d-4c74-8895-9275cc4d4f15', '315419a5-3dd3-4f27-8061-e0066f899843', 'Veb saytların və backend xidmətlərinin qurulması', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('9bb5b8d0-37f4-4f51-8518-e23442e672d1', '315419a5-3dd3-4f27-8061-e0066f899843', 'Məlumat analitikası və süni intellekt sistemləri', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('d93d99b4-baa1-4a93-8a64-ff1ece991dd0', '315419a5-3dd3-4f27-8061-e0066f899843', 'Təkrarlanan ofis və fayl işlərinin avtomatlaşdırılması', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('a2767200-b913-4f68-8d52-fadf58a18d86', '315419a5-3dd3-4f27-8061-e0066f899843', 'Python yalnız dərs məşqləri üçündür, real layihələrdə işlənmir', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
-VALUES ('50000000-0000-4000-8000-000000000001', '30000000-0000-4000-8000-000000000002', 'az', '1.2 print() Yoxlama Testi', 'İlk Python əmrinin sintaksisini yoxlayın.', 70, NULL, 'published')
+VALUES ('50000000-0000-4000-8000-000000000001', '30000000-0000-4000-8000-000000000002', 'az', '1.2 print() Yoxlama Testi', 'print() funksiyası, dırnaqlar, şərhlər və səhv mesajlarını yoxlayın.', 70, NULL, 'published')
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('51000000-0000-4000-8000-000000000001', '50000000-0000-4000-8000-000000000001', 'single_choice', 'Python-da ekrana "Salam" mətnini düzgün çıxaran kod hansıdır?', NULL, NULL, 'Python böyük/kiçik hərflərə həssasdır (kiçik hərflə print yazılır) və mətn mütləq dırnaq işarələri arasında olmalıdır.', 1, 1)
@@ -2163,11 +4268,68 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('52000000-0000-4000-8000-000000000003', '51000000-0000-4000-8000-000000000001', 'print(Salam)', false, 3)
 ON CONFLICT (id) DO NOTHING;
-INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
-VALUES ('50000000-0000-4000-8000-000000000013', '30000000-0000-4000-8000-000000000003', 'az', '1.3 Dəyişənlər Yoxlama Testi', 'Dəyişən adlandırma və yeniləmə qaydalarını yoxlayın.', 70, NULL, 'published')
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('5e8f1dcd-376c-40a9-88b7-0d584277837b', '51000000-0000-4000-8000-000000000001', 'print("Salam)', false, 4)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
-VALUES ('51000000-0000-4000-8000-000000000131', '50000000-0000-4000-8000-000000000013', 'single_choice', 'Aşağıdakı dəyişən adlarından hansı Python-da DÜZGÜNDÜR?', NULL, NULL, 'Dəyişən adı rəqəmlə başlaya və içində boşluq daşıya bilməz. Alt xətt (_) ilə sözləri ayırmaq ən düzgün Python üslubudur.', 1, 1)
+VALUES ('139a2f3e-0ea7-4b26-82e6-d2891cbe4e0f', '50000000-0000-4000-8000-000000000001', 'single_choice', 'Aşağıdakı kodda `NameError` xətasının səbəbi nədir?', 'print(Bakı)', 'python', 'Dırnaq işarələri olmadığı üçün Python `Bakı` sözünü mətn kimi yox, əvvəlcədən yaradılmış dəyişən adı kimi axtarır və tapa bilmədiyi üçün `NameError` verir.', 1, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('11bc2519-8583-4cd7-8862-1e4837c98be2', '139a2f3e-0ea7-4b26-82e6-d2891cbe4e0f', '`Bakı` sözü dırnaq işarələri içinə alınmadığı üçün Python onu dəyişən kimi axtarır', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('70d3dc2c-d5bc-4cb1-8f8e-b9b5991292b0', '139a2f3e-0ea7-4b26-82e6-d2891cbe4e0f', 'Python Azərbaycan hərflərini çap edə bilmir', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('2a73c657-a0f5-46af-8548-5a5cb36a15e2', '139a2f3e-0ea7-4b26-82e6-d2891cbe4e0f', '`print` əmri bir sözdən çox qəbul etmir', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('058f6d66-0f65-4954-8281-60d0e16b6e54', '139a2f3e-0ea7-4b26-82e6-d2891cbe4e0f', 'Mötərizə yerinə kvadrat mötərizə yazılmalıdır', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('edc09fe7-e848-4a34-82ff-444755278181', '50000000-0000-4000-8000-000000000001', 'true_false', 'Doğru, yoxsa Yanlış: `#` işarəsi ilə başlayan sətirlər şərhlərdir və Python proqramı işə salanda onları icra etmir.', NULL, NULL, 'Doğrudur. `#` işarəsindən sətrin sonuna qədər yazılan mətn proqramçılar üçün qeyddir və icraya təsir etmir.', 1, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('e817facb-f35c-4492-86d0-13f02c3429c6', 'edc09fe7-e848-4a34-82ff-444755278181', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('dc269279-13cc-4515-8ab6-71659608f243', 'edc09fe7-e848-4a34-82ff-444755278181', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('a53f63f4-210f-475f-8451-1df03cb9e233', '50000000-0000-4000-8000-000000000001', 'single_choice', '`print("A", "B", "C", sep="-")` əmri ekrana nə çıxarır?', NULL, NULL, '`sep="-"` parametri `print()` daxilində vergüllə ayrılan elementlərin arasına boşluq əvəzinə `-` qoyur.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('3cd5114c-a124-465c-8fa5-63cc2ad9d3d2', 'a53f63f4-210f-475f-8451-1df03cb9e233', 'A B C', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('f5df8f66-6bd8-46c7-890e-74f26f26951b', 'a53f63f4-210f-475f-8451-1df03cb9e233', 'A-B-C', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('8ca085a5-5094-4b79-811e-9afe2ed0fc9c', 'a53f63f4-210f-475f-8451-1df03cb9e233', '-A-B-C-', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('5fa48f44-10e1-437a-818a-99460971d576', 'a53f63f4-210f-475f-8451-1df03cb9e233', 'ABC-', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('9edf0f57-f837-4793-8110-c02461dc0c31', '50000000-0000-4000-8000-000000000001', 'multiple_choice', 'Aşağıdakı `print()` çağırışlarından hansıları XƏTASIZ işləyir? (Bütün doğru cavabları seçin)', NULL, NULL, 'Həm qoşa (`"..."`), həm də tək (`''...''`) dırnaq etibarlıdır; `#` sətrin sonunda şərh kimi işləyir. `Print(...)` isə böyük P olduğuna görə `NameError` verir.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('cb412689-6200-4326-8d4e-78ecda264a62', '9edf0f57-f837-4793-8110-c02461dc0c31', '`print("Kodera")`', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('a296a726-79eb-480e-89ac-45c5555bf767', '9edf0f57-f837-4793-8110-c02461dc0c31', '`print(''Kodera'')`', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('bd94ebad-a3a4-4f0d-8d99-62ee2c0cf40c', '9edf0f57-f837-4793-8110-c02461dc0c31', '`print("Kodera")  # salamlaşma`', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('1957fa9a-b9b2-4b59-81a6-8c00ae80fedc', '9edf0f57-f837-4793-8110-c02461dc0c31', '`Print("Kodera")`', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
+VALUES ('50000000-0000-4000-8000-000000000013', '30000000-0000-4000-8000-000000000003', 'az', '1.3 Dəyişənlər Yoxlama Testi', 'Dəyişən adlandırma, yeniləmə və yaddaş istinadı qaydalarını yoxlayın.', 70, NULL, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('51000000-0000-4000-8000-000000000131', '50000000-0000-4000-8000-000000000013', 'single_choice', 'Aşağıdakı dəyişən adlarından hansı Python-da DÜZGÜNDÜR?', NULL, NULL, 'Dəyişən adı rəqəmlə başlaya, tire (`-`) və ya boşluq daşıya bilməz. Alt xətt (`_`) ilə sözləri ayırmaq ən düzgün Python üslubudur.', 1, 1)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('52000000-0000-4000-8000-000000000131', '51000000-0000-4000-8000-000000000131', 'telebe_adi', true, 1)
@@ -2178,10 +4340,13 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('52000000-0000-4000-8000-000000000133', '51000000-0000-4000-8000-000000000131', 'telebe adi', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('045d38e7-b0b3-4bd7-874c-b51bb1cc818c', '51000000-0000-4000-8000-000000000131', 'telebe-adi', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
-VALUES ('51000000-0000-4000-8000-000000000132', '50000000-0000-4000-8000-000000000013', 'single_choice', 'Bu kod ekrana nə çıxaracaq?', 'bal = 10
+VALUES ('51000000-0000-4000-8000-000000000132', '50000000-0000-4000-8000-000000000013', 'single_choice', 'Dəyişən yenidən mənimsədildikdən sonra aşağıdakı kod hansı ədədi çap edir?', 'bal = 10
 bal = 25
-print(bal)', 'python', 'Eyni dəyişənə yeni dəyər yazdıqda köhnə dəyər silinir və yeni dəyər (25) yadda saxlanılır.', 1, 2)
+print(bal)', 'python', 'Eyni dəyişənə yeni dəyər yazdıqda etiket yeni dəyərə (25) bağlanır və `print(bal)` sonuncu dəyəri çıxarır.', 1, 2)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('52000000-0000-4000-8000-000000000134', '51000000-0000-4000-8000-000000000132', '25', true, 1)
@@ -2192,11 +4357,56 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('52000000-0000-4000-8000-000000000136', '51000000-0000-4000-8000-000000000132', '35', false, 3)
 ON CONFLICT (id) DO NOTHING;
-INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
-VALUES ('50000000-0000-4000-8000-000000000014', '30000000-0000-4000-8000-000000000004', 'az', '1.4 Modul 1 Yekun Testi', 'Məlumat növləri (str, int, float) arasındakı fərqi yoxlayın.', 70, NULL, 'published')
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('bce6aac9-7436-43b4-82f7-27c8afb2e71b', '51000000-0000-4000-8000-000000000132', '10 25', false, 4)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
-VALUES ('51000000-0000-4000-8000-000000000141', '50000000-0000-4000-8000-000000000014', 'single_choice', 'Aşağıdakı kodun çıxışı nə olacaq?', 'print("5" + "5")', 'python', '"5" dırnaq içində olduğu üçün rəqəm deyil, mətndir (str). İki mətni + ilə topladıqda Python onları yan-yana birləşdirir: "55".', 1, 1)
+VALUES ('286a9a13-9234-4e83-80f4-65638130745e', '50000000-0000-4000-8000-000000000013', 'single_choice', 'Yaddaş istinadı qaydasına əsasən `x = 10`, `y = x`, `x = 25` addımlarından sonra `print(x, y)` nə çıxarır?', 'x = 10
+y = x
+x = 25
+print(x, y)', 'python', '`y = x` yazdıqda `y` həmin anda `10` obyektinə bağlanır. Sonra `x = 25` yalnız `x` etiketini yeni `25` obyektinə yönləndirir; `y` hələ də `10` qalır.', 1, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('44de7902-7adb-48b8-8023-0acf52339125', '286a9a13-9234-4e83-80f4-65638130745e', '25 25', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('257df8d9-a853-4cb6-87ab-4f1db43d353b', '286a9a13-9234-4e83-80f4-65638130745e', '25 10', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('0614aebe-5bce-44b1-8741-3bf741d9b051', '286a9a13-9234-4e83-80f4-65638130745e', '10 25', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('70f2fe0e-334e-45d2-8583-0137d7eece71', '286a9a13-9234-4e83-80f4-65638130745e', '10 10', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('88372668-5653-450e-8888-34e93b0b5eba', '50000000-0000-4000-8000-000000000013', 'true_false', 'Doğru, yoxsa Yanlış: `ad = "Aysel"` təyin etdikdən sonra `print("ad")` yazsaq, ekrana `Aysel` çıxar.', NULL, NULL, 'Yanlışdır! Dırnaq içindəki `"ad"` dəyişən deyil, adi mətndir — ekrana elə `ad` sözü çıxır. Dəyişənin dəyərini görmək üçün `print(ad)` yazılmalıdır.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('5c3dcf47-1d83-419a-87fc-8dcbcdef6672', '88372668-5653-450e-8888-34e93b0b5eba', 'Doğru', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('53c59cce-70ea-4284-8593-e43360c8f27b', '88372668-5653-450e-8888-34e93b0b5eba', 'Yanlış', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('19cf4f5e-ceca-4d7f-8296-ad0708389efb', '50000000-0000-4000-8000-000000000013', 'multiple_choice', 'Aşağıdakı adlandırma cütlərindən hansıları Python-da ETİBARLI dəyişən adlarıdır? (Bütün doğru cavabları seçin)', NULL, NULL, 'Dəyişən adları hərf və ya `_` ilə başlamalı, rəqəm yalnız ilk simvoldan sonra gəlməlidir. `if` Python-un açar sözüdür, `2ci_bal` isə rəqəmlə başladığı üçün xəta verir.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('76a4b998-c931-4cf4-831a-3fc35cec4cd0', '19cf4f5e-ceca-4d7f-8296-ad0708389efb', '`orta_bal`', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('814d7146-e76c-4534-812a-86cb05e8c76e', '19cf4f5e-ceca-4d7f-8296-ad0708389efb', '`telebe2`', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('e7c701b8-6f64-40f4-87fd-bbb90a93e4a3', '19cf4f5e-ceca-4d7f-8296-ad0708389efb', '`_gizli_say`', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('12d53821-468a-4152-80b4-21e52ea587fb', '19cf4f5e-ceca-4d7f-8296-ad0708389efb', '`2ci_bal`', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
+VALUES ('50000000-0000-4000-8000-000000000014', '30000000-0000-4000-8000-000000000004', 'az', '1.4 Modul 1 Yekun Testi', 'Məlumat növləri (str, int, float), çevirmələr və TypeError qorunmasını yoxlayın.', 70, NULL, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('51000000-0000-4000-8000-000000000141', '50000000-0000-4000-8000-000000000014', 'single_choice', 'Mətn birləşdirmə qaydasına görə aşağıdakı `print` ifadəsi nə çıxarır?', 'print("5" + "5")', 'python', '"5" dırnaq içində olduğu üçün rəqəm deyil, mətndir (`str`). İki mətni `+` ilə topladıqda Python onları yan-yana birləşdirir: `"55"`.', 1, 1)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('52000000-0000-4000-8000-000000000141', '51000000-0000-4000-8000-000000000141', '55', true, 1)
@@ -2205,10 +4415,13 @@ INSERT INTO public.quiz_question_options (id, question_id, option_text, is_corre
 VALUES ('52000000-0000-4000-8000-000000000142', '51000000-0000-4000-8000-000000000141', '10', false, 2)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
-VALUES ('52000000-0000-4000-8000-000000000143', '51000000-0000-4000-8000-000000000141', 'Xəta verər', false, 3)
+VALUES ('52000000-0000-4000-8000-000000000143', '51000000-0000-4000-8000-000000000141', 'TypeError xətası', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('395985be-c9e7-4cba-88e1-43e8d74ca9ae', '51000000-0000-4000-8000-000000000141', '5 5', false, 4)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
-VALUES ('51000000-0000-4000-8000-000000000142', '50000000-0000-4000-8000-000000000014', 'single_choice', 'qiymet = 4.99 dəyişəninin məlumat növü hansıdır?', NULL, NULL, 'Onluq nöqtəsi olan ədədlər Python-da float (kəsr ədəd) adlanır.', 1, 2)
+VALUES ('51000000-0000-4000-8000-000000000142', '50000000-0000-4000-8000-000000000014', 'single_choice', '`qiymet = 4.99` dəyişəninin məlumat növü hansıdır?', NULL, NULL, 'Onluq nöqtəsi olan ədədlər Python-da `float` (kəsr ədəd) adlanır.', 1, 2)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('52000000-0000-4000-8000-000000000144', '51000000-0000-4000-8000-000000000142', 'float (kəsr ədəd)', true, 1)
@@ -2219,11 +4432,53 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('52000000-0000-4000-8000-000000000146', '51000000-0000-4000-8000-000000000142', 'str (mətn)', false, 3)
 ON CONFLICT (id) DO NOTHING;
-INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
-VALUES ('50000000-0000-4000-8000-000000000021', '30000000-0000-4000-8000-000000000005', 'az', '2.1 input() Yoxlama Testi', 'input() funksiyasının qaytardığı dəyər haqqında əsas qayda.', 70, NULL, 'published')
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('42b84c56-15fb-404f-84d3-dc2316487d48', '51000000-0000-4000-8000-000000000142', 'bool (məntiqi)', false, 4)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
-VALUES ('51000000-0000-4000-8000-000000000211', '50000000-0000-4000-8000-000000000021', 'single_choice', 'İstifadəçi input() sorğusuna 25 yazdıqda Python onu hansı növdə saxlayır?', 'cavab = input("Yaşınız: ")', 'python', 'İstifadəçi rəqəm yazsa belə, input() funksiyası HƏMİŞƏ mətn (str) qaytarır. Hesablama etmək üçün onu int() və ya float() ilə çevirməliyik.', 1, 1)
+VALUES ('d1993595-fa87-4a85-85b1-43cdae8309ee', '50000000-0000-4000-8000-000000000014', 'single_choice', '`print("Yaş: " + 20)` sətri niyə `TypeError` xətası qaldırır?', NULL, NULL, 'Python mətn (`str`) ilə tam ədədi (`int`) `+` operatoru ilə birbaşa birləşdirmir. Ya `print("Yaş:", 20)`, ya `str(20)`, ya da f-string (`f"Yaş: {20}"`) yazılmalıdır.', 1, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('0d8b971d-486e-423b-8917-0cfc08010640', 'd1993595-fa87-4a85-85b1-43cdae8309ee', '`+` operatoru `str` ilə `int` növünü birbaşa birləşdirə bilmir', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('df4d9b07-b500-40e5-8e8b-7852f0bd66c2', 'd1993595-fa87-4a85-85b1-43cdae8309ee', '`20` ədədi çox böyükdür', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('c8256198-c3bf-4d3f-8067-bc6dbb34d621', 'd1993595-fa87-4a85-85b1-43cdae8309ee', '`print()` yalnız bir dəyər qəbul edir', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('2c7956f6-01fc-44f7-8301-d30a0602b0cb', 'd1993595-fa87-4a85-85b1-43cdae8309ee', '`"Yaş: "` içində boşluq qoymaq qadağandır', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('8ebe4833-1fb5-43f7-8f88-8a513adfc5ca', '50000000-0000-4000-8000-000000000014', 'true_false', 'Doğru, yoxsa Yanlış: Python-da kəsr ədədləri yazmaq üçün onluq ayırıcı kimi vergül (`3,5`) deyil, nöqtə (`3.5`) istifadə olunur.', NULL, NULL, 'Doğrudur. `3,5` yazdıqda Python onu kəsr ədəd deyil, iki tam ədəddən ibarət kortej (`(3, 5)`) kimi qəbul edir.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('53c3b368-3b33-4a3f-826f-27b67cf1bbc0', '8ebe4833-1fb5-43f7-8f88-8a513adfc5ca', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('27722fc8-90eb-447c-8664-c959b36ab370', '8ebe4833-1fb5-43f7-8f88-8a513adfc5ca', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('f0710051-c5eb-4a5c-8e72-5a84435f03b2', '50000000-0000-4000-8000-000000000014', 'multiple_choice', 'Aşağıdakı dəyərlərdən hansılarının növü `float`-dır? (Bütün doğru cavabları seçin)', NULL, NULL, 'Onluq nöqtəsi olan ədədlər (`4.0`, `0.65`) və tək `/` bölməsinin nəticəsi (`10 / 2` → `5.0`) `float`-dır. `"4.0"` isə dırnaqda olduğu üçün `str`-dir.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('3e670997-3b43-4e44-8d9d-95ab6d62a289', 'f0710051-c5eb-4a5c-8e72-5a84435f03b2', '`4.0`', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('c08aec10-3dbd-47f1-8ff2-ecc741e7ae0f', 'f0710051-c5eb-4a5c-8e72-5a84435f03b2', '`0.65`', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('54f3e9f0-2571-43bd-8b59-706834d64c07', 'f0710051-c5eb-4a5c-8e72-5a84435f03b2', '`10 / 2`', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('66cfabbb-3272-4ac7-82ed-e0adee4b4a5c', 'f0710051-c5eb-4a5c-8e72-5a84435f03b2', '`"4.0"`', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
+VALUES ('50000000-0000-4000-8000-000000000021', '30000000-0000-4000-8000-000000000005', 'az', '2.1 input() Yoxlama Testi', 'input() funksiyasının qaytardığı dəyər və istifadəçi girişi qaydalarını yoxlayın.', 70, NULL, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('51000000-0000-4000-8000-000000000211', '50000000-0000-4000-8000-000000000021', 'single_choice', 'İstifadəçi input() sorğusuna 25 yazdıqda Python onu hansı növdə saxlayır?', 'cavab = input("Yaşınız: ")', 'python', 'İstifadəçi rəqəm yazsa belə, `input()` funksiyası HƏMİŞƏ mətn (`str`) qaytarır. Hesablama etmək üçün onu `int()` və ya `float()` ilə çevirməliyik.', 1, 1)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('52000000-0000-4000-8000-000000000211', '51000000-0000-4000-8000-000000000211', 'str (mətn) — "25"', true, 1)
@@ -2231,11 +4486,56 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('52000000-0000-4000-8000-000000000212', '51000000-0000-4000-8000-000000000211', 'int (tam ədəd) — 25', false, 2)
 ON CONFLICT (id) DO NOTHING;
-INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
-VALUES ('50000000-0000-4000-8000-000000000022', '30000000-0000-4000-8000-000000000006', 'az', '2.2 Riyazi Əməliyyatlar Testi', 'Çevirmə və bölmə operatorlarını yoxlayın.', 70, NULL, 'published')
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('7e59df47-27ed-4f88-85bb-0eb4a761257b', '51000000-0000-4000-8000-000000000211', 'float (kəsr ədəd) — 25.0', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('aeb03d95-189a-48f4-8f79-2d1de128fa51', '51000000-0000-4000-8000-000000000211', 'bool — True', false, 4)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
-VALUES ('51000000-0000-4000-8000-000000000221', '50000000-0000-4000-8000-000000000022', 'single_choice', 'int("12") + int("8") ifadəsinin nəticəsi nədir?', NULL, NULL, 'int() hər iki mətni tam ədədə çevirir (12 və 8), toplama isə 20 verir.', 1, 1)
+VALUES ('b4e18d39-6995-4cf8-8e2b-0ff49a30ff9a', '50000000-0000-4000-8000-000000000021', 'single_choice', 'İstifadəçi `input()`-a `10` yazdıqda `yas = input()` və `print(yas + 5)` kodu nəticədə nə baş verir?', NULL, NULL, '`yas` dəyişəni `"10"` mətnidir (`str`). Mətnlə tam ədədi (`5`) `+` ilə toplamaq mümkün olmadığı üçün `TypeError` yaranır.', 1, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('39719bba-ec4c-4501-8a33-1db0fbe0de17', 'b4e18d39-6995-4cf8-8e2b-0ff49a30ff9a', '`15` çap olunur', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('44114b83-c2ea-49d3-8fb1-232da1d13d5f', 'b4e18d39-6995-4cf8-8e2b-0ff49a30ff9a', '`"105"` çap olunur', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('be5d2026-4fe7-4a9c-80d4-37ee4a8c248e', 'b4e18d39-6995-4cf8-8e2b-0ff49a30ff9a', '`TypeError` xətası yaranır', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('1b1f6481-70d7-4ada-8d14-0233578058b8', 'b4e18d39-6995-4cf8-8e2b-0ff49a30ff9a', '`0` çap olunur', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('d15468e4-4499-4562-8e1e-eda9674d2315', '50000000-0000-4000-8000-000000000021', 'true_false', 'Doğru, yoxsa Yanlış: `input()` funksiyasının nəticəsini dəyişəndə saxlamasaq (`input()` tək yazılsa), istifadəçinin yazdığı mətn sonrakı sətirlərdə əlçatan olmur.', NULL, NULL, 'Doğrudur. Oxunan mətni sonradan istifadə etmək üçün onu mütləq dəyişənə (`ad = input()`) mənimsətmək lazımdır.', 1, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('6e20f3a2-0f64-4499-81b8-41d46fb83370', 'd15468e4-4499-4562-8e1e-eda9674d2315', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('70e46eaf-110d-4f8b-8767-08116f0494b7', 'd15468e4-4499-4562-8e1e-eda9674d2315', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('8c29517c-1678-4aa7-80e9-4481c9e5a435', '50000000-0000-4000-8000-000000000021', 'multiple_choice', 'İstifadəçidən iki fərqli məlumat (ad və şəhər) oxuyub ekrana səliqəli çıxarmaq üçün hansı üsullar doğrudur? (Bütün doğru cavabları seçin)', NULL, NULL, 'Hər giriş sətri üçün ayrıca `input()` çağırılır; çıxışda həm vergüllü `print()`, həm də f-string etibarlıdır.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('6c4834eb-f35f-4a31-8613-5bf1a130236e', '8c29517c-1678-4aa7-80e9-4481c9e5a435', 'İki dəfə `input()` çağırıb `ad` və `seher` dəyişənlərində saxlamaq', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('8e5cc23e-d66f-4ac0-84ee-86deefb03446', '8c29517c-1678-4aa7-80e9-4481c9e5a435', '`print(f"Salam, {ad} ({seher})!")` ilə formatlamaq', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('4318bef5-3387-4c5e-8345-291a76c0430f', '8c29517c-1678-4aa7-80e9-4481c9e5a435', '`print("Salam,", ad, seher)` ilə yan-yana çap etmək', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('6bc858d4-2789-4f37-8ed4-15e2d965b52a', '8c29517c-1678-4aa7-80e9-4481c9e5a435', 'Bir `input()` çağırışı ilə avtomatik 2 ayrı dəyişən yaratmaq (`ad, seher = input()`)', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
+VALUES ('50000000-0000-4000-8000-000000000022', '30000000-0000-4000-8000-000000000006', 'az', '2.2 Riyazi Əməliyyatlar Testi', 'Çevirmə (`int`/`float`) və riyazi operatorları (`/`, `//`, `%`, `**`) yoxlayın.', 70, NULL, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('51000000-0000-4000-8000-000000000221', '50000000-0000-4000-8000-000000000022', 'single_choice', '`int("12") + int("8")` ifadəsinin nəticəsi nədir?', NULL, NULL, '`int()` hər iki mətni tam ədədə çevirir (`12` və `8`), toplama isə `20` verir.', 1, 1)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('52000000-0000-4000-8000-000000000221', '51000000-0000-4000-8000-000000000221', '20', true, 1)
@@ -2243,11 +4543,71 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('52000000-0000-4000-8000-000000000222', '51000000-0000-4000-8000-000000000221', '128', false, 2)
 ON CONFLICT (id) DO NOTHING;
-INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
-VALUES ('50000000-0000-4000-8000-000000000023', '30000000-0000-4000-8000-000000000007', 'az', '2.3 if / else Şərtlər Testi', 'Müqayisə operatorları və şərt məntiqini yoxlayın.', 70, NULL, 'published')
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('773a17a6-4830-4f2e-8257-a65e26665d6d', '51000000-0000-4000-8000-000000000221', '"20"', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('3b4a88ff-d7a2-4922-82f7-4d1125660446', '51000000-0000-4000-8000-000000000221', 'ValueError xətası', false, 4)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
-VALUES ('51000000-0000-4000-8000-000000000231', '50000000-0000-4000-8000-000000000023', 'single_choice', 'İki dəyərin bərabər olub-olmadığını yoxlamaq üçün if şərtində hansı işarə yazılır?', NULL, NULL, 'Tək = mənimsətmə üçündür (x = 5), qoşa == isə müqayisə üçündür (if x == 5:).', 1, 1)
+VALUES ('e6133e22-2450-48a5-82c8-5fce9170a8e1', '50000000-0000-4000-8000-000000000022', 'single_choice', '`17 // 5` və `17 % 5` ifadələrinin nəticəsi uyğun olaraq nədir?', NULL, NULL, '17-ni 5-ə böldükdə tam hissə `3` (`17 // 5 == 3`), qalıq isə `2` (`17 % 5 == 2`) olur.', 1, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('8ef59f0d-d0ca-4de7-847e-2e65129757c9', 'e6133e22-2450-48a5-82c8-5fce9170a8e1', '3.4 və 2', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('ef0cfc35-fb4c-4655-82e2-cbb6ae9e6d12', 'e6133e22-2450-48a5-82c8-5fce9170a8e1', '3 və 2', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('474c1c89-a780-401c-81ff-3fb5bc1e7db2', 'e6133e22-2450-48a5-82c8-5fce9170a8e1', '2 və 3', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('fb7a111a-83ea-4d5c-82ce-d44287f9140e', 'e6133e22-2450-48a5-82c8-5fce9170a8e1', '4 və 3', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('572e0c2d-2635-4714-833a-b5767d76b897', '50000000-0000-4000-8000-000000000022', 'single_choice', 'İstifadəçi `"3.75"` mətnini daxil etdikdə `int("3.75")` yazsaq nə baş verər?', NULL, NULL, '`int()` onluq nöqtəsi olan mətni birbaşa çevirə bilmir və `ValueError` verir. Belə mətnlər üçün `float("3.75")` istifadə olunmalıdır.', 1, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('3bde2c48-e7ff-4d21-8d95-44d0f9ff514f', '572e0c2d-2635-4714-833a-b5767d76b897', '`3` qaytarar', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('3977be7d-ce6f-42ca-8ea4-b204044bc4fa', '572e0c2d-2635-4714-833a-b5767d76b897', '`4` qaytarar', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('c370853e-7cd5-4ae5-8016-82338af89555', '572e0c2d-2635-4714-833a-b5767d76b897', '`ValueError` xətası verər', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('58e08a8a-8368-4632-87ab-c58b460e6e0c', '572e0c2d-2635-4714-833a-b5767d76b897', '`3.75` qaytarar', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('78b8c32e-2f2f-42b0-8821-6d7a063f8aa3', '50000000-0000-4000-8000-000000000022', 'true_false', 'Doğru, yoxsa Yanlış: Python-da `2 + 3 * 4` ifadəsinin nəticəsi `20` deyil, `14`-dür.', NULL, NULL, 'Doğrudur. Riyaziyyatdakı kimi vurma (`*`) toplamadan (`+`) əvvəl icra olunur: əvvəl `3 * 4 = 12`, sonra `2 + 12 = 14`.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('bb2ce86a-f8cf-4c01-8a5d-0ccc19016820', '78b8c32e-2f2f-42b0-8821-6d7a063f8aa3', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('4947dd6d-a61c-4e59-855f-b012f2fec797', '78b8c32e-2f2f-42b0-8821-6d7a063f8aa3', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('e27a524a-da9a-4b6a-87ac-02d0019563a8', '50000000-0000-4000-8000-000000000022', 'multiple_choice', 'Aşağıdakı ifadələrdən hansıları `25` (və ya `25.0`) nəticəsini verir? (Bütün doğru cavabları seçin)', NULL, NULL, '`5 ** 2 == 25`, `100 / 4 == 25.0`, `(2 + 3) * 5 == 25`. `2 + 3 * 5` isə `17`-dir.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('1dc5a50c-d43b-4dad-8322-941d388df663', 'e27a524a-da9a-4b6a-87ac-02d0019563a8', '`5 ** 2`', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('190f7441-bbbd-4e34-8b8d-f342fd33e70d', 'e27a524a-da9a-4b6a-87ac-02d0019563a8', '`100 / 4`', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('88ccb6eb-80c8-4c09-8b0f-7a3301798054', 'e27a524a-da9a-4b6a-87ac-02d0019563a8', '`(2 + 3) * 5`', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('08d8cef8-7fa1-467f-8a8d-4ee27262edc0', 'e27a524a-da9a-4b6a-87ac-02d0019563a8', '`2 + 3 * 5`', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
+VALUES ('50000000-0000-4000-8000-000000000023', '30000000-0000-4000-8000-000000000007', 'az', '2.3 if / else Şərtlər Testi', 'Müqayisə operatorları, girinti (indentation) və if/elif/else məntiqini yoxlayın.', 70, NULL, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('51000000-0000-4000-8000-000000000231', '50000000-0000-4000-8000-000000000023', 'single_choice', 'İki dəyərin bərabər olub-olmadığını yoxlamaq üçün if şərtində hansı işarə yazılır?', NULL, NULL, 'Tək `=` mənimsətmə üçündür (`x = 5`), qoşa `==` isə müqayisə üçündür (`if x == 5:`).', 1, 1)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('52000000-0000-4000-8000-000000000231', '51000000-0000-4000-8000-000000000231', '== (qoşa bərabər)', true, 1)
@@ -2255,8 +4615,70 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('52000000-0000-4000-8000-000000000232', '51000000-0000-4000-8000-000000000231', '= (tək bərabər)', false, 2)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('7e3cddf4-4a2f-483a-876f-4e4566842148', '51000000-0000-4000-8000-000000000231', '!= (bərabər deyil)', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('ef5b7fbc-6549-4fff-8a27-987b7200deb7', '51000000-0000-4000-8000-000000000231', ':= (mənimsətmə ifadəsi)', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('9586564a-0465-41bf-8493-7445d17b141d', '50000000-0000-4000-8000-000000000023', 'single_choice', '`if / elif / else` zəncirində bir neçə şərt eyni anda doğru olsa, neçə budaq icra olunur?', NULL, NULL, 'Python zənciri yuxarıdan aşağıya yoxlayır və **yalnız ilk doğru olan** tək budağı icra edib qalanlarını atlayır.', 1, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('8d0059ca-28e4-4f80-8e23-df7fb81dd97a', '9586564a-0465-41bf-8493-7445d17b141d', 'Yalnız ilk doğru olan 1 budaq', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('2f7221b4-4e3c-4701-83c5-17538d7d0fad', '9586564a-0465-41bf-8493-7445d17b141d', 'Doğru olan bütün budaqlar', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('ee1f0897-bb84-4c7f-8d4d-c301fe943729', '9586564a-0465-41bf-8493-7445d17b141d', 'Yalnız ən sonuncu `else` budağı', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('e7c597fc-d519-4a92-8460-f34b387af1ce', '9586564a-0465-41bf-8493-7445d17b141d', 'Heç biri, `SyntaxError` verir', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('a9ab25ae-771e-432b-8a16-dd62d20f74b0', '50000000-0000-4000-8000-000000000023', 'single_choice', 'Aşağıdakı kod niyə `IndentationError` xətası verir?', 'bal = 70
+if bal >= 51:
+print("Keçdiniz")', 'python', '`if` sətrindən sonra şərtə aid olan kod mütləq 4 boşluq içəridən yazılmalıdır.', 1, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('2107fcba-4b82-41a7-8f77-658aca0bde17', 'a9ab25ae-771e-432b-8a16-dd62d20f74b0', '`print("Keçdiniz")` sətri 4 boşluq içəridən yazılmayıb', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('f212ae71-a32e-4966-8982-1fc90e747361', 'a9ab25ae-771e-432b-8a16-dd62d20f74b0', '`bal` dəyişəni `float` olmalıdır', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('ae91670d-6299-4e0f-8f93-83561611599d', 'a9ab25ae-771e-432b-8a16-dd62d20f74b0', '`>=` işarəsi Python-da mövcud deyil', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('e3b5aa52-efca-4607-8750-af4924084a6b', 'a9ab25ae-771e-432b-8a16-dd62d20f74b0', '`else` bloku yazılmadığı üçün', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('1e4e8793-b77a-4394-8e8c-0ed177ff621f', '50000000-0000-4000-8000-000000000023', 'true_false', 'Doğru, yoxsa Yanlış: Hər `if` blokunun sonunda mütləq `else:` yazmaq məcburidir.', NULL, NULL, 'Yanlışdır. `else:` yalnız şərt yalan olduqda əlavə iş görmək istədikdə yazılır; tək `if` bloku tamamilə qanunidir.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('f826de6d-9318-47c1-8d9a-987d293e7fec', '1e4e8793-b77a-4394-8e8c-0ed177ff621f', 'Doğru', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('276d76da-9e5d-4daa-897c-52b5ad8bad82', '1e4e8793-b77a-4394-8e8c-0ed177ff621f', 'Yanlış', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('7da94df8-90d3-4b07-8d72-a7e50ef75d74', '50000000-0000-4000-8000-000000000023', 'multiple_choice', '`x = 10` olduqda aşağıdakı müqayisələrdən hansıları `True` nəticəsini verir? (Bütün doğru cavabları seçin)', NULL, NULL, '`10 >= 10` (`True`), `10 != 5` (`True`), `10 <= 12` (`True`). `10 > 10` isə `False`-dur.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('c1e346e9-3e88-41fb-8f8a-0208e4318fbe', '7da94df8-90d3-4b07-8d72-a7e50ef75d74', '`x >= 10`', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('9c393ad3-7c7b-4749-81a4-963963eebf42', '7da94df8-90d3-4b07-8d72-a7e50ef75d74', '`x != 5`', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('45ef8085-1839-4312-8439-7a739e2968e0', '7da94df8-90d3-4b07-8d72-a7e50ef75d74', '`x <= 12`', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('aa23daa2-d2fa-453a-82d5-950eb5bac9ae', '7da94df8-90d3-4b07-8d72-a7e50ef75d74', '`x > 10`', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
-VALUES ('50000000-0000-4000-8000-000000000024', '30000000-0000-4000-8000-000000000008', 'az', '2.4 Modul 2 Yekun Yoxlama Testi', 'İlk iki modulun ümumi yekun bilik yoxlaması.', 70, NULL, 'published')
+VALUES ('50000000-0000-4000-8000-000000000024', '30000000-0000-4000-8000-000000000008', 'az', '2.4 Modul 2 Yekun Yoxlama Testi', 'İlk iki modulun ümumi yekun bilik yoxlaması — sərhəd halları, şərt sırası və hesablama.', 70, NULL, 'published')
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('51000000-0000-4000-8000-000000000241', '50000000-0000-4000-8000-000000000024', 'single_choice', 'Aşağıdakı kodda yas = 12 olduqda ekrana nə çıxar?', 'yas = 12
@@ -2265,7 +4687,7 @@ if yas < 12:
 elif yas < 65:
     print("Standart")
 else:
-    print("Güzəştli")', 'python', '12 < 12 şərti yanlışdır, buna görə Python növbəti elif (12 < 65) şərtinə keçir. O doğru olduğu üçün "Standart" çap olunur.', 1, 1)
+    print("Güzəştli")', 'python', '`12 < 12` şərti yanlışdır, buna görə Python növbəti `elif (12 < 65)` şərtinə keçir. O doğru olduğu üçün `"Standart"` çap olunur.', 1, 1)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('52000000-0000-4000-8000-000000000241', '51000000-0000-4000-8000-000000000241', 'Standart', true, 1)
@@ -2276,11 +4698,68 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('52000000-0000-4000-8000-000000000243', '51000000-0000-4000-8000-000000000241', 'Güzəştli', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('b919ef70-edb6-421a-81ca-23b3693672b2', '51000000-0000-4000-8000-000000000241', 'Heç nə çıxmaz', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('85d4be54-76e0-42b6-8d67-5e892abee464', '50000000-0000-4000-8000-000000000024', 'single_choice', 'Bilet kalkulyatorunda `if yas < 65:` şərti `if yas < 12:` şərtindən ƏVVƏL yazılarsa, `yas = 8` olduqda nə baş verər?', NULL, NULL, '`8 < 65` doğru olduğu üçün birinci budaq (10 AZN) işləyər və `elif yas < 12:` heç vaxt yoxlanmaz — uşaq tarifi kölgələnər.', 1, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('50d45315-253a-4bc7-804f-4a6c7e230d9d', '85d4be54-76e0-42b6-8d67-5e892abee464', '8 yaşlı uşaq səhvən Standart (10 AZN) qiymət alar', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('7965f76a-559c-4e86-8102-37b80297d448', '85d4be54-76e0-42b6-8d67-5e892abee464', 'Python şərtləri özü kiçikdən böyüyə sıralayar', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('928f7dd0-3b0a-4b20-820e-521de8613f18', '85d4be54-76e0-42b6-8d67-5e892abee464', 'Hər iki budaq işləyər və 15 AZN çıxar', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('d3cdea6d-2b5c-4a4d-88a2-5b9e9c8a6735', '85d4be54-76e0-42b6-8d67-5e892abee464', '`SyntaxError` xətası yaranar', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('a52c528f-b557-4c4d-8871-ae27f20dc725', '50000000-0000-4000-8000-000000000024', 'single_choice', '65 yaşlı bir şəxs 3 bilet aldıqda (yaş >= 65 üçün 1 bilet 6 AZN) `cem = qiymet * say` nəticəsi neçə olar?', NULL, NULL, '`65 < 12` yalandır, `65 < 65` də yalandır → `else` budağı işləyir (`qiymet = 6`). `6 * 3 = 18 AZN`.', 1, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('f0c40c0a-3a02-47e7-8289-4cb91956d747', 'a52c528f-b557-4c4d-8871-ae27f20dc725', '30 AZN', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('ce7c05b4-e742-4dab-8ac7-197f9f19afe5', 'a52c528f-b557-4c4d-8871-ae27f20dc725', '18 AZN', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('0c06307d-8311-4782-89d9-a44b0e7f109d', 'a52c528f-b557-4c4d-8871-ae27f20dc725', '15 AZN', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('b79f108e-40cb-48bf-8170-8e91038c279f', 'a52c528f-b557-4c4d-8871-ae27f20dc725', '6 AZN', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('5921f3d1-2f14-491b-858d-b52031928657', '50000000-0000-4000-8000-000000000024', 'true_false', 'Doğru, yoxsa Yanlış: Bilet kalkulyatorunda `say = input()` yazsaq və `int()`-ə çevirməsək, `qiymet * say` riyazi vurma əvəzinə mətni təkrarlayar.', NULL, NULL, 'Doğrudur! Məsələn `10 * "3"` ədədi 30 etməz, `"3333333333"` mətnini yaradar. Ona görə `say = int(input())` vacibdir.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('0cafb8ed-30ee-41ed-82d7-18b605ed5b4c', '5921f3d1-2f14-491b-858d-b52031928657', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('5cfc4eed-aa9a-49bd-88e7-3c0f97af4af4', '5921f3d1-2f14-491b-858d-b52031928657', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('b574dcf4-554e-405d-8e1b-f80b0c992910', '50000000-0000-4000-8000-000000000024', 'multiple_choice', 'Bilet kalkulyatorunu yazarkən hansı sərhəd dəyərlərini mütləq test etmək lazımdır? (Bütün doğru cavabları seçin)', NULL, NULL, 'Tarif keçid nöqtələri olan `11/12` və `64/65` sərhəd halları `<` ilə `<=` xətalarını dərhal üzə çıxarır.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('f3a01cad-b28e-41f8-8c14-79dd541c4770', 'b574dcf4-554e-405d-8e1b-f80b0c992910', '`yas = 12` (uşaqdan standarta keçid sərhədi)', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('81c7831b-d2ca-47da-8488-862fee48a5f2', 'b574dcf4-554e-405d-8e1b-f80b0c992910', '`yas = 65` (standartdan güzəştliyə keçid sərhədi)', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('e2a4b198-fa37-4c6d-8d0a-969fcb5dcb1f', 'b574dcf4-554e-405d-8e1b-f80b0c992910', '`yas = 11` (uşaq tarifinin yuxarı sərhədi)', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('96b76e29-dae0-4897-838f-791f6ef84a3d', 'b574dcf4-554e-405d-8e1b-f80b0c992910', 'Yalnız 1 təsadüfi rəqəmlə test etmək kifayətdir', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
 VALUES ('01d5895d-e1a3-45df-872d-bdeebc8921d4', '7c1394dc-7b6f-4279-83d0-20c92fb3c986', 'az', '3.1 Bilik yoxlaması: mətnlər', 'İndeks, dilimləmə və metodların nəticəsini proqnozlaşdırın.', 70, NULL, 'published')
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
-VALUES ('ca61a620-d806-4209-8e01-7d1bb3fc6f8d', '01d5895d-e1a3-45df-872d-bdeebc8921d4', 'single_choice', 'Bu kod ekrana nə çıxarır?', 'print("Python"[1])', 'python', '`"Python"[0]` `P`-dir, `[1]` isə ikinci simvoldur: `y`. Saymaq 0-dan başlayır.', 1, 1)
+VALUES ('ca61a620-d806-4209-8e01-7d1bb3fc6f8d', '01d5895d-e1a3-45df-872d-bdeebc8921d4', 'single_choice', 'Sıfırdan başlayan indeksə əsasən `"Python"[1]` ifadəsi hansı hərfi çap edər?', 'print("Python"[1])', 'python', '`"Python"[0]` `P`-dir, `[1]` isə ikinci simvoldur: `y`. Saymaq 0-dan başlayır.', 1, 1)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('7ea8b975-39c0-4c18-8664-a851987d9a35', 'ca61a620-d806-4209-8e01-7d1bb3fc6f8d', 'P', false, 1)
@@ -2291,8 +4770,11 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('b9b6e9fe-9d2c-4e41-821d-c6211df0c2a8', 'ca61a620-d806-4209-8e01-7d1bb3fc6f8d', 'h', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('9b5e22ad-ee0c-4df3-8a03-87c6a0eedacf', 'ca61a620-d806-4209-8e01-7d1bb3fc6f8d', 't', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
-VALUES ('c2230b96-a0ab-4275-836f-0892f746f9f0', '01d5895d-e1a3-45df-872d-bdeebc8921d4', 'single_choice', 'Bu kod ekrana nə çıxarır?', 'print("Kodera"[1:4])', 'python', '`[1:4]` 1, 2 və 3 indeksli simvolları götürür (4 daxil deyil): `o`, `d`, `e`.', 1, 2)
+VALUES ('c2230b96-a0ab-4275-836f-0892f746f9f0', '01d5895d-e1a3-45df-872d-bdeebc8921d4', 'single_choice', 'Dilimləmədə (slicing) son indeks daxil edilmədiyi üçün `"Kodera"[1:4]` hansı hissəni qaytarar?', 'print("Kodera"[1:4])', 'python', '`[1:4]` 1, 2 və 3 indeksli simvolları götürür (4 daxil deyil): `o`, `d`, `e`.', 1, 2)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('43b7bc1c-992a-4861-8f02-75cb860742b5', 'c2230b96-a0ab-4275-836f-0892f746f9f0', 'ode', true, 1)
@@ -2303,8 +4785,11 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('0f62e1e5-44e3-4175-8b9e-9cef2d388f4f', 'c2230b96-a0ab-4275-836f-0892f746f9f0', 'oder', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('6dfa990f-e7fc-46f3-8b00-7363c5fb51c7', 'c2230b96-a0ab-4275-836f-0892f746f9f0', 'dera', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
-VALUES ('d5e23db3-5b4f-4648-89b0-448e506364c8', '01d5895d-e1a3-45df-872d-bdeebc8921d4', 'single_choice', 'Bu kod ekrana nə çıxarır?', 'ad = "  Aysel  "
+VALUES ('d5e23db3-5b4f-4648-89b0-448e506364c8', '01d5895d-e1a3-45df-872d-bdeebc8921d4', 'single_choice', 'Mətnlər dəyişməz (immutable) olduğuna görə bu kodun sonunda `len(ad)` hansı ədədi çap edər?', 'ad = "  Aysel  "
 ad.strip()
 print(len(ad))', 'python', '`strip()` nəticəsi `ad` dəyişəninə yazılmayıb, ona görə `ad` dəyişməyib. `"  Aysel  "` mətnində 5 hərf + 4 boşluq = 9 simvol var.', 1, 3)
 ON CONFLICT (id) DO NOTHING;
@@ -2317,11 +4802,53 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('e3c1e502-a2a2-477e-83a7-9939e3735465', 'd5e23db3-5b4f-4648-89b0-448e506364c8', '9', true, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('538ab86c-3938-486e-8659-f6b8371c1c61', 'd5e23db3-5b4f-4648-89b0-448e506364c8', '0', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('2a85f0d5-16db-4959-8bc0-7f46bc206dd0', '01d5895d-e1a3-45df-872d-bdeebc8921d4', 'true_false', '`s = "Bakı"` olduqda `s[0] = "b"` yazaraq mətnin ilk hərfini birbaşa dəyişmək mümkündür.', NULL, NULL, 'Yanlışdır: Python-da mətnlər (`str`) dəyişməzdir (immutable). Bir simvolu indekslə dəyişməyə çalışdıqda `TypeError` xətası yaranır; bunun əvəzinə yeni mətn qurulmalıdır (`"b" + s[1:]`).', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('89228331-c822-4016-8a28-312e9555f579', '2a85f0d5-16db-4959-8bc0-7f46bc206dd0', 'Doğru', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('aba04d08-3284-4f2e-8345-fd9a9d78c780', '2a85f0d5-16db-4959-8bc0-7f46bc206dd0', 'Yanlış', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('c836b10e-5019-45f0-8d73-3666272a3e48', '01d5895d-e1a3-45df-872d-bdeebc8921d4', 'multiple_choice', 'Aşağıdakı ifadələrdən hansılarının nəticəsi `"python"` mətnini verir? (`s = "  PyThOn  "`)', NULL, NULL, 'Həm `.strip().lower()`, həm `.lower().strip()`, həm də bütün boşluqları silib kiçik hərfə çevirən `.replace(" ", "").lower()` `"python"` qaytarır. Təkcə `s.strip()` isə böyük hərfləri dəyişmədiyi üçün `"PyThOn"` verir.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('e445297e-7324-4886-8924-81e92284cccf', 'c836b10e-5019-45f0-8d73-3666272a3e48', '`s.strip().lower()`', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('392d6bc5-91f5-4017-89ef-beacd4de9e94', 'c836b10e-5019-45f0-8d73-3666272a3e48', '`s.lower().strip()`', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('56b3e2e4-4fa1-42cb-8766-0cf8d35fecff', 'c836b10e-5019-45f0-8d73-3666272a3e48', '`s.replace(" ", "").lower()`', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('a24e69ea-5518-49df-8a90-580874399853', 'c836b10e-5019-45f0-8d73-3666272a3e48', '`s.strip()`', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('ee5adaf0-be2e-4dd6-8407-5542966aea3c', '01d5895d-e1a3-45df-872d-bdeebc8921d4', 'single_choice', 'İstifadəçinin daxil etdiyi `"salam"` mətninin sonuncu simvolunu uzunluğunu bilmədən necə oxumaq ən təhlükəsizdir?', NULL, NULL, 'Mənfi indeks `-1` həmişə mətnin sonuncu simvolunu verir. `metn[len(metn)]` isə sərhəddən çıxdığı üçün `IndexError` yaradır.', 1, 6)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('6110cb2a-e625-47a1-889b-fa8c573d3642', 'ee5adaf0-be2e-4dd6-8407-5542966aea3c', '`metn[len(metn)]`', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('94a62f1a-a6fd-4345-87c9-d84ac540d4ef', 'ee5adaf0-be2e-4dd6-8407-5542966aea3c', '`metn[-1]`', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('2218948a-1a3a-44fe-8078-a322c9dfd770', 'ee5adaf0-be2e-4dd6-8407-5542966aea3c', '`metn[1]`', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('653ce7bb-cbb7-4e60-8b69-ec49e8258302', 'ee5adaf0-be2e-4dd6-8407-5542966aea3c', '`metn[-0]`', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
 VALUES ('e2e1dd69-d5f8-4793-89d8-ba05c9844984', '00b379dd-9c3a-4f8b-81e4-ab6bc77b18f7', 'az', '3.2 Bilik yoxlaması: məntiq', 'Məntiqi ifadələrin nəticəsini proqnozlaşdırın.', 70, NULL, 'published')
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
-VALUES ('0478df6a-8b35-403e-81a6-c89b83bc40ff', 'e2e1dd69-d5f8-4793-89d8-ba05c9844984', 'single_choice', 'Bu kod ekrana nə çıxarır?', 'print(not True or True)', 'python', '`not` əvvəl hesablanır: `not True` → `False`. Sonra `False or True` → `True`.', 1, 1)
+VALUES ('0478df6a-8b35-403e-81a6-c89b83bc40ff', 'e2e1dd69-d5f8-4793-89d8-ba05c9844984', 'single_choice', 'Məntiqi operatorların üstünlük sırasına görə `not True or True` ifadəsi hansı `bool` dəyərini verir?', 'print(not True or True)', 'python', '`not` əvvəl hesablanır: `not True` → `False`. Sonra `False or True` → `True`.', 1, 1)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('f1840a8c-577f-41f9-877f-ee5fcd5a6009', '0478df6a-8b35-403e-81a6-c89b83bc40ff', 'True', true, 1)
@@ -2332,8 +4859,11 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('469c04a4-43e0-484f-8bcc-407a647eb1fb', '0478df6a-8b35-403e-81a6-c89b83bc40ff', 'Xəta verir', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('84ee7c34-2bc3-4fc7-82ed-7705ba5e8202', '0478df6a-8b35-403e-81a6-c89b83bc40ff', 'None', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
-VALUES ('dfd1a1b3-97f9-4d29-8faf-a895d1fcb41a', 'e2e1dd69-d5f8-4793-89d8-ba05c9844984', 'single_choice', 'Bu kod ekrana nə çıxarır?', 'print(5 > 3 and 2 > 4)', 'python', '`and` yalnız hər iki tərəf doğru olduqda `True` verir. `2 > 4` yalandır, ona görə nəticə `False`-dur.', 1, 2)
+VALUES ('dfd1a1b3-97f9-4d29-8faf-a895d1fcb41a', 'e2e1dd69-d5f8-4793-89d8-ba05c9844984', 'single_choice', '`and` operatoru hər iki tərəfin doğru olmasını tələb edir — bu ifadənin nəticəsi nə olar?', 'print(5 > 3 and 2 > 4)', 'python', '`and` yalnız hər iki tərəf doğru olduqda `True` verir. `2 > 4` yalandır, ona görə nəticə `False`-dur.', 1, 2)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('39a98d0d-4c53-4ceb-8500-b7a009b493f6', 'dfd1a1b3-97f9-4d29-8faf-a895d1fcb41a', 'True', false, 1)
@@ -2344,8 +4874,11 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('fd3d90f3-ebfe-4fd5-89fa-6bac702f81a0', 'dfd1a1b3-97f9-4d29-8faf-a895d1fcb41a', 'False', true, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('72d16e51-ff0b-461a-8e24-3e3e13e0bd9c', 'dfd1a1b3-97f9-4d29-8faf-a895d1fcb41a', '1', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
-VALUES ('000efc4c-09e8-40fc-8057-0819dcbd1918', 'e2e1dd69-d5f8-4793-89d8-ba05c9844984', 'single_choice', 'Bu kod ekrana nə çıxarır?', 'print(10 == "10")', 'python', '`10` ədəddir, `"10"` mətndir. Python fərqli növləri bərabər saymır, xəta da vermir — sadəcə `False` qaytarır.', 1, 3)
+VALUES ('000efc4c-09e8-40fc-8057-0819dcbd1918', 'e2e1dd69-d5f8-4793-89d8-ba05c9844984', 'single_choice', 'Python-da tam ədəd (`int`) ilə mətnin (`str`) bərabərliyi yoxlanıldıqda hansı nəticə alınır?', 'print(10 == "10")', 'python', '`10` ədəddir, `"10"` mətndir. Python fərqli növləri bərabər saymır, xəta da vermir — sadəcə `False` qaytarır.', 1, 3)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('c6ed1c78-5a5e-4da9-8b55-474851c6626e', '000efc4c-09e8-40fc-8057-0819dcbd1918', 'True', false, 1)
@@ -2356,11 +4889,55 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('8698cce9-f031-43ed-8201-457ddd516511', '000efc4c-09e8-40fc-8057-0819dcbd1918', 'Xəta verir', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('9d8138c5-9489-4ae5-87a8-26ac55470e72', '000efc4c-09e8-40fc-8057-0819dcbd1918', 'None', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('6aba676f-2652-4d95-8efa-e4d2bc9987b9', 'e2e1dd69-d5f8-4793-89d8-ba05c9844984', 'true_false', '`0`, boş mətn `""` və `None` şərt daxilində (`if`) Python tərəfindən `False` (falsy) kimi qiymətləndirilir.', NULL, NULL, 'Doğrudur: Python-da boş kolleksiyalar (`""`, `[]`, `{}`), `0`, `0.0` və `None` məntiqi kontekstdə falsy dəyərlərdir.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('27eda449-c219-4b9e-85bb-69de477cf252', '6aba676f-2652-4d95-8efa-e4d2bc9987b9', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('7c5f09c6-cf98-45e8-858d-461ad0234207', '6aba676f-2652-4d95-8efa-e4d2bc9987b9', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('00336bc3-8f20-4233-88f9-47cefbdbd4e9', 'e2e1dd69-d5f8-4793-89d8-ba05c9844984', 'multiple_choice', '`yas = 16` və `icaze = True` olduqda aşağıdakı şərtlərdən hansıları `True` qaytarır?', NULL, NULL, '`yas >= 18` `False`-dur, lakin `or icaze` olduğu üçün birinci ifadə `True` verir. İkincidə `not False` `True` olur və `True and True` → `True` qaytarır.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('7c6b0bfe-29e9-405f-8899-92e0b954f836', '00336bc3-8f20-4233-88f9-47cefbdbd4e9', '`yas >= 18 or icaze`', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('551bf43e-0278-4cf3-89ab-8d5ff2fd8f32', '00336bc3-8f20-4233-88f9-47cefbdbd4e9', '`not (yas >= 18) and icaze`', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('4cf2f2ce-9170-48be-828d-257ec1758c17', '00336bc3-8f20-4233-88f9-47cefbdbd4e9', '`yas >= 18 and icaze`', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('d9ce9136-bf33-42ef-8709-0887bb95aa50', '00336bc3-8f20-4233-88f9-47cefbdbd4e9', '`not icaze`', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('22bc2444-7f76-4dd0-82e2-64cc9ba42f4f', 'e2e1dd69-d5f8-4793-89d8-ba05c9844984', 'single_choice', 'Aşağıdakı kod niyə gözlənilmədən `"Giriş açıqdır"` çap edir?', 'rol = "telebe"
+if rol == "muellim" or "admin":
+    print("Giriş açıqdır")', 'python', '`rol == "muellim" or "admin"` ifadəsi `(rol == "muellim") or ("admin")` kimi oxunur. `"admin"` boş olmayan mətn olduğu üçün həmişə truthy sayılır. Düzgün yazılış: `rol == "muellim" or rol == "admin"`.', 1, 6)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('a0a23d13-a91b-428d-8643-289da64ec4dc', '22bc2444-7f76-4dd0-82e2-64cc9ba42f4f', '`or "admin"` hissəsi qeyri-boş mətn olduğu üçün həmişə `True` sayılır; `rol == "admin"` yazılmalıdır', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('4d2bb64c-7095-4048-897c-221612bf184f', '22bc2444-7f76-4dd0-82e2-64cc9ba42f4f', '`==` operatoru mətnlərlə işləmir', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('35e870df-2f13-40f0-85a9-f14a3fc476e9', '22bc2444-7f76-4dd0-82e2-64cc9ba42f4f', '`or` operatoru yalnız rəqəmlər üçün işləyir', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('297d7755-b6d2-4331-8cef-328184d06cab', '22bc2444-7f76-4dd0-82e2-64cc9ba42f4f', 'Python-da `rol` dəyişəni kiçik hərflə başlaya bilməz', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
 VALUES ('d0a8d077-89a2-44c5-89af-8e9c66540e0c', 'f0deb767-b5f8-4df6-8c2e-89a0cb9ca019', 'az', '3.3 Bilik yoxlaması: daxili şərtlər', 'Daxili şərtlərin və şərt zəncirinin nəticəsini izləyin.', 70, NULL, 'published')
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
-VALUES ('0722420c-4420-4a00-8cd1-0b76c143e442', 'd0a8d077-89a2-44c5-89af-8e9c66540e0c', 'single_choice', 'Bu kod ekrana nə çıxarır?', 'yas = 20
+VALUES ('0722420c-4420-4a00-8cd1-0b76c143e442', 'd0a8d077-89a2-44c5-89af-8e9c66540e0c', 'single_choice', 'İç-içə `if` strukturunda `yas = 20` və `bilet_var = False` olarsa, proqram hansı budağı icra edər?', 'yas = 20
 bilet_var = False
 if yas >= 18:
     if bilet_var:
@@ -2377,8 +4954,11 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('50908296-5dc6-4acf-8100-e0fe276a0d24', '0722420c-4420-4a00-8cd1-0b76c143e442', 'Heç nə çıxarmır', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('8ccf23e5-920e-4eec-8e9d-fe85ba1ddecf', '0722420c-4420-4a00-8cd1-0b76c143e442', 'Xəta verir', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
-VALUES ('0a6198a8-0a11-4a1e-83dc-542724403e67', 'd0a8d077-89a2-44c5-89af-8e9c66540e0c', 'single_choice', 'Bu kod ekrana nə çıxarır?', 'bal = 85
+VALUES ('0a6198a8-0a11-4a1e-83dc-542724403e67', 'd0a8d077-89a2-44c5-89af-8e9c66540e0c', 'single_choice', '`if / elif` zəncirində `bal = 85` dəyəri yoxlandıqda hansı qiymət çap olunar?', 'bal = 85
 if bal >= 90:
     print("A")
 elif bal >= 80:
@@ -2393,8 +4973,11 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('68911089-0e85-4b77-80ac-a7b3baa8c82d', '0a6198a8-0a11-4a1e-83dc-542724403e67', 'A və B ikisi də', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('7e61ebc8-c2e3-4244-8b15-b9f396bc4568', '0a6198a8-0a11-4a1e-83dc-542724403e67', 'Heç nə çap olunmur', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
-VALUES ('cd8bc4de-ef56-45b7-838f-6b7ef712c4c0', 'd0a8d077-89a2-44c5-89af-8e9c66540e0c', 'single_choice', 'Bu kod ekrana nə çıxarır?', 'bal = 85
+VALUES ('cd8bc4de-ef56-45b7-838f-6b7ef712c4c0', 'd0a8d077-89a2-44c5-89af-8e9c66540e0c', 'single_choice', 'İki müstəqil `if` bloku ardıcıl yazıldıqda `bal = 85` üçün çıxış necə olar?', 'bal = 85
 if bal >= 50:
     print("Keçdi")
 if bal >= 80:
@@ -2409,6 +4992,52 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('f6868ed8-def2-47cc-899e-8318d7712b14', 'cd8bc4de-ef56-45b7-838f-6b7ef712c4c0', 'Keçdi
 Əla', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('5f9b8d47-7d08-4ef2-8972-dc7c49822d9e', 'cd8bc4de-ef56-45b7-838f-6b7ef712c4c0', 'Heç nə çap olunmur', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('b62462f4-faa2-4185-863b-15a4f006e02c', 'd0a8d077-89a2-44c5-89af-8e9c66540e0c', 'single_choice', 'Aşağıdakı kodda `bal = 95` daxil edildikdə niyə `"Əla"` yerinə `"Keçdi"` çap olunur?', 'bal = 95
+if bal >= 50:
+    print("Keçdi")
+elif bal >= 90:
+    print("Əla")', 'python', '`if / elif` zəncirində şərtlər yuxarıdan aşağı yoxlanır və ilk doğru budaq işləyir. Buna görə daha dar/yüksək şərt (`bal >= 90`) daha ümumi şərtdən (`bal >= 50`) əvvəl yazılmalıdır.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('87e2b188-1f8b-43a5-8d0c-00c46e883e9c', 'b62462f4-faa2-4185-863b-15a4f006e02c', '`95` ədədi `90`-dan kiçik olduğu üçün', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('463525bd-cc33-45c3-8a0e-6cbc8ceab3e7', 'b62462f4-faa2-4185-863b-15a4f006e02c', '`elif` bloku Python-da yalnız bir dəfə işləyir', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('13c3ebf6-cdb2-478f-8ea5-e3f6a6e703a1', 'b62462f4-faa2-4185-863b-15a4f006e02c', 'Daha geniş şərt (`bal >= 50`) birinci yazıldığı üçün `elif bal >= 90` budağına heç vaxt çatmır', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('dc9f3542-a385-4367-8136-4bed85fe8b2f', 'b62462f4-faa2-4185-863b-15a4f006e02c', '`bal` dəyişəni `str` növündədir', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('7a23b08a-acdb-4dad-8a5b-8e3566734f1b', 'd0a8d077-89a2-44c5-89af-8e9c66540e0c', 'true_false', 'Bir `if / elif / else` zəncirində iki şərt eyni vaxtda doğru olsa belə, yalnız ən yuxarıda yerləşən ilk doğru budaq icra olunur.', NULL, NULL, 'Doğrudur: `if / elif / else` qarşılıqlı istisna (mutually exclusive) strukturudur — maksimum bir budaq işləyir.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('cb15e5e1-f58e-4030-8348-5c5059ea3a1f', '7a23b08a-acdb-4dad-8a5b-8e3566734f1b', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('0b89ef7e-5004-499a-866b-404aaf42f67b', '7a23b08a-acdb-4dad-8a5b-8e3566734f1b', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('f8a682db-44a1-4477-8777-fcb119607cec', 'd0a8d077-89a2-44c5-89af-8e9c66540e0c', 'multiple_choice', 'Kodun oxunaqlı və səhvsiz olması üçün iç-içə şərtlər (`nested if`) yazarkən hansı tövsiyələr doğrudur?', NULL, NULL, '`else:` heç vaxt şərt qəbul etmir (şərt üçün `elif` yazılır). İlk üç bənd isə təmiz şərt yazmağın əsas qaydalarıdır.', 1, 6)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('3e6236b7-7147-48a5-83ed-7836d50d1804', 'f8a682db-44a1-4477-8777-fcb119607cec', 'Mümkün olduqda daxili iki `if`-i `and` ilə birləşdirərək dərinliyi azaltmaq', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('edbb0543-ee5e-4ab3-8ef4-a72f39c47e8e', 'f8a682db-44a1-4477-8777-fcb119607cec', 'Hər daxili səviyyədə ardıcıl 4 boşluq girinti (indentation) saxlamaq', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('e0c8d9a6-5874-4714-8968-9f7ef3779674', 'f8a682db-44a1-4477-8777-fcb119607cec', 'Daha dar (spesifik) şərtləri daha geniş şərtlərdən əvvəl yoxlamaq', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('ad6fc402-fe89-4c28-80e8-d54f436ca8db', 'f8a682db-44a1-4477-8777-fcb119607cec', '`else` budağına da həmişə şərt ifadəsi yazmaq', false, 4)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
 VALUES ('2cca610e-18cb-4707-8455-735daca70b49', '56b32236-f321-4088-863f-6a741e0ef6e9', 'az', '3.4 Layihə yoxlaması', 'Layihənin məntiqini yoxlayın.', 70, NULL, 'published')
@@ -2425,6 +5054,9 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('2a8253bd-8197-4174-8bb9-251aed1a17a9', '62239de3-e122-40f6-8128-51fa1b1757c3', 'Çünki Python şərtləri aşağıdan yuxarı yoxlayır', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('ea6af8f1-3875-4f91-8de9-a3ff567b7950', '62239de3-e122-40f6-8128-51fa1b1757c3', 'Çünki boş mətn yoxlaması yalnız `else` içində yazıla bilər', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('027044b5-a36c-4147-8e1f-e80be06b4109', '2cca610e-18cb-4707-8455-735daca70b49', 'single_choice', 'Parol tam 8 simvoldursa, `len(parol) < 8` nəticəsi nədir?', NULL, NULL, '`8 < 8` yalandır. Qayda "ən azı 8" olduğundan tam 8 simvol qəbul edilir. Bu sərhəd halı olduğu üçün mütləq test edilməlidir.', 1, 2)
 ON CONFLICT (id) DO NOTHING;
@@ -2437,8 +5069,11 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('1e09bb9e-029c-4555-88f1-7223b8626adc', '027044b5-a36c-4147-8e1f-e80be06b4109', 'Xəta verir', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('10d3b8b1-03a1-4ea7-865c-404783a96fc3', '027044b5-a36c-4147-8e1f-e80be06b4109', 'None qaytarır', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
-VALUES ('9306cbea-7806-4a05-84d6-2644061a399f', '2cca610e-18cb-4707-8455-735daca70b49', 'single_choice', 'Bu kod ekrana nə çıxarır?', 'ad = "Aysel "
+VALUES ('9306cbea-7806-4a05-84d6-2644061a399f', '2cca610e-18cb-4707-8455-735daca70b49', 'single_choice', '`ad.strip()` nəticəsi dəyişənə geri mənimsədilmədikdə bu yoxlama hansı `bool` dəyərini qaytarar?', 'ad = "Aysel "
 ad.strip()
 print(ad.lower() in "ayselpass1")', 'python', '`strip()` nəticəsi `ad`-a yazılmadığı üçün `ad` sonunda boşluqla qalır: `"aysel "`. Parolda `"aysel "` yoxdur, nəticə `False`.', 1, 3)
 ON CONFLICT (id) DO NOTHING;
@@ -2451,11 +5086,53 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('c0684ab3-e9fc-484b-88ca-a370e8b8d0f3', '9306cbea-7806-4a05-84d6-2644061a399f', 'False', true, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('5e2a2b30-8d82-4486-8ae9-5a93fadcc165', '9306cbea-7806-4a05-84d6-2644061a399f', 'None', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('6c2507be-e13a-47f8-81c4-75930b71ca17', '2cca610e-18cb-4707-8455-735daca70b49', 'true_false', 'Parolda istifadəçi adının olub-olmadığını böyük-kiçik hərf fərqi olmadan yoxlamaq üçün `ad.lower() in parol.lower()` yazmaq düzgündür.', NULL, NULL, 'Doğrudur: hər iki mətni `.lower()` ilə kiçik hərfə çevirməklə `"Aysel"` və `"AYSEL123"` kimi hallar etibarlı şəkildə tutulur.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('9c235b62-0b0e-4dd6-8c42-34a1401b22d3', '6c2507be-e13a-47f8-81c4-75930b71ca17', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('823c5f1f-b59b-46e9-898c-42b72a3b1bcb', '6c2507be-e13a-47f8-81c4-75930b71ca17', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('1196ff0c-fcbe-4c4c-87ca-f5b6ccdb5905', '2cca610e-18cb-4707-8455-735daca70b49', 'multiple_choice', 'Qeydiyyat formasında hansı yoxlamalar istifadəçi girişini təhlükəsiz və etibarlı edir?', NULL, NULL, 'Ad mətn olduğu üçün `int()`-ə çevrilmir; digər üç addım isə real qeydiyyat yoxlayıcılarının əsas tələbləridir.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('60ae94a3-4e2a-4271-802f-4366cd85c4f7', '1196ff0c-fcbe-4c4c-87ca-f5b6ccdb5905', 'Girişin kənar boşluqlarını `.strip()` ilə təmizləyib boş olub-olmadığını yoxlamaq', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('43f7e1eb-33d0-47e9-82b5-faa38143abf9', '1196ff0c-fcbe-4c4c-87ca-f5b6ccdb5905', 'Parolun minimum uzunluğunu (`len(parol) >= 8`) yoxlamaq', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('592b5165-edb4-4d7d-8658-5b2beac80e44', '1196ff0c-fcbe-4c4c-87ca-f5b6ccdb5905', 'Bütün mümkün səhv səbəblərini düzgün ardıcıllıqla istifadəçiyə aydın bildirmək', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('f76f8d1d-06ba-4c89-8c35-659572147060', '1196ff0c-fcbe-4c4c-87ca-f5b6ccdb5905', 'İstifadəçi adını yoxlamadan birbaşa `int()`-ə çevirmək', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('e8b28203-f0f3-421f-889e-59567852ee69', '2cca610e-18cb-4707-8455-735daca70b49', 'single_choice', 'İstifadəçi ad yerinə yalnız `"   "` (3 boşluq) daxil edərsə, `if not ad.strip():` şərti necə işləyər?', NULL, NULL, '`"   ".strip()` boş mətn `""` qaytarır. `not ""` isə `True` olduğu üçün yalnız boşluqlardan ibarət yanlış ad düzgün şəkildə rədd edilir.', 1, 6)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('5170cd28-ede6-4a69-8cff-8c3a55b772c1', 'e8b28203-f0f3-421f-889e-59567852ee69', '`True` olar və boş ad xətası bildirilər', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('d44c43cc-10df-401a-8181-33027ac5901c', 'e8b28203-f0f3-421f-889e-59567852ee69', '`False` olar, çünki 3 simvol var', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('a5ca2d07-0742-4507-81bc-a20e79c8f429', 'e8b28203-f0f3-421f-889e-59567852ee69', '`ValueError` xətası yaradar', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('60428738-079a-4473-8cc7-88502fd30596', 'e8b28203-f0f3-421f-889e-59567852ee69', 'Adı `"0"` dəyərinə çevirər', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
 VALUES ('9dad2078-9269-498f-8464-152ab9987390', '30000000-0000-4000-8000-000000000009', 'az', 'Dərs 4.1 üzrə qısa test', 'for dövrü və range() biliklərini yoxla.', 70, NULL, 'published')
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
-VALUES ('e09e884e-e404-48eb-825c-711618fe7d29', '9dad2078-9269-498f-8464-152ab9987390', 'single_choice', 'Bu kod nə çap edir? (Hər ədəd ayrı sətirdə)', 'for i in range(4):
+VALUES ('e09e884e-e404-48eb-825c-711618fe7d29', '9dad2078-9269-498f-8464-152ab9987390', 'single_choice', '`range(4)` ardıcıllığı sıfırdan başlayaraq hansı ədədləri yaradır?', 'for i in range(4):
     print(i)', 'python', 'range(4) 0, 1, 2, 3 verir. Stop (4) daxil olmur və saymaq 0-dan başlayır.', 1, 1)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
@@ -2466,6 +5143,9 @@ VALUES ('cff64c73-3efa-4b64-8f59-1c8e79245068', 'e09e884e-e404-48eb-825c-711618f
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('8c54a143-41d3-46e2-8469-be8b9abca3ff', 'e09e884e-e404-48eb-825c-711618fe7d29', '0, 1, 2, 3, 4', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('83a12825-a6da-420b-8864-b89fcdf4e21f', 'e09e884e-e404-48eb-825c-711618fe7d29', '1, 2, 3', false, 4)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('44d3fb13-2ba3-48ab-8cf2-b560c5826833', '9dad2078-9269-498f-8464-152ab9987390', 'single_choice', 'range(2, 8, 2) hansı ədədləri verir?', NULL, NULL, '2-dən başlayır, 2-2 artır: 2, 4, 6. Növbəti 8 olardı, amma stop daxil olmur.', 1, 2)
@@ -2479,6 +5159,9 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('44f7adaf-8ade-4665-8e47-c6a67cadf627', '44d3fb13-2ba3-48ab-8cf2-b560c5826833', '4, 6, 8', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('9fc906d4-9d18-49c4-8472-3beeb3281818', '44d3fb13-2ba3-48ab-8cf2-b560c5826833', '0, 2, 4, 6', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('ac6a4bf6-8e7d-4643-87d5-29835966c1fc', '9dad2078-9269-498f-8464-152ab9987390', 'single_choice', 'range(5, 0, -1) hansı ədədləri verir?', NULL, NULL, 'Mənfi addım geriyə sayır: 5, 4, 3, 2, 1. 0 stop olduğu üçün daxil olmur.', 1, 3)
 ON CONFLICT (id) DO NOTHING;
@@ -2490,6 +5173,9 @@ VALUES ('51a74d09-c593-436c-8b83-8851b47ac9fb', 'ac6a4bf6-8e7d-4643-87d5-2983596
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('b496430d-feb3-4032-8bc2-5a8e96f29fe7', 'ac6a4bf6-8e7d-4643-87d5-29835966c1fc', '4, 3, 2, 1, 0', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('26af901f-9ec2-40e0-8776-b8fc290b0cac', 'ac6a4bf6-8e7d-4643-87d5-29835966c1fc', '5, 3, 1', false, 4)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('f883e1a4-5e3b-48ce-8e2c-bf8d5d297e31', '9dad2078-9269-498f-8464-152ab9987390', 'single_choice', 'Bu kod sonda nə çap edir?', 'cem = 0
@@ -2506,11 +5192,38 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('518ba03c-1c70-4e59-8531-e6a693b236ea', 'f883e1a4-5e3b-48ce-8e2c-bf8d5d297e31', '10', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('b800225e-0d6d-46fb-819e-60652132b3ca', 'f883e1a4-5e3b-48ce-8e2c-bf8d5d297e31', '15', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('f93a177b-7bd7-4f15-8319-9bbf6bae9f63', '9dad2078-9269-498f-8464-152ab9987390', 'true_false', '`range(1, 5)` ardıcıllığına `5` ədədi də daxildir.', NULL, NULL, 'Yanlışdır: `range(start, stop)` funksiyasında `stop` sərhədi daxil deyil; `range(1, 5)` yalnız `1, 2, 3, 4` ədədlərini yaradır.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('533cd6c0-1beb-4276-84e0-ee529e8528cb', 'f93a177b-7bd7-4f15-8319-9bbf6bae9f63', 'Doğru', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('ecd4ca5e-5a97-48d6-894a-f04d9d24214f', 'f93a177b-7bd7-4f15-8319-9bbf6bae9f63', 'Yanlış', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('253cd6d0-ec36-489a-8dd8-e327af38aff3', '9dad2078-9269-498f-8464-152ab9987390', 'multiple_choice', 'Aşağıdakı `range()` çağırışlarından hansıları boş ardıcıllıq yaradır (dövr 0 dəfə işləyir)?', NULL, NULL, 'Müsbət addımla `start >= stop` (`range(5, 2)`), `range(0)`, və mənfi addımla `start <= stop` (`range(1, 5, -1)`) boşdur. `range(5, 2, -1)` isə `5, 4, 3` verir.', 1, 6)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('d00ce9aa-473e-40a6-81b4-9cfaa6f8d76c', '253cd6d0-ec36-489a-8dd8-e327af38aff3', '`range(5, 2)`', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('5fd286b0-8e8a-4f41-8091-3cc0b33ef2f9', '253cd6d0-ec36-489a-8dd8-e327af38aff3', '`range(0)`', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('185a9c95-8828-47fa-8bb0-83ac1488b30c', '253cd6d0-ec36-489a-8dd8-e327af38aff3', '`range(1, 5, -1)`', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('ba80661e-f191-4834-8c3e-3193517d181c', '253cd6d0-ec36-489a-8dd8-e327af38aff3', '`range(5, 2, -1)`', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
 VALUES ('53b1b954-fdb8-4293-84d5-f89e4e8870e8', '48693cb3-121b-441e-84f6-bb120070f3fd', 'az', 'Dərs 4.2 üzrə qısa test', 'while dövrü biliklərini yoxla.', 70, NULL, 'published')
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
-VALUES ('f469fabd-de18-4aa5-82e7-cada8107e973', '53b1b954-fdb8-4293-84d5-f89e4e8870e8', 'single_choice', 'Bu kod nə çap edir? (Hər ədəd ayrı sətirdə)', 'i = 3
+VALUES ('f469fabd-de18-4aa5-82e7-cada8107e973', '53b1b954-fdb8-4293-84d5-f89e4e8870e8', 'single_choice', 'Hər addımda `i` bir vahid azalan bu `while` dövrü hansı ədədləri çap edər?', 'i = 3
 while i > 0:
     print(i)
     i = i - 1', 'python', 'i = 3 → çap 3, i = 2; çap 2, i = 1; çap 1, i = 0. İndi 0 > 0 False olur və dövr bitir.', 1, 1)
@@ -2523,6 +5236,9 @@ VALUES ('925701d4-b5ae-49fd-8ca2-661586b6c328', 'f469fabd-de18-4aa5-82e7-cada810
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('335ecf0d-7813-4106-89a1-77bde6851f43', 'f469fabd-de18-4aa5-82e7-cada8107e973', '2, 1, 0', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('eb8c9f92-05cc-4159-84e3-63f570a342a7', 'f469fabd-de18-4aa5-82e7-cada8107e973', 'Sonsuz dövrə düşər', false, 4)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('57994fa9-0b44-4d1f-88f0-82199b2836f3', '53b1b954-fdb8-4293-84d5-f89e4e8870e8', 'single_choice', 'Bu kodda bədən neçə dəfə işləyir?', 'x = 10
@@ -2539,6 +5255,9 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('2be3430e-4cab-4f19-84bf-632ffb2d6263', '57994fa9-0b44-4d1f-88f0-82199b2836f3', 'Sonsuz dəfə', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('10aa9706-f7de-40b9-8479-9e3c2454f472', '57994fa9-0b44-4d1f-88f0-82199b2836f3', '10 dəfə', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('e57a6aaf-673a-4609-867b-b2db7c71295e', '53b1b954-fdb8-4293-84d5-f89e4e8870e8', 'single_choice', 'Aşağıdakı kod niyə sonsuz dövrdür?', 'sayac = 1
 while sayac <= 3:
@@ -2553,6 +5272,9 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('0f4e4701-8e54-4b58-83a1-cbbdfdfe83e6', 'e57a6aaf-673a-4609-867b-b2db7c71295e', 'while həmişə sonsuzdur', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('94849e1f-561a-4dd0-81f8-7d38335fe6b2', 'e57a6aaf-673a-4609-867b-b2db7c71295e', '`while` şərti `<=` qəbul etmir', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('2d83a4f7-90a2-49ae-8575-aa3d109d2828', '53b1b954-fdb8-4293-84d5-f89e4e8870e8', 'single_choice', 'İstifadəçi 0 yazana qədər ədəd oxumaq lazımdır. Hansı dövr daha uyğundur?', NULL, NULL, 'Təkrarların sayı əvvəlcədən məlum deyil, yalnız dayanma şərti məlumdur. Belə hallarda while istifadə olunur.', 1, 4)
 ON CONFLICT (id) DO NOTHING;
@@ -2565,11 +5287,38 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('651a54fa-795f-4d87-8628-9495b9bb10be', '2d83a4f7-90a2-49ae-8575-aa3d109d2828', 'heç biri olmaz', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('eac1d686-fda6-4f5d-8e18-34f8ce7abf49', '2d83a4f7-90a2-49ae-8575-aa3d109d2828', 'Yalnız `if` bloku', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('8ea6b763-465d-4cdb-809a-95bbd904618b', '53b1b954-fdb8-4293-84d5-f89e4e8870e8', 'true_false', 'Təkrarların sayı əvvəlcədən məlum olmadıqda (məsələn, istifadəçi `"stop"` yazana qədər) `while` dövrü `for` dövründən daha uyğundur.', NULL, NULL, 'Doğrudur: `for` məlum sayda və ya kolleksiya üzərində gəzmək üçün, `while` isə naməlum sayda şərt əsaslı təkrar üçün idealdır.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('617da34c-bcfc-467b-86f4-7ffc4f494d6f', '8ea6b763-465d-4cdb-809a-95bbd904618b', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('207561bd-719c-45d3-8b54-acd405ad274b', '8ea6b763-465d-4cdb-809a-95bbd904618b', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('f972c413-c7ba-4879-8cd5-0b0ca3f3dd9d', '53b1b954-fdb8-4293-84d5-f89e4e8870e8', 'multiple_choice', 'Sentinel (dayandırıcı dəyər, məsələn `0`) ilə işləyən `while` dövründə hansı qaydalar vacibdir?', NULL, NULL, 'Şərt dəyişəni yenilənmədikdə sonsuz dövr yaranır; digər üç qayda təhlükəsiz `while` dövrünün əsasını təşkil edir.', 1, 6)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('4dbc09a4-15cf-4c0e-86e5-6ff07c0487b5', 'f972c413-c7ba-4879-8cd5-0b0ca3f3dd9d', 'İlk girişi dövrdən əvvəl oxumaq və ya `while True:` + `break` istifadə etmək', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('1dd5d74a-a65c-461f-8669-e707a44ce578', 'f972c413-c7ba-4879-8cd5-0b0ca3f3dd9d', 'Hər dövr addımında şərti dəyişdirən yeniləmə (məsələn yeni `input()` və ya sayğac artımı) aparmaq', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('7e0c3596-eb58-4d30-84a7-c907c0f014ff', 'f972c413-c7ba-4879-8cd5-0b0ca3f3dd9d', 'Dərhal `0` daxil edildiyi sərhəd halını da nəzərə almaq', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('2cd198de-9eee-46f7-8df5-c38761ec06a4', 'f972c413-c7ba-4879-8cd5-0b0ca3f3dd9d', 'Şərt dəyişənini heç vaxt dəyişməmək', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
 VALUES ('890e8621-1c20-4f37-8f38-f5eace7d14b4', 'cf17e462-4c6c-4830-89ed-e6cde6b46ce5', 'az', 'Dərs 4.3 üzrə qısa test', 'break və continue əmrlərinin davranışını yoxla.', 70, NULL, 'published')
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
-VALUES ('ce21fb62-0f98-4f33-8894-2dd8e2a58d2a', '890e8621-1c20-4f37-8f38-f5eace7d14b4', 'single_choice', 'Bu kod ekrana nə çıxarır?', 'for i in range(4):
+VALUES ('ce21fb62-0f98-4f33-8894-2dd8e2a58d2a', '890e8621-1c20-4f37-8f38-f5eace7d14b4', 'single_choice', '`i == 2` olduqda `break` icra edildiyi üçün bu dövr ekrana nələri çap edər?', 'for i in range(4):
     if i == 2:
         break
     print(i)', 'python', '`i = 2` olduqda `break` dövrü tam dayandırır, ona görə yalnız 0 və 1 çap olunur.', 1, 1)
@@ -2588,8 +5337,11 @@ VALUES ('f187009e-1efa-4f3e-85d5-26899782ba08', 'ce21fb62-0f98-4f33-8894-2dd8e2a
 1
 3', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('5b524945-f08c-4c51-8aa9-1f723afc6043', 'ce21fb62-0f98-4f33-8894-2dd8e2a58d2a', '2', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
-VALUES ('51077e24-798d-4d81-8f42-5995cea5692c', '890e8621-1c20-4f37-8f38-f5eace7d14b4', 'single_choice', 'Bu kod ekrana nə çıxarır?', 'for i in range(4):
+VALUES ('51077e24-798d-4d81-8f42-5995cea5692c', '890e8621-1c20-4f37-8f38-f5eace7d14b4', 'single_choice', '`i == 2` olduqda `continue` yalnız cari addımı ötürür — bu kodun çıxışı nə olar?', 'for i in range(4):
     if i == 2:
         continue
     print(i)', 'python', '`i = 2` olduqda `continue` yalnız həmin təkrardakı `print(i)`-ni atlayır, dövr `i = 3` ilə davam edir.', 1, 2)
@@ -2609,6 +5361,9 @@ VALUES ('240a62ab-e1bc-4c73-89c6-d8d438447a72', '51077e24-798d-4d81-8f42-5995cea
 2
 3', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('78da79f7-cfda-444f-8285-fb57d43d7570', '51077e24-798d-4d81-8f42-5995cea5692c', '2', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('130f8673-1c51-496a-8c64-3935952d4b81', '890e8621-1c20-4f37-8f38-f5eace7d14b4', 'single_choice', '`while True:` dövrünün sonsuz olmaması üçün nə lazımdır?', NULL, NULL, '`while True:` şərti həmişə doğrudur; dövrdən çıxmağın yeganə normal yolu içəridə `break` icra olunmasıdır.', 1, 3)
 ON CONFLICT (id) DO NOTHING;
@@ -2620,6 +5375,53 @@ VALUES ('c8869fe0-d466-48da-8122-97d1bdee76e2', '130f8673-1c51-496a-8c64-3935952
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('941ca76e-3122-48a1-8e33-1441263a8bfa', '130f8673-1c51-496a-8c64-3935952d4b81', 'Dövrün içində müəyyən şərtdə işləyən `break` olmalıdır', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('59a4d808-644b-4e74-8e64-9d5d7c6e5a02', '130f8673-1c51-496a-8c64-3935952d4b81', 'Dövrə `else:` əlavə edilməlidir', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('7f9dea4c-eaf9-471c-803b-1d9a6fe64e4e', '890e8621-1c20-4f37-8f38-f5eace7d14b4', 'true_false', '`continue` operatoru bütün dövrü dərhal dayandırır və dövrdən sonrakı sətirlərə keçir.', NULL, NULL, 'Yanlışdır: dövrü tam dayandıran `break`-dir. `continue` isə yalnız cari addımın qalan kodunu ötürüb növbəti təkrara keçir.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('2acbb344-6502-40ff-8bac-ef34ae3d5f19', '7f9dea4c-eaf9-471c-803b-1d9a6fe64e4e', 'Doğru', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('3431c2c6-266c-4fef-86ef-0758557923d7', '7f9dea4c-eaf9-471c-803b-1d9a6fe64e4e', 'Yanlış', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('26d50237-41ce-447f-82f9-13f22dd7e386', '890e8621-1c20-4f37-8f38-f5eace7d14b4', 'single_choice', 'Aşağıdakı `while` dövründə `continue` niyə sonsuz dövr yaradır?', 'i = 0
+while i < 5:
+    if i == 2:
+        continue
+    print(i)
+    i += 1', 'python', '`while` dövründə sayğac (`i += 1`) `continue`-dan sonra yazılıbsa, `continue` işlədikdə artım ötürülür və dövr eyni dəyərdə ilişib qalır.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('4ceb5d86-dfc6-4af0-843d-257749776b15', '26d50237-41ce-447f-82f9-13f22dd7e386', '`continue` `while` dövrlərində işləmir', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('d1f787c4-652f-42d5-8f9e-876f6447569d', '26d50237-41ce-447f-82f9-13f22dd7e386', '`i == 2` olduqda `i += 1` sətri ötürüldüyü üçün `i` həmişə `2` olaraq qalır', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('05678e35-5a75-4bb7-8cfd-ffdcf942192c', '26d50237-41ce-447f-82f9-13f22dd7e386', '`i < 5` şərti həmişə `False`-dur', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('779c6c28-e818-44b0-8237-a75c169873a1', '26d50237-41ce-447f-82f9-13f22dd7e386', '`print(i)` dəyişənin dəyərini sıfırlayır', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('6b96f452-be29-466c-80c9-51930573a755', '890e8621-1c20-4f37-8f38-f5eace7d14b4', 'multiple_choice', '`break` və `continue` haqqında aşağıdakı fikirlərdən hansıları doğrudur?', NULL, NULL, '`break` və `continue` dövrdən kənarda yazılarsa `SyntaxError` verir; digər üç ifadə isə tam doğrudur.', 1, 6)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('213515c8-ec80-460d-880c-63f097e9c7ca', '6b96f452-be29-466c-80c9-51930573a755', '`break` yalnız içində yerləşdiyi ən yaxın dövrü dayandırır', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('c3caa5b8-a850-4323-847b-3197fc4ca0fe', '6b96f452-be29-466c-80c9-51930573a755', '`continue` dövrün növbəti iterasiyasına keçid edir', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('f3eeb9ca-6a53-425e-8ede-fdf0f5480508', '6b96f452-be29-466c-80c9-51930573a755', 'Həm `for`, həm də `while` dövrlərində istifadə oluna bilər', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('eb9107d3-f52c-42c8-8356-029ba4d23104', '6b96f452-be29-466c-80c9-51930573a755', 'Dövrdən kənarda, adi `if` blokunun içində sərbəst yazıla bilər', false, 4)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
 VALUES ('ed5e09f1-2a65-4e43-8900-e3ca65d4770e', 'e8b69278-0ea1-4876-8579-992a160c2331', 'az', 'Dərs 4.4 üzrə qısa test', 'İç-içə dövrlərin təkrar sayını və çıxışını yoxla.', 70, NULL, 'published')
@@ -2638,8 +5440,11 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('f9b53835-89de-420c-817a-c17aef577c2c', '90e1ae3a-cdb6-43a4-8cdb-a0620ca631c4', '3 dəfə', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('33c35c4a-7e11-431e-89b6-75b9c5de9488', '90e1ae3a-cdb6-43a4-8cdb-a0620ca631c4', '4 dəfə', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
-VALUES ('55de96b6-ee37-43f8-83b5-dd1349ed27fb', 'ed5e09f1-2a65-4e43-8900-e3ca65d4770e', 'single_choice', 'Bu kod ekrana nə çıxarır?', 'print("A", end="")
+VALUES ('55de96b6-ee37-43f8-83b5-dd1349ed27fb', 'ed5e09f1-2a65-4e43-8900-e3ca65d4770e', 'single_choice', '`end=""` parametri sətir sonu simvolunu dəyişir — bu iki `print()` çağırışı nə çıxarar?', 'print("A", end="")
 print("B")', 'python', '`end=""` yeni sətrə keçmənin qarşısını alır, ona görə `A` və `B` yan-yana `AB` kimi çap olunur.', 1, 2)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
@@ -2652,6 +5457,9 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('34e79a2c-6670-4747-8046-6e7940ea3326', '55de96b6-ee37-43f8-83b5-dd1349ed27fb', 'AABB', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('3bce5018-7932-4614-8856-9f353fdf7c9c', '55de96b6-ee37-43f8-83b5-dd1349ed27fb', 'A B', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('8f6f5e72-74ea-44fc-80d0-bfdde090c244', 'ed5e09f1-2a65-4e43-8900-e3ca65d4770e', 'single_choice', 'Daxili dövrün içində yazılmış `break` nəyi dayandırır?', NULL, NULL, '`break` həmişə yalnız bilavasitə içində olduğu ən yaxın dövrü dayandırır.', 1, 3)
 ON CONFLICT (id) DO NOTHING;
@@ -2663,6 +5471,48 @@ VALUES ('40e71334-594c-4e0f-804d-858b3fc423a4', '8f6f5e72-74ea-44fc-80d0-bfdde09
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('2bd0349a-d102-40f5-8127-729b0c289644', '8f6f5e72-74ea-44fc-80d0-bfdde090c244', 'Yalnız daxili dövrü; xarici dövr növbəti təkrarı ilə davam edir', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('e1fee7c5-aedd-41c5-86f6-cc7ee27f9bbc', '8f6f5e72-74ea-44fc-80d0-bfdde090c244', 'Xəta verir, daxili dövrdə `break` qadağandır', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('7b48cdb2-4d5b-4e5a-8112-03fa9c22343b', 'ed5e09f1-2a65-4e43-8900-e3ca65d4770e', 'single_choice', '3 sətir və 5 sütundan ibarət ulduz düzbucaqlısı çəkərkən xarici dövr neçə dəfə, daxili dövr hər sətirdə neçə dəfə işləməlidir?', NULL, NULL, 'Sətir-sətir çap zamanı xarici dövr sətirlərin sayını (`3`), daxili dövr isə hər sətirdəki sütunların sayını (`5`) idarə edir.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('a381833f-a575-457f-8bc2-fa029ecb23b8', '7b48cdb2-4d5b-4e5a-8112-03fa9c22343b', 'Xarici dövr 3 dəfə (sətirlər), daxili dövr hər dəfə 5 dəfə (sütunlar)', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('1f69f4e3-f152-4dc3-8b62-5864c44bfcf9', '7b48cdb2-4d5b-4e5a-8112-03fa9c22343b', 'Xarici dövr 5 dəfə, daxili dövr 3 dəfə', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('faf80746-7ce1-4982-83bc-a6b0662b5fbc', '7b48cdb2-4d5b-4e5a-8112-03fa9c22343b', 'Hər iki dövr 8 dəfə', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('8b17646f-96f4-4bac-8beb-d69207eab167', '7b48cdb2-4d5b-4e5a-8112-03fa9c22343b', 'Xarici dövr 15 dəfə, daxili dövr 1 dəfə', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('a06e4350-80a7-4854-82fd-75c1730494ed', 'ed5e09f1-2a65-4e43-8900-e3ca65d4770e', 'true_false', 'Xarici dövr `N` dəfə, daxili dövr isə hər addımda `M` dəfə işləyirsə, daxili bədən cəmi `N * M` dəfə icra olunur.', NULL, NULL, 'Doğrudur: xarici dövrün hər 1 addımı üçün daxili dövr bütün `M` təkrarını tamamlayır, yəni ümumi icra sayı `N * M` olur.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('b86363d0-2b3e-42a1-88fb-04be4f7f752a', 'a06e4350-80a7-4854-82fd-75c1730494ed', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('ce64a78f-2990-49fe-8e85-669e590c4fca', 'a06e4350-80a7-4854-82fd-75c1730494ed', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('415dd163-3cd7-4a1b-8b7a-0c49fb4d649a', 'ed5e09f1-2a65-4e43-8900-e3ca65d4770e', 'multiple_choice', 'İç-içə dövrlərlə cədvəl və ya üçbucaq çap edərkən hansı yanaşmalar düzgündür?', NULL, NULL, 'Hər iki dövrdə eyni dəyişən adını (`i`) işlətmək xarici dövrün sayğacını pozur və məntiq xətasına yol açır.', 1, 6)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('25cc8d78-778a-4b39-8541-dec601cf4394', '415dd163-3cd7-4a1b-8b7a-0c49fb4d649a', 'Xarici və daxili dövrlər üçün fərqli sayğac adları (`i` və `j` kimi) seçmək', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('3a71a8ef-2d3f-4557-80a1-9c9cff07f5d0', '415dd163-3cd7-4a1b-8b7a-0c49fb4d649a', 'Sətirdəki elementləri yan-yana yazmaq üçün `print("*", end="")` istifadə etmək', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('7e114883-7a07-46a6-88be-7ae03c5a70fe', '415dd163-3cd7-4a1b-8b7a-0c49fb4d649a', 'Daxili dövrdən sonra növbəti sətrə düşmək üçün boş `print()` çağırmaq', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('ac275a61-9690-4e22-8618-1b45ccd1f061', '415dd163-3cd7-4a1b-8b7a-0c49fb4d649a', 'Həm xarici, həm daxili dövrdə eyni `i` dəyişən adını işlətmək', false, 4)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
 VALUES ('f7e2a600-6eec-440a-84b0-765f1de94c9c', '8e76da91-e4d2-45ae-8563-79d7eb3c695a', 'az', 'Dərs 4.5 Layihə testi', 'Gizli ədəd oyununun məntiqini yoxla.', 70, NULL, 'published')
@@ -2679,6 +5529,9 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('4032da16-866a-4e23-8ab8-48c25cf91f17', '8f57cdc9-567b-4a16-8d61-37daf0b92369', '`while` yalnız `cehd = 0` olduqda işləyir', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('ba7bd5ea-25bb-4e82-8ada-5cf6a97d0227', '8f57cdc9-567b-4a16-8d61-37daf0b92369', '`cehd` dəyişəni yalnız `for` dövründə işləyir', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('7f9d0aa0-bf13-4d65-81fd-97aef1d806b8', 'f7e2a600-6eec-440a-84b0-765f1de94c9c', 'single_choice', 'Oyunçu 1-ci cəhddə 42 yazdıqda `cehd = cehd + 1` sətri `if`-dən əvvəl yazılıbsa, ekrana nə çıxır?', NULL, NULL, '`cehd` əvvəl 0 idi, `input()`-dan dərhal sonra 1 oldu və `else` qolunda 1 kimi çap edildi.', 1, 2)
 ON CONFLICT (id) DO NOTHING;
@@ -2690,6 +5543,9 @@ VALUES ('48fc788d-89fa-4de1-8cd4-3287a17df5bd', '7f9d0aa0-bf13-4d65-81fd-97aef1d
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('c1b58a00-045b-4da5-8114-d201e6d03d52', '7f9d0aa0-bf13-4d65-81fd-97aef1d806b8', 'Çox kiçik', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('f4272ab6-f71c-49a4-8947-c9ec7227fe9f', '7f9d0aa0-bf13-4d65-81fd-97aef1d806b8', 'Çox böyük', false, 4)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('b124e223-78ce-4b25-8433-5a8b3bb6908c', 'f7e2a600-6eec-440a-84b0-765f1de94c9c', 'single_choice', 'Cəhd limiti olan oyunda dövrdən sonra `if not tapildi:` nə vaxt işləyir?', NULL, NULL, '`if not tapildi:` dövrdən kənardadır (girintisizdir) və yalnız `tapildi` dəyişəni `False` qaldıqda icra olunur.', 1, 3)
@@ -2703,11 +5559,53 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('b8704697-b172-4e21-8c44-bf13e88a6b86', 'b124e223-78ce-4b25-8433-5a8b3bb6908c', 'Yalnız bütün cəhdlər bitdikdə və oyunçu gizli ədədi heç bir cəhddə tapmadıqda', true, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('9122388b-5624-4e26-8649-03c43cf2ce1a', 'b124e223-78ce-4b25-8433-5a8b3bb6908c', 'Oyunçu heç bir rəqəm daxil etmədikdə', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('b6db2316-1416-4867-8343-50dd8a3caabf', 'f7e2a600-6eec-440a-84b0-765f1de94c9c', 'true_false', '`tapildi = False` kimi boolean bayraq (flag) dəyişəni dövr bitdikdən sonra hədəfin tapılıb-tapılmadığını yoxlamaq üçün etibarlı üsuldur.', NULL, NULL, 'Doğrudur: təxmin doğru olduqda `tapildi = True` edib `break` veririk; dövrdən sonra `if not tapildi:` ilə məğlubiyyət mesajını yalnız lazım olduqda göstəririk.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('48dc78a6-2d64-48e1-825a-0d326d56552c', 'b6db2316-1416-4867-8343-50dd8a3caabf', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('eb88d4a3-7757-431a-8751-8bd17fbfde32', 'b6db2316-1416-4867-8343-50dd8a3caabf', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('1c483ebe-a259-430c-8a24-7e13e9ff05e6', 'f7e2a600-6eec-440a-84b0-765f1de94c9c', 'single_choice', 'Gizli ədəd `42`, oyunçunun təxmini `50` olarsa, oyun hansı istiqamətləndirici mesajı verməlidir?', NULL, NULL, 'Təxmin gizli ədəddən böyükdürsə (`texmin > gizli`), oyunçuya daha kiçik ədəd sınaması üçün `"Çox böyük"` bildirilməlidir.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('03ab890c-3baa-4ce8-8b2a-9bfaf21b4ea5', '1c483ebe-a259-430c-8a24-7e13e9ff05e6', '`Çox kiçik` (çünki 50 > 42)', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('b7dcc8a3-8e52-4764-8121-4747cbea0761', '1c483ebe-a259-430c-8a24-7e13e9ff05e6', '`Çox böyük` (çünki 50 > 42)', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('6628132a-df9f-4974-84a8-9119b37a7973', '1c483ebe-a259-430c-8a24-7e13e9ff05e6', '`Tapdın!`', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('4d02e440-ed46-42c9-81c9-0e40f52f4f69', '1c483ebe-a259-430c-8a24-7e13e9ff05e6', 'Dövrü dərhal dayandırmalıdır', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('dbae82d4-d4ea-478e-8df8-6e19007edaab', 'f7e2a600-6eec-440a-84b0-765f1de94c9c', 'multiple_choice', 'Təxmin oyununda maksimum 5 cəhd limiti tətbiq etmək üçün hansı üsullar işləyir?', NULL, NULL, '`break` olmayan `while True:` sonsuz dövrdür. İlk üç yanaşma isə cəhd limitini təmiz və dəqiq idarə edir.', 1, 6)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('97b94c65-bf7d-497d-83e1-eaf5377dd524', 'dbae82d4-d4ea-478e-8df8-6e19007edaab', '`for cehd in range(1, 6):` dövründən istifadə edib tapılanda `break` vermək', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('78b5114d-0334-4c0e-83dd-9df50a27ad6d', 'dbae82d4-d4ea-478e-8df8-6e19007edaab', '`cehd = 0` ilə başlayıb `while cehd < 5:` şərtində hər addımda `cehd += 1` etmək', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('ce130cbe-dc7c-41be-81a9-d79b7734293c', 'dbae82d4-d4ea-478e-8df8-6e19007edaab', 'Dövr bitəndə `tapildi` bayrağı hələ `False`-dursa uduzma mesajını çap etmək', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('49a8dc71-a761-470a-8420-6a4ddc3d7092', 'dbae82d4-d4ea-478e-8df8-6e19007edaab', '`while True:` yazıb `break` istifadə etməmək', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
 VALUES ('6563b031-45ad-4541-8a43-9774c3f2f1e2', 'bfcd68b3-39e2-48ab-8ea3-5301ca11b458', 'az', 'Dərs 5.1 üzrə qısa test', 'Siyahı indeksləri, append() və pop() biliklərini yoxla.', 70, NULL, 'published')
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
-VALUES ('1d15e5ad-a212-4c89-869b-7cb0af62911e', '6563b031-45ad-4541-8a43-9774c3f2f1e2', 'single_choice', 'Bu kod ekrana nə çıxarır?', 'x = [10, 20, 30]
+VALUES ('1d15e5ad-a212-4c89-869b-7cb0af62911e', '6563b031-45ad-4541-8a43-9774c3f2f1e2', 'single_choice', 'Siyahı indeksləri 0-dan başladığına görə `x[1]` ifadəsi hansı elementi çap edər?', 'x = [10, 20, 30]
 print(x[1])', 'python', 'İndekslər 0-dan başlayır: `x[0]` 10, `x[1]` isə 20-dir.', 1, 1)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
@@ -2718,6 +5616,9 @@ VALUES ('6075d328-92ee-454c-8588-8a23cd1a318b', '1d15e5ad-a212-4c89-869b-7cb0af6
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('38832fc7-cc55-4f61-86e5-de507f52ffbf', '1d15e5ad-a212-4c89-869b-7cb0af62911e', '30', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('ed058166-b4cd-44be-889e-379f58b28862', '1d15e5ad-a212-4c89-869b-7cb0af62911e', 'IndexError', false, 4)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('4ee3f9ce-42e3-49f8-8b29-e586f6d172e8', '6563b031-45ad-4541-8a43-9774c3f2f1e2', 'single_choice', 'Bu kod işlədikdən sonra `a` siyahısı necə olur?', 'a = [1, 2, 3]
@@ -2734,6 +5635,9 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('762fe693-e19f-458c-881c-af331d755be6', '4ee3f9ce-42e3-49f8-8b29-e586f6d172e8', 'None', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('5078b7fa-d432-4134-86b0-8d317493349a', '4ee3f9ce-42e3-49f8-8b29-e586f6d172e8', '[1, 2, 3, 4, 5]', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('b88b877d-b325-4865-8aa8-09787724698b', '6563b031-45ad-4541-8a43-9774c3f2f1e2', 'single_choice', 'Niyə `a = a.append(10)` yazmaq səhvdir?', NULL, NULL, 'Siyahını dəyişdirən metodlar (`append`, `sort`, `reverse`) yeni siyahı qaytarmır, `None` qaytarır.', 1, 3)
 ON CONFLICT (id) DO NOTHING;
@@ -2746,11 +5650,53 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('bb48ef9d-8499-44dc-8614-09044e843517', 'b88b877d-b325-4865-8aa8-09787724698b', '`append()` siyahını yerində dəyişir və geri `None` qaytarır; nəticədə `a` `None` olur', true, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('bd7d20ad-97ff-4715-8556-76e7a1b118b7', 'b88b877d-b325-4865-8aa8-09787724698b', '`append()` yalnız tam ədədlər üçündür', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('32077165-cd18-4020-8577-669d645e5f01', '6563b031-45ad-4541-8a43-9774c3f2f1e2', 'true_false', 'Python-da siyahılar (`list`) dəyişəbiləndir (mutable) — yaradıldıqdan sonra element əlavə etmək, dəyişmək və silmək mümkündür.', NULL, NULL, 'Doğrudur: mətnlərdən (`str`) fərqli olaraq siyahılar yerində (in-place) dəyişdirilə bilər.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('739cac29-7522-40e7-8c21-a67c65cb7ca6', '32077165-cd18-4020-8577-669d645e5f01', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('812c914b-e7f9-4aa7-80fd-c2f23650ea3b', '32077165-cd18-4020-8577-669d645e5f01', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('bbe4a722-5a0b-4ffb-8200-cd3421819540', '6563b031-45ad-4541-8a43-9774c3f2f1e2', 'single_choice', '`a = [10, 20, 30]` siyahısından sonuncu elementi silib həmin dəyəri dəyişənə götürmək üçün hansı metod işlədilir?', NULL, NULL, '`a.pop()` arqumentsiz çağırıldıqda sonuncu elementi (`30`) siyahıdan çıxarır və qaytarır. `clear()` hamısını silir, `remove(2)` isə `2` dəyərini axtarıb tapmadığı üçün `ValueError` verir.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('39d06873-3519-4516-8dae-f0b887ae37a6', 'bbe4a722-5a0b-4ffb-8200-cd3421819540', '`a.append()`', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('ba990578-6d6b-490c-8631-4c995f981565', 'bbe4a722-5a0b-4ffb-8200-cd3421819540', '`a.remove(2)`', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('b4a3632d-c5bd-492d-878f-38523585dee2', 'bbe4a722-5a0b-4ffb-8200-cd3421819540', '`a.pop()`', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('67f7688f-e3c5-4ec2-8093-e76e397b2a19', 'bbe4a722-5a0b-4ffb-8200-cd3421819540', '`a.clear()`', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('9957c95b-76aa-43ef-87e7-42b2b079f917', '6563b031-45ad-4541-8a43-9774c3f2f1e2', 'multiple_choice', '`ededler = [4, 7, 2]` siyahısı üçün aşağıdakı ifadələrdən hansıları XƏTASIZ işləyir?', NULL, NULL, '3 elementli siyahının etibarlı müsbət indeksləri `0, 1, 2`-dir; `ededler[3]` `IndexError` yaradır.', 1, 6)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('c5192e15-25bb-4b88-84e5-3671d8f1f6e6', '9957c95b-76aa-43ef-87e7-42b2b079f917', '`ededler[-1]` (`2` qaytarır)', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('be39b7b7-17f0-4c90-8a52-4c298b94729c', '9957c95b-76aa-43ef-87e7-42b2b079f917', '`ededler.append(9)`', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('3a6a102e-9b25-4d16-8c7d-933eaf3639ef', '9957c95b-76aa-43ef-87e7-42b2b079f917', '`len(ededler)` (`3` qaytarır)', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('fcc38796-aded-497f-8957-d43167b7cfcf', '9957c95b-76aa-43ef-87e7-42b2b079f917', '`ededler[3]`', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
 VALUES ('9d262820-76b2-402c-8065-771bcf2e6ea3', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'Dərs 5.2 üzrə qısa test', 'Dilimləmə, split/join və siyahı referansları üzrə biliklərini yoxla.', 70, NULL, 'published')
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
-VALUES ('eac6a6be-0777-41ec-8e9b-90cfa71e8a3e', '9d262820-76b2-402c-8065-771bcf2e6ea3', 'single_choice', 'Bu kod ekrana nə çıxarır?', 'a = [10, 20, 30, 40]
+VALUES ('eac6a6be-0777-41ec-8e9b-90cfa71e8a3e', '9d262820-76b2-402c-8065-771bcf2e6ea3', 'single_choice', 'Siyahı dilimləməsində `a[1:3]` ifadəsi hansı alt-siyahını yaradır?', 'a = [10, 20, 30, 40]
 print(a[1:3])', 'python', '`a[1:3]` 1 və 2-ci indeksləri götürür, sağ sərhəd (3) daxil deyil.', 1, 1)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
@@ -2762,8 +5708,11 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('7ed14e02-f8d3-4c2b-803a-435ffa57f0cf', 'eac6a6be-0777-41ec-8e9b-90cfa71e8a3e', '[20, 30, 40]', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('77f5b123-55fa-478d-89e7-4f2469065204', 'eac6a6be-0777-41ec-8e9b-90cfa71e8a3e', '[10, 20]', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
-VALUES ('6d17e2c1-93bc-437e-821a-be9dac9cb1ab', '9d262820-76b2-402c-8065-771bcf2e6ea3', 'single_choice', 'Bu kod ekrana nə çıxarır?', 'a = [1, 2]
+VALUES ('6d17e2c1-93bc-437e-821a-be9dac9cb1ab', '9d262820-76b2-402c-8065-771bcf2e6ea3', 'single_choice', 'Eyni siyahıya iki dəyişən istinad etdikdə (`b = a`), `b.append(9)` əməliyyatından sonra `print(a)` nə çıxarar?', 'a = [1, 2]
 b = a
 b.append(9)
 print(a)', 'python', '`b = a` yeni siyahı yaratmır; `a` və `b` eyni siyahıya baxır. `b`-yə əlavə olunan 9 `a`-da da görünür.', 1, 2)
@@ -2777,6 +5726,9 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('83577dcc-41dc-46de-8344-aa38919c0bcd', '6d17e2c1-93bc-437e-821a-be9dac9cb1ab', 'Xəta verir', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('12d7c0e8-a2cf-46a3-8768-9ecd302eefcb', '6d17e2c1-93bc-437e-821a-be9dac9cb1ab', '[9]', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('13500642-5f38-4274-872a-0de49d812337', '9d262820-76b2-402c-8065-771bcf2e6ea3', 'single_choice', '`"a-b-c".split("-")` ifadəsinin nəticəsi nədir?', NULL, NULL, '`split("-")` mətni tire işarələrinə görə bölüb 3 elementli siyahı qaytarır.', 1, 3)
 ON CONFLICT (id) DO NOTHING;
@@ -2788,6 +5740,48 @@ VALUES ('fe2260d8-0ead-4d8d-8071-7d7b5fda7584', '13500642-5f38-4274-872a-0de49d8
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('13fccc4b-880e-464e-8dc5-f8f564d55342', '13500642-5f38-4274-872a-0de49d812337', '[''a'', ''b'', ''c'']', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('0587fe4c-e3ce-4c58-8b89-66ec18a99cc2', '13500642-5f38-4274-872a-0de49d812337', '[''a'', ''-'', ''b'', ''-'', ''c'']', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('5e003d5a-73ef-4eb6-8301-04051c6a1a09', '9d262820-76b2-402c-8065-771bcf2e6ea3', 'single_choice', '`a` siyahısını dəyişmədən onun tam müstəqil surətini yaratmaq üçün hansı yazılış doğrudur?', NULL, NULL, '`b = a` yeni siyahı yaratmır, sadəcə eyni yaddaş obyektinə ikinci ad bağlayır. Müstəqil dayaz surət üçün `a.copy()`, `list(a)` və ya `a[:]` istifadə olunur.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('754b7032-bdc4-4c89-8fa7-97d7fc4d1c3b', '5e003d5a-73ef-4eb6-8301-04051c6a1a09', '`b = a.copy()` (və ya `b = a[:]`)', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('b8a4a129-4fe7-4701-83f8-5cff9e58511e', '5e003d5a-73ef-4eb6-8301-04051c6a1a09', '`b = a`', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('7625414c-eccf-4e0c-89b4-88d1fc7bece3', '5e003d5a-73ef-4eb6-8301-04051c6a1a09', '`b = a.sort()`', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('d70dff94-158d-496e-86ed-5e741a3b780d', '5e003d5a-73ef-4eb6-8301-04051c6a1a09', '`b = a.append()`', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('76dca532-269f-4f5a-8fd2-64ebd25b6db1', '9d262820-76b2-402c-8065-771bcf2e6ea3', 'true_false', '`sorted(a)` yeni sıralanmış siyahı qaytarır və orijinal `a` siyahısını dəyişmir, `a.sort()` isə `a`-nı yerində sıralayıb `None` qaytarır.', NULL, NULL, 'Doğrudur: bu fərq çox vacibdir — orijinal sıranı qorumaq lazımdırsa `sorted(a)` seçilməlidir.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('b7ad9980-631f-465e-81f6-fdb4f2838778', '76dca532-269f-4f5a-8fd2-64ebd25b6db1', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('5f7f2620-4e76-4f53-806d-f287ab6a06c7', '76dca532-269f-4f5a-8fd2-64ebd25b6db1', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('9650095e-46c6-4782-8be4-edcb0044418b', '9d262820-76b2-402c-8065-771bcf2e6ea3', 'multiple_choice', 'Aşağıdakı ifadələrdən hansıları `["alma", "armud", "nar"]` siyahısını `"alma, armud, nar"` mətninə çevirir və ya əksini düzgün icra edir?', NULL, NULL, 'Python-da `.join()` siyahının yox, ayırıcı mətnin (`str`) metodudur; `", ".join(siyahi)` şəklində çağırılır.', 1, 6)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('8cefe269-64f1-47cc-84e1-8394bc21f52d', '9650095e-46c6-4782-8be4-edcb0044418b', '`", ".join(["alma", "armud", "nar"])` → `"alma, armud, nar"`', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('c667bb41-f647-4cb7-8947-3b1a25e1f649', '9650095e-46c6-4782-8be4-edcb0044418b', '`"alma, armud, nar".split(", ")` → `["alma", "armud", "nar"]`', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('17158749-7aae-46f6-8643-b16356026d16', '9650095e-46c6-4782-8be4-edcb0044418b', '`a[::-1]` siyahını tərsinə çevirmiş yeni surət qaytarır', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('e9c1b13d-bbeb-4edf-8f01-06240f686e7a', '9650095e-46c6-4782-8be4-edcb0044418b', '`["alma", "armud"].join(", ")` → `"alma, armud"`', false, 4)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
 VALUES ('f2678f14-d76b-4a19-84be-0ae79981cbdf', 'c91e4d5f-b672-499f-8637-36d54ba8d641', 'az', 'Dərs 5.3 üzrə qısa test', 'Tuple və Set xüsusiyyətlərini yoxla.', 70, NULL, 'published')
@@ -2804,8 +5798,11 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('24620a31-096c-4503-8181-b56e7b0e3a9b', 'e7813adc-97b4-494e-8c38-c01b5bc3585d', '`tuple`-da indeks 1-dən başlayır', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('f734efb9-13aa-4c88-8bab-841a525e6c37', 'e7813adc-97b4-494e-8c38-c01b5bc3585d', '`tuple` içində 2-dən çox element olmur', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
-VALUES ('e096fe56-4261-4f79-81f2-1bdcdecad8b4', 'f2678f14-d76b-4a19-84be-0ae79981cbdf', 'single_choice', 'Bu kod ekrana nə çıxarır?', 's = {1, 2, 2, 3, 3}
+VALUES ('e096fe56-4261-4f79-81f2-1bdcdecad8b4', 'f2678f14-d76b-4a19-84be-0ae79981cbdf', 'single_choice', 'Çoxluq (`set`) təkrar elementləri avtomatik ləğv etdiyi üçün `len({1, 2, 2, 3, 3})` nə çap edər?', 's = {1, 2, 2, 3, 3}
 print(len(s))', 'python', 'Çoxluq (`set`) təkrarlanan `2` və `3` elementlərini avtomatik silir, yalnız `{1, 2, 3}` qalır (`len` = 3).', 1, 2)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
@@ -2816,6 +5813,9 @@ VALUES ('e1e7f20b-080e-4bc4-8e8c-8cb69170a9a4', 'e096fe56-4261-4f79-81f2-1bdcdec
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('307773a7-29cb-418d-8ec2-3aa322b52d6e', 'e096fe56-4261-4f79-81f2-1bdcdecad8b4', 'Xəta verir', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('824b9b0a-be45-4f6b-8860-876ebb19ac52', 'e096fe56-4261-4f79-81f2-1bdcdecad8b4', '2', false, 4)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('7d74bdcd-0226-4999-855a-97c053dfd30a', 'f2678f14-d76b-4a19-84be-0ae79981cbdf', 'single_choice', 'Boş çoxluq (`set`) necə yaradılır?', NULL, NULL, '`{}` boş lüğət (`dict`), `()` isə boş kortej (`tuple`) yaradır. Boş çoxluq yalnız `set()` ilə yaradılır.', 1, 3)
@@ -2829,11 +5829,53 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('134d6e76-229d-4504-8401-8c97c039be41', '7d74bdcd-0226-4999-855a-97c053dfd30a', '`s = set()`', true, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('a457eefc-f340-450a-887c-a2090c578631', '7d74bdcd-0226-4999-855a-97c053dfd30a', '`s = []`', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('7e2cd351-8e00-4998-868a-10011f129406', 'f2678f14-d76b-4a19-84be-0ae79981cbdf', 'single_choice', 'Yalnız 1 elementdən ibarət kortej (`tuple`) yaratmaq üçün düzgün sintaksis hansıdır?', NULL, NULL, 'Tək mötərizəli `(42)` sadəcə tam ədəd (`int`) hesab olunur. Tək elementli kortej üçün vergül mütləqdir: `(42,)`.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('27f15020-4954-4dba-88bf-142b7885c707', '7e2cd351-8e00-4998-868a-10011f129406', '`t = (42)`', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('a0f24ddf-44c5-4f77-8fb7-e22f0dad7562', '7e2cd351-8e00-4998-868a-10011f129406', '`t = (42,)`', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('771681e2-0449-4ba2-8385-3ff9e6faebee', '7e2cd351-8e00-4998-868a-10011f129406', '`t = [42]`', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('b5432d7a-3640-4cfb-8df7-5b1827acc397', '7e2cd351-8e00-4998-868a-10011f129406', '`t = {42}`', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('db15e1b9-88e9-4d71-8e2b-b752c7fb0e66', 'f2678f14-d76b-4a19-84be-0ae79981cbdf', 'true_false', '`s = {10, 20, 30}` çoxluğundan ilk elementi `s[0]` indeksi ilə oxumaq mümkündür.', NULL, NULL, 'Yanlışdır: çoxluqlar (`set`) sırasızdır və indeksləməni dəstəkləmir; `s[0]` `TypeError` xətası yaradır.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('f7030ecc-214d-462b-8aa4-cb2127fedc52', 'db15e1b9-88e9-4d71-8e2b-b752c7fb0e66', 'Doğru', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('c05fd66a-3c2f-401a-817f-453ecd42e649', 'db15e1b9-88e9-4d71-8e2b-b752c7fb0e66', 'Yanlış', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('236e1b3b-e89b-498e-8d9a-4b8ec5c68249', 'f2678f14-d76b-4a19-84be-0ae79981cbdf', 'multiple_choice', 'İki çoxluq (`a = {1, 2, 3}`, `b = {2, 3, 4}`) üzərində hansı əməliyyatların nəticəsi düzgün göstərilib?', NULL, NULL, 'Çoxluqlarda `+` operatoru yoxdur (`TypeError` verir); birləşmə üçün `|` və ya `.union()` istifadə olunur.', 1, 6)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('c1870bfe-397b-46e1-8b9f-53619d93cbe3', '236e1b3b-e89b-498e-8d9a-4b8ec5c68249', '`a & b` (kəsişmə) → `{2, 3}`', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('69372baf-74c8-458f-8b52-b6301e8fb242', '236e1b3b-e89b-498e-8d9a-4b8ec5c68249', '`a | b` (birləşmə) → `{1, 2, 3, 4}`', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('f8b7960c-0bc5-49c4-8bf3-6e3ddf95c678', '236e1b3b-e89b-498e-8d9a-4b8ec5c68249', '`a - b` (fərq) → `{1}`', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('4643a6fb-912a-46cb-880a-064a65527702', '236e1b3b-e89b-498e-8d9a-4b8ec5c68249', '`a + b` → `{1, 2, 3, 4}`', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
 VALUES ('77ddfb04-19b6-49d9-894e-dbf7ebdaecfa', '39c6f156-3eb5-4564-84ec-a9c105720431', 'az', 'Dərs 5.4 üzrə qısa test', 'Lüğət əməliyyatlarını yoxla.', 70, NULL, 'published')
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
-VALUES ('b32c93d7-3809-4de6-8073-1acee2797901', '77ddfb04-19b6-49d9-894e-dbf7ebdaecfa', 'single_choice', 'Bu kod ekrana nə çıxarır?', 'd = {"a": 5}
+VALUES ('b32c93d7-3809-4de6-8073-1acee2797901', '77ddfb04-19b6-49d9-894e-dbf7ebdaecfa', 'single_choice', 'Lüğətdə olmayan açara `.get()` ilə müraciət edildikdə bu kod hansı dəyəri çap edər?', 'd = {"a": 5}
 print(d.get("b", 0))', 'python', '`"b"` açarı lüğətdə yoxdur, amma `.get("b", 0)` xəta vermək əvəzinə göstərilən default dəyəri (`0`) qaytarır.', 1, 1)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
@@ -2844,6 +5886,9 @@ VALUES ('59bc9ec6-802a-4dc2-8896-93038ceb5417', 'b32c93d7-3809-4de6-8073-1acee27
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('a3cff9cd-615b-4cb7-8619-275c469be23c', 'b32c93d7-3809-4de6-8073-1acee2797901', '5', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('949ae027-7da1-4c6d-8256-07eb3541c4e1', 'b32c93d7-3809-4de6-8073-1acee2797901', 'None', false, 4)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('82aa503f-5c78-4452-8c92-8b9af14fce71', '77ddfb04-19b6-49d9-894e-dbf7ebdaecfa', 'single_choice', 'Bu kod işlədikdən sonra `d` lüğətində neçə cütlük olur?', 'd = {"x": 1, "y": 2}
@@ -2859,6 +5904,9 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('74e2467f-ca13-4ae9-85dc-92cbd33647c7', '82aa503f-5c78-4452-8c92-8b9af14fce71', '1 cütlük', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('196102dc-0c85-4e7f-8069-a37455cc595b', '82aa503f-5c78-4452-8c92-8b9af14fce71', 'KeyError xətası', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('d3860c50-b014-4e0e-8569-9762ba684d94', '77ddfb04-19b6-49d9-894e-dbf7ebdaecfa', 'single_choice', 'Lüğətin həm açarlarını, həm dəyərlərini eyni anda dövrlə gəzmək üçün hansı metod işlədilir?', NULL, NULL, '`d.items()` hər cütlüyü `(acar, deyer)` korteji kimi qaytarır.', 1, 3)
 ON CONFLICT (id) DO NOTHING;
@@ -2871,11 +5919,53 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('2dc85e68-53a5-48bb-83d7-7be30f33667f', 'd3860c50-b014-4e0e-8569-9762ba684d94', '`for acar, deyer in d.items():`', true, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('318b679a-c27b-4fbf-846a-c8b30b0304b2', 'd3860c50-b014-4e0e-8569-9762ba684d94', '`for acar, deyer in d:`', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('9a3d1942-d7ca-4791-8a1b-45aaf47b5cb1', '77ddfb04-19b6-49d9-894e-dbf7ebdaecfa', 'true_false', 'Lüğətdə mövcud olmayan açarı `d["yoxdur"]` şəklində oxumaq `KeyError` yaradır, `d.get("yoxdur")` isə xəta vermədən `None` qaytarır.', NULL, NULL, 'Doğrudur: təhlükəsiz oxumaq üçün `.get(acar, varsayilan)` istifadə etmək proqramın qəfil çökməsinin qarşısını alır.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('fcbf5d76-4825-4d6c-8100-9618c5a2f800', '9a3d1942-d7ca-4791-8a1b-45aaf47b5cb1', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('f25ce998-1e0d-48f9-8642-4a2ee8d6150b', '9a3d1942-d7ca-4791-8a1b-45aaf47b5cb1', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('47bd6161-a600-4d85-8bbe-b12de822f49a', '77ddfb04-19b6-49d9-894e-dbf7ebdaecfa', 'single_choice', 'Siyahı (`list`) lüğətdə (`dict`) açar (key) kimi istifadə olunmağa çalışıldıqda niyə `TypeError` yaranır?', NULL, NULL, 'Lüğət daxildə hash cədvəlindən istifadə etdiyi üçün açarlar dəyişməz (`str`, `int`, `tuple` və s.) olmalıdır. Dəyər (`value`) isə siyahı da daxil olmaqla istənilən tip ola bilər.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('b3bd1687-53c1-4929-8711-00e18904ddb7', '47bd6161-a600-4d85-8bbe-b12de822f49a', 'Lüğət açarları dəyişməz (hashable) olmalıdır; siyahı isə dəyişəbiləndir (mutable)', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('0a4dfc86-d081-40f3-85c0-f752ccad0f96', '47bd6161-a600-4d85-8bbe-b12de822f49a', 'Lüğətdə yalnız mətn açarlara icazə verilir', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('c2a64770-692f-4508-8d94-1af68e83af95', '47bd6161-a600-4d85-8bbe-b12de822f49a', 'Siyahılar lüğətin dəyəri (value) də ola bilməz', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('2ea47f2b-f0bb-4e3e-8353-9f887c39d122', '47bd6161-a600-4d85-8bbe-b12de822f49a', 'Python-da lüğət açarları yalnız müsbət ədəd olmalıdır', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('8c8495c8-6a61-4064-825b-dc392dc7a51a', '77ddfb04-19b6-49d9-894e-dbf7ebdaecfa', 'multiple_choice', 'Lüğət (`d = {"alma": 3, "armud": 5}`) ilə işləyərkən hansı ifadələr doğrudur?', NULL, NULL, '`in` operatoru lüğətdə yalnız açarları (`keys`) yoxlayır; dəyər axtarmaq üçün `3 in d.values()` yazmaq lazımdır.', 1, 6)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('14f56de9-3719-4c93-8622-88521a4bd475', '8c8495c8-6a61-4064-825b-dc392dc7a51a', '`"alma" in d` açarın lüğətdə olub-olmadığını yoxlayır (`True`)', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('e546cd8c-1319-4115-86da-4abf4902f44b', '8c8495c8-6a61-4064-825b-dc392dc7a51a', '`d.pop("alma")` açarı silir və `3` dəyərini qaytarır', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('6831cb6b-de60-4f70-8048-e05b273f828a', '8c8495c8-6a61-4064-825b-dc392dc7a51a', '`d["nar"] = 4` yeni açar-dəyər cütlüyü əlavə edir', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('f2a1ee8f-e105-4320-83ea-4ef87754a31e', '8c8495c8-6a61-4064-825b-dc392dc7a51a', '`3 in d` dəyərin lüğətdə olub-olmadığını yoxlayıb `True` qaytarır', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
 VALUES ('7e5906c1-491e-4df8-810a-7dc754d0bd03', 'f06ee23c-d08c-44c6-86c0-ebb560b4c723', 'az', 'Dərs 5.5 üzrə qısa test', 'İç-içə məlumat strukturlarını yoxla.', 70, NULL, 'published')
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
-VALUES ('6973f7b2-0c4b-43a5-8592-d757a563f4bc', '7e5906c1-491e-4df8-810a-7dc754d0bd03', 'single_choice', 'Bu kod ekrana nə çıxarır?', 'd = {"Aysel": [80, 90]}
+VALUES ('6973f7b2-0c4b-43a5-8592-d757a563f4bc', '7e5906c1-491e-4df8-810a-7dc754d0bd03', 'single_choice', 'Lüğət içindəki siyahıya müraciət edən `d["Aysel"][1]` ifadəsi hansı balı çap edər?', 'd = {"Aysel": [80, 90]}
 print(d["Aysel"][1])', 'python', '`d["Aysel"]` `[80, 90]` siyahısını verir, onun `[1]` indeksi isə `90`-dır.', 1, 1)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
@@ -2886,6 +5976,9 @@ VALUES ('476e308f-9c74-42dc-8015-c7b0965dd0a0', '6973f7b2-0c4b-43a5-8592-d757a56
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('35a8dba4-5905-4d2a-856a-9bccb9dbfb67', '6973f7b2-0c4b-43a5-8592-d757a563f4bc', 'Aysel', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('1801f790-6193-4d85-85a6-6c0ac26d2071', '6973f7b2-0c4b-43a5-8592-d757a563f4bc', 'KeyError', false, 4)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('047d7cbe-6000-4696-8b4c-f6ef4d20ff63', '7e5906c1-491e-4df8-810a-7dc754d0bd03', 'single_choice', '`sinif = [{"ad": "Murad", "bal": 85}]` olduqda `"Murad"` dəyərinə necə çatırıq?', NULL, NULL, '`sinif` siyahıdır (`[0]` birinci lüğəti verir), həmin lüğətin açarı isə `"ad"`-dır.', 1, 2)
@@ -2899,6 +5992,9 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('d5f30590-7934-4f45-8695-46180580cd24', '047d7cbe-6000-4696-8b4c-f6ef4d20ff63', '`sinif[0][0]`', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('58e249ea-a177-47e4-8554-42a7e55deab2', '047d7cbe-6000-4696-8b4c-f6ef4d20ff63', '`sinif["Murad"]`', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('8e8cc30b-9b09-4722-8fdc-25e6c3e8725c', '7e5906c1-491e-4df8-810a-7dc754d0bd03', 'single_choice', '`jurnal = {}` boş lüğətində `jurnal[ad]` siyahısına ilk dəfə element əlavə etməzdən əvvəl nə etmək lazımdır?', NULL, NULL, 'Adi `dict`-də olmayan açara müraciət `KeyError` verir; əvvəl həmin açar üçün boş siyahı yaradılmalıdır.', 1, 3)
 ON CONFLICT (id) DO NOTHING;
@@ -2910,6 +6006,48 @@ VALUES ('4d3cad59-0307-40bd-8859-4f8fe27a25c4', '8e8cc30b-9b09-4722-8fdc-25e6c3e
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('a0051991-e7fe-4dc7-86f2-3c487a694bf5', '8e8cc30b-9b09-4722-8fdc-25e6c3e8725c', '`if ad not in jurnal: jurnal[ad] = []` ilə boş siyahı yaratmaq', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('1c321f8e-c95e-4e0d-8286-c17df04a67c3', '8e8cc30b-9b09-4722-8fdc-25e6c3e8725c', '`jurnal.append(ad)` yazmaq', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('c017e1ec-02e2-4eec-8b67-dae1f2b5b632', '7e5906c1-491e-4df8-810a-7dc754d0bd03', 'single_choice', '`matris = [[1, 2], [3, 4]]` olduqda `3` ədədinə hansı indekslərlə çatmaq olar?', NULL, NULL, 'İkinci sətir indeks `1`-dədir (`[3, 4]`), onun birinci elementi isə indeks `0`-dadır (`3`).', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('16eb2e63-2064-42da-8be4-3464c7cc8344', 'c017e1ec-02e2-4eec-8b67-dae1f2b5b632', '`matris[0][1]`', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('83fffe43-23b7-408b-861b-590f0b2a7a55', 'c017e1ec-02e2-4eec-8b67-dae1f2b5b632', '`matris[1][0]`', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('1cae5edd-412b-42c1-8069-aadb536065f0', 'c017e1ec-02e2-4eec-8b67-dae1f2b5b632', '`matris[2][1]`', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('bba33134-3083-45db-811c-bc7d7bd7e8aa', 'c017e1ec-02e2-4eec-8b67-dae1f2b5b632', '`matris[1, 0]`', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('8ae091c4-ee4a-4741-8882-895d29e22a13', '7e5906c1-491e-4df8-810a-7dc754d0bd03', 'true_false', '`telebeler = [{"ad": "Aysel", "bal": 90}, {"ad": "Murad", "bal": 80}]` strukturunda bütün balların cəmini `sum(t["bal"] for t in telebeler)` ilə hesablamaq olar.', NULL, NULL, 'Doğrudur: siyahıdakı hər element lüğət olduğu üçün dövrdə `t["bal"]` ilə hər tələbənin balını oxuyub toplaya bilərik.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('da4cd1d5-aa9d-443b-803a-42d1556c6d3e', '8ae091c4-ee4a-4741-8882-895d29e22a13', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('4162c5ba-f554-4cc4-8704-9b9f19c062c6', '8ae091c4-ee4a-4741-8882-895d29e22a13', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('34cb9b2a-0b23-4d30-8e6e-dfb6506e1acb', '7e5906c1-491e-4df8-810a-7dc754d0bd03', 'multiple_choice', 'Sinif jurnalı kimi iç-içə strukturlarla işləyərkən hansı təcrübələr səhvləri azaldır?', NULL, NULL, 'Lüğətlərdə açar adı ilə müraciət olunur (`d["Aysel"]`), rəqəm indeksi ilə deyil. İlk üç yanaşma isə təmiz və təhlükəsiz kod yazmağa kömək edir.', 1, 6)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('56887c39-4520-4d62-8309-772ac98e9f1c', '34cb9b2a-0b23-4d30-8e6e-dfb6506e1acb', 'Daxili məlumatları oxumazdan əvvəl strukturun tipini (siyahı yoxsa lüğət) aydın bilmək', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('e46fa42f-8390-46b0-83f7-9cf6745a416d', '34cb9b2a-0b23-4d30-8e6e-dfb6506e1acb', 'Boş siyahı yaradarkən `jurnal.setdefault(ad, []).append(bal)` və ya `if ad not in jurnal:` yoxlaması aparmaq', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('691d798f-4967-4095-8190-125001a669b1', '34cb9b2a-0b23-4d30-8e6e-dfb6506e1acb', 'Orta balı hesablamazdan əvvəl siyahının boş olmadığını (`len(ballar) > 0`) yoxlamaq', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('8c86dbd6-0eff-4f70-8f57-8eb852d128ce', '34cb9b2a-0b23-4d30-8e6e-dfb6506e1acb', 'İç-içə lüğətdə bütün açarlara indeks nömrəsi (`0`, `1`) ilə müraciət etmək', false, 4)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
 VALUES ('4d2cfce4-f5f8-4808-8a7c-87cdf4e3065a', 'a736ad27-b438-4985-811f-c907175a9c53', 'az', 'Dərs 6.1 üzrə qısa test', 'def və return biliklərini yoxla.', 70, NULL, 'published')
@@ -2926,8 +6064,11 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('337c187f-7bce-417c-8449-7dcbe3c7a1f9', '290af681-0615-43ed-8777-ce953887191d', '`SyntaxError` xətası verir', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('84ddf1fb-2e44-4822-8b9f-dabb414cd22b', '290af681-0615-43ed-8777-ce953887191d', 'Boş mətn `""`', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
-VALUES ('2b0f5fd0-8c95-4fc6-819c-aa53835792a2', '4d2cfce4-f5f8-4808-8a7c-87cdf4e3065a', 'single_choice', 'Bu kod ekrana nə çıxarır?', 'def f():
+VALUES ('2b0f5fd0-8c95-4fc6-819c-aa53835792a2', '4d2cfce4-f5f8-4808-8a7c-87cdf4e3065a', 'single_choice', '`return` funksiyanı dərhal bitirdiyinə görə ardıcıl iki `return` olan bu funksiya hansı ədədi qaytarar?', 'def f():
     return 10
     return 20
 print(f())', 'python', '`return 10` icra olunan kimi funksiya dərhal dayanır; ondan aşağıdakı `return 20` heç vaxt işləmir.', 1, 2)
@@ -2942,6 +6083,9 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('77269672-5708-479d-8d56-a15e9e5e534f', '2b0f5fd0-8c95-4fc6-819c-aa53835792a2', '30', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('df2be82e-9df6-4c7b-8407-73eddd5db4f4', '2b0f5fd0-8c95-4fc6-819c-aa53835792a2', 'None', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('5723b388-c82e-4d8a-8ea6-3288d8e8cdfa', '4d2cfce4-f5f8-4808-8a7c-87cdf4e3065a', 'single_choice', '`print()` və `return` arasındakı əsas fərq nədir?', NULL, NULL, '`return` funksiyanın çıxış dəyərini proqrama təhvil verir; `print()` isə sadəcə konsola göstərir.', 1, 3)
 ON CONFLICT (id) DO NOTHING;
@@ -2954,11 +6098,53 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('042db068-e303-4902-8ff9-fcd6ecf21a61', '5723b388-c82e-4d8a-8ea6-3288d8e8cdfa', '`print()` yalnız ekrana mətn çıxarır, `return` isə dəyəri çağırıldığı yerə qaytarır ki, hesablamada istifadə olunsun', true, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('4bec7b50-4f68-40d9-89a6-ff868caa637b', '5723b388-c82e-4d8a-8ea6-3288d8e8cdfa', '`return` yalnız tam ədədlər üçündür', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('7621c914-0172-4638-8d6c-95dd2eb7f20c', '4d2cfce4-f5f8-4808-8a7c-87cdf4e3065a', 'true_false', '`def salam(): print("Salam")` funksiyasını çağırıb `netice = salam()` yazsaq, `netice` dəyişəninin dəyəri `"Salam"` olar.', NULL, NULL, 'Yanlışdır: funksiyada `return` olmadığı üçün `print("Salam")` yalnız ekrana yazır, funksiyanın qaytardığı dəyər isə `None` olur.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('69c9e710-ba74-44ab-866d-d83bdf5e4141', '7621c914-0172-4638-8d6c-95dd2eb7f20c', 'Doğru', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('dcb2644e-98c1-441e-8c59-079356c06eb7', '7621c914-0172-4638-8d6c-95dd2eb7f20c', 'Yanlış', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('135da055-21e5-43f4-805c-1bd955aecc3e', '4d2cfce4-f5f8-4808-8a7c-87cdf4e3065a', 'single_choice', 'Bir funksiyanın içində `return` sətrindən sonra yazılmış kod sətirlərinə nə baş verir?', NULL, NULL, '`return` icra olunan anda idarəetmə dərhal çağırıldığı yerə qayıdır və ondan sonrakı kod (eyni budaqda) işləmir.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('4c3c9035-63ec-4b16-8a9e-907af9bb8159', '135da055-21e5-43f4-805c-1bd955aecc3e', 'Heç vaxt icra olunmur, çünki `return` funksiyanın işini dərhal bitirir', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('fefe18b1-d9e8-41fa-8359-8ee4e9ae97f5', '135da055-21e5-43f4-805c-1bd955aecc3e', 'Funksiya bitəndən sonra ayrıca icra olunur', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('9edb97a1-ba86-47f1-8ec7-817b99ec793f', '135da055-21e5-43f4-805c-1bd955aecc3e', 'Həmişə `SyntaxError` verir', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('b442b151-1da8-41e9-8fda-b987589b82de', '135da055-21e5-43f4-805c-1bd955aecc3e', 'Yalnız `print()` varsa icra olunur', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('9324599d-12d0-49f4-8af8-fe31451701b8', '4d2cfce4-f5f8-4808-8a7c-87cdf4e3065a', 'multiple_choice', 'Aşağıdakı funksiyalardan hansıları `f(4)` çağırıldıqda `16` ədədini QAYTARIR (`return`)?', NULL, NULL, 'Yalnız `return` istifadə edən ilk iki funksiya `16` qaytarır. `print(x * x)` və ya yalnız dəyişənə mənimsətmə `None` qaytarır.', 1, 6)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('711c602c-546a-469f-88fb-24baf2dede53', '9324599d-12d0-49f4-8af8-fe31451701b8', '`def f(x): return x * x`', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('8f8a5c23-4f9f-42f0-89a9-6dc0bf1dbc64', '9324599d-12d0-49f4-8af8-fe31451701b8', '`def f(x): return x ** 2`', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('9a35dccd-0f6f-4ba1-8fb6-ce878e5393ea', '9324599d-12d0-49f4-8af8-fe31451701b8', '`def f(x): print(x * x)`', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('d73bd80f-9816-409c-8b8f-fa84cdfb5dfc', '9324599d-12d0-49f4-8af8-fe31451701b8', '`def f(x): cavab = x * x`', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
 VALUES ('e9aa42a7-1d6a-4446-8fd5-bd8ab98beca3', '76629bce-8a61-477f-854d-58829604ed2a', 'az', 'Dərs 6.2 üzrə qısa test', 'Default və keyword arqument qaydalarını yoxla.', 70, NULL, 'published')
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
-VALUES ('1f56a596-ce97-4df2-830c-7d9b7ce4c56f', 'e9aa42a7-1d6a-4446-8fd5-bd8ab98beca3', 'single_choice', 'Bu kod ekrana nə çıxarır?', 'def f(a, b=5):
+VALUES ('1f56a596-ce97-4df2-830c-7d9b7ce4c56f', 'e9aa42a7-1d6a-4446-8fd5-bd8ab98beca3', 'single_choice', 'İkinci parametr üçün default dəyər (`b=5`) təyin edildikdə `f(10)` çağırışı hansı nəticəni verər?', 'def f(a, b=5):
     return a + b
 print(f(10))', 'python', '`b` verilmədiyi üçün onun default dəyəri (`5`) götürülür: `10 + 5 = 15`.', 1, 1)
 ON CONFLICT (id) DO NOTHING;
@@ -2970,6 +6156,9 @@ VALUES ('8e078021-f7cf-4380-87e0-17d67ca70fd9', '1f56a596-ce97-4df2-830c-7d9b7ce
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('6396c3bb-673d-4b1b-8edf-9d341885dba2', '1f56a596-ce97-4df2-830c-7d9b7ce4c56f', 'TypeError xətası', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('a6872883-22ce-4a57-8108-b0cfe481f44d', '1f56a596-ce97-4df2-830c-7d9b7ce4c56f', '5', false, 4)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('aa93b4c8-2aa5-4011-88fe-6365fdc6cf65', 'e9aa42a7-1d6a-4446-8fd5-bd8ab98beca3', 'single_choice', 'Aşağıdakı funksiya başlıqlarından hansı DÜZGÜNDÜR?', NULL, NULL, 'Default dəyəri olmayan parametrlər həmişə default dəyəri olanlardan əvvəl yazılmalıdır.', 1, 2)
@@ -2983,6 +6172,9 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('de90fb43-a6e7-4b25-843a-c3aec01c5729', 'aa93b4c8-2aa5-4011-88fe-6365fdc6cf65', '`def hesabla(qiymet=100, say, endirim=0):`', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('d1082652-7c73-4a7a-82c6-af50fd0ee0a2', 'aa93b4c8-2aa5-4011-88fe-6365fdc6cf65', '`def hesabla(qiymet=100, vergi):`', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('90cf1aba-21a9-4790-8595-646ffee42ad5', 'e9aa42a7-1d6a-4446-8fd5-bd8ab98beca3', 'single_choice', '`return a, b` ifadəsi əslində hansı məlumat növünü qaytarır?', NULL, NULL, 'Vergüllə ayrılmış `return a, b` ifadəsi `(a, b)` kortejini qaytarır.', 1, 3)
 ON CONFLICT (id) DO NOTHING;
@@ -2994,6 +6186,48 @@ VALUES ('87e4d885-5faf-418e-8d1a-d7bfc35f808b', '90cf1aba-21a9-4790-8595-646ffee
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('945eb447-58b6-4a7a-8901-5a93a8fd3990', '90cf1aba-21a9-4790-8595-646ffee42ad5', '`tuple` (kortej)', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('27a4b80c-d68e-4c8d-8eda-3e43ceb31fd8', '90cf1aba-21a9-4790-8595-646ffee42ad5', '`set` (çoxluq)', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('002c762e-c109-4907-8669-c2c7bd0f9e80', 'e9aa42a7-1d6a-4446-8fd5-bd8ab98beca3', 'true_false', 'Açar-söz (keyword) arqumentləri ilə funksiya çağırarkən parametrlərin sırasını dəyişmək mümkündür: məsələn `hesabla(faiz=20, qiymet=100)`.', NULL, NULL, 'Doğrudur: parametr adları açıq göstərildiyi üçün Python hər dəyəri uyğun parametrə sıradan asılı olmayaraq bağlayır.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('8e0e0c20-0eb6-440c-89f3-81170d04e667', '002c762e-c109-4907-8669-c2c7bd0f9e80', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('5e31b334-6cd6-4d8c-878a-2bd1e3395b8c', '002c762e-c109-4907-8669-c2c7bd0f9e80', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('f37365c7-1b02-45ef-8692-7e6e550423b0', 'e9aa42a7-1d6a-4446-8fd5-bd8ab98beca3', 'single_choice', 'Niyə default parametr kimi boş siyahı (`def elave_et(x, siyahi=[]):`) yazmaq təhlükəli hesab olunur?', NULL, NULL, 'Mutable default parametr (`[]` və ya `{}`) funksiya təyin edilən anda bir dəfə yaranır. Düzgün üsul `siyahi=None` yazıb içində `if siyahi is None: siyahi = []` yaratmaqdır.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('ab016f98-c191-4375-8897-5f4254e53bda', 'f37365c7-1b02-45ef-8692-7e6e550423b0', 'Python default parametr kimi siyahıya sintaksis icazəsi vermir', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('3e5696b7-b59b-43d9-829a-3bf967ad27ff', 'f37365c7-1b02-45ef-8692-7e6e550423b0', 'Çünki həmin siyahı yalnız bir dəfə yaradılır və sonrakı çağırışlar arasında paylaşılaraq gözlənilməz nəticə verir', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('67eba37b-333a-432d-8b6b-96df496a423c', 'f37365c7-1b02-45ef-8692-7e6e550423b0', 'Siyahı hər çağırışda avtomatik `tuple`-a çevrilir', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('ced11e15-d210-41c3-85e0-6fd861de2074', 'f37365c7-1b02-45ef-8692-7e6e550423b0', 'Default siyahıya `append()` işləmir', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('e06c8bcb-6364-451a-8e14-64c58e14c5bb', 'e9aa42a7-1d6a-4446-8fd5-bd8ab98beca3', 'multiple_choice', '`def salam(ad, dil="az", nida=True):` funksiyasının aşağıdakı çağırışlarından hansıları DÜZGÜNDÜR?', NULL, NULL, 'Mövqe arqumenti açar-söz arqumentindən sonra gələ bilməz (`salam(ad="Aysel", "en")` `SyntaxError` verir). İlk üç çağırış tam düzgündür.', 1, 6)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('c6d713e1-722d-4984-8acb-45453e8ca6bf', 'e06c8bcb-6364-451a-8e14-64c58e14c5bb', '`salam("Aysel")`', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('af98d7a1-f123-4b74-8ff8-2189d8a8efc5', 'e06c8bcb-6364-451a-8e14-64c58e14c5bb', '`salam("Aysel", nida=False)`', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('0d121e1c-0497-4864-8973-cdbf930b35cf', 'e06c8bcb-6364-451a-8e14-64c58e14c5bb', '`salam(dil="en", ad="Murad")`', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('7d93eed2-f56f-40ba-8f7a-0deede9cdf6e', 'e06c8bcb-6364-451a-8e14-64c58e14c5bb', '`salam(ad="Aysel", "en")`', false, 4)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
 VALUES ('1d39fc12-99b4-4022-8b8f-aada5c07a075', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'Dərs 6.3 üzrə qısa test', 'Scope, lambda və rekursiya biliklərini yoxla.', 70, NULL, 'published')
@@ -3010,6 +6244,9 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('c79e7029-d8d1-4271-8a53-cc8b8fb8918d', '14d349e4-aac1-46cb-877e-4bfcc30e23a3', '`0` çap olunar', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('5dee66f4-6484-4939-8493-ddadf30ba9d5', '14d349e4-aac1-46cb-877e-4bfcc30e23a3', '`None` çap olunar', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('e494142e-2fe3-4811-89aa-39ccf2657301', '1d39fc12-99b4-4022-8b8f-aada5c07a075', 'single_choice', '`(lambda x: x + 3)(7)` ifadəsinin nəticəsi nədir?', NULL, NULL, '`lambda x: x + 3` arqumentin üzərinə 3 gəlir: `7 + 3 = 10`.', 1, 2)
 ON CONFLICT (id) DO NOTHING;
@@ -3022,6 +6259,9 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('708086ae-aa45-491b-8e50-2882062626f4', 'e494142e-2fe3-4811-89aa-39ccf2657301', 'Xəta verir', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('801cf946-ca73-495f-83d6-0dbac22700f6', 'e494142e-2fe3-4811-89aa-39ccf2657301', '100', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('dde2c896-2662-4a89-8ca7-6b29ee5bcff9', '1d39fc12-99b4-4022-8b8f-aada5c07a075', 'single_choice', 'Rekursiv funksiyada baza halı (base case) nə üçündür?', NULL, NULL, 'Baza halı olmadan rekursiv funksiya heç vaxt dayanmaz.', 1, 3)
 ON CONFLICT (id) DO NOTHING;
@@ -3033,6 +6273,53 @@ VALUES ('4bf501ad-b7e8-4060-8f59-f273ed7f92b2', 'dde2c896-2662-4a89-8ca7-6b29ee5
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('4070fe9d-8216-482b-88a7-d5ea3b182b52', 'dde2c896-2662-4a89-8ca7-6b29ee5bcff9', 'Rekursiyanı dayandırmaq və sonsuz çağırışın (`RecursionError`) qarşısını almaq üçün', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('83114474-e8d9-4edf-8da4-2085a9b61cc5', 'dde2c896-2662-4a89-8ca7-6b29ee5bcff9', 'Funksiyanın yalnız 1 dəfə çağırılmasını qadağan etmək üçün', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('425e0c85-1554-41fb-864d-302fd4d98152', '1d39fc12-99b4-4022-8b8f-aada5c07a075', 'true_false', 'Rekursiv funksiya baza halı (base case) olmadan yazılarsa, Python müəyyən dərinlikdən sonra `RecursionError` xətası qaldırır.', NULL, NULL, 'Doğrudur: çağırış yığını (call stack) sonsuza qədər böyüyə bilməz; Python standart olaraq təxminən 1000 dərinlikdə `RecursionError` ilə dayanır.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('a9a4cd87-9415-450a-8d68-61e3b3aaa368', '425e0c85-1554-41fb-864d-302fd4d98152', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('9f6197f9-8589-4d67-833e-d0510b3d48e3', '425e0c85-1554-41fb-864d-302fd4d98152', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('b5da9759-3a64-4be0-8c34-c0e9ec8bd659', '1d39fc12-99b4-4022-8b8f-aada5c07a075', 'single_choice', 'Funksiya daxilində lokal `x` yaradıldıqda aşağıdakı kod hansı ardıcıllıqla iki dəyər çap edər?', 'x = 10
+def test():
+    x = 5
+    print(x)
+test()
+print(x)', 'python', 'Funksiya daxilində `x = 5` yazmaq yeni lokal dəyişən yaradır və çöldəki qlobal `x = 10` dəyişənini dəyişdirmir.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('cc010648-7e21-435d-8e42-1d90f76f3054', 'b5da9759-3a64-4be0-8c34-c0e9ec8bd659', '`5`, sonra `10` (funksiya içindəki `x` yalnız lokal dəyişəndir)', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('51fe4564-2039-4488-8025-ef08decd810e', 'b5da9759-3a64-4be0-8c34-c0e9ec8bd659', '`5`, sonra `5`', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('780cdab1-1ecb-480e-83d6-530675b0a4af', 'b5da9759-3a64-4be0-8c34-c0e9ec8bd659', '`10`, sonra `10`', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('c53b84e4-5cdb-4299-86da-d828d116fd0c', 'b5da9759-3a64-4be0-8c34-c0e9ec8bd659', '`UnboundLocalError` xətası', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('bc3d51aa-e518-43e4-8bf7-e262962d8529', '1d39fc12-99b4-4022-8b8f-aada5c07a075', 'multiple_choice', '`lambda` funksiyaları haqqında hansı fikirlər doğrudur?', NULL, NULL, '`lambda` yalnız tək ifadə qəbul edir; çoxsətirli məntiq üçün həmişə `def` ilə adlı funksiya yazmaq lazımdır.', 1, 6)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('50d46f38-42b1-454f-8716-5d5988688e69', 'bc3d51aa-e518-43e4-8bf7-e262962d8529', 'Bir sətirlik adsız (anonim) ifadə funksiyasıdır və nəticəni avtomatik qaytarır', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('52618662-7a04-4229-8890-ca4d906b2b91', 'bc3d51aa-e518-43e4-8bf7-e262962d8529', '`sorted(siyahi, key=lambda x: len(x))` kimi qısa açar funksiyalar üçün çox rahatdır', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('bb447eb0-c50a-42ea-8161-939c52b16cc5', 'bc3d51aa-e518-43e4-8bf7-e262962d8529', 'Birdən çox parametr qəbul edə bilər (`lambda a, b: a + b`)', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('4ef6f1d8-e686-4aa0-8374-71e52438bef5', 'bc3d51aa-e518-43e4-8bf7-e262962d8529', 'İçində çoxsətirli `for` və `while` dövrləri yazmaq üçün `def`-dən daha uyğundur', false, 4)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
 VALUES ('e3f0effc-c15c-4300-885a-5ef957ef56ea', '0939359d-2dc2-4c37-8c05-2c883e8ae159', 'az', 'Dərs 6.4 Layihə testi', 'Funksional dekompozisiya qaydalarını yoxla.', 70, NULL, 'published')
@@ -3049,6 +6336,9 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('ab0cb7be-42ff-4343-8ad0-fedb6e125a74', '59fd18eb-a5a2-42ef-8afd-ca6b2954f177', '`elif` yalnız mətnlərlə işləyir', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('ef1c036a-789f-49ef-89b7-b1845c0a7c0f', '59fd18eb-a5a2-42ef-8afd-ca6b2954f177', '`elif` yalnız tam ədədləri müqayisə edir', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('0725adc2-8b9f-4332-89cc-b426e9f62032', 'e3f0effc-c15c-4300-885a-5ef957ef56ea', 'single_choice', 'Böyük proqramı kiçik funksiyalara bölməyin (dekompozisiyanın) əsas üstünlüyü nədir?', NULL, NULL, 'Kiçik, tək məsuliyyətli funksiyalar proqramın etibarlılığını və oxunaqlılığını qat-qat artırır.', 1, 2)
 ON CONFLICT (id) DO NOTHING;
@@ -3060,6 +6350,48 @@ VALUES ('34e81acc-8ff9-4dbf-82ed-c4be580a5228', '0725adc2-8b9f-4332-89cc-b426e9f
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('e0df608a-f3ba-4744-8e12-87d8ac6f756c', '0725adc2-8b9f-4332-89cc-b426e9f62032', 'Dəyişənlərə ehtiyac qalmır', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('9874ba0c-fc46-493d-88e3-8b640f69320f', '0725adc2-8b9f-4332-89cc-b426e9f62032', 'Funksiyalar bütün xətaları avtomatik düzəldir', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('d92b59b5-859c-4f70-8f3d-bddf163cf008', 'e3f0effc-c15c-4300-885a-5ef957ef56ea', 'single_choice', 'Sifariş məbləği `100` AZN və müştəri `vip=True` olarsa, `endirim_faizi(100, vip=True)` neçə faiz endirim qaytarmalıdır?', NULL, NULL, 'Sərhəd halı `mebleg >= 100` daxil olduğu üçün 10% endirim tətbiq olunur, müstəqil `if vip:` isə üzərinə əlavə 5% gələrək 15% edir.', 1, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('5d4511a0-d3f2-41fc-81e9-873fde018557', 'd92b59b5-859c-4f70-8f3d-bddf163cf008', '`10`', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('4ffa7fd8-0469-4fd5-8de2-310661b672d5', 'd92b59b5-859c-4f70-8f3d-bddf163cf008', '`5`', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('e73e2a9b-aa05-466f-8f31-cd95674edae9', 'd92b59b5-859c-4f70-8f3d-bddf163cf008', '`15` (100 >= 100 üçün 10% + VIP üçün əlavə 5%)', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('50268299-b82e-4eb6-833f-540f742b9c98', 'd92b59b5-859c-4f70-8f3d-bddf163cf008', '`0`', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('3dbe826c-9dbc-4e19-8b8a-3883093af75f', 'e3f0effc-c15c-4300-885a-5ef957ef56ea', 'true_false', 'Bir funksiya başqa bir köməkçi funksiyanı öz içindən çağıra bilər (məsələn `yekun_hesabla` içində `ara_cem` və `endirim_faizi`).', NULL, NULL, 'Doğrudur: bu yanaşma dekompozisiya adlanır və mürəkkəb biznes məntiqini kiçik, təkrar istifadə olunan hissələrə bölür.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('942ab4ea-a22d-49cc-8c32-043b6fe9df66', '3dbe826c-9dbc-4e19-8b8a-3883093af75f', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('6cf40c43-75ea-46ad-88aa-68b7df7b1a29', '3dbe826c-9dbc-4e19-8b8a-3883093af75f', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('7b85cb77-972c-4c00-8f42-4616c67807cc', 'e3f0effc-c15c-4300-885a-5ef957ef56ea', 'multiple_choice', 'Ağıllı çek hesablayıcısında funksiyaları ayrıca test edərkən hansı sərhəd hallarını yoxlamaq faydalıdır?', NULL, NULL, 'Sərhəd və kombinasiya hallarını test etmək şərtlərdəki (`>` vs `>=`, `if` vs `elif`) incə səhvləri dərhal üzə çıxarır.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('7b131aa1-6fc0-4f8f-8af8-a0e743cae0fc', '7b85cb77-972c-4c00-8f42-4616c67807cc', 'Məbləğ tam `100` AZN olduqda (`>= 100` sərhədi)', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('8cb2f064-0320-406b-8947-29dbb7bd9a6f', '7b85cb77-972c-4c00-8f42-4616c67807cc', 'VIP müştəri `100`-dən az alış etdikdə (yalnız 5% endirim)', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('a9331ac7-b15a-4602-8b97-018c4cc3b4d7', '7b85cb77-972c-4c00-8f42-4616c67807cc', 'Adi müştəri `100`-dən az alış etdikdə (0% endirim)', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('7bf54978-83de-410c-840e-f00eb8c9e7f7', '7b85cb77-972c-4c00-8f42-4616c67807cc', 'Yalnız bir sabit nümunə ilə yoxlayıb qalan halları ötürmək', false, 4)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
 VALUES ('5a91dc1d-69d4-4b0c-8663-2cc6f49da9ef', 'f09bc33c-1378-4d4e-8207-a0a4a5d3e8b2', 'az', 'Dərs 7.1 üzrə qısa test', 'import, math, random və json biliklərini yoxla.', 70, NULL, 'published')
@@ -3076,6 +6408,9 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('1bf2197f-e82d-49eb-8714-83ea5199fe3c', '630b1f9a-f707-4e89-8f5c-17a4c45bc587', '4.0 və 4.0', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('1251aa3e-c7c1-465a-8466-c5692b03713b', '630b1f9a-f707-4e89-8f5c-17a4c45bc587', '5 və 5', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('ebbd1853-1cf8-4baf-81e5-0d24c657c509', '5a91dc1d-69d4-4b0c-8663-2cc6f49da9ef', 'single_choice', '`random.randint(1, 6)` hansı ədədləri qaytara bilər?', NULL, NULL, '`range()`-dən fərqli olaraq `random.randint(a, b)` funksiyasında həm `a`, həm də `b` daxildir.', 1, 2)
 ON CONFLICT (id) DO NOTHING;
@@ -3088,6 +6423,9 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('ffdff17a-4734-444b-8711-b0be9311d6dc', 'ebbd1853-1cf8-4baf-81e5-0d24c657c509', '0-dan 5-ə qədər', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('68db4917-77df-4032-8112-34e771d307d1', 'ebbd1853-1cf8-4baf-81e5-0d24c657c509', 'Yalnız `0` və `1`', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('ceb2d204-c492-4bc0-8e02-85aac8e7c190', '5a91dc1d-69d4-4b0c-8663-2cc6f49da9ef', 'single_choice', 'JSON mətnini (`str`) Python lüğətinə (`dict`) çevirən funksiya hansıdır?', NULL, NULL, '`json.loads` ("load string") JSON mətnini Python obyektinə, `json.dumps` ("dump string") isə əksinə çevirir.', 1, 3)
 ON CONFLICT (id) DO NOTHING;
@@ -3099,6 +6437,48 @@ VALUES ('0bde3aec-65b3-4ebb-838a-391545882409', 'ceb2d204-c492-4bc0-8e02-85aac8e
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('876e2fee-262d-4b6f-8488-2213a4a5a48c', 'ceb2d204-c492-4bc0-8e02-85aac8e7c190', '`json.loads(metn)`', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('eb6767c4-9ca9-4cb4-8e55-da5c2329fc19', 'ceb2d204-c492-4bc0-8e02-85aac8e7c190', '`json.parse(metn)`', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('4b9f5aa4-d63f-4153-8237-e6fba461bcff', '5a91dc1d-69d4-4b0c-8663-2cc6f49da9ef', 'true_false', '`json.dumps({"ad": "Aysel"})` Python lüğətini JSON formatlı mətnə (`str`) çevirir.', NULL, NULL, 'Doğrudur: `dumps` = dump string (Python obyekti → JSON mətni), `loads` = load string (JSON mətni → Python obyekti).', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('d4ca9a7d-142b-4c94-8325-adfbea147e3a', '4b9f5aa4-d63f-4153-8237-e6fba461bcff', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('c848f028-02c1-42bb-8595-3ff6e2de162e', '4b9f5aa4-d63f-4153-8237-e6fba461bcff', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('084800e4-5ab5-4534-8bf6-a9baf41fdb42', '5a91dc1d-69d4-4b0c-8663-2cc6f49da9ef', 'single_choice', 'JSON formatı haqqında aşağıdakılardan hansı SƏHVDİR?', NULL, NULL, 'JSON standartında bütün mətnlər və açarlar mütləq cüt dırnaq (`"..."`) ilə yazılmalıdır; tək dırnaq `JSONDecodeError` yaradır.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('22f0fd44-0e7e-47c8-87c0-6b5837e54cd2', '084800e4-5ab5-4534-8bf6-a9baf41fdb42', 'JSON açarları tək dırnaq (`''ad''`) ilə yazıla bilər', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('742b8dca-ceed-4841-87ee-9bfb9f1759b9', '084800e4-5ab5-4534-8bf6-a9baf41fdb42', 'JSON mətnində açarlar cüt dırnaq (`"ad"`) içində olmalıdır', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('af79e2ab-7900-4160-837f-98c8037cecb3', '084800e4-5ab5-4534-8bf6-a9baf41fdb42', '`json.loads()` yanlış JSON mətni veriləndə `json.JSONDecodeError` (və ya `ValueError`) qaldırır', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('da024161-e4d3-4132-8cf7-5540f58f8b1f', '084800e4-5ab5-4534-8bf6-a9baf41fdb42', 'JSON obyektləri Python-a oxunanda `dict` növünə çevrilir', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('97cf4f99-4984-49ff-8d71-2de53b8f441a', '5a91dc1d-69d4-4b0c-8663-2cc6f49da9ef', 'multiple_choice', 'Python-da modul import etməyin hansı formaları sintaksis baxımından düzgündür?', NULL, NULL, 'Python-da `include` açar sözü yoxdur; `import`, `from ... import ...` və `import ... as ...` formaları istifadə olunur.', 1, 6)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('b7e0ab41-bb38-44ed-8233-3f74cb27ef79', '97cf4f99-4984-49ff-8d71-2de53b8f441a', '`import math`', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('3ab59ed1-2581-4b97-8abd-8eef62ac43b6', '97cf4f99-4984-49ff-8d71-2de53b8f441a', '`from math import sqrt, pi`', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('a4ed62ef-cf89-4db6-8336-3454e9633fe9', '97cf4f99-4984-49ff-8d71-2de53b8f441a', '`import random as rnd`', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('a180caab-a5b3-49f9-8699-266da819432b', '97cf4f99-4984-49ff-8d71-2de53b8f441a', '`include math`', false, 4)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
 VALUES ('007bfae1-08ec-415a-8f91-1479c4e468cd', 'd9953ab3-50c9-436b-8d9d-4058016a683f', 'az', 'Dərs 7.2 üzrə qısa test', 'Python quraşdırılması, PATH və modul qaydalarını yoxla.', 70, NULL, 'published')
@@ -3115,6 +6495,9 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('4b4c5b35-ae9e-4b08-8c45-646cf1a20692', '59a3fe2c-8498-4a24-8f10-271d98e7ed0a', 'Yalnız oyun kitabxanalarını yükləyir', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('aa71a546-10a3-44cc-8013-9e2959b74c2b', '59a3fe2c-8498-4a24-8f10-271d98e7ed0a', 'Bütün `.py` fayllarını avtomatik PDF-ə çevirir', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('987d31e7-4e80-4f5a-8ceb-6c57683a10c8', '007bfae1-08ec-415a-8f91-1479c4e468cd', 'single_choice', 'Niyə öz Python faylını `random.py` adlandırmaq olmaz?', NULL, NULL, 'Python əvvəlcə cari qovluqdakı fayllara baxır; eyni adlı fayl standart modulu kölgələyir.', 1, 2)
 ON CONFLICT (id) DO NOTHING;
@@ -3127,6 +6510,9 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('1f2a125f-7992-4752-8ae6-18c739968df7', '987d31e7-4e80-4f5a-8ceb-6c57683a10c8', 'Windows bu adı silir', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('16e267e3-6a1d-4423-851e-4405a604afd8', '987d31e7-4e80-4f5a-8ceb-6c57683a10c8', '`random` adı Python-da açar sözdür', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('ef8d7d34-2b69-4ab4-8e7e-1a57ad7d6137', '007bfae1-08ec-415a-8f91-1479c4e468cd', 'single_choice', '`if __name__ == "__main__":` bloku nə vaxt icra olunur?', NULL, NULL, 'Bu qoruyucu blok modulun test/icra kodunun `import` zamanı özbaşına işləməsinin qarşısını alır.', 1, 3)
 ON CONFLICT (id) DO NOTHING;
@@ -3138,6 +6524,48 @@ VALUES ('1f57839b-405f-4b59-820e-c01aa50c249e', 'ef8d7d34-2b69-4ab4-8e7e-1a57ad7
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('1ed0734c-d4c6-498e-8add-2465bcd0a421', 'ef8d7d34-2b69-4ab4-8e7e-1a57ad7d6137', 'Yalnız həmin `.py` faylı birbaşa əsas proqram kimi işə salındıqda (`import` ediləndə işləmir)', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('582cb7d6-024f-434c-8010-10b11166b43f', 'ef8d7d34-2b69-4ab4-8e7e-1a57ad7d6137', 'Yalnız `SyntaxError` baş verdikdə', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('b5ced9de-0e51-480a-8b52-c7f66a4f5306', '007bfae1-08ec-415a-8f91-1479c4e468cd', 'true_false', 'Öz yazdığınız `hesab.py` faylı başqa bir fayla `import hesab` ilə daxil edildikdə, `hesab.py` içindəki `if __name__ == "__main__":` bloku avtomatik icra OLUNMUR.', NULL, NULL, 'Doğrudur: modul import ediləndə `__name__` dəyişəni `"__main__"` yox, modulun öz adı (`"hesab"`) olur.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('852fa02b-5c72-405d-8d64-92c2bd95bd8d', 'b5ced9de-0e51-480a-8b52-c7f66a4f5306', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('dd7f514a-876a-4e72-828b-6a885eb23e3f', 'b5ced9de-0e51-480a-8b52-c7f66a4f5306', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('355a2a41-e3a3-405c-80e1-6693f8baf268', '007bfae1-08ec-415a-8f91-1479c4e468cd', 'single_choice', 'Kompüterdə eyni qovluqda `valyuta.py` faylı yaradıb içinə `def azn_to_usd(x): ...` yazmısınız. Başqa fayldan bu funksiyanı necə çağırarsınız?', NULL, NULL, 'Modul import edilərkən `.py` uzantısı yazılmır; `import valyuta` və ya `from valyuta import azn_to_usd` istifadə olunur.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('4bc452ea-4c94-47a0-8ee9-d330beb89f98', '355a2a41-e3a3-405c-80e1-6693f8baf268', '`import valyuta.py`', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('4e601381-5f27-4db4-8510-9cee9e66df97', '355a2a41-e3a3-405c-80e1-6693f8baf268', '`from valyuta import azn_to_usd` (və ya `import valyuta` → `valyuta.azn_to_usd(...)`)', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('eb6ce267-9883-46de-8a6b-92aa58575cc8', '355a2a41-e3a3-405c-80e1-6693f8baf268', '`open("valyuta.py").azn_to_usd()`', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('f24cfda7-96c9-4cb8-89ee-3074ed3d81fa', '355a2a41-e3a3-405c-80e1-6693f8baf268', '`run valyuta`', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('9b3b7f89-bbdd-4ab7-8d45-47a66cb0023f', '007bfae1-08ec-415a-8f91-1479c4e468cd', 'multiple_choice', 'Öz modulunuzu peşəkar şəkildə qurarkən hansı qaydalar doğrudur?', NULL, NULL, 'Modul adlarında boşluq ola bilməz; `snake_case` (məsələn `hesab_komekcisi.py`) istifadə edilir.', 1, 6)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('517970cb-9be4-4b13-8f92-18b71d9bbf32', '9b3b7f89-bbdd-4ab7-8d45-47a66cb0023f', 'Modul faylına `math.py`, `json.py`, `os.py` kimi standart kitabxana adları verməmək', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('6175fd87-1edb-43b9-8340-cb6ad79278b0', '9b3b7f89-bbdd-4ab7-8d45-47a66cb0023f', 'Təkrar istifadə olunan funksiyaları faylın yuxarısında təyin etmək', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('29bca7f1-5707-45f0-8a7e-54976928449d', '9b3b7f89-bbdd-4ab7-8d45-47a66cb0023f', 'Test və ya interaktiv `input()` / `print()` kodlarını `if __name__ == "__main__":` altına almaq', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('bc029a95-adda-4272-8903-416c5287d451', '9b3b7f89-bbdd-4ab7-8d45-47a66cb0023f', 'Hər modulu mütləq böyük hərflə və boşluqla (`Menim Modulum.py`) adlandırmaq', false, 4)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
 VALUES ('31eaf91b-85a9-4ed9-8bed-4235a60e5274', 'd80d93f2-7ac2-4b11-8b37-e53b6b97a721', 'az', 'Dərs 7.3 üzrə qısa test', 'Fayl rejimləri və with open() biliklərini yoxla.', 70, NULL, 'published')
@@ -3154,6 +6582,9 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('5edf721c-37a7-4423-82b8-370d0643a4f1', 'eccf66cd-99f2-4af8-8e37-6eac4cb9ca7c', '`"r"` (read)', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('154dd559-3ae5-4439-8055-506305ff2a84', 'eccf66cd-99f2-4af8-8e37-6eac4cb9ca7c', '`"x"` (yalnız yeni fayl yaradır, mövcud faylda xəta verir)', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('05ac1689-c903-4243-87fc-89110e028288', '31eaf91b-85a9-4ed9-8bed-4235a60e5274', 'single_choice', '`with open(...) as f:` blokundan istifadə etməyin əsas üstünlüyü nədir?', NULL, NULL, '`with` kontekst meneceri fayl resursunun açıq qalmasının qarşısını alır.', 1, 2)
 ON CONFLICT (id) DO NOTHING;
@@ -3166,6 +6597,9 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('1c800f9e-3990-4024-8083-1171a4d331b9', '05ac1689-c903-4243-87fc-89110e028288', '`encoding` yazmağa ehtiyac qalmır', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('855f70a3-848b-4e5f-8f75-a7976c8873f3', '05ac1689-c903-4243-87fc-89110e028288', 'Faylı avtomatik silir', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('ab2a50ac-f9a9-48ce-82d7-e5788f825455', '31eaf91b-85a9-4ed9-8bed-4235a60e5274', 'single_choice', '`f.write("Salam")` ilə `print("Salam")` arasında yeni sətir baxımından nə fərq var?', NULL, NULL, 'Fayla ayrı sətirlər yazmaq üçün `"Salam\n"` şəklində `\n` əlavə edilməlidir.', 1, 3)
 ON CONFLICT (id) DO NOTHING;
@@ -3177,6 +6611,48 @@ VALUES ('50753ac6-be4e-4441-8281-a14fec9fbbb8', 'ab2a50ac-f9a9-48ce-82d7-e5788f8
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('3c8faf1a-0ab5-4e73-8b59-8225f1084a24', 'ab2a50ac-f9a9-48ce-82d7-e5788f825455', '`f.write()` sonda avtomatik yeni sətir (`\n`) qoymur, onu özümüz yazmalıyıq', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('e5be3bc6-98f3-4e56-82a7-10cf379b594f', 'ab2a50ac-f9a9-48ce-82d7-e5788f825455', '`f.write()` yalnız tam ədədlər qəbul edir', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('d17791ac-875f-49e9-8d64-0031c4ad7258', '31eaf91b-85a9-4ed9-8bed-4235a60e5274', 'true_false', 'Mövcud məlumatı olan faylı `"w"` rejimi ilə açdıqda, köhnə məzmun dərhal silinir və fayl sıfırdan yazılır.', NULL, NULL, 'Doğrudur: `"w"` (write) rejimi mövcud faylı sıfırlayır. Köhnə məlumatı qoruyub sonuna əlavə etmək üçün `"a"` (append) rejimi işlədilir.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('4d3811ab-af41-4f07-8d10-4e401c1f833d', 'd17791ac-875f-49e9-8d64-0031c4ad7258', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('e33f18ca-7282-44d5-8694-985b8cf11230', 'd17791ac-875f-49e9-8d64-0031c4ad7258', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('a26b812c-b42f-4b78-83b7-ed56a6f7ec38', '31eaf91b-85a9-4ed9-8bed-4235a60e5274', 'single_choice', 'Azərbaycan hərfləri (`ə, ş, ç, ğ, ö, ü, ı`) olan mətn faylını oxuyub-yazarkən hansı parametri göstərmək ən təhlükəsizdir?', NULL, NULL, 'Windows daxil müxtəlif sistemlərdə kodlaşdırma fərqlərinin və `UnicodeDecodeError` xətalarının qarşısını almaq üçün həmişə `encoding="utf-8"` yazılmalıdır.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('9cc7c7cf-8375-4213-899f-bd40bde6b6a0', 'a26b812c-b42f-4b78-83b7-ed56a6f7ec38', '`encoding="ascii"`', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('894a8763-ef1c-49c6-8a0c-fdee5640d43a', 'a26b812c-b42f-4b78-83b7-ed56a6f7ec38', '`language="az"`', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('f489dc20-6be5-4e32-8fec-3778b9ca7dd1', 'a26b812c-b42f-4b78-83b7-ed56a6f7ec38', '`encoding="utf-8"`', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('85ad5485-49ed-48e0-8a75-a6a6f59ccb4c', 'a26b812c-b42f-4b78-83b7-ed56a6f7ec38', '`unicode=True`', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('a62b78d1-909e-47ec-8995-13a6c0bcfd6a', '31eaf91b-85a9-4ed9-8bed-4235a60e5274', 'multiple_choice', 'Böyük bir mətn faylını oxuyarkən aşağıdakı üsullardan hansıları düzgün işləyir?', NULL, NULL, '`f.write()` oxumaq yox, yazmaq üçündür; digər üç üsul isə fayl oxumağın əsas yollarıdır.', 1, 6)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('6711ca70-ac27-48a8-8e96-a1e136a134d0', 'a62b78d1-909e-47ec-8995-13a6c0bcfd6a', '`for setir in f:` (faylı sətir-sətir yaddaşa az yük salaraq oxuyur)', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('5ad368e0-3973-488f-8224-e9b0b1fc39d0', 'a62b78d1-909e-47ec-8995-13a6c0bcfd6a', '`f.read()` (bütün faylı tək `str` kimi oxuyur)', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('aead1fd8-c9d5-406e-8d5f-e8531e98cc5c', 'a62b78d1-909e-47ec-8995-13a6c0bcfd6a', '`f.readlines()` (bütün sətirləri `list` şəklində qaytarır)', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('58570d8c-2373-4cbc-8cb7-76ad8c985179', 'a62b78d1-909e-47ec-8995-13a6c0bcfd6a', '`f.write()` faylı oxuyub ekrana çap edir', false, 4)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
 VALUES ('4ce5ef36-d76f-4c16-8ea5-d78d7b6eb1c4', '836541dc-2af9-405c-8cce-a08056293b66', 'az', 'Dərs 7.4 üzrə qısa test', 'try/except və xəta növləri üzrə biliklərini yoxla.', 70, NULL, 'published')
@@ -3193,6 +6669,9 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('3f3f6a5b-3146-4527-8d66-3e5336895149', '9b5007f4-43d0-4e1d-83c6-a8cc712b2e3d', '`TypeError` və `IndexError`', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('e259bdfa-2092-4322-85e8-43175a174b89', '9b5007f4-43d0-4e1d-83c6-a8cc712b2e3d', '`IndexError` və `NameError`', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('716182f7-5a5e-4517-80a9-e6b4534d5d0c', '4ce5ef36-d76f-4c16-8ea5-d78d7b6eb1c4', 'single_choice', 'Proqram heç bir xəta mesajı vermədən işləyir, amma düsturda `+` yerinə `-` yazıldığı üçün səhv nəticə çıxarır. Bu hansı xəta növüdür?', NULL, NULL, 'Məntiq xətalarında Python qrammatik və ya icra problemi görmür; onları testlərlə və `print` izləməsi ilə tapırıq.', 1, 2)
 ON CONFLICT (id) DO NOTHING;
@@ -3205,6 +6684,9 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('04aaf528-b248-4367-8ccc-3b789cfea423', '716182f7-5a5e-4517-80a9-e6b4534d5d0c', 'İstisna (`Runtime Exception`)', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('29f8b6ec-75ad-40e7-895a-c6c828b66f1c', '716182f7-5a5e-4517-80a9-e6b4534d5d0c', 'İdentasiya xətası (`IndentationError`)', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('f7a82a48-7abe-42df-88da-17f5e05e31cb', '4ce5ef36-d76f-4c16-8ea5-d78d7b6eb1c4', 'single_choice', 'Niyə boş `except:` əvəzinə `except ValueError:` kimi konkret xəta adını yazmaq tövsiyə olunur?', NULL, NULL, 'Yalnız gözlədiyin və necə həll edəcəyini bildiyin xətanı tutmaq təmiz kod qaydasıdır.', 1, 3)
 ON CONFLICT (id) DO NOTHING;
@@ -3216,6 +6698,48 @@ VALUES ('b10e1973-8cd1-4e29-88a6-d29927ee03bb', 'f7a82a48-7abe-42df-88da-17f5e05
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('4bf3f5c8-fdf2-4c99-83b1-8188f06ca06f', 'f7a82a48-7abe-42df-88da-17f5e05e31cb', 'Çünki boş `except:` gözlənilməz digər xətaları da (məsələn dəyişən adında hərf səhvi olan `NameError`-u) gizlədib sazlamanı çətinləşdirir', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('7d637e47-0cd8-4eff-8708-b3d5531ea820', 'f7a82a48-7abe-42df-88da-17f5e05e31cb', 'Konkret xəta adı yazanda `else` bloku işləmir', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('2754a4fd-7b45-4499-8d8a-41603e362eed', '4ce5ef36-d76f-4c16-8ea5-d78d7b6eb1c4', 'true_false', '`try / except / finally` strukturunda `finally:` bloku istisna baş versə də, verməsə də həmişə icra olunur.', NULL, NULL, 'Doğrudur: `finally` resursu təmizləmək (məsələn, bağlantını bağlamaq) kimi hər halda görülməli işlər üçün nəzərdə tutulub.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('a408adf6-8b49-4b7a-8bb7-df0e9b224996', '2754a4fd-7b45-4499-8d8a-41603e362eed', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('5b7790c3-d63b-4266-8ab5-4a6026e63d33', '2754a4fd-7b45-4499-8d8a-41603e362eed', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('6abd6870-f008-4a13-8503-77e7afd2a590', '4ce5ef36-d76f-4c16-8ea5-d78d7b6eb1c4', 'single_choice', '`try` blokunun içində heç bir xəta baş vermədikdə hansı əlavə blok icra olunur?', NULL, NULL, '`try / except / else` strukturunda `else:` yalnız `try` bloku xətasız tamamlandıqda işləyir (Python-da `catch` yoxdur).', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('873b238c-2d79-4bcc-8ee6-52964043ccb6', '6abd6870-f008-4a13-8503-77e7afd2a590', '`except:` bloku', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('1239111d-b9ed-49b8-88d7-6cdb8bccb4e9', '6abd6870-f008-4a13-8503-77e7afd2a590', '`else:` bloku', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('f2a9d0d9-a2cf-4277-85ae-9f79494989d9', '6abd6870-f008-4a13-8503-77e7afd2a590', '`raise:` bloku', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('4979484d-94c9-4b49-8946-bdc5d9b64c13', '6abd6870-f008-4a13-8503-77e7afd2a590', '`catch:` bloku', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('2aa8519d-b3eb-44b2-84e0-4d15f61ae968', '4ce5ef36-d76f-4c16-8ea5-d78d7b6eb1c4', 'multiple_choice', 'Aşağıdakı kod-xəta cütlüklərindən hansıları DÜZGÜN uyğunlaşdırılıb?', NULL, NULL, '`int("42")` tamamilə etibarlıdır və `42` qaytarır. İlk üç ifadə isə uyğun xətaları qaldırır.', 1, 6)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('7e576939-1916-41d2-809b-9ba91c7df361', '2aa8519d-b3eb-44b2-84e0-4d15f61ae968', '`[1, 2][5]` → `IndexError`', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('1e87f52d-bbd2-4327-85e0-847dbbfc3f8d', '2aa8519d-b3eb-44b2-84e0-4d15f61ae968', '`{"a": 1}["b"]` → `KeyError`', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('7055ab02-746c-4b9c-8b41-22122b39c433', '2aa8519d-b3eb-44b2-84e0-4d15f61ae968', '`"5" + 3` → `TypeError`', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('99c33e2b-6fd0-4ce3-8f44-308c77a46d41', '2aa8519d-b3eb-44b2-84e0-4d15f61ae968', '`int("42")` → `ValueError`', false, 4)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
 VALUES ('007728e2-178e-4a1e-80c0-17ff8e48bd61', 'cc7ef8e3-7799-4b19-863e-bc37351d1ed7', 'az', 'Dərs 8.1 üzrə qısa test', 'Xətti və ikilik axtarış alqoritmlərini yoxla.', 70, NULL, 'published')
@@ -3232,8 +6756,11 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('ea5b6b5e-ec96-49f5-8205-fc33bb9ba1f8', 'f5e9a0d1-cddc-426e-8471-7b28a99c2d35', 'Siyahıda mənfi ədəd olmamalıdır', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('1b5077f4-8a34-440a-803a-8c255f0b9439', 'f5e9a0d1-cddc-426e-8471-7b28a99c2d35', 'Siyahı yalnız mətnlərdən ibarət olmalıdır', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
-VALUES ('97be5175-2adf-4620-89ce-6256f16b9199', '007728e2-178e-4a1e-80c0-17ff8e48bd61', 'single_choice', '1024 elementli sıralı siyahıda ikilik axtarış ən pis halda təxminən neçə addım atır?', NULL, NULL, '$2^{10} = 1024$ olduğu üçün 10–11 yarıya bölmə kifayət edir.', 1, 2)
+VALUES ('97be5175-2adf-4620-89ce-6256f16b9199', '007728e2-178e-4a1e-80c0-17ff8e48bd61', 'single_choice', '1024 elementli sıralı siyahıda ikilik axtarış ən pis halda təxminən neçə addım atır?', NULL, NULL, '2^10 = 1024 olduğu üçün 10–11 yarıya bölmə kifayət edir.', 1, 2)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('620510cc-10c1-48e2-8883-683b3bbef4e9', '97be5175-2adf-4620-89ce-6256f16b9199', '1024 addım', false, 1)
@@ -3243,6 +6770,48 @@ VALUES ('91f2c9f6-889d-4772-869d-b2ea9ea0c77f', '97be5175-2adf-4620-89ce-6256f16
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('4757f4a0-d43d-46a5-8b9f-09459d23c851', '97be5175-2adf-4620-89ce-6256f16b9199', '512 addım', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('f26758c5-ca54-4556-8d26-ab03bffb7154', '97be5175-2adf-4620-89ce-6256f16b9199', '100 addım', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('b37d525d-b6b2-4d3c-8c93-3066482a8a87', '007728e2-178e-4a1e-80c0-17ff8e48bd61', 'true_false', 'Xətti axtarış (Linear Search) sıralanmamış siyahılarda da işləyir, çünki elementləri başdan sona bir-bir yoxlayır.', NULL, NULL, 'Doğrudur: xətti axtarış sıralama tələb etmir, amma böyük siyahılarda ən pis halda bütün `N` elementi yoxlamalı olur.', 1, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('bb48596d-7bc3-40ff-845d-5027662add63', 'b37d525d-b6b2-4d3c-8c93-3066482a8a87', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('80558329-1461-4cd5-8291-e343d3a67aab', 'b37d525d-b6b2-4d3c-8c93-3066482a8a87', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('9cc6154e-24e5-4c44-84f5-e4e9beb4b4cc', '007728e2-178e-4a1e-80c0-17ff8e48bd61', 'single_choice', 'Sıralı siyahıda ikilik axtarış (Binary Search) apararkən `orta` element axtarılan hədəfdən BÖYÜKDÜRSƏ, növbəti addımda hansı hissə axtarılır?', NULL, NULL, 'Siyahı artan sıra ilə sıralandığı üçün `siyahi[orta] > hedef` olduqda hədəf yalnız `orta`-dan solda yerləşə bilər (`sag = orta - 1`).', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('878a0484-828b-4b7a-8a1a-930908282b1f', '9cc6154e-24e5-4c44-84f5-e4e9beb4b4cc', 'Sol yarı (`sag = orta - 1`)', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('f8a7c08b-4386-42d6-84a4-66081d85dc4a', '9cc6154e-24e5-4c44-84f5-e4e9beb4b4cc', 'Sağ yarı (`sol = orta + 1`)', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('c8297e82-65cc-44cf-8470-7a47fa2639f2', '9cc6154e-24e5-4c44-84f5-e4e9beb4b4cc', 'Yalnız ilk element', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('20c854dc-cd5d-4aaf-8471-3ee1b1ab9221', '9cc6154e-24e5-4c44-84f5-e4e9beb4b4cc', 'Axtarış dərhal dayanır və `-1` qaytarılır', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('913b75ba-572a-4fa0-8c65-3a88eb9f1814', '007728e2-178e-4a1e-80c0-17ff8e48bd61', 'multiple_choice', 'Alqoritmlərin sürət müqayisəsi haqqında hansı fikirlər doğrudur?', NULL, NULL, 'İkilik axtarış sıralanmamış siyahıda yanlış yarını ata bilər; ilk üç bənd isə xətti və ikilik axtarışın riyazi üstünlüyünü dəqiq ifadə edir.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('04fac759-025d-48a0-850b-df8ee4dfd721', '913b75ba-572a-4fa0-8c65-3a88eb9f1814', 'Siyahı ölçüsü 2 dəfə artdıqda xətti axtarışın maksimum addım sayı təxminən 2 dəfə artır', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('6bfb96c4-46d2-4bd7-8375-4e81f6cfd787', '913b75ba-572a-4fa0-8c65-3a88eb9f1814', 'Siyahı ölçüsü 2 dəfə artdıqda ikilik axtarışın maksimum addım sayı cəmi 1 addım artır', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('ddb2e992-5edc-4300-840a-24005574213c', '913b75ba-572a-4fa0-8c65-3a88eb9f1814', 'İkilik axtarışda hər addımda qalan axtarış sahəsi yarıya endirilir', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('e70f568f-39d0-475e-81fd-cecf4d23805a', '913b75ba-572a-4fa0-8c65-3a88eb9f1814', 'İkilik axtarış sıralanmamış siyahıda da həmişə doğru indeksi tapır', false, 4)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
 VALUES ('d1b909b2-01d4-41a2-8799-c6aab270ed28', 'af185990-e820-4be7-8bcd-d027d6f01b3a', 'az', 'Dərs 8.2 üzrə qısa test', 'class, object, __init__ və self anlayışlarını yoxla.', 70, NULL, 'published')
@@ -3259,6 +6828,9 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('22cb88df-109d-4a40-873e-b3d3efe4a598', '8289b792-1cfb-42f6-8b1e-40123659e3d2', 'İkisi də tamamilə eyni şeydir', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('e45e9393-8025-4a40-8795-62a9b51f39d5', '8289b792-1cfb-42f6-8b1e-40123659e3d2', 'Sinif yalnız ədədlər, obyekt yalnız mətnlər üçündür', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('e4b443be-7173-470b-8fe8-0726c6d06af9', 'd1b909b2-01d4-41a2-8799-c6aab270ed28', 'single_choice', '`__init__` metodu nə vaxt işə düşür?', NULL, NULL, '`__init__` konstruktordur — obyekt yaddaşda yaranan kimi onun başlanğıc atributlarını qurur.', 1, 2)
 ON CONFLICT (id) DO NOTHING;
@@ -3271,6 +6843,9 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('8a19bcfb-2845-44f4-80e9-aec5545a63b3', 'e4b443be-7173-470b-8fe8-0726c6d06af9', 'Yalnız `t.__init__()` əllə çağırılanda', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('82a7a789-b22e-4a59-846d-b174714c7484', 'e4b443be-7173-470b-8fe8-0726c6d06af9', 'Yalnız `print()` çağırıldıqda', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('a12445bb-7bc7-4759-84ba-b150dd1673dc', 'd1b909b2-01d4-41a2-8799-c6aab270ed28', 'single_choice', 'Sinfin metodlarında birinci parametr olan `self` nəyi təmsil edir?', NULL, NULL, '`t1.salam()` çağırılanda `self` avtomatik `t1` obyektinə bərabər olur.', 1, 3)
 ON CONFLICT (id) DO NOTHING;
@@ -3282,6 +6857,52 @@ VALUES ('b3c008cc-e432-4578-849a-4915e4843983', 'a12445bb-7bc7-4759-84ba-b150dd1
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('fc42fcf9-c233-4dc3-8b9f-886ba934a01a', 'a12445bb-7bc7-4759-84ba-b150dd1673dc', 'Metodun üzərində çağırıldığı konkret obyektin özünü', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('76db670f-25bf-43af-8713-7e5154448381', 'a12445bb-7bc7-4759-84ba-b150dd1673dc', 'Funksiya arqumentlərinin sayını', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('7db42038-5d07-44a0-819f-1a1451673959', 'd1b909b2-01d4-41a2-8799-c6aab270ed28', 'true_false', 'Eyni sinifdən yaradılmış iki obyekt (`t1 = Telebe("Aysel")` və `t2 = Telebe("Murad")`) yaddaşda öz müstəqil atribut dəyərlərinə malikdir.', NULL, NULL, 'Doğrudur: `__init__` içində `self.ad = ad` yazıldıqda hər obyektin öz ayrıca `ad` atributu olur.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('45f8bdd9-b134-4711-88e2-5cfacf9cb459', '7db42038-5d07-44a0-819f-1a1451673959', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('e097251f-4541-4517-84d3-7930131a42a8', '7db42038-5d07-44a0-819f-1a1451673959', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('a8a1ef60-b23a-4a3b-87eb-0a94607c23be', 'd1b909b2-01d4-41a2-8799-c6aab270ed28', 'single_choice', 'Aşağıdakı sinifdə `d = Daire(5)` yaradıb `d.sahe()` çağırdıqda niyə `TypeError` yaranır?', 'class Daire:
+    def __init__(self, r):
+        self.r = r
+    def sahe():
+        return 3.14 * self.r * self.r', 'python', 'Obyekt üzərindən `d.sahe()` çağırıldıqda Python `d` obyektini avtomatik birinci arqument (`self`) kimi ötürür. `def sahe():` 0 parametr gözlədiyi üçün `TypeError` baş verir.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('a15fbd54-5273-4d52-8b6f-3ac6eed6bc5a', 'a8a1ef60-b23a-4a3b-87eb-0a94607c23be', '`__init__` metodu `return` etmədiyi üçün', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('2ebc6170-7b63-4a11-82bc-5037b95eca48', 'a8a1ef60-b23a-4a3b-87eb-0a94607c23be', '`sahe()` metodunun parametr siyahısında `self` unudulub (`def sahe(self):` olmalıdır)', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('762869df-b0d5-49f3-8141-dfbe6f454250', 'a8a1ef60-b23a-4a3b-87eb-0a94607c23be', '`5` ədədi `float` olmadığı üçün', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('cde739b8-639c-4c0a-8620-272abb78fd1f', 'a8a1ef60-b23a-4a3b-87eb-0a94607c23be', 'Sinif adı kiçik hərflə başlamalı idi', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('e5b22bea-1d95-446d-8d06-ad4e3fb99c81', 'd1b909b2-01d4-41a2-8799-c6aab270ed28', 'multiple_choice', 'OOP-də sinif (`class`) və metodlar haqqında hansı ifadələr doğrudur?', NULL, NULL, '`__init__` heç vaxt dəyər qaytarmamalıdır (`None` qaytarır; başqa şey qaytararsa `TypeError` yaranır).', 1, 6)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('fb435aa2-4ebf-40d8-81e9-592f87b2ca20', 'e5b22bea-1d95-446d-8d06-ad4e3fb99c81', 'Sinif adlarını `PascalCase` (məsələn `BankHesabi`, `Duzbucaqli`) yazmaq PEP 8 standartıdır', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('53e7501f-8380-4ff2-88f4-759bf7f68855', 'e5b22bea-1d95-446d-8d06-ad4e3fb99c81', '`__init__` metodu yeni obyektin başlanğıc atributlarını təyin etmək üçün istifadə olunur', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('c5ffe9e4-51ee-40f6-81c4-929cadb268dc', 'e5b22bea-1d95-446d-8d06-ad4e3fb99c81', 'Bir obyektin metodu içində həmin obyektin başqa metodunu `self.diger_metod()` ilə çağırmaq olar', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('051a4a78-05b2-4bb8-8504-618159db2421', 'e5b22bea-1d95-446d-8d06-ad4e3fb99c81', '`__init__` metodu mütləq `return self` sətri ilə bitməlidir', false, 4)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
 VALUES ('8ddf2e37-c3b1-4f27-8fb3-a575a8bd25e6', 'f152ea55-eb86-41e8-810e-186b49715853', 'az', 'Dərs 8.3 üzrə qısa test', 'Kapsulyasiya, irsiyyət və polimorfizm biliklərini yoxla.', 70, NULL, 'published')
@@ -3298,6 +6919,9 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('84d0f3b1-da18-43fd-8ede-016968aa4fe7', 'b52fd4cf-9966-4414-85ce-0cdec0b8a7ce', '`base.init(...)`', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('c758e702-3e89-4aa0-8186-53187d4461e7', 'b52fd4cf-9966-4414-85ce-0cdec0b8a7ce', '`parent.__init__(self)`', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('322f2d66-1a95-40f5-8f59-3d60be7731c3', '8ddf2e37-c3b1-4f27-8fb3-a575a8bd25e6', 'single_choice', '`print(obyekt)` çağırılanda obyektin ekranda necə mətn kimi görünəcəyini hansı xüsusi metod müəyyən edir?', NULL, NULL, '`__str__` metodu obyektin insan üçün oxunaqlı mətn təsvirini qaytarır.', 1, 2)
 ON CONFLICT (id) DO NOTHING;
@@ -3310,6 +6934,9 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('976f6581-340f-41f1-84ca-c414dc4648d2', '322f2d66-1a95-40f5-8f59-3d60be7731c3', '`__print__(self)`', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('27e62dfa-eb8c-4228-8fc6-d6d8314ff18c', '322f2d66-1a95-40f5-8f59-3d60be7731c3', '`__text__(self)`', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('9225e3ed-2a3b-4067-8614-e63f96a1d9fa', '8ddf2e37-c3b1-4f27-8fb3-a575a8bd25e6', 'single_choice', 'Kapsulyasiyanın əsas məqsədi nədir?', NULL, NULL, 'Qoruyucu metodlar (`yatir`, `cek`) balansın mənfiyə düşməsi kimi qayda pozuntularının qarşısını alır.', 1, 3)
 ON CONFLICT (id) DO NOTHING;
@@ -3321,6 +6948,48 @@ VALUES ('16640c96-2441-4445-8467-562b39654990', '9225e3ed-2a3b-4067-8614-e63f96a
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('ca72e5ca-8878-41c8-85ef-0ff09728be91', '9225e3ed-2a3b-4067-8614-e63f96a1d9fa', 'Obyektin daxili məlumatını (`_balans`) birbaşa korlanmaqdan qorumaq və dəyişiklikləri yalnız yoxlayıcı metodlar vasitəsilə aparmaq', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('814a6dea-67a2-40e6-81c5-4dd3fa57676e', '9225e3ed-2a3b-4067-8614-e63f96a1d9fa', 'Bütün atributları qlobal dəyişənə çevirmək', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('c92b3be5-0e3c-48a4-82c1-2ef9a077daec', '8ddf2e37-c3b1-4f27-8fb3-a575a8bd25e6', 'true_false', 'Polimorfizm sayəsində fərqli alt-siniflər (`Isci`, `Menecer`) eyni adlı `.gelir()` metodunu özünəməxsus qaydada icra edə bilər.', NULL, NULL, 'Doğrudur: polimorfizm eyni interfeys (eyni metod adı) arxasında fərqli davranışlara imkan verir.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('7be6aef2-d2ee-4374-8d16-46b7eba30dbb', 'c92b3be5-0e3c-48a4-82c1-2ef9a077daec', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('505e25fe-f791-4be6-82f3-9a086af0f330', 'c92b3be5-0e3c-48a4-82c1-2ef9a077daec', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('77641a7c-8c11-432f-8f49-ca56aa58c2c5', '8ddf2e37-c3b1-4f27-8fb3-a575a8bd25e6', 'single_choice', '`class Menecer(Isci):` təyin edildikdə `isinstance(Menecer("A", 1000, 200), Isci)` ifadəsi nə qaytarır?', NULL, NULL, 'İrsiyyət ("is-a" əlaqəsi) sayəsində hər `Menecer` obyekti eyni zamanda `Isci` növünə aiddir, ona görə `isinstance(..., Isci)` `True` qaytarır.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('f6fda042-5bfd-4f12-8cd5-c281c19acb03', '77641a7c-8c11-432f-8f49-ca56aa58c2c5', '`False`', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('bb43d7ca-2986-445d-85d5-3c8631fdb3e1', '77641a7c-8c11-432f-8f49-ca56aa58c2c5', '`None`', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('c3dfd915-298b-4a4d-88e6-caec04ccf751', '77641a7c-8c11-432f-8f49-ca56aa58c2c5', '`True` (çünki `Menecer`, `Isci` sinfindən törəyib)', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('fd405b74-b242-4740-858a-9006eee3278d', '77641a7c-8c11-432f-8f49-ca56aa58c2c5', '`TypeError`', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('ace9768f-8488-4b15-8630-79f60489908b', '8ddf2e37-c3b1-4f27-8fb3-a575a8bd25e6', 'multiple_choice', 'Kapsulyasiya və irsiyyət prinsipləri haqqında aşağıdakılardan hansıları doğrudur?', NULL, NULL, 'Alt-sinif ana sinfin bütün metodlarını miras alır və istədiklərini yenidən təyin edə (override) bilir.', 1, 6)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('90d0f2bb-ebbe-4f08-8a7b-fcaa07efa6e3', 'ace9768f-8488-4b15-8630-79f60489908b', '`_balans` kimi tək alt-xəttli ad atributun daxili (protected) olduğunu bildirən konvensiyadır', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('2336c702-1a4f-433d-8e0d-10cedf372e2a', 'ace9768f-8488-4b15-8630-79f60489908b', 'Metodun alt-sinifdə yenidən yazılması (overriding) polimorfizmin əsas mexanizmidir', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('8d4139b7-c6c2-44ea-8906-d7cbd43a7efc', 'ace9768f-8488-4b15-8630-79f60489908b', '`cek(mebleg)` metodu mənfi məbləği və balansdan artıq çıxarışı bloklayaraq biznes qaydasını qoruyur', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('1d3fec87-fd13-4952-8d5a-13f2170c30ae', 'ace9768f-8488-4b15-8630-79f60489908b', 'Alt-sinif ana sinfin heç bir metodunu miras almır', false, 4)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
 VALUES ('480abb1a-485a-4fba-8fd5-5daad0d35f5f', 'f004b955-e99f-4ba7-8d0c-1d2e4ba808dd', 'az', 'Dərs 9.1 üzrə qısa test', 'Comprehension, enumerate və zip biliklərini yoxla.', 70, NULL, 'published')
@@ -3337,6 +7006,9 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('6a1d52af-b8fb-4927-8bc4-7f96381e3ef0', '8858d2ca-2140-4158-8683-f387bbc4bf7a', '`[2, 3]`', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('4a306821-5618-4e0d-8c08-74704047ec43', '8858d2ca-2140-4158-8683-f387bbc4bf7a', '`[1, 2, 3]`', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('ce96e766-a8da-476e-85f7-76f07349895e', '480abb1a-485a-4fba-8fd5-5daad0d35f5f', 'single_choice', 'İki eyni uzunluqlu siyahının uyğun elementlərini cüt-cüt paralel gəzmək üçün hansı funksiya işlədilir?', NULL, NULL, '`zip` hər iki siyahıdan eyni indeksli elementləri kortej kimi birləşdirir.', 1, 2)
 ON CONFLICT (id) DO NOTHING;
@@ -3348,6 +7020,48 @@ VALUES ('43e474f9-84f0-4bcb-8911-27e647127c2f', 'ce96e766-a8da-476e-85f7-76f0734
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('ca5bf45e-386a-49e7-8de1-a912290a5600', 'ce96e766-a8da-476e-85f7-76f07349895e', '`range(siyahi1, siyahi2)`', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('517038d4-4369-4b4c-8efa-d7587bc0f72b', 'ce96e766-a8da-476e-85f7-76f07349895e', '`map(siyahi1, siyahi2)`', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('437ae436-f176-47a0-8bf4-d3d0f76901d8', '480abb1a-485a-4fba-8fd5-5daad0d35f5f', 'single_choice', '`list(enumerate(["Aysel", "Murad"], start=1))` ifadəsinin nəticəsi nədir?', NULL, NULL, '`enumerate(..., start=1)` saymağı `1`-dən başlayaraq `(sira, element)` kortejləri yaradır.', 1, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('b3212818-02bd-4b6a-8b19-dfbc74410d7f', '437ae436-f176-47a0-8bf4-d3d0f76901d8', '`[(1, "Aysel"), (2, "Murad")]`', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('9d9ca769-7eb1-4e40-83ef-89a27fb625d7', '437ae436-f176-47a0-8bf4-d3d0f76901d8', '`[(0, "Aysel"), (1, "Murad")]`', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('dd843782-1632-4a6d-853b-03619fbbe992', '437ae436-f176-47a0-8bf4-d3d0f76901d8', '`[("Aysel", 1), ("Murad", 2)]`', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('74301de5-cc21-48aa-8340-894ed1f026a2', '437ae436-f176-47a0-8bf4-d3d0f76901d8', '`{1: "Aysel", 2: "Murad"}`', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('6ef99882-5884-446d-872e-416624638063', '480abb1a-485a-4fba-8fd5-5daad0d35f5f', 'true_false', '`zip([1, 2, 3], ["a", "b"])` müxtəlif uzunluqlu siyahılarla çağırıldıqda `ValueError` verir.', NULL, NULL, 'Yanlışdır: standart `zip()` xəta vermir, sadəcə ən qısa siyahı bitən kimi dayanır (`[(1, "a"), (2, "b")]`). (`strict=True` verilərsə xəta qaldırar.)', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('f2aaf746-7467-4b7f-8656-e69ac01908b6', '6ef99882-5884-446d-872e-416624638063', 'Doğru', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('c38e0cb5-d900-4c84-8956-a522514f6a72', '6ef99882-5884-446d-872e-416624638063', 'Yanlış', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('9625dd2c-8a8e-4715-820e-ea4a508f4517', '480abb1a-485a-4fba-8fd5-5daad0d35f5f', 'multiple_choice', 'Aşağıdakı comprehension ifadələrindən hansıları sintaksis və məntiq baxımından DÜZGÜNDÜR?', NULL, NULL, 'Filtr `if` şərti comprehension-da `for` hissəsindən SONRA yazılır (`[x for x in [-1, 2] if x > 0]`).', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('ff350c6b-1d9b-4ae9-8fa9-0e5535c49b6c', '9625dd2c-8a8e-4715-820e-ea4a508f4517', '`{ad: len(ad) for ad in ["Aysel", "Murad"]}` (Dict comprehension)', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('d9d5fccb-9d1e-4812-8435-f811f5e7b23f', '9625dd2c-8a8e-4715-820e-ea4a508f4517', '`[x * 2 for x in range(5) if x % 2 == 0]` → `[0, 4, 8]`', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('64e210c1-81e2-4c88-86bb-0063f2a06563', '9625dd2c-8a8e-4715-820e-ea4a508f4517', '`{x % 3 for x in [1, 4, 7, 2]}` → `{1, 2}` (Set comprehension)', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('a6fee5b6-4f21-48a1-8ea8-2b2d2978e30a', '9625dd2c-8a8e-4715-820e-ea4a508f4517', '`[if x > 0: x for x in [-1, 2]]`', false, 4)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
 VALUES ('398ab511-4106-49c9-8ef8-a1ec99be0735', '8f9724fb-4a5f-490e-8e91-e8e0200cda69', 'az', 'Dərs 9.2 Layihə testi', 'Kontakt menecerinin məntiqini yoxla.', 70, NULL, 'published')
@@ -3364,6 +7078,9 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('61977872-8641-4a6b-8f8e-2db221698d6a', 'b53c4b20-da56-4e92-8aa0-d7e18deffcda', '`for ad in kontaktlar.values():`', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('11f49a69-858d-4374-8ce6-f0176fe1ad5d', 'b53c4b20-da56-4e92-8aa0-d7e18deffcda', '`for ad in sorted(kontaktlar.values()):`', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('afb29a1c-e2b5-4a5e-8997-081d07200fa2', '398ab511-4106-49c9-8ef8-a1ec99be0735', 'single_choice', '`kontaktlar["Aysel"] = "055999"` əmri `"Aysel"` artıq kitabçada olduqda nə edir?', NULL, NULL, 'Lüğətdə açarlar unikaldır; mövcud açara mənimsətmə onun dəyərini yeniləyir.', 1, 2)
 ON CONFLICT (id) DO NOTHING;
@@ -3375,6 +7092,48 @@ VALUES ('10348c6b-c7f8-4458-8934-ebc96e099c2a', 'afb29a1c-e2b5-4a5e-8997-081d072
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('63bd278e-f890-4937-8cea-7f712c018fc6', 'afb29a1c-e2b5-4a5e-8997-081d07200fa2', 'İki ayrı `"Aysel"` saxlayır', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('e572853d-a9fb-4131-8ac5-73f3e9144460', 'afb29a1c-e2b5-4a5e-8997-081d07200fa2', 'Əvvəlki nömrəni saxlayıb yenisini rədd edir', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('a2b329e8-338a-4847-8595-4f4f070b2e90', '398ab511-4106-49c9-8ef8-a1ec99be0735', 'true_false', 'CRUD abreviaturası məlumat idarəetməsindəki 4 əsas əməliyyatı bildirir: Create (Yarat), Read (Oxu), Update (Yenilə) və Delete (Sil).', NULL, NULL, 'Doğrudur: Kontakt menecerində `elave` Create/Update, `axtar`/`hamisi` Read, `sil` isə Delete əməliyyatını yerinə yetirir.', 1, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('913ed61e-e7d0-4cad-873a-4e0b30d77ef1', 'a2b329e8-338a-4847-8595-4f4f070b2e90', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('e9c436cf-654b-4732-8c96-458c17a26493', 'a2b329e8-338a-4847-8595-4f4f070b2e90', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('3d6131de-1002-428e-866b-b34c8cfe040a', '398ab511-4106-49c9-8ef8-a1ec99be0735', 'single_choice', 'Kontakt menecerində olmayan adı silməyə çalışarkən `kontaktlar.pop(ad, None)` yazmağın `del kontaktlar[ad]`-dan üstünlüyü nədir?', NULL, NULL, '`del kontaktlar[ad]` açar olmadıqda `KeyError` qaldırır; `.pop(ad, None)` isə təhlükəsiz şəkildə `None` qaytarır.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('40729fb8-e067-4d28-81ff-bb5d6d7252a1', '3d6131de-1002-428e-866b-b34c8cfe040a', 'Bütün kitabçanı təmizləyir', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('ae85de3b-0da2-4f6a-8990-0a65efc7e3cf', '3d6131de-1002-428e-866b-b34c8cfe040a', 'Açar tapılmadıqda `KeyError` ilə proqramın çökməsinin qarşısını alır', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('2938a057-5b84-4856-87f8-85642b69d746', '3d6131de-1002-428e-866b-b34c8cfe040a', 'Açarları əlifba sırası ilə düzür', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('e30f5c68-615b-4fe9-8a49-36c3d27591bc', '3d6131de-1002-428e-866b-b34c8cfe040a', 'JSON faylını avtomatik saxlayır', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('0c20ed45-a3f2-47aa-8df3-4c04aa31f249', '398ab511-4106-49c9-8ef8-a1ec99be0735', 'multiple_choice', 'İnteraktiv CLI menyusu (`while True:` ilə əmr emalı) qurarkən hansı dizayn qərarları düzgündür?', NULL, NULL, 'Tapılmayan kontakt normal ssenaridir — istifadəçiyə `"Tapılmadı"` bildirilməli və dövr növbəti əmri qəbul etməyə davam etməlidir.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('689ac291-0665-4154-832e-e1056c2887f4', '0c20ed45-a3f2-47aa-8df3-4c04aa31f249', '`"cixis"` əmri daxil edildikdə `break` ilə dövrdən təmiz çıxmaq', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('0b0ef9cb-d859-4d43-8195-4aec9e810dc7', '0c20ed45-a3f2-47aa-8df3-4c04aa31f249', 'Kitabça boş olduqda `"hamisi"` əmrinə aydın mesaj göstərmək', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('0a09aa28-5fa6-40c4-8613-dd7f88519eb0', '0c20ed45-a3f2-47aa-8df3-4c04aa31f249', 'Məlumatı daimi saxlamaq üçün fayla `json.dump(..., ensure_ascii=False)` ilə yazmaq', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('0633d1c3-0328-4e09-89f4-8f022a84eeef', '0c20ed45-a3f2-47aa-8df3-4c04aa31f249', 'Axtarışda tapılmayan kontakt üçün proqramı xəta ilə dayandırmaq', false, 4)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
 VALUES ('5c6b4a88-6d51-4718-8ec4-38aebf5e502d', '72d3749e-1548-47eb-8db8-320acb242789', 'az', 'Dərs 9.3 Yekun Kurs Testi', 'Kurs boyu öyrənilən arxitektura prinsiplərini yoxla.', 70, NULL, 'published')
@@ -3391,6 +7150,9 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('9f29ecee-0174-4dbe-8103-208db246f633', '4bbab3b4-ff7c-492a-8059-6c77b2792b5e', '`__init__` içində yazanda siyahı dəyişməz (`tuple`) olur', false, 3)
 ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('41561dd6-b36e-464c-85d3-5096c82b9ae6', '4bbab3b4-ff7c-492a-8059-6c77b2792b5e', 'Sinif atributları metodların içindən oxuna bilmir', false, 4)
+ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
 VALUES ('1ae8aa78-2bf4-4e20-841b-1eb126582364', '5c6b4a88-6d51-4718-8ec4-38aebf5e502d', 'single_choice', 'İstifadəçidən gələn məlumatları emal edən real sistemdə `try / except` və aralıq (`0 <= bal <= 100`) yoxlaması nəyi təmin edir?', NULL, NULL, 'Müdafiəli proqramlaşdırma (defensive programming) həm icra xətalarını (`ValueError`), həm də məntiqi sərhədləri yoxlayır.', 1, 2)
 ON CONFLICT (id) DO NOTHING;
@@ -3402,6 +7164,1016 @@ VALUES ('ae9d2589-5188-4744-85f9-2fb95935f08f', '1ae8aa78-2bf4-4e20-841b-1eb1265
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
 VALUES ('9db276dd-fe24-4382-8be3-82ae813681ab', '1ae8aa78-2bf4-4e20-841b-1eb126582364', 'Faylın həcminin kiçilməsini', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('9bdabf38-4efd-46b1-886f-7878a3a69d99', '1ae8aa78-2bf4-4e20-841b-1eb126582364', 'Bütün xətaları istifadəçidən gizli şəkildə `0` bal kimi əlavə etmək', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('edef62f1-3d7c-4bd9-8829-7c0576583140', '5c6b4a88-6d51-4718-8ec4-38aebf5e502d', 'single_choice', 'Heç bir etibarlı balı olmayan tələbənin `orta_bal()` metodu çağırıldıqda `ZeroDivisionError` baş verməməsi üçün nə edilməlidir?', NULL, NULL, 'Boş siyahıda `len(self.ballar)` `0` olduğu üçün bölmədən əvvəl uzunluğu yoxlamaq `ZeroDivisionError` xətasının qarşısını alır.', 1, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('ee35801a-a9d7-4ef2-8d49-4a076a8e6103', 'edef62f1-3d7c-4bd9-8829-7c0576583140', '`if len(self.ballar) == 0: return 0.0` qoruyucu yoxlaması yazılmalıdır', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('4c82064b-90e0-4e65-83fc-46e07388699d', 'edef62f1-3d7c-4bd9-8829-7c0576583140', 'Həmişə `sum(self.ballar) / 100` yazılmalıdır', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('97c90ee2-1b46-4755-82a2-3c0bae0f62b4', 'edef62f1-3d7c-4bd9-8829-7c0576583140', 'Boş siyahını `int()`-ə çevirmək lazımdır', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('0f830f18-6b39-44e5-8c38-e439f110e549', 'edef62f1-3d7c-4bd9-8829-7c0576583140', '`round()` funksiyası sıfıra bölməni özü həll edir', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('40b9778f-5bd9-4586-811f-c3520428eb5b', '5c6b4a88-6d51-4718-8ec4-38aebf5e502d', 'true_false', 'Bir tələbənin balları `[80, 90]` olarsa, `orta_bal()` `85.0` verir və `o >= 85` şərtinə görə status `"Əlaçı"` olur.', NULL, NULL, 'Doğrudur: `>=` operatoru sərhəd dəyəri olan `85.0`-ı da `"Əlaçı"` kateqoriyasına daxil edir.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('a5cc1e83-960f-4db2-899e-636347253ab4', '40b9778f-5bd9-4586-811f-c3520428eb5b', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('46450ac9-a2d3-4d1b-8030-c8c4a16a73bd', '40b9778f-5bd9-4586-811f-c3520428eb5b', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('bbe28263-f207-4334-80d8-6e6653b164dd', '5c6b4a88-6d51-4718-8ec4-38aebf5e502d', 'multiple_choice', 'Kodera Akademiya Analitika Sistemi kimi böyük layihədə hansı Python anlayışları birlikdə işləyir?', NULL, NULL, 'Real layihələr OOP, uyğun məlumat strukturları (`dict`, `list`) və müdafiəçi xəta idarəetməsinin (`try/except` + validasiya) birgə tətbiqinə əsaslanır.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('1231cbb8-8fd1-45a6-854e-15df350fa6c3', 'bbe28263-f207-4334-80d8-6e6653b164dd', 'OOP (`Telebe` sinfi və metodları) — hər tələbənin məlumatını və hesablama məntiqini toplamaq üçün', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('11ee57d8-da9f-43b9-885b-26f62b9cdf24', 'bbe28263-f207-4334-80d8-6e6653b164dd', 'Lüğət (`telebeler = {}`) — tələbələri ada görə sürətli tapıb yeniləmək üçün', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('f2c7b478-eb0d-479f-8dc7-03845f7ee4fc', 'bbe28263-f207-4334-80d8-6e6653b164dd', '`try / except ValueError` və aralıq yoxlaması — zədəli girişləri təmiz süzmək üçün', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('39e06644-22fd-4b24-8446-9925893187d7', 'bbe28263-f207-4334-80d8-6e6653b164dd', 'Yalnız tək böyük qlobal siyahı və heç bir funksiya/sinif istifadə etməmək', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
+VALUES ('d8e2a398-0888-49d1-84cf-04f805c79260', 'cd5de9e4-4a50-4c38-8663-e6b6c2ec942b', 'az', '10.1 Quiz: Tip işarələri (Type Hints)', 'Kolleksiya tipləri, Optional, Union və Python-da runtime davranışını yoxlayın.', 70, NULL, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('932f90e6-85a1-4fa5-8219-c9d7de056615', 'd8e2a398-0888-49d1-84cf-04f805c79260', 'single_choice', 'Açarları `str`, dəyərləri `float` olan lüğət üçün Python 3.9+ standart tip işarəsi hansıdır?', NULL, NULL, 'Generik kolleksiya tipləri kvadrat mötərizə ilə yazılır: `dict[str, float]`.', 1, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('7858d747-c8ac-414d-85f1-446f6b844daf', '932f90e6-85a1-4fa5-8219-c9d7de056615', '`dict[str, float]`', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('ca4e0769-c53c-4629-83a4-90c1b846a25a', '932f90e6-85a1-4fa5-8219-c9d7de056615', '`dict(str, float)`', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('1684dc19-840f-4b90-883e-3e9393b01cc7', '932f90e6-85a1-4fa5-8219-c9d7de056615', '`list[str, float]`', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('3ece1ac0-86ad-42d7-827a-363184573f5c', '932f90e6-85a1-4fa5-8219-c9d7de056615', '`{str: float}`', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('9cc7fb76-0bd6-46bb-8cb6-bbdee8e6f3b7', 'd8e2a398-0888-49d1-84cf-04f805c79260', 'single_choice', '`Optional[int]` tip işarəsi aşağıdakılardan hansı ilə tam eynimənalıdır?', NULL, NULL, '`Optional[T]` `typing` modulunda `Union[T, None]` üçün qısa yazılışdır — dəyərin `T` və ya `None` ola biləcəyini bildirir.', 1, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('619e452c-ddf3-425c-896a-17a03703b229', '9cc7fb76-0bd6-46bb-8cb6-bbdee8e6f3b7', 'Yalnız müsbət tam ədədlər', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('53e47810-7dbf-4064-8b40-7a4c3d3dd80b', '9cc7fb76-0bd6-46bb-8cb6-bbdee8e6f3b7', '`Union[int, None]` (və ya `int | None`)', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('c7a9e5b1-c124-4e59-818c-eb367ce7fe16', '9cc7fb76-0bd6-46bb-8cb6-bbdee8e6f3b7', 'Parametrin həmişə `0` default dəyərinə malik olması', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('b70b964b-147e-4a77-81bd-d1142834c498', '9cc7fb76-0bd6-46bb-8cb6-bbdee8e6f3b7', '`list[int]`', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('55e71ac7-ca3e-45d7-8322-6b6d6998e87b', 'd8e2a398-0888-49d1-84cf-04f805c79260', 'true_false', 'Python-da `def f(x: int) -> int:` yazıldıqda `f("salam")` çağırışı tip işarəsinə görə dərhal avtomatik `TypeError` qaldırır.', NULL, NULL, 'Yanlışdır: Python interpretatoru tip işarələrini icra zamanı avtomatik məcbur etmir; onları statik analiz alətləri (`mypy`, `pyright`, IDE) yoxlayır.', 1, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('02437d1c-3f5f-498f-87cd-285b43e2a536', '55e71ac7-ca3e-45d7-8322-6b6d6998e87b', 'Doğru', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('4fbbc6be-57a9-416c-8daa-89f2358e360f', '55e71ac7-ca3e-45d7-8322-6b6d6998e87b', 'Yanlış', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('6be2b686-e14c-4944-8fec-2d7a332d1739', 'd8e2a398-0888-49d1-84cf-04f805c79260', 'multiple_choice', 'Aşağıdakı tip anotasiyalarından hansıları Python 3.10+ üçün DÜZGÜNDÜR?', NULL, NULL, 'Tip parametrləri yumru `()` yox, kvadrat `[]` mötərizə ilə yazılır (`list[int]`).', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('a7db63a5-6b9e-424c-81b1-56eb654f65fe', '6be2b686-e14c-4944-8fec-2d7a332d1739', '`def tap(ids: list[int]) -> str | None:`', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('94319f9e-de5d-490b-8611-cf8e7d5c9b0d', '6be2b686-e14c-4944-8fec-2d7a332d1739', '`qiymetler: dict[str, float] = {}`', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('73ad5157-c945-4332-8b72-9c91543a3803', '6be2b686-e14c-4944-8fec-2d7a332d1739', '`def cem(a: int | float, b: int | float) -> float:`', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('c89409ac-5eb4-4b6b-8bcf-e97bf160c0ca', '6be2b686-e14c-4944-8fec-2d7a332d1739', '`ededler: list(int) = []`', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('8c24e7e4-6d0a-424d-831d-51c0a4babf64', 'd8e2a398-0888-49d1-84cf-04f805c79260', 'single_choice', '`netice: Optional[float] = mehsul_qiymeti(k, "su")` olduqda, `"su"` qiyməti `0.0` ola bilərsə "tapılmadı" halını necə yoxlamaq düzgündür?', NULL, NULL, '`0.0` falsy dəyər olduğu üçün `if not netice:` `0.0` qiymətini səhvən "tapılmadı" sayar. `None` həmişə `is None` ilə yoxlanmalıdır.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('2729fe60-13e9-467c-8a5e-cbd647fbc407', '8c24e7e4-6d0a-424d-831d-51c0a4babf64', '`if not netice:`', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('ad6733eb-07d3-4aa6-8b5a-3f46d67160f4', '8c24e7e4-6d0a-424d-831d-51c0a4babf64', '`if netice == 0:`', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('2b0213ff-d6f1-4984-8720-55b5130a3dbc', '8c24e7e4-6d0a-424d-831d-51c0a4babf64', '`if netice is None:`', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('cb527800-12b1-4cc1-888f-1af471e22522', '8c24e7e4-6d0a-424d-831d-51c0a4babf64', '`if len(netice) == 0:`', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
+VALUES ('daf65b9e-f235-456d-87f8-05b28618da3a', '0a567ad3-e93c-4b28-8bb1-7533baa55a05', 'az', '10.2 Quiz: dataclasses, *args və **kwargs', 'Dataclass davranışı, default_factory, frozen və *args/**kwargs qaydalarını yoxlayın.', 70, NULL, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('b9eaefed-c203-4788-889c-0cdd8e74a655', 'daf65b9e-f235-456d-87f8-05b28618da3a', 'single_choice', '`@dataclass` dekoratoru sinif üçün avtomatik olaraq hansı əsas metodları yaradır?', NULL, NULL, 'Standart `@dataclass` sinif üçün `__init__`, oxunaqlı `__repr__` və sahə dəyərlərinə görə `__eq__` metodlarını avtomatik generasiya edir.', 1, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('62b0fdb2-5074-45dc-8d91-2095d0250936', 'b9eaefed-c203-4788-889c-0cdd8e74a655', '`__init__`, `__repr__` və `__eq__`', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('1469597c-fe68-4ce5-847a-b8078985602b', 'b9eaefed-c203-4788-889c-0cdd8e74a655', 'Yalnız `__str__` və `__len__`', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('538f7a62-9583-4dbe-89fb-59436829cd55', 'b9eaefed-c203-4788-889c-0cdd8e74a655', '`__enter__` və `__exit__`', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('6f8c4a09-2426-4f93-85fe-2e3674e8adf0', 'b9eaefed-c203-4788-889c-0cdd8e74a655', 'Heç bir metod yaratmır, yalnız şərhlər əlavə edir', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('094f181c-3b2f-41c2-878c-06b3be206688', 'daf65b9e-f235-456d-87f8-05b28618da3a', 'single_choice', 'Bir funksiyanın daxilində `*args` və `**kwargs` dəyişənlərinin məlumat növləri uyğun olaraq nədir?', NULL, NULL, '`*args` mövqe arqumentlərini dəyişməz `tuple`-a, `**kwargs` isə açar-söz arqumentlərini `dict`-ə yığır.', 1, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('c81000b0-5731-4d32-8998-a4ace8d6625a', '094f181c-3b2f-41c2-878c-06b3be206688', '`list` və `set`', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('2a4a0e9c-8f1c-4303-85b8-39ca08ad53c0', '094f181c-3b2f-41c2-878c-06b3be206688', '`tuple` və `dict`', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('f56d14bd-1673-453a-82ec-14dc8d446ba6', '094f181c-3b2f-41c2-878c-06b3be206688', '`dict` və `tuple`', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('0208fab4-0a8c-4fa8-8825-64b2342ae804', '094f181c-3b2f-41c2-878c-06b3be206688', '`list` və `list`', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('ca698b60-080e-4f9b-8dd2-98d833cf62a6', 'daf65b9e-f235-456d-87f8-05b28618da3a', 'true_false', '`@dataclass` içində dəyişəbilən default dəyər (məsələn `list` və ya `dict`) vermək üçün `field(default_factory=list)` istifadə olunmalıdır.', NULL, NULL, 'Doğrudur: birbaşa `= []` yazdıqda `@dataclass` təhlükəli paylaşılan obyekt səhvinin qarşısını almaq üçün `ValueError` qaldırır.', 1, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('8c2f6e8e-f608-4672-8736-f604e3b64c89', 'ca698b60-080e-4f9b-8dd2-98d833cf62a6', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('1c03fd25-cbd8-4cc3-85f6-4d2f5b5f8f03', 'ca698b60-080e-4f9b-8dd2-98d833cf62a6', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('42b4e16f-beb9-4bc5-8849-d0d61b2c3f11', 'daf65b9e-f235-456d-87f8-05b28618da3a', 'multiple_choice', '`@dataclass(frozen=True)` haqqında aşağıdakı ifadələrdən hansıları doğrudur?', NULL, NULL, '`frozen=True` oxumağı yox, yalnız sonradan sahə dəyişdirməyi qadağan edir.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('5cdcecfe-0b74-443a-8bb2-d3b04ebaa40c', '42b4e16f-beb9-4bc5-8849-d0d61b2c3f11', 'Yaradıldıqdan sonra obyektin atributunu dəyişməyə çalışdıqda `FrozenInstanceError` yaranır', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('4a7dc5d7-29a7-4776-8fb4-4da8a9fe5804', '42b4e16f-beb9-4bc5-8849-d0d61b2c3f11', 'Bütün sahələri hashable olarsa, obyekt `set` elementi və ya `dict` açarı ola bilər', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('3f41f502-44ed-4430-80c7-821d47830e29', '42b4e16f-beb9-4bc5-8849-d0d61b2c3f11', 'Təsadüfi mutasiyadan qorunan dəyər obyektləri (value objects) üçün idealdır', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('f4804c57-4ca9-4f9f-8654-4c7f72678ebe', '42b4e16f-beb9-4bc5-8849-d0d61b2c3f11', 'Obyektin sahələrini oxumaq da qadağan olunur', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('e8144555-7416-4a8f-8184-0370a4641d4a', 'daf65b9e-f235-456d-87f8-05b28618da3a', 'single_choice', '`def f(a, *args, b=10, **kwargs):` başlığı ilə `f(1, 2, 3, b=20, c=30)` çağırıldıqda `args` və `kwargs` hansı dəyərləri alır?', NULL, NULL, '`a` `1`-i, `b` açar-söz arqumenti `20`-ni götürür; artıq qalan mövqe arqumentləri `(2, 3)` `args`-a, artıq qalan `c=30` isə `kwargs`-a düşür.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('735777c7-1de7-4f88-8549-8380def329de', 'e8144555-7416-4a8f-8184-0370a4641d4a', '`args == (1, 2, 3)` və `kwargs == {"b": 20, "c": 30}`', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('da90b683-46cd-4071-83a6-aeb077414cc3', 'e8144555-7416-4a8f-8184-0370a4641d4a', '`args == [2, 3]` və `kwargs == {"c": 30}`', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('cffdfdba-6d5c-4060-8d77-6d0d16e097af', 'e8144555-7416-4a8f-8184-0370a4641d4a', '`args == (2, 3)` və `kwargs == {"c": 30}`', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('c09c7dce-8408-403b-8d4a-763a0b8a4c75', 'e8144555-7416-4a8f-8184-0370a4641d4a', '`TypeError` xətası yaranır', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
+VALUES ('acce24b2-9561-4560-8fdc-f44be67436e1', '0e718f32-b581-4bec-89eb-2b99f3cf1073', 'az', '10.3 Quiz: PEP 8, Clean Code, Docstrings və venv/pip', 'Adlandırma standartları, docstring, virtual mühitlər və requirements.txt biliklərinizi yoxlayın.', 70, NULL, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('052d470d-3538-474e-8a85-f7e83545cac5', 'acce24b2-9561-4560-8fdc-f44be67436e1', 'single_choice', 'PEP 8 standartına görə funksiya, sinif və sabit adları uyğun olaraq hansı üslubda yazılmalıdır?', NULL, NULL, 'PEP 8-də dəyişən/funksiya `snake_case`, sinif `PascalCase`, modul sabiti isə `UPPER_SNAKE_CASE` yazılır.', 1, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('f5157bf9-7f6f-4fca-8e69-812004a6d282', '052d470d-3538-474e-8a85-f7e83545cac5', '`snake_case`, `PascalCase`, `UPPER_SNAKE_CASE`', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('142cb898-37c1-4a8d-83d1-9cd6a5933958', '052d470d-3538-474e-8a85-f7e83545cac5', '`camelCase`, `snake_case`, `PascalCase`', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('2b67c1a3-8b2c-4094-86a8-5670d8c51812', '052d470d-3538-474e-8a85-f7e83545cac5', '`UPPER_SNAKE_CASE`, `snake_case`, `PascalCase`', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('1ee37b39-d178-438a-89c2-ef3416dab289', '052d470d-3538-474e-8a85-f7e83545cac5', 'Hamısı `snake_case` olmalıdır', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('f69862e7-ec41-42d3-86ca-02dc1e95c44f', 'acce24b2-9561-4560-8fdc-f44be67436e1', 'single_choice', 'Yeni Python layihəsində virtual mühit yaratmaq və paket siyahısını başqa kompüterdə bərpa etmək üçün əsas əmrlər hansılardır?', NULL, NULL, 'Standart modul olan `venv` ilə `python -m venv .venv` mühit yaradır; `pip install -r requirements.txt` isə bütün paketləri siyahıdan quraşdırır.', 1, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('be70f272-62c8-4b99-8dab-0ff35f02f8a1', 'f69862e7-ec41-42d3-86ca-02dc1e95c44f', '`pip create venv` və `python load requirements.txt`', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('8da60527-4199-460a-867e-43d6f0918743', 'f69862e7-ec41-42d3-86ca-02dc1e95c44f', '`python -m venv .venv` və `pip install -r requirements.txt`', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('94227ca3-bc66-4fa7-82f5-26a39a074ffd', 'f69862e7-ec41-42d3-86ca-02dc1e95c44f', '`venv --install` və `pip save requirements.txt`', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('b1e217c7-652c-4d83-8203-6e9c967646ad', 'f69862e7-ec41-42d3-86ca-02dc1e95c44f', '`python -m pip delete` və `import requirements`', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('ee7d03ea-7be8-40de-8499-874c53270767', 'acce24b2-9561-4560-8fdc-f44be67436e1', 'true_false', 'Funksiyanın docstring-i adi `#` şərhindən fərqli olaraq icra zamanı `funksiya.__doc__` atributunda saxlanır və `help()` əmrində görünür.', NULL, NULL, 'Doğrudur: `#` şərhləri interpretator tərəfindən atılır, ilk sətirdəki üçqat dırnaq docstring isə funksiyanın metadatasında qalır.', 1, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('55418bff-1ed6-4b4e-8822-91714e67734e', 'ee7d03ea-7be8-40de-8499-874c53270767', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('11296d65-18b9-4e3c-80a2-4898f36a9261', 'ee7d03ea-7be8-40de-8499-874c53270767', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('08d80dcd-663e-4135-817b-cac883a1b794', 'acce24b2-9561-4560-8fdc-f44be67436e1', 'multiple_choice', 'Virtual mühit (`venv`) və `requirements.txt` haqqında aşağıdakılardan hansıları doğrudur?', NULL, NULL, '`venv` Python standart kitabxanasının hissəsidir və Windows, macOS, Linux-un hamısında tam işləyir.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('5d47de1f-af3d-4673-8a07-7892a3ca0137', '08d80dcd-663e-4135-817b-cac883a1b794', 'Fərqli layihələrin fərqli paket versiyalarını bir-birindən təcrid edir', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('11b23260-146f-4ac3-89db-1ad4b84870bf', '08d80dcd-663e-4135-817b-cac883a1b794', '`pip freeze > requirements.txt` cari mühitdəki paket versiyalarını fayla yazır', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('49f32aaa-4567-4e31-827a-aa60d2efc72d', '08d80dcd-663e-4135-817b-cac883a1b794', '`.venv` qovluğu `.gitignore`-a əlavə edilməli, Git-də yalnız `requirements.txt` saxlanmalıdır', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('32c74e9c-a4c3-4bb5-8831-400e61befef2', '08d80dcd-663e-4135-817b-cac883a1b794', '`venv` yalnız macOS və Linux-da işləyir, Windows-da dəstəklənmir', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('a10a810a-2eae-4551-8404-6622a04909e2', 'acce24b2-9561-4560-8fdc-f44be67436e1', 'single_choice', 'Təmiz kodda "sehrli ədəd" (magic number) problemi nədir və necə həll olunur?', NULL, NULL, 'İzahsız rəqəmlər oxucunu çaşdırır və dəyişiklik zamanı kodun 5 yerində düzəliş tələb edir; adlı sabit bu problemi aradan qaldırır.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('e791ee86-9030-4bec-84e9-d42166206692', 'a10a810a-2eae-4551-8404-6622a04909e2', 'Təsadüfi `random.randint()` ədədləri yaratmaqdır', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('7fea28cb-9461-4490-86d9-1edcfeb95029', 'a10a810a-2eae-4551-8404-6622a04909e2', 'Tam ədəd əvəzinə `float` istifadə etməkdir', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('7efb9f39-2be8-424f-8780-bab67afe4d51', 'a10a810a-2eae-4551-8404-6622a04909e2', 'Kodun içində mənası bilinməyən sərt rəqəm (`0.18`, `86400`) yazmaqdır; bunu adlı sabit (`EDV_FAIZI = 0.18`) ilə əvəz etmək lazımdır', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('e78f015b-2fc8-45e8-8b35-c5f917ae751a', 'a10a810a-2eae-4551-8404-6622a04909e2', 'Dövrlərdə `0`-dan başlamaqdır', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
+VALUES ('9f347cf3-5a66-400a-8afe-0e25a455235a', '434f54f9-939c-460f-8e79-987cadcdd590', 'az', '10.4 Quiz: unittest və Vahid Testləri', 'TestCase, assertion metodları, setUp və assertRaises biliklərinizi yoxlayın.', 70, NULL, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('5e992f9d-3d3a-4995-8060-9bb24ad62f92', '9f347cf3-5a66-400a-8afe-0e25a455235a', 'single_choice', '`unittest.TestCase` sinfində yazılmış bir metodun test kimi avtomatik icra olunması üçün adı nə ilə başlamalıdır?', NULL, NULL, '`unittest` test yükləyicisi (TestLoader) yalnız adı `test` ilə başlayan metodları avtomatik aşkarlayıb icra edir.', 1, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('e933e922-9ec6-4423-8610-e7a15e92552d', '5e992f9d-3d3a-4995-8060-9bb24ad62f92', '`test_` ön şəkilçisi ilə (məsələn `test_elave_et`)', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('49b1d5c8-3d63-4bf7-8f95-be19e8a33923', '5e992f9d-3d3a-4995-8060-9bb24ad62f92', '`check_` ön şəkilçisi ilə', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('94b8d8cb-5b98-469b-8fad-aba8f221059b', '5e992f9d-3d3a-4995-8060-9bb24ad62f92', '`verify_` ön şəkilçisi ilə', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('38562802-74bb-47c7-8e11-9cf5fe2733af', '5e992f9d-3d3a-4995-8060-9bb24ad62f92', 'Adın heç bir əhəmiyyəti yoxdur', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('e43f69e3-eff3-4b3f-85c1-09b4324ffd98', '9f347cf3-5a66-400a-8afe-0e25a455235a', 'single_choice', 'Kəsr ədədlərin hesablanmasını (`0.1 + 0.2` ilə `0.3`) etibarlı müqayisə etmək üçün `unittest`-də hansı metod tövsiyə olunur?', NULL, NULL, 'İkilik kəsr dəqiqliyi səbəbilə `0.1 + 0.2 == 0.3` `False` verir; `assertAlmostEqual` kiçik yuvarlaqlıq fərqinə icazə verərək düzgün yoxlayır.', 1, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('0eb463e5-bcb1-42ea-816d-13709ee6b3ea', 'e43f69e3-eff3-4b3f-85c1-09b4324ffd98', '`self.assertIs(0.1 + 0.2, 0.3)`', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('425d27b7-1f7a-41e3-8e2d-e93f3e79a0eb', 'e43f69e3-eff3-4b3f-85c1-09b4324ffd98', '`self.assertAlmostEqual(0.1 + 0.2, 0.3)`', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('021c90cc-620b-44f4-889a-f75e3511c8ed', 'e43f69e3-eff3-4b3f-85c1-09b4324ffd98', '`self.assertRaises(0.3)`', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('6c854674-2a6b-439d-874a-8e3dd2521653', 'e43f69e3-eff3-4b3f-85c1-09b4324ffd98', '`self.assertIn(0.1, 0.3)`', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('66fc82c1-be99-40b9-892c-c0bb3d168df0', '9f347cf3-5a66-400a-8afe-0e25a455235a', 'true_false', '`setUp(self)` metodu test sinfi üçün cəmi bir dəfə yox, hər bir `test_*` metodundan əvvəl ayrıca çağırılır.', NULL, NULL, 'Doğrudur: bu, testlərin bir-birindən tam təcrid olunmasını (isolation) təmin edir.', 1, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('22a1cc67-0020-4722-8c0b-a384a7f7570f', '66fc82c1-be99-40b9-892c-c0bb3d168df0', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('f921ed96-e00b-45c5-851c-6aee470a3625', '66fc82c1-be99-40b9-892c-c0bb3d168df0', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('a651e74c-7247-45a3-8197-13392e28c049', '9f347cf3-5a66-400a-8afe-0e25a455235a', 'multiple_choice', 'Aşağıdakı `unittest` yoxlamalarından hansıları DÜZGÜN yazılıb?', NULL, NULL, '`self.assertRaises(ValueError, int("abc"))` səhvdir, çünki `int("abc")` dərhal çağırılıb xəta verir; düzgün forma `with self.assertRaises(ValueError): int("abc")` və ya `self.assertRaises(ValueError, int, "abc")`-dir.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('d6ac1190-d0c3-4ced-8121-470b4585816e', 'a651e74c-7247-45a3-8197-13392e28c049', '`with self.assertRaises(ZeroDivisionError): 1 / 0`', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('61373729-d84b-45d3-8c7c-c5daee35d017', 'a651e74c-7247-45a3-8197-13392e28c049', '`self.assertEqual(len([1, 2]), 2)`', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('d9cc854e-27a0-4bec-8d16-28c3b9b5b68c', 'a651e74c-7247-45a3-8197-13392e28c049', '`self.assertIsNone(None)`', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('c8c8dfe3-542b-438d-8b35-4ee85f475017', 'a651e74c-7247-45a3-8197-13392e28c049', '`self.assertRaises(ValueError, int("abc"))`', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('1cc3bade-e91f-4f8b-84f0-0c5e7a28de48', '9f347cf3-5a66-400a-8afe-0e25a455235a', 'single_choice', 'Testdə yalnız normal girişləri deyil, həm də boş siyahı, `0`, mənfi ədəd və xəta hallarını yoxlamaq niyə vacibdir?', NULL, NULL, 'Sıfıra bölmə, boş siyahıda `min()` və ya sərhəd şərti (`>` əvəzinə `>=`) kimi xətalar yalnız sərhəd testləri ilə vaxtında aşkarlanır.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('f7e01698-f076-4c05-8214-1bd7c54199b0', '1cc3bade-e91f-4f8b-84f0-0c5e7a28de48', 'Python normal girişləri test etməyə icazə vermir', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('f4254340-7fdd-4948-8b49-5d7e04231550', '1cc3bade-e91f-4f8b-84f0-0c5e7a28de48', 'Sərhəd testləri proqramın icra sürətini 2 dəfə artırır', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('1905d4d2-59c8-4d2a-888c-10153a76afab', '1cc3bade-e91f-4f8b-84f0-0c5e7a28de48', 'Real xətaların böyük hissəsi məhz sərhəd (edge case) və gözlənilməz girişlərdə baş verir', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('a741200e-8d98-4bd1-8a89-eeab23c03fbe', '1cc3bade-e91f-4f8b-84f0-0c5e7a28de48', '`unittest` ən az 10 test olmadan işləmir', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
+VALUES ('ed222f20-f260-4089-8da0-9ca263322d94', '8802af5c-4b43-4ba7-8537-1b00af99508a', 'az', '11.1 Quiz: İteratorlar və Generatorlar', 'Iterable/Iterator protokolu, yield, StopIteration və generator ifadələrini yoxlayın.', 70, NULL, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('d338ebfb-498d-4fff-8f8a-faeabd750258', 'ed222f20-f260-4089-8da0-9ca263322d94', 'single_choice', 'Adi `return` ilə `yield` arasındakı əsas fərq nədir?', NULL, NULL, 'İçində `yield` olan funksiya çağırıldıqda dərhal gövdəni icra etmir — generator iteratoru qaytarır və hər `next()`-də növbəti `yield`-ə qədər işləyir.', 1, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('8f98e3f0-9da4-43a9-86cf-bd19d88d5254', 'd338ebfb-498d-4fff-8f8a-faeabd750258', '`return` funksiyanı tam bitirir; `yield` dəyəri qaytarır və funksiyanın vəziyyətini saxlayaraq növbəti `next()` çağırışına qədər pauza edir', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('d38a563b-497b-42b1-80cb-3fcbfbe1b731', 'd338ebfb-498d-4fff-8f8a-faeabd750258', '`yield` yalnız `int` qaytara bilər', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('376359ef-6a71-4b49-8fd1-1bfe0c769f7b', 'd338ebfb-498d-4fff-8f8a-faeabd750258', '`yield` funksiyanı 10 dəfə yavaşladır və həmişə `list` qaytarır', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('225e4d74-3cc7-44b4-826f-6826afb7f7e5', 'd338ebfb-498d-4fff-8f8a-faeabd750258', 'Heç bir fərqi yoxdur', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('8e99f602-76e7-405d-89f8-714d2753f9c1', 'ed222f20-f260-4089-8da0-9ca263322d94', 'single_choice', 'Aşağıdakı kodun çıxışı nə olar?', 'g = (x * 2 for x in [1, 2])
+print(list(g))
+print(list(g))', 'python', 'Generator tək-istifadəlik (one-shot) iteratordur: bir dəfə sona qədər oxunduqdan sonra yenidən başdan başlamır.', 1, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('dcb9d216-bc89-4933-8e41-925f473a8e5a', '8e99f602-76e7-405d-89f8-714d2753f9c1', '`[2, 4]` və sonra `[2, 4]`', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('31ec9166-d9a1-4d3a-8942-3298fcf2980d', '8e99f602-76e7-405d-89f8-714d2753f9c1', '`[2, 4]` və sonra `[]` (çünki generator birinci `list(g)` çağırışında tam tükənir)', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('eacc26c2-368a-4bbe-8583-33c28263cf2d', '8e99f602-76e7-405d-89f8-714d2753f9c1', '`None` və sonra `[]`', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('9f7a0b62-e503-40f4-8eb2-e43ddeeea57b', '8e99f602-76e7-405d-89f8-714d2753f9c1', '`StopIteration` xətası', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('bf47cfc6-026d-479c-8509-3b8eff4ea5f1', 'ed222f20-f260-4089-8da0-9ca263322d94', 'true_false', 'Siyahı (`list`) iterable-dir, lakin iterator deyil — üzərində birbaşa `next([1, 2])` çağırıldıqda `TypeError` yaranır.', NULL, NULL, 'Doğrudur: əvvəlcə `it = iter([1, 2])` ilə iterator almaq, sonra `next(it)` çağırmaq lazımdır.', 1, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('3f1df8e8-1a81-487c-854b-588d08a2bf70', 'bf47cfc6-026d-479c-8509-3b8eff4ea5f1', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('e9407833-7882-49d6-8f99-e1541ae05bea', 'bf47cfc6-026d-479c-8509-3b8eff4ea5f1', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('e5cb9b46-e186-4313-87e9-b624b648bb75', 'ed222f20-f260-4089-8da0-9ca263322d94', 'multiple_choice', 'Generator ifadələrinin (`(x for x in ...)`) list comprehension-dan (`[x for x in ...]`) əsas üstünlükləri və xüsusiyyətləri hansılardır?', NULL, NULL, 'Generatorlar bütün elementləri yaddaşda saxlamadığı üçün `len(g)` və `g[0]` indeksləməsini dəstəkləmir.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('d4634a94-8ab0-4c12-8b00-3a67ae53625f', 'e5cb9b46-e186-4313-87e9-b624b648bb75', 'Milyonlarla element üzərində `sum()`, `any()`, `all()` hesablayarkən RAM yaddaşına böyük qənaət edir', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('2e250435-bb63-4122-8441-f2854451bed1', 'e5cb9b46-e186-4313-87e9-b624b648bb75', 'Tələb olunan anda element istehsal edir (lazy evaluation)', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('2e66a01d-aa6f-4fea-8a8b-117e5841cd3b', 'e5cb9b46-e186-4313-87e9-b624b648bb75', 'Sonsuz ardıcıllıqları da (məsələn sayğac axını) təsvir etməyə imkan verir', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('7b5190d6-076f-43fd-827b-28ac113aed7f', 'e5cb9b46-e186-4313-87e9-b624b648bb75', '`g[0]` və `len(g)` əməliyyatlarını birbaşa dəstəkləyir', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('97e5bb4f-8f1a-4694-8d92-38b87592a0bc', 'ed222f20-f260-4089-8da0-9ca263322d94', 'single_choice', 'Öz sinfinizi iterator etmək üçün hansı iki xüsusi (dunder) metodu yazmaq lazımdır?', NULL, NULL, 'Python iterator protokolu məhz `__iter__` və bitdikdə `StopIteration` qaldıran `__next__` metodlarına əsaslanır.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('1bf029f2-8683-408d-8c61-d0c8c85b1745', '97e5bb4f-8f1a-4694-8d92-38b87592a0bc', '`__start__(self)` və `__stop__(self)`', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('986d85e0-3786-4443-873f-adb83a08d099', '97e5bb4f-8f1a-4694-8d92-38b87592a0bc', '`__enter__(self)` və `__exit__(self)`', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('bfc199b9-57cf-4849-8ad1-1e1a053a0c22', '97e5bb4f-8f1a-4694-8d92-38b87592a0bc', '`__iter__(self)` və `__next__(self)`', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('7435f14e-dcda-4c19-8ee7-4e61aa5f43da', '97e5bb4f-8f1a-4694-8d92-38b87592a0bc', '`__len__(self)` və `__getitem__(self)`', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
+VALUES ('d52bfd4b-c785-449e-82bc-cc361b88512d', 'cc2a2486-854c-4ee4-84b4-bbf4fa445176', 'az', '11.2 Quiz: Closures, Dekoratorlar və functools.wraps', 'Qapanmalar, nonlocal, dekorator mexanizmi və functools.wraps biliklərinizi yoxlayın.', 70, NULL, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('250a58cd-bdc2-4023-8c86-f3ebe0fe0c14', 'd52bfd4b-c785-449e-82bc-cc361b88512d', 'single_choice', 'Python-da `@dekorator` sintaksisi hansı yazılışın qısa formasıdır?', NULL, NULL, '`@dekorator` funksiya təyin olunan anda həmin funksiyanı `dekorator`-a arqument kimi ötürür və qayıdan funksiyanı eyni ada bağlayır.', 1, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('03a1998d-1159-4c24-8024-f9bf9531924e', '250a58cd-bdc2-4023-8c86-f3ebe0fe0c14', '`f = dekorator(f)`', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('5b857634-8ff0-434d-8038-cb07e3727dbb', '250a58cd-bdc2-4023-8c86-f3ebe0fe0c14', '`f = dekorator()`', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('ae284cb4-f774-47f2-84b0-261143a128ff', '250a58cd-bdc2-4023-8c86-f3ebe0fe0c14', '`dekorator = f()`', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('a4d1130a-3381-4349-8d18-22e81658bce3', '250a58cd-bdc2-4023-8c86-f3ebe0fe0c14', '`import dekorator as f`', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('9e7714c4-5b07-4889-88d3-cbb9323649a4', 'd52bfd4b-c785-449e-82bc-cc361b88512d', 'single_choice', 'Dekorator yazarkən `@functools.wraps(func)` istifadə etməyin əsas məqsədi nədir?', NULL, NULL, '`@wraps(func)` olmadan bəzədilmiş funksiyanın `__name__`-i `"wrapper"`, `__doc__`-u isə `None` olar.', 1, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('71a87dec-6d89-44d3-825a-b7a8ddb8b836', '9e7714c4-5b07-4889-88d3-cbb9323649a4', 'Funksiyanın sürətini 2 dəfə artırmaq', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('428a24b1-3746-47ff-8543-1e4fd8234fc6', '9e7714c4-5b07-4889-88d3-cbb9323649a4', 'Orijinal funksiyanın `__name__`, `__doc__` və digər metadatasını `wrapper` üzərinə köçürüb qorumaq', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('f705086e-d64d-40c6-80ca-8ec6954804f5', '9e7714c4-5b07-4889-88d3-cbb9323649a4', 'Funksiyanı yalnız tam ədədlər qəbul etməyə məcbur etmək', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('758aec3f-fe45-4380-8588-8cf771852cb0', '9e7714c4-5b07-4889-88d3-cbb9323649a4', 'Xətaları avtomatik gizlətmək', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('2de56234-c9a3-4d10-87d6-247e1efc6f0f', 'd52bfd4b-c785-449e-82bc-cc361b88512d', 'true_false', 'Dekoratorun `wrapper` funksiyasında `return func(*args, **kwargs)` sətrindəki `return` unudularsa, bəzədilmiş funksiya həmişə `None` qaytarar.', NULL, NULL, 'Doğrudur: ən çox edilən dekorator səhvlərindən biri `func(*args, **kwargs)` çağırıb nəticəsini `return` etməyi unutmaqdır.', 1, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('98c80df2-0931-4c54-810a-1e8722694e41', '2de56234-c9a3-4d10-87d6-247e1efc6f0f', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('8b122e5a-10bb-4022-8ad5-258661e870e0', '2de56234-c9a3-4d10-87d6-247e1efc6f0f', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('2e89aa88-b3e4-4175-88de-163b2279bafa', 'd52bfd4b-c785-449e-82bc-cc361b88512d', 'multiple_choice', 'Qapanma (closure) və `nonlocal` haqqında hansı fikirlər doğrudur?', NULL, NULL, 'Qlobal dəyişənlər üçün `global`, əhatə edən xarici funksiyanın dəyişənləri üçün isə `nonlocal` işlədilir.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('df615ea4-8e81-453d-87aa-3414248fb591', '2e89aa88-b3e4-4175-88de-163b2279bafa', 'Daxili funksiya yaradıldığı xarici funksiyanın lokal dəyişənlərini yadda saxlaya bilir', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('d8802914-ac59-4740-81e8-4e3871323366', '2e89aa88-b3e4-4175-88de-163b2279bafa', 'Xarici funksiyanın dəyişənini daxili funksiyadan yenidən mənimsətmək üçün `nonlocal` yazılır', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('55a05f97-12a1-41e8-850b-d0770bcdf2e6', '2e89aa88-b3e4-4175-88de-163b2279bafa', 'Eyni fabrik funksiyasından yaradılan iki qapanma öz müstəqil vəziyyətinə malikdir', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('5d1aedd9-514e-4825-891e-f9730d71189e', '2e89aa88-b3e4-4175-88de-163b2279bafa', '`nonlocal` qlobal (modul səviyyəli) dəyişənləri dəyişmək üçün istifadə olunur', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('f467f3c5-5790-4533-8dc2-92fd7379f48c', 'd52bfd4b-c785-449e-82bc-cc361b88512d', 'single_choice', 'Dekoratorun `wrapper` funksiyası niyə adətən `def wrapper(*args, **kwargs):` şəklində yazılır?', NULL, NULL, '`*args, **kwargs` dekoratoru 0, 1, 2 və ya açar-söz parametrli bütün funksiyalar üçün yenidən istifadə edilə bilən edir.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('6f58fd4c-9034-48ae-8ca7-0f5908ce80e6', 'f467f3c5-5790-4533-8dc2-92fd7379f48c', 'Python dekoratorlarda sabit parametr adına icazə vermir', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('1a50004e-9569-438b-8739-9a45665ed558', 'f467f3c5-5790-4533-8dc2-92fd7379f48c', '`@wraps` yalnız `*args` olduqda işləyir', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('fe1ef77f-aa87-4ba5-81ec-454509e99b07', 'f467f3c5-5790-4533-8dc2-92fd7379f48c', 'İstənilən sayda mövqe və açar-söz parametri olan fərqli funksiyalarla universal işləyə bilsin deyə', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('02d6747a-2e93-45d5-817a-481692dcd2d1', 'f467f3c5-5790-4533-8dc2-92fd7379f48c', 'Arqumentləri siyahıya çevirmək məcburidir', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
+VALUES ('77cca4e7-57a1-49d2-8855-dcf94dba415f', 'b0308526-8622-41b3-8242-134cf0f70646', 'az', '11.3 Quiz: Kontekst Menecerləri və Xüsusi İstisnalar', '__enter__/__exit__, @contextmanager və Custom Exceptions mövzularını yoxlayın.', 70, NULL, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('24e3632e-fafd-4a8e-8483-acd21e65dd89', '77cca4e7-57a1-49d2-8855-dcf94dba415f', 'single_choice', '`with Menecer() as x:` blokunda `x` dəyişəninə hansı dəyər mənimsədilir?', NULL, NULL, '`__enter__` blok başlayanda işləyir və qaytardığı obyekt `as x` dəyişəninə bağlanır.', 1, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('30244d32-d333-4efa-8b97-bc8013faf203', '24e3632e-fafd-4a8e-8483-acd21e65dd89', '`Menecer.__enter__()` metodunun qaytardığı (`return` etdiyi) dəyər', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('55da6a26-a897-466f-8dbf-771cb602167c', '24e3632e-fafd-4a8e-8483-acd21e65dd89', '`Menecer.__exit__()` metodunun qaytardığı dəyər', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('c1d043ce-55ae-4e0a-8b4b-9a9d8507ff3c', '24e3632e-fafd-4a8e-8483-acd21e65dd89', 'Həmişə `None`', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('eec6e337-cc49-4f5a-8f1a-aa3cf229e50c', '24e3632e-fafd-4a8e-8483-acd21e65dd89', 'Sinfin adı (`str`)', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('bb9a4133-fa6d-4088-833e-63edc74a361e', '77cca4e7-57a1-49d2-8855-dcf94dba415f', 'single_choice', '`__exit__(self, exc_type, exc_val, exc_tb)` metodu `True` qaytardıqda nə baş verir?', NULL, NULL, '`__exit__` adətən `False` (və ya `None`) qaytarmalıdır ki, gözlənilməz xətalar gizlədilməsin; `True` yalnız istisnanı qəsdən udmaq istədikdə qaytarılır.', 1, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('cf25dfea-e9e4-4a43-8246-5d1db7a9ad03', 'bb9a4133-fa6d-4088-833e-63edc74a361e', 'İstisna iki dəfə qaldırılır', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('f5928263-1f82-4fa3-84b6-0964f95fd555', 'bb9a4133-fa6d-4088-833e-63edc74a361e', '`with` blokunun içində baş vermiş istisna udulur (suppressed) və çölə ötürülmür', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('bc3ee551-845f-430f-8ade-7b0995fb14a6', 'bb9a4133-fa6d-4088-833e-63edc74a361e', 'Python `SyntaxError` verir', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('7fc7180a-f8a6-4d5d-80b3-f7424330728d', 'bb9a4133-fa6d-4088-833e-63edc74a361e', '`__enter__` yenidən işə düşür', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('5a1f8c0b-a1cc-45fc-834c-47f7f46dcc9b', '77cca4e7-57a1-49d2-8855-dcf94dba415f', 'true_false', 'Xüsusi istisna sinifləri `BaseException` əvəzinə `Exception` sinfindən (və ya onun alt sinfindən) törəməlidir.', NULL, NULL, 'Doğrudur: `BaseException` `SystemExit` və `KeyboardInterrupt` kimi sistem siqnallarını əhatə edir; proqram istisnaları həmişə `Exception`-dan törəməlidir.', 1, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('a9dca625-25de-4347-81e0-fab4665a4412', '5a1f8c0b-a1cc-45fc-834c-47f7f46dcc9b', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('ab1df037-636e-4cef-8ed7-e5d7b5c9f8a4', '5a1f8c0b-a1cc-45fc-834c-47f7f46dcc9b', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('df3a45df-ed3d-4f97-82d0-9e18353b1f65', '77cca4e7-57a1-49d2-8855-dcf94dba415f', 'multiple_choice', 'Kontekst menecerləri haqqında aşağıdakılardan hansıları doğrudur?', NULL, NULL, '`__exit__` həm normal tamamlanmada (`exc_type is None`), həm də istisna baş verdikdə həmişə çağırılır.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('8fe1cb7d-a781-45db-8ef7-4802dea00626', 'df3a45df-ed3d-4f97-82d0-9e18353b1f65', '`with` blokunun içində xəta baş versə belə `__exit__` yenə də icra olunur', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('016f72c5-ce88-49a2-86e8-4556333f1bd4', 'df3a45df-ed3d-4f97-82d0-9e18353b1f65', '`@contextmanager` ilə yazılmış menecerdə təmizlik əməliyyatı `try / finally` daxilində olmalıdır', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('26096173-9517-48eb-833b-d1af7097a65f', 'df3a45df-ed3d-4f97-82d0-9e18353b1f65', '`with open("a.txt") as f:` Python-un daxili kontekst meneceri nümunəsidir', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('a100d380-08a6-4b47-8da8-7e2aa456445d', 'df3a45df-ed3d-4f97-82d0-9e18353b1f65', '`__exit__` yalnız xəta baş vermədikdə çağırılır', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('12e61d33-e561-420e-8da7-d46c6c92dbec', '77cca4e7-57a1-49d2-8855-dcf94dba415f', 'single_choice', 'Böyük layihədə `class OdenisXetasi(Exception):` ana sinfi və ondan törəyən alt xətalar yaratmağın əsas üstünlüyü nədir?', NULL, NULL, 'İstisna iyerarxiyası modullu arxitekturada səhv idarəetməsini həm dəqiq, həm də çevik edir.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('a9bc3bf7-fa9a-43e9-86df-e247cfc350fa', '12e61d33-e561-420e-8da7-d46c6c92dbec', 'Kod daha az fayl tutur', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('0691adeb-ee8e-4118-8480-96f59f00a868', '12e61d33-e561-420e-8da7-d46c6c92dbec', 'Python-da `ValueError` artıq köhnəlib', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('e7ccab6d-80a4-44f6-8802-25968f956a3f', '12e61d33-e561-420e-8da7-d46c6c92dbec', 'Çağırıcı istədikdə konkret alt xətanı, istədikdə isə tək `except OdenisXetasi:` ilə bütün ödəniş xətalarını təmiz tuta bilir', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('7ac5b9fe-7878-4ca6-8483-f3b19f0aa02e', '12e61d33-e561-420e-8da7-d46c6c92dbec', 'İstisnalar `try` olmadan avtomatik düzəlir', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
+VALUES ('3b169e20-b43e-4894-8ef1-127b3d2f319d', 'f61942f9-2696-4e69-8a04-2b8b07563c86', 'az', '11.4 Quiz: re, datetime, pathlib, csv və collections', 'Standart kitabxananın gündəlik mühəndislik alətləri üzrə biliklərinizi yoxlayın.', 70, NULL, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('82180504-a97f-400e-8ce3-ff35e7523d63', '3b169e20-b43e-4894-8ef1-127b3d2f319d', 'single_choice', 'Regular expression (regex) şablonlarını niyə raw string (`r"\d+"`) kimi yazmaq tövsiyə olunur?', NULL, NULL, 'Raw string (`r"..."`) içində `\n`, `\b`, `\d` birbaşa regex mühərrikinə ötürülür.', 1, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('112c5ee1-c471-4a83-8226-3d4f94ddc01e', '82180504-a97f-400e-8ce3-ff35e7523d63', 'Python-un `\` (tərs əyik xətt) simvolunu adi escape ardıcıllığı kimi yozmasının qarşısını almaq üçün', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('4eda3834-0d3a-4ec8-88ff-bf1ace674c84', '82180504-a97f-400e-8ce3-ff35e7523d63', '`re` modulu adi mətnləri qəbul etmir', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('74e024d4-e7fc-4024-8845-eb4d23621067', '82180504-a97f-400e-8ce3-ff35e7523d63', 'Raw string mətni böyük hərflərə çevirir', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('aeab3ec9-d5a5-40da-8a08-2627cfe73dbb', '82180504-a97f-400e-8ce3-ff35e7523d63', 'Yalnız Windows-da işləyir', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('f271717c-a31c-4d17-8d72-ec7325715bb6', '3b169e20-b43e-4894-8ef1-127b3d2f319d', 'single_choice', '`Path("data") / "2026" / "satis.csv"` ifadəsi üçün `.stem` və `.suffix` uyğun olaraq nə qaytarır?', NULL, NULL, '`.stem` uzantısız fayl adını (`"satis"`), `.suffix` isə nöqtə daxil uzantını (`".csv"`) qaytarır.', 1, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('37d169d5-eca7-4aa8-8d6c-67b48a55098b', 'f271717c-a31c-4d17-8d72-ec7325715bb6', '`"satis.csv"` və `"csv"`', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('6dab7578-e791-400e-8df2-3c2bc80e0fbc', 'f271717c-a31c-4d17-8d72-ec7325715bb6', '`"satis"` və `".csv"`', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('ee16edcd-fcce-483c-851e-aff062f98e4a', 'f271717c-a31c-4d17-8d72-ec7325715bb6', '`"data"` və `"satis"`', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('2c873d4c-6974-4516-81e2-1187a106d2b3', 'f271717c-a31c-4d17-8d72-ec7325715bb6', '`"2026"` və `".csv"`', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('cb62e070-9613-42f8-857d-99bf66edeb0e', '3b169e20-b43e-4894-8ef1-127b3d2f319d', 'true_false', '`defaultdict(list)` lüğətində mövcud olmayan açara `d["yeni"].append(5)` yazdıqda `KeyError` yaranmır — avtomatik boş siyahı yaradılıb `5` əlavə olunur.', NULL, NULL, 'Doğrudur: `defaultdict(list)` `if k not in d: d[k] = []` təkrarını aradan qaldırır.', 1, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('111213c1-55e0-4436-8244-fc89759e928f', 'cb62e070-9613-42f8-857d-99bf66edeb0e', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('a1d4276a-992a-4220-8101-56351ff701ac', 'cb62e070-9613-42f8-857d-99bf66edeb0e', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('f75fc57e-292e-4857-8d8e-a286722694cb', '3b169e20-b43e-4894-8ef1-127b3d2f319d', 'multiple_choice', '`datetime` və `timedelta` haqqında hansı fikirlər doğrudur?', NULL, NULL, 'Mövcud olmayan tarix (`2026-02-30`) avtomatik çevrilmir — `ValueError` qaldırır.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('cd1eef77-e991-4202-8ee4-dcc2d751e00f', 'f75fc57e-292e-4857-8d8e-a286722694cb', '`date.fromisoformat("2026-05-01")` mətni `date` obyektinə çevirir', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('3d161bf0-37dd-4dbd-8f58-87aff58f8a2e', 'f75fc57e-292e-4857-8d8e-a286722694cb', 'İki `date` obyektinin fərqi (`d2 - d1`) `timedelta` obyekti verir və `.days` ilə gün sayı oxunur', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('cd171a66-b820-409d-8218-8dca58562513', 'f75fc57e-292e-4857-8d8e-a286722694cb', '`timedelta(days=7)` bir tarixə birbaşa `+` ilə əlavə edilə bilər', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('19e501eb-7766-402a-8aa7-781eb05898dc', 'f75fc57e-292e-4857-8d8e-a286722694cb', '`date(2026, 2, 30)` avtomatik `"2026-03-02"` tarixinə çevrilir', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('d3143325-1ca0-46fb-8b73-96f869a22fcf', '3b169e20-b43e-4894-8ef1-127b3d2f319d', 'single_choice', '`csv.DictReader` adi `csv.reader`-dən nə ilə fərqlənir?', NULL, NULL, '`DictReader` sayəsində `setir[2]` kimi kövrək indeks əvəzinə oxunaqlı `setir["mebleg"]` yazırsınız.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('e7b090b5-5ea1-4067-8e33-ecc9dce998f5', 'd3143325-1ca0-46fb-8b73-96f869a22fcf', 'Yalnız rəqəmləri oxuyur', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('a590ae94-8fe5-4363-848f-555dd7524e18', 'd3143325-1ca0-46fb-8b73-96f869a22fcf', 'Faylı JSON-a çevirir', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('62231e50-a793-4764-84a8-c55eac120d45', 'd3143325-1ca0-46fb-8b73-96f869a22fcf', '1-ci sətirdəki başlıqlardan istifadə edərək hər sətri sütun adlarına görə lüğət (`dict`) kimi qaytarır', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('aeb82a18-702b-405a-8707-c80c888df824', 'd3143325-1ca0-46fb-8b73-96f869a22fcf', 'Başlıq sətrini silir', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('7f1bc182-96f4-4eef-89c4-c263175ff361', '3b169e20-b43e-4894-8ef1-127b3d2f319d', 'single_choice', '`Counter("banan").most_common(1)` ifadəsinin nəticəsi nədir?', NULL, NULL, '`most_common(k)` həmişə `(element, say)` kortejlərindən ibarət `list` qaytarır; `"banan"` sözündə `"a"` və `"n"` 2 dəfə keçir, ilk rast gəlinən `"a"` birinci qaytarılır.', 1, 6)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('5c20e2dc-0a63-45cf-83c6-fb2b62f25172', '7f1bc182-96f4-4eef-89c4-c263175ff361', '`{"a": 2}`', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('c7dfaf3e-7ecc-4fb9-8385-10816021ad8b', '7f1bc182-96f4-4eef-89c4-c263175ff361', '`("a", 2)`', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('68cbb827-7ef2-4c9e-8924-204e25d2eda1', '7f1bc182-96f4-4eef-89c4-c263175ff361', '`2`', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('44caa05d-fd4a-4bfb-837f-2b8567f1a058', '7f1bc182-96f4-4eef-89c4-c263175ff361', '`[("a", 2)]` (və ya eyni tezlikli ilk simvol: `"a"` və `"n"` hər ikisi 2 dəfədir, `"a"` birinci gəlir)', true, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
+VALUES ('bdcad77d-e109-4683-8b5f-b2b5eef1b28b', '42aeb8c1-cfc0-4952-86ad-825d04413fc4', 'az', '12.1 Quiz: sqlite3 və SQL Injection Müdafiəsi', 'Parametrləşdirilmiş sorğular, SQL Injection və sqlite3 qaydalarını yoxlayın.', 70, NULL, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('6320168d-d6d5-4504-87b2-b72ab73339b2', 'bdcad77d-e109-4683-8b5f-b2b5eef1b28b', 'single_choice', 'Python-da `sqlite3` ilə istifadəçi girişini `SELECT` sorğusuna əlavə etməyin TƏHLÜKƏSİZ yolu hansıdır?', NULL, NULL, 'Yalnız `?` yer tutucusu və parametr korteji məlumatı SQL sintaksisindən ayıraraq SQL Injection-ın qarşısını alır.', 1, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('553fd99e-ab0a-415c-8cae-6eacbeca9bae', '6320168d-d6d5-4504-87b2-b72ab73339b2', '`cur.execute("SELECT * FROM users WHERE email = ?", (email,))`', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('afff1043-c760-462a-82ee-5b20af85f7be', '6320168d-d6d5-4504-87b2-b72ab73339b2', '`cur.execute(f"SELECT * FROM users WHERE email = ''{email}''")`', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('e0994246-4ae8-4609-8c60-c6c5620a7c2c', '6320168d-d6d5-4504-87b2-b72ab73339b2', '`cur.execute("SELECT * FROM users WHERE email = ''" + email + "''")`', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('4de6b32d-ed28-47a6-8ecd-f5166fc62416', '6320168d-d6d5-4504-87b2-b72ab73339b2', '`cur.execute("SELECT * FROM users WHERE email = %s" % email)`', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('0f78eb18-4057-4e40-8dfc-d6edf54f9623', 'bdcad77d-e109-4683-8b5f-b2b5eef1b28b', 'single_choice', '`cur.execute("SELECT * FROM users WHERE id = ?", (uid,))` ifadəsində `(uid,)` içindəki vergül nə üçün mütləqdir?', NULL, NULL, '`execute()` ikinci arqument kimi ardıcıllıq gözləyir; vergülsüz `(42)` `int` olduğu üçün `ValueError`/`TypeError` verir.', 1, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('e57a5676-ff19-4e7b-8f5b-1c09c776c39b', '0f78eb18-4057-4e40-8dfc-d6edf54f9623', 'SQL-də sətir sonunu bildirmək üçün', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('844f0843-e202-450a-8478-47bcc56bd384', '0f78eb18-4057-4e40-8dfc-d6edf54f9623', 'Python-da tək elementli kortej (`tuple`) yaratmaq üçün; vergülsüz `(uid)` sadəcə dəyişənin özüdür', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('dbcacf55-388d-41c1-8f7b-722133e217af', '0f78eb18-4057-4e40-8dfc-d6edf54f9623', 'İkinci sütunu gizlətmək üçün', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('7772ee15-7c39-4891-867a-221e915f7cdc', '0f78eb18-4057-4e40-8dfc-d6edf54f9623', 'Vergül yalnız `INSERT` sorğularında lazımdır', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('6e8f4f81-3c7a-4f08-806d-de0988e35077', 'bdcad77d-e109-4683-8b5f-b2b5eef1b28b', 'true_false', '`with sqlite3.connect("app.db") as conn:` blokunda xətasız tamamlanan əməliyyatlar avtomatik `COMMIT`, istisna baş verəndə isə avtomatik `ROLLBACK` olunur.', NULL, NULL, 'Doğrudur: `sqlite3.Connection` kontekst meneceri tranzaksiya atomikliyini avtomatik idarə edir.', 1, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('1d58cae7-3dbc-4d8f-835f-08868272316b', '6e8f4f81-3c7a-4f08-806d-de0988e35077', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('7abb67bb-dc94-484d-8894-564cfd067b5b', '6e8f4f81-3c7a-4f08-806d-de0988e35077', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('46f809dc-8f6b-4447-8277-efb97be2ff83', 'bdcad77d-e109-4683-8b5f-b2b5eef1b28b', 'multiple_choice', 'SQL Injection hücumu və müdafiəsi haqqında aşağıdakılardan hansıları doğrudur?', NULL, NULL, 'SQL Injection `SELECT`, `INSERT`, `UPDATE`, `DELETE` — bütün sorğu növlərində baş verə bilər.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('d53a81f8-e70f-41b9-86b7-d8516eeed33a', '46f809dc-8f6b-4447-8277-efb97be2ff83', 'İstifadəçi girişini `f-string` və ya `+` ilə SQL mətninə yapışdırmaq kritik təhlükəsizlik boşluğudur', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('5819fbe3-3bae-412f-8726-851f9f5f183a', '46f809dc-8f6b-4447-8277-efb97be2ff83', 'Parametrləşdirilmiş sorğular (`?` / `$1`) istifadəçi məlumatını SQL komandasından ayırır', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('cc8e48fe-9267-478f-8710-e8bfd5d0cd16', '46f809dc-8f6b-4447-8277-efb97be2ff83', 'Cədvəl/sütun adını dinamik seçmək lazım olduqda yalnız əvvəlcədən təsdiqlənmiş icazə siyahısından (allowlist) istifadə edilməlidir', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('e7ad57d8-0764-428c-84d3-7bf146ad9d72', '46f809dc-8f6b-4447-8277-efb97be2ff83', 'Yalnız `SELECT` sorğularında SQL Injection ola bilər, `DELETE`/`UPDATE`-də olmur', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('4dbecf99-2028-488c-8191-9ac5375ddaf5', 'bdcad77d-e109-4683-8b5f-b2b5eef1b28b', 'single_choice', 'Kodera platformasında canlı SQLite bazası üzərində `SELECT`, `JOIN` və `GROUP BY` sorğularını brauzerdə sınamaq üçün hansı bölmə mövcuddur?', NULL, NULL, 'Kodera-nın Laboratoriya bölməsində həm Python Sandbox (Pyodide), həm də real SQLite işlədən SQL Playground mövcuddur.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('f14d3163-729a-480e-87ff-c751bd07a707', '4dbecf99-2028-488c-8191-9ac5375ddaf5', 'Yalnız Windows Notepad', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('cfc849b8-dafb-4a61-8737-aad113c93b64', '4dbecf99-2028-488c-8191-9ac5375ddaf5', 'Yalnız Python `math` modulu', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('1e8ff238-1291-409f-8bbc-3d4d8d9aba20', '4dbecf99-2028-488c-8191-9ac5375ddaf5', 'Kodera **SQL Playground** (`/dashboard/lab`) — brauzer içi `sql.js` (SQLite WASM) mühərriki', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('ca0f32a6-d0a1-4455-8055-e476075e60e3', '4dbecf99-2028-488c-8191-9ac5375ddaf5', 'Brauzerdə SQL işlətmək ümumiyyətlə mümkün deyil', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
+VALUES ('2810f9bf-0c1f-49d5-8183-3c1fc5a59ea0', 'b30a3931-c38b-4f68-802a-9674859924c5', 'az', '12.2 Quiz: HTTP, REST API, Status Kodları və FastAPI', 'HTTP metodları, status kodları (401 vs 403, 200 vs 201), JSON və FastAPI əsaslarını yoxlayın.', 70, NULL, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('0a03e5d7-6812-4f6f-84fe-1faf4ed3512d', '2810f9bf-0c1f-49d5-8183-3c1fc5a59ea0', 'single_choice', 'HTTP `401 Unauthorized` və `403 Forbidden` status kodları arasındakı fərq nədir?', NULL, NULL, 'Authentication (`401` — sən kimsən?) ilə Authorization (`403` — sənin buna hüququn çatırmı?) backend təhlükəsizliyinin təməl fərqidir.', 1, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('3d87c12e-dba4-45cb-809c-f733e79726ad', '0a03e5d7-6812-4f6f-84fe-1faf4ed3512d', '`401` istifadəçinin kimliyinin təsdiqlənmədiyini (giriş/token yoxdur), `403` isə kimliyi məlum olsa da bu əməliyyata icazəsi olmadığını (məsələn, tələbənin admin səhifəsinə girmək istəməsi) bildirir', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('91c2a71c-5bef-4084-850e-344e2485b73e', '0a03e5d7-6812-4f6f-84fe-1faf4ed3512d', '`401` server xətasıdır, `403` uğurlu cavabdır', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('b9d57bb1-766c-422e-886f-61be40c490f8', '0a03e5d7-6812-4f6f-84fe-1faf4ed3512d', 'İkisi də "səhifə tapılmadı" deməkdir', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('02702a7f-27df-4bd4-893d-9f2c3e0f5264', '0a03e5d7-6812-4f6f-84fe-1faf4ed3512d', '`403` yalnız `POST` sorğularında işlənir', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('2e42cae6-0cea-4549-8763-82c0102148d8', '2810f9bf-0c1f-49d5-8183-3c1fc5a59ea0', 'single_choice', 'REST API-də yeni resurs (məsələn yeni tələbə və ya sifariş) uğurla yaradıldıqda hansı HTTP metodu və status kodu istifadə olunur?', NULL, NULL, 'Yeni resurs yaratmaq üçün `POST`, cavab olaraq isə `201 Created` (və ya uyğun halda `200`) standartdır.', 1, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('e8ff3df9-122a-4e74-8d0f-f505ade70854', '2e42cae6-0cea-4549-8763-82c0102148d8', '`GET` metodu və `404 Not Found`', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('d0ac9643-ec6e-46aa-8b61-1ddd5093c93c', '2e42cae6-0cea-4549-8763-82c0102148d8', '`POST` metodu və `201 Created` status kodu', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('21b84448-ea16-429c-8366-84eab690ba9a', '2e42cae6-0cea-4549-8763-82c0102148d8', '`DELETE` metodu və `500 Internal Server Error`', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('9356f6ff-f9c2-4faa-87e9-ec9e5e497004', '2e42cae6-0cea-4549-8763-82c0102148d8', '`GET` metodu və `401 Unauthorized`', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('382de9d1-eda7-42ff-8c22-3d48f4d36fdf', '2810f9bf-0c1f-49d5-8183-3c1fc5a59ea0', 'true_false', 'FastAPI-də Python tip işarələri (`tid: int`, Pydantic `BaseModel`) həm giriş məlumatlarını avtomatik yoxlayır (`422` xətası ilə), həm də `/docs` interaktiv API sənədlərini özü yaradır.', NULL, NULL, 'Doğrudur: FastAPI-nin əsas gücü Modul 10-da öyrəndiyimiz Python tip anotasiyalarına əsaslanmasıdır.', 1, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('cd052d45-953e-41d6-8784-e6810f15dfef', '382de9d1-eda7-42ff-8c22-3d48f4d36fdf', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('1aa5f122-0f59-445c-8432-8666340cfe86', '382de9d1-eda7-42ff-8c22-3d48f4d36fdf', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('e616aa4a-0d92-4d2e-8e95-01ee6f362cc8', '2810f9bf-0c1f-49d5-8183-3c1fc5a59ea0', 'multiple_choice', 'HTTP status kodları və onların mənaları haqqında hansı uyğunluqlar DÜZGÜNDÜR?', NULL, NULL, '`201` uğurlu yaradılmanı (`Created`) bildirir; icazə yoxluğu `401`/`403`-dür.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('67aa371b-3871-4593-8d42-6ece115ece06', 'e616aa4a-0d92-4d2e-8e95-01ee6f362cc8', '`200` — Sorğu uğurla yerinə yetirildi (OK)', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('28e54f4d-3965-404c-8f2b-d26311c3c06d', 'e616aa4a-0d92-4d2e-8e95-01ee6f362cc8', '`404` — İstənilən resurs tapılmadı (Not Found)', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('6a9965b8-129e-4668-8ef4-a3cf94d4fd7e', 'e616aa4a-0d92-4d2e-8e95-01ee6f362cc8', '`500` — Server tərəfində gözlənilməz daxili xəta (Internal Server Error)', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('75cea4fc-47e8-4f34-8b3a-85229172e500', 'e616aa4a-0d92-4d2e-8e95-01ee6f362cc8', '`201` — İstifadəçinin giriş icazəsi yoxdur', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('237f4edc-3d5c-4608-85f9-17c69cdce0be', '2810f9bf-0c1f-49d5-8183-3c1fc5a59ea0', 'single_choice', '`GET` sorğusu nə üçün serverdə məlumat silməməli və ya dəyişməməlidir?', NULL, NULL, 'Əgər `GET /delete-user/5` yazsanız, sadəcə linkin önizləməsini yükləyən brauzer belə məlumatı silə bilər! Dəyişikliklər həmişə `POST`/`PUT`/`PATCH`/`DELETE` ilə edilməlidir.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('7609684b-0beb-40a1-87e8-0e3caab3810d', '237f4edc-3d5c-4608-85f9-17c69cdce0be', '`GET` sorğusu JSON qaytara bilmir', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('7ccc2bb0-7303-46eb-88cf-930f184c0779', '237f4edc-3d5c-4608-85f9-17c69cdce0be', '`GET` yalnız adminlər üçündür', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('0ac5633f-c648-4da2-8061-c8bd4329c6c1', '237f4edc-3d5c-4608-85f9-17c69cdce0be', '`GET` "təhlükəsiz" (safe) oxuma metodu sayılır — brauzerlər, axtarış robotları və keşlər onu təkrar-təkrar avtomatik çağıra bilər', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('730ff2e8-80d3-4649-8d50-b99a5be54192', '237f4edc-3d5c-4608-85f9-17c69cdce0be', 'Python `GET` sorğusunu dəstəkləmir', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
+VALUES ('37f101f6-8178-41c9-87cc-c1089add4896', 'cac662ca-797e-42dc-8169-527c0b01e694', 'az', '12.3 Quiz: Big-O, Məlumat Strukturları və Sıralama', 'Big-O artımı, list vs set vs dict, @lru_cache və Timsort biliklərinizi yoxlayın.', 70, NULL, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('e3d79cec-feec-4411-8203-cc0e770941a1', '37f101f6-8178-41c9-87cc-c1089add4896', 'single_choice', '100.000 elementli kolleksiyada `x in kolleksiya` yoxlamasını tez-tez icra edəcəksinizsə, ən sürətli struktur hansıdır?', NULL, NULL, '`list` və `tuple`-da `in` əməliyyatı xətti (`O(n)`), `set` və `dict`-də isə hash cədvəli sayəsində orta `O(1)` çəkir.', 1, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('5e0b3a98-3265-4502-8f4d-6abca85c1a19', 'e3d79cec-feec-4411-8203-cc0e770941a1', '`set` (və ya `dict` açarları) — orta `O(1)` axtarış vaxtı', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('d2b28579-9b98-4d60-88be-e0bb8a4d6553', 'e3d79cec-feec-4411-8203-cc0e770941a1', '`list` — orta `O(1)`', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('a2f243d3-4c01-4ba0-8024-83d170b722d8', 'e3d79cec-feec-4411-8203-cc0e770941a1', '`tuple` — orta `O(1)`', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('cdd07da9-1f08-440d-85fb-bc7eaa6cc350', 'e3d79cec-feec-4411-8203-cc0e770941a1', 'Hamısının axtarış sürəti eynidir', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('f5b6734a-298e-4f12-849c-e04e646ff40d', '37f101f6-8178-41c9-87cc-c1089add4896', 'single_choice', 'Sadə rekursiv `fib(n)` funksiyasının üzərinə `@functools.lru_cache(maxsize=None)` əlavə edildikdə vaxt mürəkkəbliyi necə dəyişir?', NULL, NULL, 'Memoizasiya təkrarlanan alt-çağırışları keşdən `O(1)` vaxtda qaytarır.', 1, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('a1e14894-eb72-4f79-8665-316a6d208d89', 'f5b6734a-298e-4f12-849c-e04e646ff40d', '`O(n)`-dən `O(n^2)`-ə yüksəlir', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('c85b0ba8-1958-4c3f-85fd-e4a0ec350cb5', 'f5b6734a-298e-4f12-849c-e04e646ff40d', '`O(2^n)`-dən `O(n)`-ə düşür (çünki hər `n` yalnız bir dəfə hesablanıb yadda saxlanır)', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('98a2fd18-0c70-4591-8563-92460fa3586c', 'f5b6734a-298e-4f12-849c-e04e646ff40d', 'Heç bir dəyişiklik olmur', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('f1d7447b-caa4-4ef9-87ca-e05816528f87', 'f5b6734a-298e-4f12-849c-e04e646ff40d', 'Rekursiya `SyntaxError` verir', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('6b369fed-e4e9-4a7f-81a0-f81e2ace9bcd', '37f101f6-8178-41c9-87cc-c1089add4896', 'true_false', 'Python-un daxili `sorted()` (Timsort) alqoritmi stabil sıralamadır və ən pis halda `O(n log n)` vaxtda işləyir.', NULL, NULL, 'Doğrudur: Timsort həm `O(n log n)` zəmanəti verir, həm də açarları bərabər olan elementlərin orijinal nisbi sırasını qoruyur.', 1, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('ad372438-0d5c-44dc-8745-705ff447eb2b', '6b369fed-e4e9-4a7f-81a0-f81e2ace9bcd', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('d83759f1-a362-4935-804c-abcaa971972d', '6b369fed-e4e9-4a7f-81a0-f81e2ace9bcd', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('fc78efba-9634-47d8-8164-2098062af61d', '37f101f6-8178-41c9-87cc-c1089add4896', 'multiple_choice', 'Aşağıdakı Python əməliyyatları və onların orta Big-O mürəkkəbliyi uyğunluqlarından hansıları DÜZGÜNDÜR?', NULL, NULL, '`x in siyahi` xətti axtarışdır (`O(n)`); digər üç uyğunluq tam doğrudur.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('f5dd97f8-0c9e-4cd1-8407-734515b35a0b', 'fc78efba-9634-47d8-8164-2098062af61d', '`siyahi.append(x)` → orta `O(1)`', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('2530c9e6-37d7-481e-8640-106797969dc6', 'fc78efba-9634-47d8-8164-2098062af61d', '`siyahi.insert(0, x)` → `O(n)` (bütün elementlər sağa sürüşür)', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('7c5bd162-c06a-4e71-8c58-f20897b25e7e', 'fc78efba-9634-47d8-8164-2098062af61d', '`acar in luget` → orta `O(1)`', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('c0d1d4a1-2a05-43f2-8924-3b75488d14e4', 'fc78efba-9634-47d8-8164-2098062af61d', '`x in siyahi` → orta `O(1)`', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('bc2f045e-997a-4a37-8f02-b8b7464d861a', '37f101f6-8178-41c9-87cc-c1089add4896', 'single_choice', 'İç-içə iki `for` dövrü (`for i in range(n): for j in range(n):`) işlədən funksiya `n = 1000` əvəzinə `n = 10000` (10 dəfə böyük) aldıqda addım sayı təxminən neçə dəfə artar?', NULL, NULL, 'Kvadratik (`O(n^2)`) alqoritmdə giriş `k` dəfə böyüdükdə əməliyyat sayı `k * k` dəfə artır.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('89342be3-5b53-4770-833e-64955c8cfb63', 'bc2f045e-997a-4a37-8f02-b8b7464d861a', '10 dəfə', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('d81dd86f-4e80-44be-8750-b7a97dd875db', 'bc2f045e-997a-4a37-8f02-b8b7464d861a', '2 dəfə', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('bb99fb3e-f363-4a97-8ff9-3fa48f217ddd', 'bc2f045e-997a-4a37-8f02-b8b7464d861a', '100 dəfə (`10^2 = 100`, yəni `O(n^2)`)', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('0056aed2-16e7-4362-87cd-171b464f7b78', 'bc2f045e-997a-4a37-8f02-b8b7464d861a', 'Artmaz, sabit qalar', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
+VALUES ('c7159041-62d2-48ee-8d50-7bd2bf127889', 'eb7330eb-1456-47d8-87bd-c0949ea26e8a', 'az', '12.4 Quiz: asyncio, async/await və Paralellik', 'Event Loop, I/O-bound vs CPU-bound, await və asyncio.gather biliklərinizi yoxlayın.', 70, NULL, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('84090a8b-7b14-4dd1-80d5-4307556b51de', 'c7159041-62d2-48ee-8d50-7bd2bf127889', 'single_choice', '`asyncio` (`async`/`await`) hansı növ tapşırıqlarda ən böyük sürət qazancı verir?', NULL, NULL, '`asyncio` tək thread-də gözləmə vaxtlarından (I/O) səmərəli istifadə edir; ağır CPU işləri isə Event Loop-u bloklayır.', 1, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('4c56e98a-3e20-496c-8549-7725339e1d82', '84090a8b-7b14-4dd1-80d5-4307556b51de', 'I/O-bound tapşırıqlarda (şəbəkə/API sorğuları, verilənlər bazası, fayl/soket gözləmələri)', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('f31afe55-4e72-4f83-81b7-869df586b866', '84090a8b-7b14-4dd1-80d5-4307556b51de', 'Ağır CPU riyazi hesablamalarında (məsələn böyük matris vurulması)', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('457e296f-a4c6-45d4-8834-d567413d2c8a', '84090a8b-7b14-4dd1-80d5-4307556b51de', 'Yalnız tək bir `print()` əmrində', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('0697d83b-a9fe-47db-8f78-d7c22b4d91e5', '84090a8b-7b14-4dd1-80d5-4307556b51de', 'Yalnız siyahı sıralayarkən', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('a80c0cef-5b3f-460f-8793-6f1c2c94a108', 'c7159041-62d2-48ee-8d50-7bd2bf127889', 'single_choice', '`async def f(): return 42` funksiyasını `await` yazmadan `x = f()` kimi çağırdıqda `x` nə olur?', NULL, NULL, '`async def` funksiyası çağırıldıqda korutin obyekti qaytarır; nəticəni almaq üçün `await f()` (və ya Event Loop) lazımdır.', 1, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('b3e888f8-3178-4f02-88e1-c39d9d570053', 'a80c0cef-5b3f-460f-8793-6f1c2c94a108', '`42` tam ədədi', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('3106842d-d209-44c8-82a8-e4cf111a3120', 'a80c0cef-5b3f-460f-8793-6f1c2c94a108', 'İcra olunmamış korutin (`coroutine`) obyekti', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('216a8dbf-3637-4697-843b-9e1b1de09ab3', 'a80c0cef-5b3f-460f-8793-6f1c2c94a108', '`None`', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('ed06c230-440b-40cc-8ebe-69009e1ea910', 'a80c0cef-5b3f-460f-8793-6f1c2c94a108', '`SyntaxError`', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('85de2bdc-b30f-435c-8673-02854f505fab', 'c7159041-62d2-48ee-8d50-7bd2bf127889', 'true_false', '`asyncio.gather(coro1(), coro2())` içindəki hər korutini paralel başlatdıqdan sonra nəticələri hansının tez bitməsindən asılı olmayaraq arqumentlərin ilkin sırası ilə qaytarır.', NULL, NULL, 'Doğrudur: `coro2()` daha tez bitsə belə, qayıdan siyahıda 0-cı element həmişə `coro1()`-in, 1-ci element `coro2()`-nin nəticəsidir.', 1, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('a9df42de-5bd8-4314-837a-a4912ab36f39', '85de2bdc-b30f-435c-8673-02854f505fab', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('9bff4641-bc0d-440f-887f-00b8518271cd', '85de2bdc-b30f-435c-8673-02854f505fab', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('63664c1c-9431-437d-8d5d-8693059238d1', 'c7159041-62d2-48ee-8d50-7bd2bf127889', 'multiple_choice', '`asyncio` və Event Loop haqqında aşağıdakılardan hansıları doğrudur?', NULL, NULL, '`asyncio` kooperativ tək-thread Event Loop üzərində işləyir, əlavə CPU prosesi yaratmır.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('c6f07f43-5eb1-4c27-89bb-fc52f03300e0', '63664c1c-9431-437d-8d5d-8693059238d1', '`await` açar sözü yalnız `async def` funksiyalarının daxilində yazıla bilər', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('63d13671-11ea-4f47-82f2-807fc79361ea', '63664c1c-9431-437d-8d5d-8693059238d1', '`async` funksiya içində `time.sleep(5)` çağırmaq bütün Event Loop-u 5 saniyə bloklayır; onun əvəzinə `await asyncio.sleep(5)` yazılmalıdır', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('b948ba7d-7bf0-40a7-89fb-0c1ab9eaaf0f', '63664c1c-9431-437d-8d5d-8693059238d1', 'Artıq aktiv Event Loop olan mühitdə (məsələn Jupyter və ya brauzer Pyodide) `asyncio.run()` çağırmaq `RuntimeError` qaldırır', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('9b31d2fd-dc8a-4969-818e-01e1d385e89a', '63664c1c-9431-437d-8d5d-8693059238d1', '`asyncio` hər korutin üçün avtomatik ayrıca CPU nüvəsi (proses) yaradır', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('0a57421a-3e7f-477e-8bbe-58d39336609a', 'c7159041-62d2-48ee-8d50-7bd2bf127889', 'single_choice', 'Hər biri 2 saniyə şəbəkə gözləyən 5 `async` sorğunu ardıcıl `await` etmək yerinə `await asyncio.gather(*sorgular)` ilə işlətdikdə ümumi gözləmə vaxtı təxminən nə qədər olar?', NULL, NULL, 'Ardıcıl gözləmə `5 * 2 = 10` saniyə, `asyncio.gather()` ilə paralel gözləmə isə təxminən ən yavaş sorğunun müddəti (`~2` saniyə) çəkir.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('4c343078-4333-44d1-874f-8d874520d08e', '0a57421a-3e7f-477e-8bbe-58d39336609a', '10 saniyə', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('5eadda87-3f69-4154-8b93-8d61a08c5f0d', '0a57421a-3e7f-477e-8bbe-58d39336609a', '25 saniyə', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('ec828649-a9b0-4956-8a29-0156cf61af4c', '0a57421a-3e7f-477e-8bbe-58d39336609a', 'Təxminən 2 saniyə (5 sorğu eyni vaxtda gözləyir)', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('2239ceb7-e8cf-41f9-8e3e-6c11b04e6a74', '0a57421a-3e7f-477e-8bbe-58d39336609a', '0 saniyə', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quizzes (id, lesson_id, locale, title, description, passing_score_percent, max_attempts, status)
+VALUES ('ffe34731-0269-49e1-86f8-95e8904cd3e0', 'b3b041d9-6b1b-4fe7-8f3a-5988ea5a7f0b', 'az', '12.5 Yekun Ustalığa Nəzarət Quizi (Modullar 10–12)', 'Bütün qabaqcıl Python mövzularının (Typing, Testing, Mechanics, Backend, Big-O, Asyncio) ümumi yoxlaması.', 70, NULL, 'published')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('6b77c858-bd0b-438e-83a1-f9f74164d775', 'ffe34731-0269-49e1-86f8-95e8904cd3e0', 'single_choice', 'İstisna iyerarxiyasında `MehsulTapilmadiXetasi`, `SifarisXetasi`-nin alt-sinfidirsə, `try` blokundan sonra `except` ardıcıllığı necə olmalıdır?', NULL, NULL, 'Python ilk uyğun `except` budağını icra etdiyinə görə spesifik alt-sinif həmişə ümumi ana sinifdən əvvəl yazılmalıdır.', 1, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('fe354172-c07c-4c05-8983-b9042acc2ddf', '6b77c858-bd0b-438e-83a1-f9f74164d775', 'Əvvəl `except MehsulTapilmadiXetasi:`, sonra `except SifarisXetasi:`', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('7249ebaa-5bd4-4d78-84c7-9694ad8ff1f2', '6b77c858-bd0b-438e-83a1-f9f74164d775', 'Əvvəl `except SifarisXetasi:`, sonra `except MehsulTapilmadiXetasi:`', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('ebab9def-8a85-4660-8e90-a97bacbac612', '6b77c858-bd0b-438e-83a1-f9f74164d775', 'Sıranın heç bir fərqi yoxdur', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('0f7a0b69-048e-4fef-8880-eb6a3659fb63', '6b77c858-bd0b-438e-83a1-f9f74164d775', 'İkisini eyni `try` blokunda tutmaq olmaz', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('b80d085b-1ac2-44b6-8363-9dde4fdf4ed6', 'ffe34731-0269-49e1-86f8-95e8904cd3e0', 'single_choice', 'Məhsul kataloqunda kod üzrə saniyədə minlərlə axtarış apararkən `list[Mehsul]` yerinə `dict[str, Mehsul]` seçmək hansı performans fərqini yaradır?', NULL, NULL, 'Lüğət hash cədvəli ilə koddan birbaşa obyektə `O(1)` vaxtda çatır.', 1, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('72c3cdaa-f076-466f-8b8e-4ce0378a0d1b', 'b80d085b-1ac2-44b6-8363-9dde4fdf4ed6', 'Axtarışı `O(1)`-dən `O(n^2)`-ə yüksəldir', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('61b1a322-f1e8-4db5-850b-da939c91cd2d', 'b80d085b-1ac2-44b6-8363-9dde4fdf4ed6', 'Axtarışı `O(n)`-dən orta `O(1)` vaxtına endirir', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('3bbe30b1-bf7e-4475-83ac-d2c7bfdc426b', 'b80d085b-1ac2-44b6-8363-9dde4fdf4ed6', 'Yalnız əlifba sırasını dəyişir, sürətə təsir etmir', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('26ca5206-d0ef-4c2c-8530-c77d66aeeba4', 'b80d085b-1ac2-44b6-8363-9dde4fdf4ed6', '`dict` `@dataclass` obyektlərini dəyər kimi saxlaya bilmir', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('2cc27726-c575-4148-83c9-d729b3429e90', 'ffe34731-0269-49e1-86f8-95e8904cd3e0', 'true_false', 'Təmiz backend arxitekturasında biznes məntiqini (`sifaris_ver`) HTTP/JSON formatlama qatından (`api_sifaris`) ayırmaq kodu həm `unittest` ilə test etməyi, həm də CLI/API arasında paylaşmağı asanlaşdırır.', NULL, NULL, 'Doğrudur: təbəqələrin ayrılması (Separation of Concerns) real layihələrin uzunömürlülüyünün əsas açarıdır.', 1, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('0c83fe5e-9452-45c3-81e2-8e0c11143759', '2cc27726-c575-4148-83c9-d729b3429e90', 'Doğru', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('22b99539-533c-4c48-8b98-d2ac0d0225b0', '2cc27726-c575-4148-83c9-d729b3429e90', 'Yanlış', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('8e3d5d6d-4365-4c9f-8970-5164b20eed61', 'ffe34731-0269-49e1-86f8-95e8904cd3e0', 'multiple_choice', 'Modullar 10–12-də öyrəndiyimiz aşağıdakı peşəkar Python təcrübələrindən hansıları DÜZGÜNDÜR?', NULL, NULL, '`async def` içində `time.sleep()` bütün Event Loop-u bloklayır (`await asyncio.sleep()` yazılmalıdır); digər üç bənd peşəkar Python standartıdır.', 1, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('c0d42ffc-dbfb-4ee9-8930-fc693add6751', '8e3d5d6d-4365-4c9f-8970-5164b20eed61', '`@dataclass` + `field(default_factory=list)` ilə təhlükəsiz məlumat modelləri qurmaq', true, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('c713258b-76bd-4a13-800a-8f8f4221a075', '8e3d5d6d-4365-4c9f-8970-5164b20eed61', 'Dekoratorlarda `@functools.wraps(func)` ilə `__name__` və `__doc__`-u qorumaq', true, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('9d7c4065-1a15-42c3-8267-3eaedb928f7a', '8e3d5d6d-4365-4c9f-8970-5164b20eed61', 'SQL sorğularında `?` parametrləşdirilmiş sorğu ilə SQL Injection-ın qarşısını almaq', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('9b8aeaa1-1dd9-4603-8215-12f56917836d', '8e3d5d6d-4365-4c9f-8970-5164b20eed61', '`async def` funksiyalarının içində gözləmə üçün `time.sleep()` işlətmək', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('ef24ce40-0a74-4407-87ce-1ed954e268b9', 'ffe34731-0269-49e1-86f8-95e8904cd3e0', 'single_choice', 'Milyon sətirlik CSV faylını az RAM yaddaşı ilə sətir-sətir emal etmək üçün hansı kombinasiya ən uyğundur?', NULL, NULL, 'Kontekst meneceri faylı təhlükəsiz bağlayır, `csv.DictReader` və generator isə bütün faylı RAM-a yükləmədən axınla emal edir.', 1, 5)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('9b58fa1c-5c93-4c8c-849b-6e9d3fbbb94a', 'ef24ce40-0a74-4407-87ce-1ed954e268b9', 'Bütün faylı `f.read()` ilə 3 dəfə siyahıya kopyalamaq', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('b6ca075d-1097-44c2-8585-75ecb3a86ecc', 'ef24ce40-0a74-4407-87ce-1ed954e268b9', 'Faylı `open()` edib `close()` etməmək', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('1b972ab7-406f-4ef6-861d-6b77b2b0cc13', 'ef24ce40-0a74-4407-87ce-1ed954e268b9', '`with Path(...).open(...) as f:` + `csv.DictReader(f)` + generator (`yield`)', true, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('76c97da7-84e8-4e29-8cac-5ff9c3adc32c', 'ef24ce40-0a74-4407-87ce-1ed954e268b9', 'İç-içə 3 `for` dövrü ilə hər sətri özü ilə müqayisə etmək', false, 4)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_questions (id, quiz_id, question_type, prompt, code_snippet, code_language, explanation, points, sort_order)
+VALUES ('93ab9925-f6b0-4e2a-8375-6329ee6a67ea', 'ffe34731-0269-49e1-86f8-95e8904cd3e0', 'single_choice', 'Sifariş servisinizdə `stok < say` halı baş verdikdə REST API tərəfindən hansı cavab ən uyğundur?', NULL, NULL, 'Biznes qaydası pozuntusu müştəri tərəfli xətadır (`4xx`), stokun mənfiyə düşməsinə heç vaxt icazə verilməməlidir.', 1, 6)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('a0e4aa67-e007-41b2-8151-7da59dec99a0', '93ab9925-f6b0-4e2a-8375-6329ee6a67ea', '`200 OK` və boş cavab', false, 1)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('c3c453eb-d1f4-4a9d-8e52-e2bfba020d41', '93ab9925-f6b0-4e2a-8375-6329ee6a67ea', '`500 Internal Server Error` ilə serveri dayandırmaq', false, 2)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('a812b3c4-152c-433d-8d19-fdff0652326c', '93ab9925-f6b0-4e2a-8375-6329ee6a67ea', 'Stoku mənfi ədədə (`-3`) salıb `201` qaytarmaq', false, 3)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.quiz_question_options (id, question_id, option_text, is_correct, sort_order)
+VALUES ('b8dc4628-0258-418f-8017-520da48e3dd2', '93ab9925-f6b0-4e2a-8375-6329ee6a67ea', '`400` (və ya `409`/`422`) status kodu və `{"ok": false, "error": "Stok çatmır"}` JSON cavabı', true, 4)
 ON CONFLICT (id) DO NOTHING;
 
 -- 6. Ordered Lesson Content Blocks
@@ -3442,10 +8214,13 @@ INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sor
 VALUES ('23f6727d-5665-4137-8b66-354cd5261d72', '30000000-0000-4000-8000-000000000001', 'az', 'explanation', 12, 'Çətinlik: Öz alqoritmini yaz (kod yazmadan)', '{"text":"Kağız və qələm götür. \"Dişləri fırçalamaq\" üçün robota təlimat yaz. Robot heç nəyi təxmin etmir: fırçanın harada olduğunu, pastanı necə açacağını da sən yazmalısan. Ən azı 6 addım yaz. Sonra özündən soruş: hər hansı addımı atlasam, robot nə edər?","reveal_title":"Əvvəlcə özün cəhd et — Nümunə alqoritmi göstər","reveal_explanation":"Nümunə: 1) Fırçanı götür. 2) Pasta tubunun qapağını aç. 3) Fırçaya noxud boyda pasta sıx. 4) Qapağı bağla. 5) Fırçanı 2 dəqiqə dişlərində hərəkət etdir. 6) Ağzı su ilə yaxala. 7) Fırçanı yerinə qoy.\n\nNiyə bu vacibdir? 2-ci addımı atlasan, 3-cü addımda robot pasta çıxarmağa çalışıb uğursuz olacaq. Proqramlaşdırmada da bir addımı unutmaq nəticəni pozur. Yaxşı proqramçı əvvəl məsələni addımlara bölür, sonra kod yazır."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('61000000-0000-4000-8000-000000000109', '30000000-0000-4000-8000-000000000001', 'az', 'quiz', 13, 'Anlayış yoxlaması', '{"display_mode":"inline"}'::jsonb, NULL, '50000000-0000-4000-8000-000000000011', true)
+VALUES ('f3141df5-3e6b-4e93-8b35-a890f8dfa76b', '30000000-0000-4000-8000-000000000001', 'az', 'exercise', 13, 'İlk praktika: 3 addımlı alqoritmi çap et', '{"display_mode":"inline"}'::jsonb, 'a3e20392-ec52-472a-820a-d347c23ecf2e', NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('61000000-0000-4000-8000-000000000110', '30000000-0000-4000-8000-000000000001', 'az', 'summary', 14, 'Dərs 1.1 Xülasəsi', '{"key_takeaways":["Proqram kompüterə verilən addım-addım dəqiq təlimatlar siyahısıdır.","Python həm sıfırdan öyrənmək üçün ən sadə, həm də real layihələrdə ən güclü dillərdən biridir.","Python kodları yuxarıdan aşağıya doğru ardıcıl icra edir."],"next_step_hint":"Növbəti dərsdə ilk Python kodunuzu özünüz yazacaq və işə salacaqsınız!"}'::jsonb, NULL, NULL, true)
+VALUES ('61000000-0000-4000-8000-000000000109', '30000000-0000-4000-8000-000000000001', 'az', 'quiz', 14, 'Anlayış yoxlaması', '{"display_mode":"inline"}'::jsonb, NULL, '50000000-0000-4000-8000-000000000011', true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('61000000-0000-4000-8000-000000000110', '30000000-0000-4000-8000-000000000001', 'az', 'summary', 15, 'Dərs 1.1 Xülasəsi', '{"key_takeaways":["Proqram kompüterə verilən addım-addım dəqiq təlimatlar siyahısıdır.","Python həm sıfırdan öyrənmək üçün ən sadə, həm də real layihələrdə ən güclü dillərdən biridir.","Python kodları yuxarıdan aşağıya doğru ardıcıl icra edir."],"next_step_hint":"Növbəti dərsdə ilk Python kodunuzu özünüz yazacaq və işə salacaqsınız!"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
 VALUES ('61000000-0000-4000-8000-000000000111', '30000000-0000-4000-8000-000000000002', 'az', 'heading', 1, NULL, '{"level":2,"text":"print() əmri niyə lazımdır?"}'::jsonb, NULL, NULL, true)
@@ -3487,10 +8262,16 @@ INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sor
 VALUES ('fcebf34b-67bd-4caf-82f8-d955d46f562b', '30000000-0000-4000-8000-000000000002', 'az', 'explanation', 13, 'Çətinlik: Vizit kartı', '{"text":"Yalnız `print()` istifadə edərək ekrana aşağıdakı 4 sətri çıxar (3-cü sətir boşdur):\n\nAd: Aysel\nŞəhər: Bakı\n(boş sətir)\nPython öyrənirəm\n\nİpucu: boş sətir üçün hansı əmri öyrəndik?","language":"python","reveal_title":"Əvvəlcə özün cəhd et — Nümunə həlli göstər","reveal_code":"print(\"Ad: Aysel\")\nprint(\"Şəhər: Bakı\")\nprint()\nprint(\"Python öyrənirəm\")","reveal_explanation":"Hər `print()` bir sətir yazır. İçi boş `print()` boş sətir buraxır. Yoxlayın: ad və şəhər sətirlərində `:` işarəsindən sonra bir boşluq olmalıdır."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('61000000-0000-4000-8000-000000000119', '30000000-0000-4000-8000-000000000002', 'az', 'quiz', 14, 'Bilik yoxlaması', '{"display_mode":"inline"}'::jsonb, NULL, '50000000-0000-4000-8000-000000000001', true)
+VALUES ('0e31dbfe-546e-47ff-8533-ddf1fe4d6af9', '30000000-0000-4000-8000-000000000002', 'az', 'exercise', 14, 'Praktika 2: Dırnaq içində dırnaq və vizit kartı', '{"display_mode":"inline"}'::jsonb, 'fa5243fc-7725-4c0f-85ff-9460f1bac7e5', NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('61000000-0000-4000-8000-000000000120', '30000000-0000-4000-8000-000000000002', 'az', 'summary', 15, 'Dərs 1.2 Xülasəsi', '{"key_takeaways":["`print(\"...\")` əmri mətni ekrana çıxarır.","Mətnlər mütləq qoşa (`\"...\"`) və ya tək (`''...''`) dırnaq içində olmalıdır.","Python böyük və kiçik hərfləri fərqli qəbul edir (`print` düzgündür, `Print` səhvdir)."],"next_step_hint":"Növbəti dərsdə məlumatları yadda saxlamağı — Dəyişənləri öyrənəcəyik."}'::jsonb, NULL, NULL, true)
+VALUES ('2ca48e7c-92e4-4552-83e9-67d5f6196260', '30000000-0000-4000-8000-000000000002', 'az', 'exercise', 15, 'Praktika 3: print() və sep ayırıcısı', '{"display_mode":"inline"}'::jsonb, '2917384f-1932-4d14-8ad0-84fc6e59cca9', NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('61000000-0000-4000-8000-000000000119', '30000000-0000-4000-8000-000000000002', 'az', 'quiz', 16, 'Bilik yoxlaması', '{"display_mode":"inline"}'::jsonb, NULL, '50000000-0000-4000-8000-000000000001', true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('61000000-0000-4000-8000-000000000120', '30000000-0000-4000-8000-000000000002', 'az', 'summary', 17, 'Dərs 1.2 Xülasəsi', '{"key_takeaways":["`print(\"...\")` əmri mətni ekrana çıxarır.","Mətnlər mütləq qoşa (`\"...\"`) və ya tək (`''...''`) dırnaq içində olmalıdır.","Python böyük və kiçik hərfləri fərqli qəbul edir (`print` düzgündür, `Print` səhvdir)."],"next_step_hint":"Növbəti dərsdə məlumatları yadda saxlamağı — Dəyişənləri öyrənəcəyik."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
 VALUES ('61000000-0000-4000-8000-000000000121', '30000000-0000-4000-8000-000000000003', 'az', 'heading', 1, NULL, '{"level":2,"text":"Dəyişənlər niyə lazımdır?"}'::jsonb, NULL, NULL, true)
@@ -3502,40 +8283,49 @@ INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sor
 VALUES ('61000000-0000-4000-8000-000000000123', '30000000-0000-4000-8000-000000000003', 'az', 'note', 3, 'Sadə analogiya: Etiketli qutu (və onun məhdudiyyəti)', '{"text":"Dəyişəni üzərində adı yazılmış bir qutu kimi düşünün. Qutunun üzərinə `ad` yazırıq və içinə `\"Aysel\"` qoyuruq. Sonra nə vaxt `ad` desək, Python həmin qutunu açır və içindəki `\"Aysel\"` dəyərini gətirir.\n\nDiqqət: bu sadələşdirilmiş analogiyadır. Texniki baxımdan Python-da dəyər yaddaşda ayrıca yaradılır, dəyişən adı isə ona yönələn etiketdir. `=` işarəsi dəyəri \"köçürmür\" — adı həmin dəyərə bağlayır. Bu fərq `y = x` yazdıqda nəyin baş verdiyini başa düşmək üçün vacibdir (aşağıdakı nümunəyə baxın)."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('61000000-0000-4000-8000-000000000124', '30000000-0000-4000-8000-000000000003', 'az', 'code', 4, 'Dəyişən yaratmaq və istifadə etmək', '{"language":"python","filename":"deyisenler.py","code":"ad = \"Aysel\"\nyas = 19\nprint(\"Tələbə:\", ad)\nprint(\"Yaş:\", yas)","expected_output":"Tələbə: Aysel\nYaş: 19"}'::jsonb, NULL, NULL, true)
+VALUES ('d1ef8368-6e28-4c42-816d-71ae7193f65a', '30000000-0000-4000-8000-000000000003', 'az', 'image', 4, 'Diaqram: Dəyişənlər və Yaddaş İstinadları', '{"url":"/diagrams/python-variables-memory.svg","alt":"Python-da x = 10, y = x və x = 25 addımlarında yaddaş istinadlarını göstərən diaqram","caption":"Python-da dəyişən adı dəyəri kopyalamır — yaddaşdakı obyektə yönələn etiketdir."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('61000000-0000-4000-8000-000000000125', '30000000-0000-4000-8000-000000000003', 'az', 'explanation', 5, 'Sətirbəsətir izah', '{"text":"Burada `=` işarəsi riyaziyyatdakı \"bərabərdir\" deyil, \"sağdakı dəyəri soldakı qutuya qoy\" deməkdir:","steps":[{"line":1,"note":"`ad` adlı dəyişən yaradılır və içinə `\"Aysel\"` mətni yazılır."},{"line":2,"note":"`yas` adlı dəyişən yaradılır və içinə `19` ədədi yazılır (rəqəm dırnaqsız yazılır!)."},{"line":3,"note":"`print(\"Tələbə:\", ad)` — diqqət edin, `ad` sözünü dırnaqsız yazırıq ki, Python qutunun içindəki dəyəri göstərsin!"},{"line":4,"note":"Eyni qaydada `yas` dəyişəninin dəyəri (`19`) çap olunur."}]}'::jsonb, NULL, NULL, true)
+VALUES ('61000000-0000-4000-8000-000000000124', '30000000-0000-4000-8000-000000000003', 'az', 'code', 5, 'Dəyişən yaratmaq və istifadə etmək', '{"language":"python","filename":"deyisenler.py","code":"ad = \"Aysel\"\nyas = 19\nprint(\"Tələbə:\", ad)\nprint(\"Yaş:\", yas)","expected_output":"Tələbə: Aysel\nYaş: 19"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('61000000-0000-4000-8000-000000000126', '30000000-0000-4000-8000-000000000003', 'az', 'example', 6, 'Dəyişənin dəyərini yeniləmək', '{"scenario":"Oyun oynayarkən xalınız əvvəl 0 olur, sonra 10 xal qazanırsınız:","language":"python","code":"xal = 0\nprint(\"Başlanğıc xal:\", xal)\nxal = 10\nprint(\"Yeni xal:\", xal)","expected_output":"Başlanğıc xal: 0\nYeni xal: 10","walkthrough":"Adının \"dəyişən\" olmasının səbəbi də budur — proqram işlədikcə qutunun içindəki dəyər dəyişə bilər."}'::jsonb, NULL, NULL, true)
+VALUES ('61000000-0000-4000-8000-000000000125', '30000000-0000-4000-8000-000000000003', 'az', 'explanation', 6, 'Sətirbəsətir izah', '{"text":"Burada `=` işarəsi riyaziyyatdakı \"bərabərdir\" deyil, \"sağdakı dəyəri soldakı qutuya qoy\" deməkdir:","steps":[{"line":1,"note":"`ad` adlı dəyişən yaradılır və içinə `\"Aysel\"` mətni yazılır."},{"line":2,"note":"`yas` adlı dəyişən yaradılır və içinə `19` ədədi yazılır (rəqəm dırnaqsız yazılır!)."},{"line":3,"note":"`print(\"Tələbə:\", ad)` — diqqət edin, `ad` sözünü dırnaqsız yazırıq ki, Python qutunun içindəki dəyəri göstərsin!"},{"line":4,"note":"Eyni qaydada `yas` dəyişəninin dəyəri (`19`) çap olunur."}]}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('ef4275b9-1dab-497b-852a-3e1e51bda488', '30000000-0000-4000-8000-000000000003', 'az', 'code', 7, 'Bir dəyişəndən digərinə: y = x nə edir?', '{"language":"python","filename":"ikinci_deyisen.py","code":"x = 5\ny = x\nx = 7\nprint(x, y)","expected_output":"7 5"}'::jsonb, NULL, NULL, true)
+VALUES ('61000000-0000-4000-8000-000000000126', '30000000-0000-4000-8000-000000000003', 'az', 'example', 7, 'Dəyişənin dəyərini yeniləmək', '{"scenario":"Oyun oynayarkən xalınız əvvəl 0 olur, sonra 10 xal qazanırsınız:","language":"python","code":"xal = 0\nprint(\"Başlanğıc xal:\", xal)\nxal = 10\nprint(\"Yeni xal:\", xal)","expected_output":"Başlanğıc xal: 0\nYeni xal: 10","walkthrough":"Adının \"dəyişən\" olmasının səbəbi də budur — proqram işlədikcə qutunun içindəki dəyər dəyişə bilər."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('e685aa1a-f778-4a1e-8c11-6b4e3e346dfb', '30000000-0000-4000-8000-000000000003', 'az', 'explanation', 8, 'Bu kod addım-addım necə işləyir?', '{"text":"Nəticə `7 5` çıxdı. Çoxları `7 7` gözləyir. Səbəbi addımlarda görək:","steps":[{"line":1,"note":"`x` adı `5` dəyərinə bağlanır."},{"line":2,"note":"`y = x` — `y` adı da `x`-in hazırda göstərdiyi dəyərə (`5`) bağlanır. Bu, \"y həmişə x-i izləsin\" demək deyil."},{"line":3,"note":"`x` indi `7` dəyərinə bağlanır. `y` isə dəyişmir, hələ də `5`-dir."},{"line":4,"note":"`print(x, y)` — `7 5` yazır."}]}'::jsonb, NULL, NULL, true)
+VALUES ('ef4275b9-1dab-497b-852a-3e1e51bda488', '30000000-0000-4000-8000-000000000003', 'az', 'code', 8, 'Bir dəyişəndən digərinə: y = x nə edir?', '{"language":"python","filename":"ikinci_deyisen.py","code":"x = 5\ny = x\nx = 7\nprint(x, y)","expected_output":"7 5"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('61000000-0000-4000-8000-000000000127', '30000000-0000-4000-8000-000000000003', 'az', 'warning', 9, 'Dəyişən adlandırma qaydaları və tez-tez edilən xətalar', '{"text":"Dəyişən adı hərf və ya `_` ilə başlamalıdır; içində boşluq olmamalıdır; mənalı adlar seçin (`x` yerinə `qiymet`). Həmçinin `print(\"ad\")` yazsanız, qutunun içi yox, elə \"ad\" sözünün özü çıxar!","common_mistake":"1ci_ad = \"Ali\"","expected_error":"SyntaxError","why_it_happens":"Python dəyişən adının rəqəmlə başlamasına icazə vermir, çünki rəqəmlə başlayan yazını ədəd kimi oxumağa çalışır. Boşluq da qadağandır: `telebe adi` iki ayrı söz kimi oxunur.","corrected_code":"ilk_ad = \"Ali\"\ntelebe_adi = \"Ali\"\nprint(ilk_ad, telebe_adi)"}'::jsonb, NULL, NULL, true)
+VALUES ('e685aa1a-f778-4a1e-8c11-6b4e3e346dfb', '30000000-0000-4000-8000-000000000003', 'az', 'explanation', 9, 'Bu kod addım-addım necə işləyir?', '{"text":"Nəticə `7 5` çıxdı. Çoxları `7 7` gözləyir. Səbəbi addımlarda görək:","steps":[{"line":1,"note":"`x` adı `5` dəyərinə bağlanır."},{"line":2,"note":"`y = x` — `y` adı da `x`-in hazırda göstərdiyi dəyərə (`5`) bağlanır. Bu, \"y həmişə x-i izləsin\" demək deyil."},{"line":3,"note":"`x` indi `7` dəyərinə bağlanır. `y` isə dəyişmir, hələ də `5`-dir."},{"line":4,"note":"`print(x, y)` — `7 5` yazır."}]}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('a74496ea-19d4-48b1-8a12-9833d12c89e3', '30000000-0000-4000-8000-000000000003', 'az', 'warning', 10, 'Dəyişəni yaratmamışdan istifadə etmək', '{"text":"Python kodu yuxarıdan aşağı oxuyur. Dəyişən yaradılmamışdan əvvəl istifadə edilsə `NameError` verir.","common_mistake":"print(sayi)\nsayi = 5","expected_error":"NameError","why_it_happens":"`print(sayi)` icra olunanda Python hələ `sayi = 5` sətrinə çatmayıb, ona görə `sayi` adını tanımır.","corrected_code":"sayi = 5\nprint(sayi)"}'::jsonb, NULL, NULL, true)
+VALUES ('61000000-0000-4000-8000-000000000127', '30000000-0000-4000-8000-000000000003', 'az', 'warning', 10, 'Dəyişən adlandırma qaydaları və tez-tez edilən xətalar', '{"text":"Dəyişən adı hərf və ya `_` ilə başlamalıdır; içində boşluq olmamalıdır; mənalı adlar seçin (`x` yerinə `qiymet`). Həmçinin `print(\"ad\")` yazsanız, qutunun içi yox, elə \"ad\" sözünün özü çıxar!","common_mistake":"1ci_ad = \"Ali\"","expected_error":"SyntaxError","why_it_happens":"Python dəyişən adının rəqəmlə başlamasına icazə vermir, çünki rəqəmlə başlayan yazını ədəd kimi oxumağa çalışır. Boşluq da qadağandır: `telebe adi` iki ayrı söz kimi oxunur.","corrected_code":"ilk_ad = \"Ali\"\ntelebe_adi = \"Ali\"\nprint(ilk_ad, telebe_adi)"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('cb032a0e-7c64-4ba2-881a-c40deab0272b', '30000000-0000-4000-8000-000000000003', 'az', 'warning', 11, 'Böyük və kiçik hərf fərqi: ad ≠ Ad', '{"text":"`ad` və `Ad` Python üçün iki fərqli dəyişən adıdır.","common_mistake":"ad = \"Aysel\"\nprint(Ad)","expected_error":"NameError","why_it_happens":"Python böyük və kiçik hərfləri fərqləndirir. `Ad` adlı dəyişən heç vaxt yaradılmayıb.","corrected_code":"ad = \"Aysel\"\nprint(ad)"}'::jsonb, NULL, NULL, true)
+VALUES ('a74496ea-19d4-48b1-8a12-9833d12c89e3', '30000000-0000-4000-8000-000000000003', 'az', 'warning', 11, 'Dəyişəni yaratmamışdan istifadə etmək', '{"text":"Python kodu yuxarıdan aşağı oxuyur. Dəyişən yaradılmamışdan əvvəl istifadə edilsə `NameError` verir.","common_mistake":"print(sayi)\nsayi = 5","expected_error":"NameError","why_it_happens":"`print(sayi)` icra olunanda Python hələ `sayi = 5` sətrinə çatmayıb, ona görə `sayi` adını tanımır.","corrected_code":"sayi = 5\nprint(sayi)"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('61000000-0000-4000-8000-000000000128', '30000000-0000-4000-8000-000000000003', 'az', 'exercise', 12, 'Özün sına: Tələbə kartı', '{"display_mode":"inline"}'::jsonb, '40000000-0000-4000-8000-000000000002', NULL, true)
+VALUES ('cb032a0e-7c64-4ba2-881a-c40deab0272b', '30000000-0000-4000-8000-000000000003', 'az', 'warning', 12, 'Böyük və kiçik hərf fərqi: ad ≠ Ad', '{"text":"`ad` və `Ad` Python üçün iki fərqli dəyişən adıdır.","common_mistake":"ad = \"Aysel\"\nprint(Ad)","expected_error":"NameError","why_it_happens":"Python böyük və kiçik hərfləri fərqləndirir. `Ad` adlı dəyişən heç vaxt yaradılmayıb.","corrected_code":"ad = \"Aysel\"\nprint(ad)"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('2e4b174b-45fc-4ca3-819a-3aaef30b3ec4', '30000000-0000-4000-8000-000000000003', 'az', 'explanation', 13, 'Çətinlik: İki dəyişənin yerini dəyiş', '{"text":"`a = 3` və `b = 7` verilib. Elə kod yaz ki, sonunda `a` içində `7`, `b` içində `3` olsun və `print(a, b)` ekrana `7 3` çıxarsın. Şərt: yalnız `=` və əlavə dəyişənlərdən istifadə et. İpucu: iki stəkanın içindəkilərini dəyişmək üçün üçüncü boş stəkan lazım olar.","language":"python","reveal_title":"Əvvəlcə özün cəhd et — Nümunə həlli göstər","reveal_code":"a = 3\nb = 7\nmuveqqeti = a\na = b\nb = muveqqeti\nprint(a, b)","reveal_explanation":"Əgər birbaşa `a = b` yazsaq, `a`-nın köhnə dəyəri (3) itər — `a` artıq `7`-ə bağlıdır və `b = a` yazsaq `b` də 7 olar. Ona görə köhnə dəyəri əvvəlcə `muveqqeti` dəyişəninə saxlayırıq. Addımlar: (1) `muveqqeti` = 3. (2) `a` = 7. (3) `b` = `muveqqeti` = 3. Nəticə: `7 3`."}'::jsonb, NULL, NULL, true)
+VALUES ('61000000-0000-4000-8000-000000000128', '30000000-0000-4000-8000-000000000003', 'az', 'exercise', 13, 'Özün sına: Tələbə kartı', '{"display_mode":"inline"}'::jsonb, '40000000-0000-4000-8000-000000000002', NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('61000000-0000-4000-8000-000000000129', '30000000-0000-4000-8000-000000000003', 'az', 'quiz', 14, 'Bilik yoxlaması', '{"display_mode":"inline"}'::jsonb, NULL, '50000000-0000-4000-8000-000000000013', true)
+VALUES ('2e4b174b-45fc-4ca3-819a-3aaef30b3ec4', '30000000-0000-4000-8000-000000000003', 'az', 'explanation', 14, 'Çətinlik: İki dəyişənin yerini dəyiş', '{"text":"`a = 3` və `b = 7` verilib. Elə kod yaz ki, sonunda `a` içində `7`, `b` içində `3` olsun və `print(a, b)` ekrana `7 3` çıxarsın. Şərt: yalnız `=` və əlavə dəyişənlərdən istifadə et. İpucu: iki stəkanın içindəkilərini dəyişmək üçün üçüncü boş stəkan lazım olar.","language":"python","reveal_title":"Əvvəlcə özün cəhd et — Nümunə həlli göstər","reveal_code":"a = 3\nb = 7\nmuveqqeti = a\na = b\nb = muveqqeti\nprint(a, b)","reveal_explanation":"Əgər birbaşa `a = b` yazsaq, `a`-nın köhnə dəyəri (3) itər — `a` artıq `7`-ə bağlıdır və `b = a` yazsaq `b` də 7 olar. Ona görə köhnə dəyəri əvvəlcə `muveqqeti` dəyişəninə saxlayırıq. Addımlar: (1) `muveqqeti` = 3. (2) `a` = 7. (3) `b` = `muveqqeti` = 3. Nəticə: `7 3`."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('61000000-0000-4000-8000-000000000130', '30000000-0000-4000-8000-000000000003', 'az', 'summary', 15, 'Dərs 1.3 Xülasəsi', '{"key_takeaways":["Dəyişən məlumatı adlandıraraq yadda saxlayan etiketli qutudur.","`=` operatoru sağdakı dəyəri soldakı dəyişənə mənimsədir.","Dəyişən adlarında boşluq əvəzinə alt xətt (`_`) istifadə edin (`telebe_adi`)."],"next_step_hint":"Modul 1-in son dərsində mətn və ədədlər arasındakı vacib fərqi öyrənəcəyik."}'::jsonb, NULL, NULL, true)
+VALUES ('2649996b-637c-426c-8977-e8d367cab110', '30000000-0000-4000-8000-000000000003', 'az', 'exercise', 15, 'Praktika 2: Oyun xalının yenilənməsi', '{"display_mode":"inline"}'::jsonb, 'daab4775-68d6-4004-81e1-14259a2a21cf', NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('624e2f42-58e3-4939-80d4-db5afc59ef6d', '30000000-0000-4000-8000-000000000003', 'az', 'exercise', 16, 'Praktika 3: İki dəyişənin yerini dəyişmək (Swap)', '{"display_mode":"inline"}'::jsonb, 'c7f56e2f-bac6-428e-8b5e-72c93602f558', NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('61000000-0000-4000-8000-000000000129', '30000000-0000-4000-8000-000000000003', 'az', 'quiz', 17, 'Bilik yoxlaması', '{"display_mode":"inline"}'::jsonb, NULL, '50000000-0000-4000-8000-000000000013', true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('61000000-0000-4000-8000-000000000130', '30000000-0000-4000-8000-000000000003', 'az', 'summary', 18, 'Dərs 1.3 Xülasəsi', '{"key_takeaways":["Dəyişən məlumatı adlandıraraq yadda saxlayan etiketli qutudur.","`=` operatoru sağdakı dəyəri soldakı dəyişənə mənimsədir.","Dəyişən adlarında boşluq əvəzinə alt xətt (`_`) istifadə edin (`telebe_adi`)."],"next_step_hint":"Modul 1-in son dərsində mətn və ədədlər arasındakı vacib fərqi öyrənəcəyik."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
 VALUES ('61000000-0000-4000-8000-000000000131', '30000000-0000-4000-8000-000000000004', 'az', 'heading', 1, NULL, '{"level":2,"text":"Məlumat növləri niyə önəmlidir?"}'::jsonb, NULL, NULL, true)
@@ -3580,10 +8370,16 @@ INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sor
 VALUES ('6c55033c-1c28-487b-8850-dd9e2aefeab5', '30000000-0000-4000-8000-000000000004', 'az', 'explanation', 14, 'Çətinlik: Kafe hesabı', '{"text":"Çayın qiyməti 1.5 AZN, sən 4 çay alırsan. Qəhvənin qiyməti 2.5 AZN, sən 2 qəhvə alırsan. Hər biri üçün ayrıca dəyişən yarat. Ümumi məbləği hesabla və ekrana `Cəmi: 11.0 AZN` çıxar. Düşün: qiymətlər üçün hansı növ lazımdır, saylar üçün hansı?","language":"python","reveal_title":"Əvvəlcə özün cəhd et — Nümunə həlli göstər","reveal_code":"cay_qiymeti = 1.5\ncay_sayi = 4\nqehve_qiymeti = 2.5\nqehve_sayi = 2\ncemi = cay_qiymeti * cay_sayi + qehve_qiymeti * qehve_sayi\nprint(\"Cəmi:\", cemi, \"AZN\")","reveal_explanation":"Qiymətlər kəsr olduğu üçün `float`, saylar isə tam olduğu üçün `int`-dir. `cay_qiymeti * cay_sayi` = `6.0`, `qehve_qiymeti * qehve_sayi` = `5.0`. Python hesablamada vurmanı toplamadan əvvəl yerinə yetirir, ona görə ayrıca mötərizə lazım deyil. Cəmi: `6.0 + 5.0 = 11.0`. Nəticədə `11.0` (kəsr) çap olunur, çünki `float` ilə hesablama `float` verir."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('61000000-0000-4000-8000-000000000138', '30000000-0000-4000-8000-000000000004', 'az', 'quiz', 15, 'Modul 1 Yekun Testi', '{"display_mode":"inline"}'::jsonb, NULL, '50000000-0000-4000-8000-000000000014', true)
+VALUES ('678e393a-6097-4f83-8940-16fb62eb10c2', '30000000-0000-4000-8000-000000000004', 'az', 'exercise', 15, 'Praktika 2: Mətn ədədləri int() və float() ilə çevir', '{"display_mode":"inline"}'::jsonb, 'e984a2fb-699f-4c65-89c9-e407d4b1e074', NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('61000000-0000-4000-8000-000000000139', '30000000-0000-4000-8000-000000000004', 'az', 'summary', 16, 'Modul 1 Tamamlandı!', '{"key_takeaways":["Artıq proqramlaşdırmanın məntiqini, `print()` əmrini, dəyişənləri və 3 əsas məlumat növünü (`str`, `int`, `float`) bilirsiniz.","Kəsr ədədlər həmişə nöqtə (`.`) ilə yazılır (`2.5`), mətnlər isə dırnaqla (`\"2.5\"`).","Fərqli növləri yan-yana çap etmək üçün `print()` daxilində vergüldən istifadə edin."],"next_step_hint":"Modul 2-də proqramlarınız canlanacaq: istifadəçidən məlumat alacaq və şərtlərə görə qərar verəcək!"}'::jsonb, NULL, NULL, true)
+VALUES ('69aee337-10d5-49ba-8440-4ca24c322644', '30000000-0000-4000-8000-000000000004', 'az', 'exercise', 16, 'Praktika 3: Kafe çeki və f-string formatlama', '{"display_mode":"inline"}'::jsonb, '893a3a72-e77f-46fe-89de-ff0d3bac2a1c', NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('61000000-0000-4000-8000-000000000138', '30000000-0000-4000-8000-000000000004', 'az', 'quiz', 17, 'Modul 1 Yekun Testi', '{"display_mode":"inline"}'::jsonb, NULL, '50000000-0000-4000-8000-000000000014', true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('61000000-0000-4000-8000-000000000139', '30000000-0000-4000-8000-000000000004', 'az', 'summary', 18, 'Modul 1 Tamamlandı!', '{"key_takeaways":["Artıq proqramlaşdırmanın məntiqini, `print()` əmrini, dəyişənləri və 3 əsas məlumat növünü (`str`, `int`, `float`) bilirsiniz.","Kəsr ədədlər həmişə nöqtə (`.`) ilə yazılır (`2.5`), mətnlər isə dırnaqla (`\"2.5\"`).","Fərqli növləri yan-yana çap etmək üçün `print()` daxilində vergüldən istifadə edin."],"next_step_hint":"Modul 2-də proqramlarınız canlanacaq: istifadəçidən məlumat alacaq və şərtlərə görə qərar verəcək!"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
 VALUES ('62000000-0000-4000-8000-000000000201', '30000000-0000-4000-8000-000000000005', 'az', 'heading', 1, NULL, '{"level":2,"text":"Proqramı necə canlı və interaktiv edirik?"}'::jsonb, NULL, NULL, true)
@@ -3607,19 +8403,28 @@ INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sor
 VALUES ('7aaa1288-ea35-473b-8d8a-3d02930e7042', '30000000-0000-4000-8000-000000000005', 'az', 'code', 7, 'İki ayrı input()', '{"language":"python","filename":"ad_soyad.py","code":"ad = input(\"Ad: \")\nsoyad = input(\"Soyad: \")\nprint(ad + \" \" + soyad)","verify_stdin":"Aysel\nMəmmədova","expected_output":"Ad: Aysel\nSoyad: Məmmədova\nAysel Məmmədova"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('62000000-0000-4000-8000-000000000205', '30000000-0000-4000-8000-000000000005', 'az', 'warning', 8, 'Vacib qayda: input() həmişə mətn qaytarır!', '{"text":"İstifadəçi klaviaturadan `20` yazsa belə, Python bunu ədəd kimi yox, `\"20\"` mətni (`str`) kimi qəbul edir. Növbəti dərsdə onu ədədə çevirməyi öyrənəcəyik.","common_mistake":"yas = input()\nprint(yas + 1)","verify_stdin":"20","expected_error":"TypeError","why_it_happens":"`input()` hər şeyi mətn kimi oxuyur. `yas` içində ədəd `20` yox, mətn `\"20\"` var. Mətnlə ədəd `+` ilə toplanmır (Dərs 1.4).","corrected_code":"yas = input()\nprint(\"Yaş:\", yas)"}'::jsonb, NULL, NULL, true)
+VALUES ('247bb051-5122-4d6b-841b-1796c5292647', '30000000-0000-4000-8000-000000000005', 'az', 'example', 8, 'Real Nümunə: İki məlumatla qeydiyyat kartı', '{"scenario":"İstifadəçidən ardıcıl olaraq adını və sevdiyi proqramlaşdırma dilini alıb qısa profil sətri çıxaraq:","language":"python","code":"ad = input()\ndil = input()\nprint(f\"{ad} hazırda {dil} öyrənir!\")","verify_stdin":"Nigar\nPython","expected_output":"Nigar\nPython\nNigar hazırda Python öyrənir!","walkthrough":"Hər `input()` çağırışı növbəti giriş sətrini oxuyur; 1-ci sətir `ad`, 2-ci sətir `dil` dəyişəninə düşür."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('62000000-0000-4000-8000-000000000206', '30000000-0000-4000-8000-000000000005', 'az', 'exercise', 9, 'Özün sına: Fərdi salamlaşma', '{"display_mode":"inline"}'::jsonb, '40000000-0000-4000-8000-000000000004', NULL, true)
+VALUES ('9ed8e069-2e9c-44e8-821f-a3fd75eaf716', '30000000-0000-4000-8000-000000000005', 'az', 'note', 9, 'Brauzer test mühitində input() qeydi', '{"text":"Avtomatik testlərdə `input()` yazarkən içinə əlavə sual mətni yazmağa ehtiyac yoxdur (yazsanız belə Kodera-nın brauzer icraçısı test çıxışını çirkləndirməmək üçün sual mətnini ekrana çap etmir)."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('57503902-7027-4d29-8a98-471d12c206f1', '30000000-0000-4000-8000-000000000005', 'az', 'explanation', 10, 'Çətinlik: Tanışlıq proqramı', '{"text":"İstifadəçidən əvvəl adını, sonra yaşadığı şəhəri soruş. Sonra bir cümlə çıxar: `Salam, Aysel! Bakı şəhərində yaşayırsan.` (ad və şəhər istifadəçinin yazdığı olsun). Yalnız bu dərsdə və əvvəlkilərdə öyrəndiklərindən istifadə et.","language":"python","verify_stdin":"Aysel\nBakı","reveal_title":"Əvvəlcə özün cəhd et — Nümunə həlli göstər","reveal_code":"ad = input(\"Adınız: \")\nseher = input(\"Şəhər: \")\nprint(\"Salam, \" + ad + \"! \" + seher + \" şəhərində yaşayırsan.\")","reveal_explanation":"İki `input()` iki ayrı dəyişənə yazılır. Sonra mətnlər `+` ilə birləşdirilir. Boşluqları özümüz mətnin içinə yazırıq: `\"! \"` və `\" şəhərində...\"`. Əgər `+` əvəzinə vergül istifadə etsəniz, `print()` boşluğu özü qoyar, amma `!` işarəsindən əvvəl də boşluq əmələ gələr (`Aysel !`)."}'::jsonb, NULL, NULL, true)
+VALUES ('62000000-0000-4000-8000-000000000205', '30000000-0000-4000-8000-000000000005', 'az', 'warning', 10, 'Vacib qayda: input() həmişə mətn qaytarır!', '{"text":"İstifadəçi klaviaturadan `20` yazsa belə, Python bunu ədəd kimi yox, `\"20\"` mətni (`str`) kimi qəbul edir. Növbəti dərsdə onu ədədə çevirməyi öyrənəcəyik.","common_mistake":"yas = input()\nprint(yas + 1)","verify_stdin":"20","expected_error":"TypeError","why_it_happens":"`input()` hər şeyi mətn kimi oxuyur. `yas` içində ədəd `20` yox, mətn `\"20\"` var. Mətnlə ədəd `+` ilə toplanmır (Dərs 1.4).","corrected_code":"yas = input()\nprint(\"Yaş:\", yas)"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('62000000-0000-4000-8000-000000000207', '30000000-0000-4000-8000-000000000005', 'az', 'quiz', 11, 'Bilik yoxlaması', '{"display_mode":"inline"}'::jsonb, NULL, '50000000-0000-4000-8000-000000000021', true)
+VALUES ('62000000-0000-4000-8000-000000000206', '30000000-0000-4000-8000-000000000005', 'az', 'exercise', 11, 'Özün sına: Fərdi salamlaşma', '{"display_mode":"inline"}'::jsonb, '40000000-0000-4000-8000-000000000004', NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('62000000-0000-4000-8000-000000000208', '30000000-0000-4000-8000-000000000005', 'az', 'summary', 12, 'Dərs 2.1 Xülasəsi', '{"key_takeaways":["`input()` istifadəçidən məlumat oxuyur və dəyişəndə saxlamağa imkan verir.","`input()` nəticəsi həmişə mətn (`str`) növündə olur."],"next_step_hint":"İndi daxil edilən rəqəmlərlə real hesablamalar aparmağı öyrənək!"}'::jsonb, NULL, NULL, true)
+VALUES ('57503902-7027-4d29-8a98-471d12c206f1', '30000000-0000-4000-8000-000000000005', 'az', 'explanation', 12, 'Çətinlik: Tanışlıq proqramı', '{"text":"İstifadəçidən əvvəl adını, sonra yaşadığı şəhəri soruş. Sonra bir cümlə çıxar: `Salam, Aysel! Bakı şəhərində yaşayırsan.` (ad və şəhər istifadəçinin yazdığı olsun). Yalnız bu dərsdə və əvvəlkilərdə öyrəndiklərindən istifadə et.","language":"python","verify_stdin":"Aysel\nBakı","reveal_title":"Əvvəlcə özün cəhd et — Nümunə həlli göstər","reveal_code":"ad = input(\"Adınız: \")\nseher = input(\"Şəhər: \")\nprint(\"Salam, \" + ad + \"! \" + seher + \" şəhərində yaşayırsan.\")","reveal_explanation":"İki `input()` iki ayrı dəyişənə yazılır. Sonra mətnlər `+` ilə birləşdirilir. Boşluqları özümüz mətnin içinə yazırıq: `\"! \"` və `\" şəhərində...\"`. Əgər `+` əvəzinə vergül istifadə etsəniz, `print()` boşluğu özü qoyar, amma `!` işarəsindən əvvəl də boşluq əmələ gələr (`Aysel !`)."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('8e8d1d80-5f4e-4413-8b7e-d61b42acb3b3', '30000000-0000-4000-8000-000000000005', 'az', 'exercise', 13, 'Praktika 2: İki məlumatla tələbə təqdimatı', '{"display_mode":"inline"}'::jsonb, '68c86b82-5721-478c-86d8-31c40614da22', NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('62000000-0000-4000-8000-000000000207', '30000000-0000-4000-8000-000000000005', 'az', 'quiz', 14, 'Bilik yoxlaması', '{"display_mode":"inline"}'::jsonb, NULL, '50000000-0000-4000-8000-000000000021', true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('62000000-0000-4000-8000-000000000208', '30000000-0000-4000-8000-000000000005', 'az', 'summary', 15, 'Dərs 2.1 Xülasəsi', '{"key_takeaways":["`input()` istifadəçidən məlumat oxuyur və dəyişəndə saxlamağa imkan verir.","`input()` nəticəsi həmişə mətn (`str`) növündə olur."],"next_step_hint":"İndi daxil edilən rəqəmlərlə real hesablamalar aparmağı öyrənək!"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
 VALUES ('62000000-0000-4000-8000-000000000209', '30000000-0000-4000-8000-000000000006', 'az', 'heading', 1, NULL, '{"level":2,"text":"Mətni ədədə çevirmək və hesablamalar"}'::jsonb, NULL, NULL, true)
@@ -3664,10 +8469,16 @@ INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sor
 VALUES ('addd222c-dcc9-4337-8a47-8c218507617b', '30000000-0000-4000-8000-000000000006', 'az', 'explanation', 14, 'Çətinlik: Dəqiqələri saata çevir', '{"text":"İstifadəçidən dəqiqə sayını (tam ədəd) al. Ekrana neçə saat və neçə dəqiqə olduğunu çıxar. Məsələn, `135` daxil edildikdə `2 saat 15 dəqiqə` çıxsın. İpucu: 135 dəqiqədə neçə tam saat var? Qalan neçə dəqiqədir? Bu dərsdə öyrəndiyin iki operatoru düşün.","language":"python","verify_stdin":"135","reveal_title":"Əvvəlcə özün cəhd et — Nümunə həlli göstər","reveal_code":"deqiqe = int(input(\"Dəqiqə: \"))\nsaat = deqiqe // 60\nqalan = deqiqe % 60\nprint(saat, \"saat\", qalan, \"dəqiqə\")","reveal_explanation":"`135 // 60` = `2` (tam saat sayı). `135 % 60` = `15` (60-a bölündükdən sonra qalan dəqiqə). Test: `60` daxil etsək `1 saat 0 dəqiqə`, `59` daxil etsək `0 saat 59 dəqiqə` çıxır — hər ikisi düzgündür. `int()` lazımdır, çünki `input()` mətn qaytarır."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('62000000-0000-4000-8000-000000000215', '30000000-0000-4000-8000-000000000006', 'az', 'quiz', 15, 'Bilik yoxlaması', '{"display_mode":"inline"}'::jsonb, NULL, '50000000-0000-4000-8000-000000000022', true)
+VALUES ('ef233eba-0a33-4bea-8121-352e7c1ff1ce', '30000000-0000-4000-8000-000000000006', 'az', 'exercise', 15, 'Praktika 2: Düzbucaqlının sahəsi və perimetri', '{"display_mode":"inline"}'::jsonb, 'fa837c20-761f-4654-840f-23611a0cac3e', NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('62000000-0000-4000-8000-000000000216', '30000000-0000-4000-8000-000000000006', 'az', 'summary', 16, 'Dərs 2.2 Xülasəsi', '{"key_takeaways":["Tam ədəd üçün `int(input())`, kəsr ədəd üçün `float(input())` istifadə edin.","Python-da əsas operatorlar `+`, `-`, `*`, `/` işarələridir."],"next_step_hint":"Növbəti dərsdə proqrama şərtlərə əsasən qərar verməyi (`if`/`else`) öyrədəcəyik."}'::jsonb, NULL, NULL, true)
+VALUES ('0cb65a07-a1fb-4305-82da-661aaddc4c30', '30000000-0000-4000-8000-000000000006', 'az', 'exercise', 16, 'Praktika 3: Dəqiqəni saat və dəqiqəyə çevir (// və %)', '{"display_mode":"inline"}'::jsonb, 'abd82734-0050-4632-8f4a-d08c8843ab46', NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('62000000-0000-4000-8000-000000000215', '30000000-0000-4000-8000-000000000006', 'az', 'quiz', 17, 'Bilik yoxlaması', '{"display_mode":"inline"}'::jsonb, NULL, '50000000-0000-4000-8000-000000000022', true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('62000000-0000-4000-8000-000000000216', '30000000-0000-4000-8000-000000000006', 'az', 'summary', 18, 'Dərs 2.2 Xülasəsi', '{"key_takeaways":["Tam ədəd üçün `int(input())`, kəsr ədəd üçün `float(input())` istifadə edin.","Python-da əsas operatorlar `+`, `-`, `*`, `/` işarələridir."],"next_step_hint":"Növbəti dərsdə proqrama şərtlərə əsasən qərar verməyi (`if`/`else`) öyrədəcəyik."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
 VALUES ('62000000-0000-4000-8000-000000000217', '30000000-0000-4000-8000-000000000007', 'az', 'heading', 1, NULL, '{"level":2,"text":"Proqram necə qərar verir?"}'::jsonb, NULL, NULL, true)
@@ -3682,40 +8493,49 @@ INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sor
 VALUES ('bed437b9-c914-4ad5-8cfe-a791e46d68d3', '30000000-0000-4000-8000-000000000007', 'az', 'note', 4, 'Müqayisə sualdır, cavab isə True və ya False', '{"text":"Python-da müqayisə bir sual kimidir: \"5 üçdən böyükdürmü?\" Cavab yalnız iki ola bilər: `True` (doğru) və ya `False` (yanlış). Bu iki dəyər `bool` növünə aiddir. `if` bu cavaba baxır: `True` olarsa içəridəki blok işləyir. Qeyd: müqayisə üçün `==` iki bərabərlik işarəsi ilə yazılır, çünki tək `=` artıq \"dəyişənə yaz\" mənasını daşıyır (Dərs 1.3)."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('62000000-0000-4000-8000-000000000219', '30000000-0000-4000-8000-000000000007', 'az', 'code', 5, 'Avtobus kartı balansı yoxlaması', '{"language":"python","filename":"balans.py","code":"balans = 1.20\nif balans >= 0.50:\n    print(\"Keçid uğurludur!\")\nelse:\n    print(\"Balans kifayət etmir.\")","expected_output":"Keçid uğurludur!"}'::jsonb, NULL, NULL, true)
+VALUES ('9fa684f2-2fed-4073-8f02-479efb788fc3', '30000000-0000-4000-8000-000000000007', 'az', 'image', 5, 'Diaqram: if / elif / else Qərar Zənciri', '{"url":"/diagrams/python-if-elif-else-flow.svg","alt":"Python if elif else qərar zəncirinin yuxarıdan aşağıya necə işlədiyini göstərən axın diaqramı","caption":"Python şərtləri yuxarıdan aşağıya yoxlayır və yalnız ilk True olan budağı icra edib zəncirdən çıxır."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('62000000-0000-4000-8000-000000000220', '30000000-0000-4000-8000-000000000007', 'az', 'explanation', 6, 'Kod necə icra olunur? (addım-addım)', '{"text":"Avtobus kartı kodunu Python bu qaydada icra edir:","steps":[{"line":1,"note":"`balans` dəyişəninə `1.20` yazılır."},{"line":2,"note":"Python `balans >= 0.50` şərtini hesablayır: `1.20 >= 0.50` doğrudur, nəticə `True`-dur. Sətrin sonundakı `:` göstərir ki, şərt doğru olsa hansı blok işləyəcək aşağıdadır."},{"line":3,"note":"Şərt `True` olduğu üçün 4 boşluq içəridən yazılmış bu sətir icra olunur və ekrana `Keçid uğurludur!` çıxır."},{"line":4,"note":"`else:` — şərt `False` olsaydı işləyəcək hissə. Burada şərt doğru idi, ona görə `else` bloku atlanır."},{"line":5,"note":"Bu sətir `else` blokuna aiddir və bu dəfə icra olunmur."}]}'::jsonb, NULL, NULL, true)
+VALUES ('62000000-0000-4000-8000-000000000219', '30000000-0000-4000-8000-000000000007', 'az', 'code', 6, 'Avtobus kartı balansı yoxlaması', '{"language":"python","filename":"balans.py","code":"balans = 1.20\nif balans >= 0.50:\n    print(\"Keçid uğurludur!\")\nelse:\n    print(\"Balans kifayət etmir.\")","expected_output":"Keçid uğurludur!"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('dd7e5345-b9cb-4a43-8b19-3582b7b55bda', '30000000-0000-4000-8000-000000000007', 'az', 'note', 7, 'Müqayisə işarələri', '{"text":"`==` bərabərdir, `!=` bərabər deyil, `>` böyükdür, `<` kiçikdir, `>=` böyük və ya bərabərdir, `<=` kiçik və ya bərabərdir. Sərhəd dəyərlərə diqqət edin: `51 >= 51` doğrudur, `51 > 51` isə yanlışdır."}'::jsonb, NULL, NULL, true)
+VALUES ('62000000-0000-4000-8000-000000000220', '30000000-0000-4000-8000-000000000007', 'az', 'explanation', 7, 'Kod necə icra olunur? (addım-addım)', '{"text":"Avtobus kartı kodunu Python bu qaydada icra edir:","steps":[{"line":1,"note":"`balans` dəyişəninə `1.20` yazılır."},{"line":2,"note":"Python `balans >= 0.50` şərtini hesablayır: `1.20 >= 0.50` doğrudur, nəticə `True`-dur. Sətrin sonundakı `:` göstərir ki, şərt doğru olsa hansı blok işləyəcək aşağıdadır."},{"line":3,"note":"Şərt `True` olduğu üçün 4 boşluq içəridən yazılmış bu sətir icra olunur və ekrana `Keçid uğurludur!` çıxır."},{"line":4,"note":"`else:` — şərt `False` olsaydı işləyəcək hissə. Burada şərt doğru idi, ona görə `else` bloku atlanır."},{"line":5,"note":"Bu sətir `else` blokuna aiddir və bu dəfə icra olunmur."}]}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('62000000-0000-4000-8000-000000000221', '30000000-0000-4000-8000-000000000007', 'az', 'example', 8, 'Birdən çox seçim: if / elif / else', '{"scenario":"Hava temperaturuna görə geyim məsləhəti verən proqram:","language":"python","code":"temp = 18\nif temp >= 25:\n    print(\"Hava istidir, yüngül geyinin.\")\nelif temp >= 15:\n    print(\"Hava mülayimdir.\")\nelse:\n    print(\"Hava soyuqdur, gödəkçə geyinin.\")","expected_output":"Hava mülayimdir.","walkthrough":"Python şərtləri yuxarıdan aşağıya yoxlayır və ilk doğru olan bloku icra edib çıxır."}'::jsonb, NULL, NULL, true)
+VALUES ('dd7e5345-b9cb-4a43-8b19-3582b7b55bda', '30000000-0000-4000-8000-000000000007', 'az', 'note', 8, 'Müqayisə işarələri', '{"text":"`==` bərabərdir, `!=` bərabər deyil, `>` böyükdür, `<` kiçikdir, `>=` böyük və ya bərabərdir, `<=` kiçik və ya bərabərdir. Sərhəd dəyərlərə diqqət edin: `51 >= 51` doğrudur, `51 > 51` isə yanlışdır."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('4b07f4c1-0044-458a-82d8-f77aec8d8ce4', '30000000-0000-4000-8000-000000000007', 'az', 'warning', 9, 'Məntiq xətası: şərtlərin sırası', '{"text":"Python `elif` şərtlərini yuxarıdan aşağı yoxlayır və ilk doğru olanı icra edib dayanır. Əgər geniş şərti əvvələ yazsanız, dar şərt heç vaxt işləməyəcək. Xəta mesajı yoxdur, proqram işləyir, amma yanlış nəticə verir.","common_mistake":"temp = 30\nif temp >= 15:\n    print(\"Mülayim\")\nelif temp >= 25:\n    print(\"İsti\")","why_it_happens":"`30 >= 15` doğrudur, ona görə Python birinci blokun işini görüb dayanır. `elif temp >= 25` yoxlanmır belə. Şərtləri ən dardan (ən xüsusidən) ən genişə doğru yazmaq lazımdır.","corrected_code":"temp = 30\nif temp >= 25:\n    print(\"İsti\")\nelif temp >= 15:\n    print(\"Mülayim\")\nelse:\n    print(\"Soyuq\")"}'::jsonb, NULL, NULL, true)
+VALUES ('62000000-0000-4000-8000-000000000221', '30000000-0000-4000-8000-000000000007', 'az', 'example', 9, 'Birdən çox seçim: if / elif / else', '{"scenario":"Hava temperaturuna görə geyim məsləhəti verən proqram:","language":"python","code":"temp = 18\nif temp >= 25:\n    print(\"Hava istidir, yüngül geyinin.\")\nelif temp >= 15:\n    print(\"Hava mülayimdir.\")\nelse:\n    print(\"Hava soyuqdur, gödəkçə geyinin.\")","expected_output":"Hava mülayimdir.","walkthrough":"Python şərtləri yuxarıdan aşağıya yoxlayır və ilk doğru olan bloku icra edib çıxır."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('62000000-0000-4000-8000-000000000222', '30000000-0000-4000-8000-000000000007', 'az', 'warning', 10, 'Ən çox edilən xəta: iki nöqtə və ya içəridən yazı unutmaq', '{"text":"İki nöqtəni (`:`) unutsanız Python `SyntaxError` verir. Şərtdən sonra gələn sətri içəridən (4 boşluq) yazmasanız `IndentationError` verir. Redaktorda Tab düyməsi adətən 4 boşluq qoyur, amma eyni faylda Tab və boşluğu qarışdırmayın.","common_mistake":"if bal >= 51\n    print(\"Keçdiniz\")","expected_error":"SyntaxError","why_it_happens":"Python şərtin harada bitdiyini iki nöqtə ilə başa düşür. İki nöqtə olmadan sətrin nə demək istədiyini oxuya bilmir.","corrected_code":"bal = 60\nif bal >= 51:\n    print(\"Keçdiniz\")"}'::jsonb, NULL, NULL, true)
+VALUES ('4b07f4c1-0044-458a-82d8-f77aec8d8ce4', '30000000-0000-4000-8000-000000000007', 'az', 'warning', 10, 'Məntiq xətası: şərtlərin sırası', '{"text":"Python `elif` şərtlərini yuxarıdan aşağı yoxlayır və ilk doğru olanı icra edib dayanır. Əgər geniş şərti əvvələ yazsanız, dar şərt heç vaxt işləməyəcək. Xəta mesajı yoxdur, proqram işləyir, amma yanlış nəticə verir.","common_mistake":"temp = 30\nif temp >= 15:\n    print(\"Mülayim\")\nelif temp >= 25:\n    print(\"İsti\")","why_it_happens":"`30 >= 15` doğrudur, ona görə Python birinci blokun işini görüb dayanır. `elif temp >= 25` yoxlanmır belə. Şərtləri ən dardan (ən xüsusidən) ən genişə doğru yazmaq lazımdır.","corrected_code":"temp = 30\nif temp >= 25:\n    print(\"İsti\")\nelif temp >= 15:\n    print(\"Mülayim\")\nelse:\n    print(\"Soyuq\")"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('d7afc253-df79-4873-8241-6f7c02c97937', '30000000-0000-4000-8000-000000000007', 'az', 'warning', 11, 'Bərabərlik üçün = yox, == yazın', '{"text":"`if yas = 18:` yazsanız Python `SyntaxError` verir, çünki tək `=` dəyər mənimsətmək üçündür, müqayisə üçün deyil.","common_mistake":"yas = 18\nif yas = 18:\n    print(\"Tam 18 yaş\")","expected_error":"SyntaxError","why_it_happens":"Python şərt yerində müqayisə gözləyir. Tək `=` müqayisə deyil, dəyər yazmaqdır.","corrected_code":"yas = 18\nif yas == 18:\n    print(\"Tam 18 yaş\")"}'::jsonb, NULL, NULL, true)
+VALUES ('62000000-0000-4000-8000-000000000222', '30000000-0000-4000-8000-000000000007', 'az', 'warning', 11, 'Ən çox edilən xəta: iki nöqtə və ya içəridən yazı unutmaq', '{"text":"İki nöqtəni (`:`) unutsanız Python `SyntaxError` verir. Şərtdən sonra gələn sətri içəridən (4 boşluq) yazmasanız `IndentationError` verir. Redaktorda Tab düyməsi adətən 4 boşluq qoyur, amma eyni faylda Tab və boşluğu qarışdırmayın.","common_mistake":"if bal >= 51\n    print(\"Keçdiniz\")","expected_error":"SyntaxError","why_it_happens":"Python şərtin harada bitdiyini iki nöqtə ilə başa düşür. İki nöqtə olmadan sətrin nə demək istədiyini oxuya bilmir.","corrected_code":"bal = 60\nif bal >= 51:\n    print(\"Keçdiniz\")"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('6fd15f33-2d60-4f2e-8ebb-0cefbff98f03', '30000000-0000-4000-8000-000000000007', 'az', 'warning', 12, 'Bloku içəridən yazmamaq (IndentationError)', '{"text":"Şərtdən sonra gələn sətir 4 boşluq içəridən yazılmalıdır. Bu, Python-a həmin sətrin şərtə aid olduğunu bildirir.","common_mistake":"bal = 60\nif bal >= 51:\nprint(\"Keçdiniz\")","expected_error":"IndentationError","why_it_happens":"Python blokun harada başlayıb harada bitdiyini içəridən yazılmış sətirlərlə müəyyən edir. İçəri yazılmayan sətir blokun daxilində hesab edilmir, ona görə blok boş qalır.","corrected_code":"bal = 60\nif bal >= 51:\n    print(\"Keçdiniz\")"}'::jsonb, NULL, NULL, true)
+VALUES ('d7afc253-df79-4873-8241-6f7c02c97937', '30000000-0000-4000-8000-000000000007', 'az', 'warning', 12, 'Bərabərlik üçün = yox, == yazın', '{"text":"`if yas = 18:` yazsanız Python `SyntaxError` verir, çünki tək `=` dəyər mənimsətmək üçündür, müqayisə üçün deyil.","common_mistake":"yas = 18\nif yas = 18:\n    print(\"Tam 18 yaş\")","expected_error":"SyntaxError","why_it_happens":"Python şərt yerində müqayisə gözləyir. Tək `=` müqayisə deyil, dəyər yazmaqdır.","corrected_code":"yas = 18\nif yas == 18:\n    print(\"Tam 18 yaş\")"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('62000000-0000-4000-8000-000000000223', '30000000-0000-4000-8000-000000000007', 'az', 'exercise', 13, 'Özün sına: İmtahan nəticəsi', '{"display_mode":"inline"}'::jsonb, '40000000-0000-4000-8000-000000000006', NULL, true)
+VALUES ('6fd15f33-2d60-4f2e-8ebb-0cefbff98f03', '30000000-0000-4000-8000-000000000007', 'az', 'warning', 13, 'Bloku içəridən yazmamaq (IndentationError)', '{"text":"Şərtdən sonra gələn sətir 4 boşluq içəridən yazılmalıdır. Bu, Python-a həmin sətrin şərtə aid olduğunu bildirir.","common_mistake":"bal = 60\nif bal >= 51:\nprint(\"Keçdiniz\")","expected_error":"IndentationError","why_it_happens":"Python blokun harada başlayıb harada bitdiyini içəridən yazılmış sətirlərlə müəyyən edir. İçəri yazılmayan sətir blokun daxilində hesab edilmir, ona görə blok boş qalır.","corrected_code":"bal = 60\nif bal >= 51:\n    print(\"Keçdiniz\")"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('596106a3-429d-41b9-8f06-8360409ae787', '30000000-0000-4000-8000-000000000007', 'az', 'explanation', 14, 'Çətinlik: Cüt, yoxsa tək?', '{"text":"İstifadəçidən tam ədəd al. Ədəd cütdürsə `Cüt`, əks halda `Tək` yazdır. İpucu: cüt ədəd 2-yə qalıqsız bölünür. Qalığı tapmaq üçün hansı operatoru öyrəndin? Sonra qalığın nəyə bərabər olduğunu `==` ilə yoxla.","language":"python","verify_stdin":"7","reveal_title":"Əvvəlcə özün cəhd et — Nümunə həlli göstər","reveal_code":"n = int(input(\"Ədəd: \"))\nif n % 2 == 0:\n    print(\"Cüt\")\nelse:\n    print(\"Tək\")","reveal_explanation":"`n % 2` ədədin 2-yə bölünməsindən qalan hissəni verir: cüt ədəddə `0`, tək ədəddə `1`. Şərt `n % 2 == 0` cüt ədədlərdə `True` olur. Yoxlayın: `0` cütdür (`0 % 2 == 0`), `7` təkdir (`7 % 2 == 1`)."}'::jsonb, NULL, NULL, true)
+VALUES ('62000000-0000-4000-8000-000000000223', '30000000-0000-4000-8000-000000000007', 'az', 'exercise', 14, 'Özün sına: İmtahan nəticəsi', '{"display_mode":"inline"}'::jsonb, '40000000-0000-4000-8000-000000000006', NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('62000000-0000-4000-8000-000000000224', '30000000-0000-4000-8000-000000000007', 'az', 'quiz', 15, 'Bilik yoxlaması', '{"display_mode":"inline"}'::jsonb, NULL, '50000000-0000-4000-8000-000000000023', true)
+VALUES ('596106a3-429d-41b9-8f06-8360409ae787', '30000000-0000-4000-8000-000000000007', 'az', 'explanation', 15, 'Çətinlik: Cüt, yoxsa tək?', '{"text":"İstifadəçidən tam ədəd al. Ədəd cütdürsə `Cüt`, əks halda `Tək` yazdır. İpucu: cüt ədəd 2-yə qalıqsız bölünür. Qalığı tapmaq üçün hansı operatoru öyrəndin? Sonra qalığın nəyə bərabər olduğunu `==` ilə yoxla.","language":"python","verify_stdin":"7","reveal_title":"Əvvəlcə özün cəhd et — Nümunə həlli göstər","reveal_code":"n = int(input(\"Ədəd: \"))\nif n % 2 == 0:\n    print(\"Cüt\")\nelse:\n    print(\"Tək\")","reveal_explanation":"`n % 2` ədədin 2-yə bölünməsindən qalan hissəni verir: cüt ədəddə `0`, tək ədəddə `1`. Şərt `n % 2 == 0` cüt ədədlərdə `True` olur. Yoxlayın: `0` cütdür (`0 % 2 == 0`), `7` təkdir (`7 % 2 == 1`)."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('62000000-0000-4000-8000-000000000225', '30000000-0000-4000-8000-000000000007', 'az', 'summary', 16, 'Dərs 2.3 Xülasəsi', '{"key_takeaways":["`if`, `elif`, `else` proqramın şərtlərə görə fərqli yollar seçməsini təmin edir.","Müqayisə üçün `==`, böyük-bərabər üçün `>=`, kiçik-bərabər üçün `<=` yazılır.","Şərtin altındakı sətirlər mütləq 4 boşluq (Tab) içəridən başlamalıdır."],"next_step_hint":"İndi bütün öyrəndiklərinizi bir araya gətirib ilk mini-layihənizi yazın!"}'::jsonb, NULL, NULL, true)
+VALUES ('8e04ae3a-8d36-433b-8d0d-b296d82cd3d3', '30000000-0000-4000-8000-000000000007', 'az', 'exercise', 16, 'Praktika 2: Ədədin işarəsini təyin et', '{"display_mode":"inline"}'::jsonb, '7bf075f8-9b45-44bb-8d0e-cbb80cf1d962', NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('5f342758-ea42-40bb-88e0-5f0b3edbdba2', '30000000-0000-4000-8000-000000000007', 'az', 'exercise', 17, 'Praktika 3: İmtahan qiymət şkalası (A / B / C)', '{"display_mode":"inline"}'::jsonb, '5e356dc8-0230-4004-8ad3-7d6e1bab76fc', NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('62000000-0000-4000-8000-000000000224', '30000000-0000-4000-8000-000000000007', 'az', 'quiz', 18, 'Bilik yoxlaması', '{"display_mode":"inline"}'::jsonb, NULL, '50000000-0000-4000-8000-000000000023', true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('62000000-0000-4000-8000-000000000225', '30000000-0000-4000-8000-000000000007', 'az', 'summary', 19, 'Dərs 2.3 Xülasəsi', '{"key_takeaways":["`if`, `elif`, `else` proqramın şərtlərə görə fərqli yollar seçməsini təmin edir.","Müqayisə üçün `==`, böyük-bərabər üçün `>=`, kiçik-bərabər üçün `<=` yazılır.","Şərtin altındakı sətirlər mütləq 4 boşluq (Tab) içəridən başlamalıdır."],"next_step_hint":"İndi bütün öyrəndiklərinizi bir araya gətirib ilk mini-layihənizi yazın!"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
 VALUES ('62000000-0000-4000-8000-000000000226', '30000000-0000-4000-8000-000000000008', 'az', 'heading', 1, NULL, '{"level":2,"text":"İlk real mini-layihənizə hazırsınız!"}'::jsonb, NULL, NULL, true)
@@ -3724,25 +8544,40 @@ INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sor
 VALUES ('62000000-0000-4000-8000-000000000227', '30000000-0000-4000-8000-000000000008', 'az', 'paragraph', 2, NULL, '{"text":"Təbrik edirik! Heç bir başlanğıc bilik olmadan artıq `print()`, dəyişənlər, `str`/`int`/`float`, `input()`, riyazi hesablamalar və `if`/`elif`/`else` şərtlərini mənimsəmisiniz. İndi bunların hamısını bir real tapşırıqda birləşdirəcəyik: **Kino zalı üçün Ağıllı Bilet Qiymət Kalkulyatoru**."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('62000000-0000-4000-8000-000000000228', '30000000-0000-4000-8000-000000000008', 'az', 'explanation', 3, 'Məsələni kiçik addımlara bölək', '{"text":"Peşəkar proqramçılar heç vaxt kodu tələsik yazmırlar — əvvəlcə addımları planlaşdırırlar:","steps":[{"line":1,"note":"İstifadəçidən 2 məlumat al: `yas = int(input())` və `say = int(input())`."},{"line":2,"note":"Yaşa görə bir biletin qiymətini müəyyən et: 12-dən kiçik → 5 AZN; 12–64 arası → 10 AZN; 65 və yuxarı → 6 AZN."},{"line":3,"note":"Ümumi məbləği hesabla: `cem = qiymet * say`."},{"line":4,"note":"Nəticəni səliqəli çap et: `print(\"Ödəniş:\", cem, \"AZN\")`."}]}'::jsonb, NULL, NULL, true)
+VALUES ('467ae610-e328-46b8-893b-a8bf17a6314e', '30000000-0000-4000-8000-000000000008', 'az', 'example', 3, 'Layihəyə yanaşma: Oxşar sadə nümunə (Muzey bileti)', '{"scenario":"Əsas kino kalkulyatorunu yazmazdan əvvəl daha sadə 2 tarifli muzey bileti modelinə baxaq: 18 yaşdan kiçiklər 3 AZN, qalanlar 7 AZN ödəyir.","language":"python","code":"yas = 15\nsay = 2\nif yas < 18:\n    bir_bilet = 3\nelse:\n    bir_bilet = 7\ncem = bir_bilet * say\nprint(\"Ödəniş:\", cem, \"AZN\")","expected_output":"Ödəniş: 6 AZN","walkthrough":"Diqqət edin: `cem = bir_bilet * say` və `print(...)` əmrlərini hər `if`/`else` budağının içində təkrarlamaq əvəzinə bir dəfə sonda yazırıq — buna təkrarın qarşısını almaq (DRY) deyilir."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('62000000-0000-4000-8000-000000000229', '30000000-0000-4000-8000-000000000008', 'az', 'note', 4, '3 fərqli testlə yoxlanacaq', '{"text":"Aşağıdakı kodu işə saldıqda sistem proqramınızı avtomatik olaraq uşaq (8 yaş), böyük (25 yaş) və yaşlı (70 yaş) ssenariləri ilə yoxlayacaq."}'::jsonb, NULL, NULL, true)
+VALUES ('62000000-0000-4000-8000-000000000228', '30000000-0000-4000-8000-000000000008', 'az', 'explanation', 4, 'Məsələni kiçik addımlara bölək', '{"text":"Peşəkar proqramçılar heç vaxt kodu tələsik yazmırlar — əvvəlcə addımları planlaşdırırlar:","steps":[{"line":1,"note":"İstifadəçidən 2 məlumat al: `yas = int(input())` və `say = int(input())`."},{"line":2,"note":"Yaşa görə bir biletin qiymətini müəyyən et: 12-dən kiçik → 5 AZN; 12–64 arası → 10 AZN; 65 və yuxarı → 6 AZN."},{"line":3,"note":"Ümumi məbləği hesabla: `cem = qiymet * say`."},{"line":4,"note":"Nəticəni səliqəli çap et: `print(\"Ödəniş:\", cem, \"AZN\")`."}]}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('62000000-0000-4000-8000-000000000230', '30000000-0000-4000-8000-000000000008', 'az', 'exercise', 5, 'Mini-Layihə: Ağıllı Bilet Kalkulyatoru', '{"display_mode":"inline"}'::jsonb, '40000000-0000-4000-8000-000000000007', NULL, true)
+VALUES ('02e71e02-6d21-480a-8ba1-3894cc42554f', '30000000-0000-4000-8000-000000000008', 'az', 'code', 5, 'İşlək prototip: 3 pilləli tarifin sınaq yoxlaması', '{"language":"python","filename":"tarif_sinaq.py","code":"for sinanan_yas in [8, 12, 25, 64, 65, 70]:\n    if sinanan_yas < 12:\n        tarif = 5\n    elif sinanan_yas < 65:\n        tarif = 10\n    else:\n        tarif = 6\n    print(sinanan_yas, \"yaş ->\", tarif, \"AZN\")","expected_output":"8 yaş -> 5 AZN\n12 yaş -> 10 AZN\n25 yaş -> 10 AZN\n64 yaş -> 10 AZN\n65 yaş -> 6 AZN\n70 yaş -> 6 AZN"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('de699529-91d3-446d-8131-59ab50038d7a', '30000000-0000-4000-8000-000000000008', 'az', 'explanation', 6, 'Layihənin nümunə həlli (özün cəhd etdikdən sonra bax)', '{"text":"Əvvəlcə öz həllini yaz və testlərlə yoxla. Ancaq ilişəndə həll nümunəsinə bax və öz kodunla müqayisə et.","language":"python","verify_stdin":"25\n3","reveal_title":"Nümunə həlli və izahı göstər","reveal_code":"yas = int(input())\nsay = int(input())\n\nif yas < 12:\n    qiymet = 5\nelif yas < 65:\n    qiymet = 10\nelse:\n    qiymet = 6\n\ncem = qiymet * say\nprint(\"Ödəniş:\", cem, \"AZN\")","reveal_explanation":"Əvvəl hər iki məlumat `int(input())` ilə ədədə çevrilir. Sonra `if/elif/else` yaşa görə bir biletin qiymətini `qiymet` dəyişəninə yazır: `yas < 12` → 5; əks halda `yas < 65` → 10; qalan hər şey (65 və yuxarı) → 6. `elif`-də `yas >= 12` yoxlamasını ayrıca yazmırıq, çünki `elif` yalnız birinci şərt yanlış olanda yoxlanır. Sonda `cem = qiymet * say` və nəticə çap olunur. Sərhəd testləri: `yas = 12` → 10 AZN (12 uşaq deyil), `yas = 65` → 6 AZN. Nə üçün şərtlər bu sırada yazılıb? Şərtlərin sırası Dərs 2.3-dəki kimi vacibdir."}'::jsonb, NULL, NULL, true)
+VALUES ('2aa608b7-742e-4332-8744-4d6bedc79d61', '30000000-0000-4000-8000-000000000008', 'az', 'warning', 6, 'Layihədə ən çox edilən xəta 1: Şərt sırasının qarışması', '{"text":"Əgər `if yas < 65:` şərtini `if yas < 12:` şərtindən əvvəl yazsanız, 8 yaşlı uşaq da `8 < 65` şərtini ödədiyi üçün səhvən 10 AZN ödəyəcək!","common_mistake":"yas = 8\nif yas < 65:\n    qiymet = 10\nelif yas < 12:\n    qiymet = 5\nprint(qiymet)  # 5 əvəzinə 10 çıxır!","why_it_happens":"`if / elif` zəncirində ilk doğru şərt seçilir və sonrakı `elif` heç yoxlanmır. Daha dar aralıq (`yas < 12`) əvvəl yazılmalıdır.","corrected_code":"yas = 8\nif yas < 12:\n    qiymet = 5\nelif yas < 65:\n    qiymet = 10\nelse:\n    qiymet = 6\nprint(qiymet)"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('9e03c128-6db7-4105-89b8-63cf75fbcd8a', '30000000-0000-4000-8000-000000000008', 'az', 'explanation', 7, 'Əlavə çətinlik: Qrup endirimi', '{"text":"Layihəni genişləndir: 5 və ya daha çox bilet alanlara hər bilet 1 AZN ucuz olsun. İpucu: əvvəl bir biletin qiymətini tap, sonra ayrıca bir `if` ilə bilet sayını yoxla. Bu `if` əvvəlki `if/elif/else`-in içində olmalıdırmı, yoxsa ondan sonra?","language":"python","verify_stdin":"25\n5","reveal_title":"Əvvəlcə özün cəhd et — Nümunə həlli göstər","reveal_code":"yas = int(input())\nsay = int(input())\n\nif yas < 12:\n    qiymet = 5\nelif yas < 65:\n    qiymet = 10\nelse:\n    qiymet = 6\n\nif say >= 5:\n    qiymet = qiymet - 1\n\ncem = qiymet * say\nprint(\"Ödəniş:\", cem, \"AZN\")","reveal_explanation":"Qrup endirimi yaşdan asılı deyil, ona görə ayrıca `if` yazırıq və onu yaş şərtlərindən sonra qoyuruq: o, artıq tapılmış `qiymet`-i 1 azaldır. Əgər onu `elif`-ə birləşdirsəydik, yalnız yaş şərtlərindən biri işləyərdi və endirim tətbiq olunmazdı. Test: `25` yaş, `5` bilet → `9 * 5 = 45 AZN`."}'::jsonb, NULL, NULL, true)
+VALUES ('73847310-a8ef-46cb-845e-fbd1835fe06e', '30000000-0000-4000-8000-000000000008', 'az', 'warning', 7, 'Layihədə ən çox edilən xəta 2: Sərhəd işarəsində <= əvəzinə < qarışıqlığı', '{"text":"Qayda deyir: 12-dən kiçik (`yas < 12`), 12-dən 64-ə qədər (`yas < 65`), 65 və yuxarı (`else`). Əgər `yas <= 12` yazsanız, tam 12 yaşlı izləyici yanlış tarifə düşəcək.","common_mistake":"yas = 12\nif yas <= 12:\n    print(\"Uşaq (5 AZN)\")  # Səhv: 12 yaş Standart olmalıdır!","why_it_happens":"`12 <= 12` True verir, amma şərt \"12-dən kiçik\" dediyi üçün ciddi bərabərsizlik (`<`) lazımdır.","corrected_code":"yas = 12\nif yas < 12:\n    print(\"Uşaq (5 AZN)\")\nelse:\n    print(\"Standart (10 AZN)\")"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('62000000-0000-4000-8000-000000000231', '30000000-0000-4000-8000-000000000008', 'az', 'quiz', 8, 'Modul 2 Yekun Testi', '{"display_mode":"inline"}'::jsonb, NULL, '50000000-0000-4000-8000-000000000024', true)
+VALUES ('62000000-0000-4000-8000-000000000229', '30000000-0000-4000-8000-000000000008', 'az', 'note', 8, '5 fərqli testlə (sərhəd halları daxil) yoxlanacaq', '{"text":"Aşağıdakı kodu işə saldıqda sistem proqramınızı avtomatik olaraq uşaq (8 yaş), böyük (25 yaş), yaşlı (70 yaş) və sərhəd halları (tam 12 yaş və tam 65 yaş) ilə yoxlayacaq."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('62000000-0000-4000-8000-000000000232', '30000000-0000-4000-8000-000000000008', 'az', 'summary', 9, 'İlk 2 Pulsuz Modulu Uğurla Tamamladınız!', '{"key_takeaways":["Sıfırdan başlayaraq istifadəçi ilə dialoq quran, hesablama aparan və qərar verən tam Python proqramı yazdınız.","Modul 3-dən etibarən for/while dövrləri, siyahılar (lists), funksiyalar və real layihələr sizi gözləyir."],"next_step_hint":"Aşağıdakı qeydiyyat dəvəti vasitəsilə müraciət edərək tam Python kursuna qoşula bilərsiniz."}'::jsonb, NULL, NULL, true)
+VALUES ('62e640ec-0c39-42b3-8251-30334abbf3d7', '30000000-0000-4000-8000-000000000008', 'az', 'exercise', 9, 'İsinmə tapşırığı: Kuryer çatdırılma haqqı', '{"display_mode":"inline"}'::jsonb, '10690ef4-4140-42b6-8d72-dc51329ab265', NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('62000000-0000-4000-8000-000000000230', '30000000-0000-4000-8000-000000000008', 'az', 'exercise', 10, 'Mini-Layihə: Ağıllı Bilet Kalkulyatoru', '{"display_mode":"inline"}'::jsonb, '40000000-0000-4000-8000-000000000007', NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('de699529-91d3-446d-8131-59ab50038d7a', '30000000-0000-4000-8000-000000000008', 'az', 'explanation', 11, 'Layihənin nümunə həlli (özün cəhd etdikdən sonra bax)', '{"text":"Əvvəlcə öz həllini yaz və testlərlə yoxla. Ancaq ilişəndə həll nümunəsinə bax və öz kodunla müqayisə et.","language":"python","verify_stdin":"25\n3","reveal_title":"Nümunə həlli və izahı göstər","reveal_code":"yas = int(input())\nsay = int(input())\n\nif yas < 12:\n    qiymet = 5\nelif yas < 65:\n    qiymet = 10\nelse:\n    qiymet = 6\n\ncem = qiymet * say\nprint(\"Ödəniş:\", cem, \"AZN\")","reveal_explanation":"Əvvəl hər iki məlumat `int(input())` ilə ədədə çevrilir. Sonra `if/elif/else` yaşa görə bir biletin qiymətini `qiymet` dəyişəninə yazır: `yas < 12` → 5; əks halda `yas < 65` → 10; qalan hər şey (65 və yuxarı) → 6. `elif`-də `yas >= 12` yoxlamasını ayrıca yazmırıq, çünki `elif` yalnız birinci şərt yanlış olanda yoxlanır. Sonda `cem = qiymet * say` və nəticə çap olunur. Sərhəd testləri: `yas = 12` → 10 AZN (12 uşaq deyil), `yas = 65` → 6 AZN. Nə üçün şərtlər bu sırada yazılıb? Şərtlərin sırası Dərs 2.3-dəki kimi vacibdir."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('9e03c128-6db7-4105-89b8-63cf75fbcd8a', '30000000-0000-4000-8000-000000000008', 'az', 'explanation', 12, 'Əlavə çətinlik: Qrup endirimi', '{"text":"Layihəni genişləndir: 5 və ya daha çox bilet alanlara hər bilet 1 AZN ucuz olsun. İpucu: əvvəl bir biletin qiymətini tap, sonra ayrıca bir `if` ilə bilet sayını yoxla. Bu `if` əvvəlki `if/elif/else`-in içində olmalıdırmı, yoxsa ondan sonra?","language":"python","verify_stdin":"25\n5","reveal_title":"Əvvəlcə özün cəhd et — Nümunə həlli göstər","reveal_code":"yas = int(input())\nsay = int(input())\n\nif yas < 12:\n    qiymet = 5\nelif yas < 65:\n    qiymet = 10\nelse:\n    qiymet = 6\n\nif say >= 5:\n    qiymet = qiymet - 1\n\ncem = qiymet * say\nprint(\"Ödəniş:\", cem, \"AZN\")","reveal_explanation":"Qrup endirimi yaşdan asılı deyil, ona görə ayrıca `if` yazırıq və onu yaş şərtlərindən sonra qoyuruq: o, artıq tapılmış `qiymet`-i 1 azaldır. Əgər onu `elif`-ə birləşdirsəydik, yalnız yaş şərtlərindən biri işləyərdi və endirim tətbiq olunmazdı. Test: `25` yaş, `5` bilet → `9 * 5 = 45 AZN`."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('62000000-0000-4000-8000-000000000231', '30000000-0000-4000-8000-000000000008', 'az', 'quiz', 13, 'Modul 2 Yekun Testi', '{"display_mode":"inline"}'::jsonb, NULL, '50000000-0000-4000-8000-000000000024', true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('62000000-0000-4000-8000-000000000232', '30000000-0000-4000-8000-000000000008', 'az', 'summary', 14, 'İlk 2 Pulsuz Modulu Uğurla Tamamladınız!', '{"key_takeaways":["Sıfırdan başlayaraq istifadəçi ilə dialoq quran, hesablama aparan və qərar verən tam Python proqramı yazdınız.","Modul 3-dən etibarən mətnlər, məntiqi operatorlar, dövrlər, siyahılar, funksiyalar, OOP və irəli mövzular sizi gözləyir."],"next_step_hint":"Aşağıdakı qeydiyyat dəvəti vasitəsilə müraciət edərək tam Python kursuna qoşula bilərsiniz."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
 VALUES ('8c101436-07cc-4d2a-8a8d-518de1f9c090', '7c1394dc-7b6f-4279-83d0-20c92fb3c986', 'az', 'paragraph', 1, 'Niyə bu mövzunu öyrənirik?', '{"text":"Ad, e-poçt, parol, mesaj, ünvan — real proqramların böyük hissəsi mətnlə işləyir. İstifadəçinin yazdığı adı səliqəyə salmaq, parolun uzunluğunu yoxlamaq, e-poçtda @ işarəsi olub-olmadığına baxmaq üçün mətnin içinə baxa bilməliyik.","objectives":["`len()` ilə mətnin uzunluğunu tapmaq","İndeks ilə (`soz[0]`, `soz[-1]`) mətndəki konkret simvola çatmaq","Dilimləmə ilə (`soz[1:4]`) mətnin hissəsini götürmək","`upper()`, `lower()`, `strip()`, `replace()` metodlarını işlətmək","`in` ilə mətnin içində axtarış aparmaq","f-string ilə dəyişənləri mətnin içinə yerləşdirmək","Mətnin dəyişməz olduğunu və bunun nəticələrini anlamaq"],"prerequisites":["Dərs 1.4: `str` növü və `+` ilə birləşdirmə","Dərs 2.1: `input()` və dəyişənlər","Dərs 2.3: `if` ilə şərt"]}'::jsonb, NULL, NULL, true)
@@ -4072,91 +8907,94 @@ INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sor
 VALUES ('9428a5df-3eaa-4568-8e59-c98a54b33934', '30000000-0000-4000-8000-000000000009', 'az', 'example', 4, 'Real həyat bənzətməsi: boşqabları yumaq', '{"scenario":"Evdə 5 boşqab var və hamısını yumaq lazımdır. Sən \"boşqabı götür, sabunla, yu, qurula\" işini hər boşqab üçün təkrar edirsən. Hər boşqab üçün təlimatı yenidən oxumursan — eyni təlimatı 5 dəfə icra edirsən. Dövr də belədir: bir dəfə yazılmış təlimat bir neçə dəfə icra olunur. \"Hazırkı boşqab\" isə dövr dəyişəni kimidir: hər dəfə başqa boşqab olur.","language":"python","walkthrough":"Bu, yalnız bənzətmədir. Python-da \"boşqab\" yoxdur: dövr dəyişəni sadəcə dəyər saxlayan dəyişəndir (məsələn 0, 1, 2...). Real fərq: Python hər təkrardan əvvəl dövr dəyişəninə növbəti dəyəri avtomatik mənimsədir, sən bunu əllə etmirsən. Dövr bitəndən sonra dəyişən sonuncu dəyərini saxlayır."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('36d878d4-3c37-4040-8719-2b370c8cf9d0', '30000000-0000-4000-8000-000000000009', 'az', 'heading', 5, NULL, '{"level":2,"text":"Texniki izah: for, range() və girinti"}'::jsonb, NULL, NULL, true)
+VALUES ('36d878d4-3c37-4040-8719-2b370c8cf9d0', '30000000-0000-4000-8000-000000000009', 'az', 'image', 5, 'Diaqram: for dövrünün addım-addım icra izləmə cədvəli', '{"url":"/diagrams/python-loops-trace.svg","alt":"for i in range(1, 5) dövründə i və cem dəyişənlərinin hər addımda necə dəyişdiyini göstərən cədvəl","caption":"Hər dövr addımında i növbəti dəyəri alır və cem dəyişəni üzərinə toplanır; 5 daxil olmadığı üçün dövr 4-dən sonra bitir."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('f5f62a89-c82e-40c2-8a28-e644ae96c3c4', '30000000-0000-4000-8000-000000000009', 'az', 'paragraph', 6, NULL, '{"text":"**Sintaksis:** `for dəyişən in ardıcıllıq:` sətri iki nöqtə ilə bitməlidir. Ondan sonrakı bədən sətirləri eyni miqdarda (adətən 4 boşluq) içəridən yazılır.\n\n**range() üç şəkildə yazılır:**\n- `range(stop)` — 0-dan başlayır, 1-1 artır, `stop`-a çatmadan dayanır. `range(4)` → 0, 1, 2, 3.\n- `range(start, stop)` — `start`-dan başlayır, `stop`-a çatmadan dayanır. `range(2, 6)` → 2, 3, 4, 5.\n- `range(start, stop, step)` — `step` qədər addımlayır. `range(0, 10, 3)` → 0, 3, 6, 9. Addım **mənfi** ola bilər: `range(5, 0, -1)` → 5, 4, 3, 2, 1 (geriyə sayım). Mənfi addımda start stop-dan böyük olmalıdır, yoxsa heç bir təkrar olmur.\n\nHər üç halda **stop heç vaxt daxil olmur**. Düz 1-dən 5-ə qədər saymaq üçün `range(1, 6)` yazılır.\n\nRange-in içindəki ədədlər tam ədəd olmalıdır. `input()` mətn qaytardığı üçün onu `int()` ilə ədədə çevirmək lazımdır.\n\n**Mətn üzərində dövr:** `for harf in metn:` yazanda mətnin hər simvolu soldan sağa bir-bir `harf` dəyişəninə düşür.\n\n**Cəm şablonu:** `cem = 0` (dövrdən əvvəl), sonra dövrün içində `cem = cem + i`. Bu sətir \"cem-in köhnə dəyərinə i-ni əlavə et və nəticəni yenə cem-ə yaz\" deməkdir."}'::jsonb, NULL, NULL, true)
+VALUES ('f5f62a89-c82e-40c2-8a28-e644ae96c3c4', '30000000-0000-4000-8000-000000000009', 'az', 'heading', 6, NULL, '{"level":2,"text":"Texniki izah: for, range() və girinti"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('d022b93d-49ea-4621-8b4b-c3c5daa675da', '30000000-0000-4000-8000-000000000009', 'az', 'code', 7, 'for dövrünün ümumi forması', '{"language":"python","filename":"for_sintaksis.py","code":"for i in range(3):\n    print(i)","expected_output":"0\n1\n2"}'::jsonb, NULL, NULL, true)
+VALUES ('d022b93d-49ea-4621-8b4b-c3c5daa675da', '30000000-0000-4000-8000-000000000009', 'az', 'paragraph', 7, NULL, '{"text":"**Sintaksis:** `for dəyişən in ardıcıllıq:` sətri iki nöqtə ilə bitməlidir. Ondan sonrakı bədən sətirləri eyni miqdarda (adətən 4 boşluq) içəridən yazılır.\n\n**range() üç şəkildə yazılır:**\n- `range(stop)` — 0-dan başlayır, 1-1 artır, `stop`-a çatmadan dayanır. `range(4)` → 0, 1, 2, 3.\n- `range(start, stop)` — `start`-dan başlayır, `stop`-a çatmadan dayanır. `range(2, 6)` → 2, 3, 4, 5.\n- `range(start, stop, step)` — `step` qədər addımlayır. `range(0, 10, 3)` → 0, 3, 6, 9. Addım **mənfi** ola bilər: `range(5, 0, -1)` → 5, 4, 3, 2, 1 (geriyə sayım). Mənfi addımda start stop-dan böyük olmalıdır, yoxsa heç bir təkrar olmur.\n\nHər üç halda **stop heç vaxt daxil olmur**. Düz 1-dən 5-ə qədər saymaq üçün `range(1, 6)` yazılır.\n\nRange-in içindəki ədədlər tam ədəd olmalıdır. `input()` mətn qaytardığı üçün onu `int()` ilə ədədə çevirmək lazımdır.\n\n**Mətn üzərində dövr:** `for harf in metn:` yazanda mətnin hər simvolu soldan sağa bir-bir `harf` dəyişəninə düşür.\n\n**Cəm şablonu:** `cem = 0` (dövrdən əvvəl), sonra dövrün içində `cem = cem + i`. Bu sətir \"cem-in köhnə dəyərinə i-ni əlavə et və nəticəni yenə cem-ə yaz\" deməkdir."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('9cfaa1dd-b369-4c53-822a-f3beadbfa5b7', '30000000-0000-4000-8000-000000000009', 'az', 'code', 8, 'Nümunə 1: range(5) ilə ən sadə dövr', '{"language":"python","filename":"range_bir_arqument.py","code":"for i in range(5):\n    print(i)\nprint(\"Dövr bitdi\")","expected_output":"0\n1\n2\n3\n4\nDövr bitdi"}'::jsonb, NULL, NULL, true)
+VALUES ('9cfaa1dd-b369-4c53-822a-f3beadbfa5b7', '30000000-0000-4000-8000-000000000009', 'az', 'code', 8, 'for dövrünün ümumi forması', '{"language":"python","filename":"for_sintaksis.py","code":"for i in range(3):\n    print(i)","expected_output":"0\n1\n2"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('e93ba0cc-01a3-4779-830d-89e5d8f40015', '30000000-0000-4000-8000-000000000009', 'az', 'explanation', 9, 'Sətir-sətir izah və İcra addımları', '{"text":"Bu, ən sadə for dövrüdür. Əvvəlcə sətirlərin nə etdiyinə, sonra isə i dəyişəninin hər təkrarda necə dəyişdiyinə baxaq.","steps":[{"line":1,"note":"Sətir 1: range(5) 0, 1, 2, 3, 4 ədədlərini hazırlayır. Dövr hər ədədi növbə ilə i dəyişəninə verir. Sətir iki nöqtə ilə bitir."},{"line":2,"note":"Sətir 2: girintili olduğu üçün dövrün bədənidir. i hansı dəyər alıbsa onu çap edir."},{"line":3,"note":"Sətir 3: girintisizdir, deməli dövrə aid deyil. Dövr tam bitəndən sonra yalnız bir dəfə işləyir."},{"line":1,"note":"İcra izi: 1-ci təkrar i = 0 → print 0. 2-ci təkrar i = 1 → print 1. 3-cü təkrar i = 2 → print 2. 4-cü təkrar i = 3 → print 3. 5-ci təkrar i = 4 → print 4. Ədəd qalmadı, dövr bitir. Cəmi 5 təkrar oldu, amma 5 çap olunmadı."}]}'::jsonb, NULL, NULL, true)
+VALUES ('e93ba0cc-01a3-4779-830d-89e5d8f40015', '30000000-0000-4000-8000-000000000009', 'az', 'code', 9, 'Nümunə 1: range(5) ilə ən sadə dövr', '{"language":"python","filename":"range_bir_arqument.py","code":"for i in range(5):\n    print(i)\nprint(\"Dövr bitdi\")","expected_output":"0\n1\n2\n3\n4\nDövr bitdi"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('1f26495a-cac8-4501-82d2-7c5d8e364b68', '30000000-0000-4000-8000-000000000009', 'az', 'code', 10, 'Nümunə 2: range(start, stop) ilə 1-dən 5-ə qədər', '{"language":"python","filename":"range_start_stop.py","code":"for i in range(1, 6):\n    print(f\"{i} x 2 = {i * 2}\")","expected_output":"1 x 2 = 2\n2 x 2 = 4\n3 x 2 = 6\n4 x 2 = 8\n5 x 2 = 10"}'::jsonb, NULL, NULL, true)
+VALUES ('1f26495a-cac8-4501-82d2-7c5d8e364b68', '30000000-0000-4000-8000-000000000009', 'az', 'explanation', 10, 'Sətir-sətir izah və İcra addımları', '{"text":"Bu, ən sadə for dövrüdür. Əvvəlcə sətirlərin nə etdiyinə, sonra isə i dəyişəninin hər təkrarda necə dəyişdiyinə baxaq.","steps":[{"line":1,"note":"Sətir 1: range(5) 0, 1, 2, 3, 4 ədədlərini hazırlayır. Dövr hər ədədi növbə ilə i dəyişəninə verir. Sətir iki nöqtə ilə bitir."},{"line":2,"note":"Sətir 2: girintili olduğu üçün dövrün bədənidir. i hansı dəyər alıbsa onu çap edir."},{"line":3,"note":"Sətir 3: girintisizdir, deməli dövrə aid deyil. Dövr tam bitəndən sonra yalnız bir dəfə işləyir."},{"line":1,"note":"İcra izi: 1-ci təkrar i = 0 → print 0. 2-ci təkrar i = 1 → print 1. 3-cü təkrar i = 2 → print 2. 4-cü təkrar i = 3 → print 3. 5-ci təkrar i = 4 → print 4. Ədəd qalmadı, dövr bitir. Cəmi 5 təkrar oldu, amma 5 çap olunmadı."}]}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('a9244ad8-c1af-4768-819d-db0f1458ecb1', '30000000-0000-4000-8000-000000000009', 'az', 'explanation', 11, 'Sətir-sətir izah və İcra addımları', '{"text":"Burada 1-dən 5-ə qədər ədədlərin 2-yə vurulmasını çap edirik. 5 daxil olsun deyə stop kimi 6 yazırıq.","steps":[{"line":1,"note":"Sətir 1: range(1, 6) 1, 2, 3, 4, 5 verir. 6 daxil olmur."},{"line":2,"note":"Sətir 2: f-string içində {i} dövr dəyişəninin hazırkı dəyərini, {i * 2} isə onun iki mislini göstərir."},{"line":1,"note":"İcra izi: i = 1 → \"1 x 2 = 2\". i = 2 → \"2 x 2 = 4\". i = 3 → \"3 x 2 = 6\". i = 4 → \"4 x 2 = 8\". i = 5 → \"5 x 2 = 10\". Sonra dövr bitir."}]}'::jsonb, NULL, NULL, true)
+VALUES ('a9244ad8-c1af-4768-819d-db0f1458ecb1', '30000000-0000-4000-8000-000000000009', 'az', 'code', 11, 'Nümunə 2: range(start, stop) ilə 1-dən 5-ə qədər', '{"language":"python","filename":"range_start_stop.py","code":"for i in range(1, 6):\n    print(f\"{i} x 2 = {i * 2}\")","expected_output":"1 x 2 = 2\n2 x 2 = 4\n3 x 2 = 6\n4 x 2 = 8\n5 x 2 = 10"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('ca6edc9e-a794-4921-83a5-725ba464a256', '30000000-0000-4000-8000-000000000009', 'az', 'code', 12, 'Nümunə 3: addım (step) və geriyə sayım', '{"language":"python","filename":"range_step.py","code":"for i in range(0, 10, 3):\n    print(i)\nprint(\"Geri sayım:\")\nfor i in range(5, 0, -1):\n    print(i)\nprint(\"Start!\")","expected_output":"0\n3\n6\n9\nGeri sayım:\n5\n4\n3\n2\n1\nStart!"}'::jsonb, NULL, NULL, true)
+VALUES ('ca6edc9e-a794-4921-83a5-725ba464a256', '30000000-0000-4000-8000-000000000009', 'az', 'explanation', 12, 'Sətir-sətir izah və İcra addımları', '{"text":"Burada 1-dən 5-ə qədər ədədlərin 2-yə vurulmasını çap edirik. 5 daxil olsun deyə stop kimi 6 yazırıq.","steps":[{"line":1,"note":"Sətir 1: range(1, 6) 1, 2, 3, 4, 5 verir. 6 daxil olmur."},{"line":2,"note":"Sətir 2: f-string içində {i} dövr dəyişəninin hazırkı dəyərini, {i * 2} isə onun iki mislini göstərir."},{"line":1,"note":"İcra izi: i = 1 → \"1 x 2 = 2\". i = 2 → \"2 x 2 = 4\". i = 3 → \"3 x 2 = 6\". i = 4 → \"4 x 2 = 8\". i = 5 → \"5 x 2 = 10\". Sonra dövr bitir."}]}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('071fdc8d-c1eb-4e1b-8c54-9e5178d63a6e', '30000000-0000-4000-8000-000000000009', 'az', 'explanation', 13, 'Sətir-sətir izah və İcra addımları', '{"text":"Birinci dövr 3-3 irəliləyir, ikinci dövr isə mənfi addımla geriyə sayır.","steps":[{"line":1,"note":"Sətir 1: range(0, 10, 3) 0-dan başlayır, hər dəfə 3 artır: 0, 3, 6, 9. Sonrakı 12 olardı, o isə 10-dan böyükdür, ona görə dayanır."},{"line":2,"note":"Sətir 2: i-ni çap edir. İcra izi: i = 0, 3, 6, 9."},{"line":3,"note":"Sətir 3: girintisizdir, birinci dövr bitəndən sonra bir dəfə işləyir."},{"line":4,"note":"Sətir 4: range(5, 0, -1) 5-dən başlayır, hər dəfə 1 azalır və 0-a çatmadan dayanır: 5, 4, 3, 2, 1. 0 daxil olmur."},{"line":5,"note":"Sətir 5: İcra izi: i = 5, 4, 3, 2, 1."},{"line":6,"note":"Sətir 6: sayım bitəndən sonra \"Start!\" çap olunur."}]}'::jsonb, NULL, NULL, true)
+VALUES ('071fdc8d-c1eb-4e1b-8c54-9e5178d63a6e', '30000000-0000-4000-8000-000000000009', 'az', 'code', 13, 'Nümunə 3: addım (step) və geriyə sayım', '{"language":"python","filename":"range_step.py","code":"for i in range(0, 10, 3):\n    print(i)\nprint(\"Geri sayım:\")\nfor i in range(5, 0, -1):\n    print(i)\nprint(\"Start!\")","expected_output":"0\n3\n6\n9\nGeri sayım:\n5\n4\n3\n2\n1\nStart!"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('27c5e884-c11f-488a-89cc-25eabb4120d5', '30000000-0000-4000-8000-000000000009', 'az', 'code', 14, 'Nümunə 4: cəm yığmaq (akkumulyator)', '{"language":"python","filename":"cem_yigici.py","code":"cem = 0\nfor i in range(1, 6):\n    cem = cem + i\n    print(f\"i = {i}, cem = {cem}\")\nprint(f\"Yekun cəm: {cem}\")","expected_output":"i = 1, cem = 1\ni = 2, cem = 3\ni = 3, cem = 6\ni = 4, cem = 10\ni = 5, cem = 15\nYekun cəm: 15"}'::jsonb, NULL, NULL, true)
+VALUES ('27c5e884-c11f-488a-89cc-25eabb4120d5', '30000000-0000-4000-8000-000000000009', 'az', 'explanation', 14, 'Sətir-sətir izah və İcra addımları', '{"text":"Birinci dövr 3-3 irəliləyir, ikinci dövr isə mənfi addımla geriyə sayır.","steps":[{"line":1,"note":"Sətir 1: range(0, 10, 3) 0-dan başlayır, hər dəfə 3 artır: 0, 3, 6, 9. Sonrakı 12 olardı, o isə 10-dan böyükdür, ona görə dayanır."},{"line":2,"note":"Sətir 2: i-ni çap edir. İcra izi: i = 0, 3, 6, 9."},{"line":3,"note":"Sətir 3: girintisizdir, birinci dövr bitəndən sonra bir dəfə işləyir."},{"line":4,"note":"Sətir 4: range(5, 0, -1) 5-dən başlayır, hər dəfə 1 azalır və 0-a çatmadan dayanır: 5, 4, 3, 2, 1. 0 daxil olmur."},{"line":5,"note":"Sətir 5: İcra izi: i = 5, 4, 3, 2, 1."},{"line":6,"note":"Sətir 6: sayım bitəndən sonra \"Start!\" çap olunur."}]}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('bccfafde-6000-441f-8b34-0511b1a312eb', '30000000-0000-4000-8000-000000000009', 'az', 'explanation', 15, 'Sətir-sətir izah və İcra addımları', '{"text":"1+2+3+4+5 cəmini tapırıq. cem dəyişəni nəticəni yığır, ona görə dövrdən əvvəl 0 olaraq yaradılır.","steps":[{"line":1,"note":"Sətir 1: cem = 0. Hələ heç nə toplanmayıb, ona görə 0-dan başlayırıq. Bu sətir dövrdən kənardadır, yoxsa hər təkrarda cem sıfırlanardı."},{"line":2,"note":"Sətir 2: i 1, 2, 3, 4, 5 dəyərlərini alacaq."},{"line":3,"note":"Sətir 3: cem = cem + i. Python əvvəlcə sağ tərəfi hesablayır (köhnə cem + i), sonra nəticəni cem-ə yazır."},{"line":4,"note":"Sətir 4: hər təkrarın sonunda i və cem çap olunur."},{"line":3,"note":"İcra izi: i = 1: cem = 0 + 1 = 1. i = 2: cem = 1 + 2 = 3. i = 3: cem = 3 + 3 = 6. i = 4: cem = 6 + 4 = 10. i = 5: cem = 10 + 5 = 15."},{"line":5,"note":"Sətir 5: girintisizdir, dövr bitəndən sonra bir dəfə işləyir və yekun cəmi çap edir."}]}'::jsonb, NULL, NULL, true)
+VALUES ('bccfafde-6000-441f-8b34-0511b1a312eb', '30000000-0000-4000-8000-000000000009', 'az', 'code', 15, 'Nümunə 4: cəm yığmaq (akkumulyator)', '{"language":"python","filename":"cem_yigici.py","code":"cem = 0\nfor i in range(1, 6):\n    cem = cem + i\n    print(f\"i = {i}, cem = {cem}\")\nprint(f\"Yekun cəm: {cem}\")","expected_output":"i = 1, cem = 1\ni = 2, cem = 3\ni = 3, cem = 6\ni = 4, cem = 10\ni = 5, cem = 15\nYekun cəm: 15"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('e6a0d5cc-f84e-4cb7-8c82-e74169495c11', '30000000-0000-4000-8000-000000000009', 'az', 'code', 16, 'Nümunə 5: mətnin hərflərini gəzmək', '{"language":"python","filename":"metn_uzerinde.py","code":"metn = \"banan\"\nsay = 0\nfor harf in metn:\n    if harf == \"a\":\n        say = say + 1\n    print(f\"harf = {harf}, say = {say}\")\nprint(f\"a hərfi {say} dəfə var\")","expected_output":"harf = b, say = 0\nharf = a, say = 1\nharf = n, say = 1\nharf = a, say = 2\nharf = n, say = 2\na hərfi 2 dəfə var"}'::jsonb, NULL, NULL, true)
+VALUES ('e6a0d5cc-f84e-4cb7-8c82-e74169495c11', '30000000-0000-4000-8000-000000000009', 'az', 'explanation', 16, 'Sətir-sətir izah və İcra addımları', '{"text":"1+2+3+4+5 cəmini tapırıq. cem dəyişəni nəticəni yığır, ona görə dövrdən əvvəl 0 olaraq yaradılır.","steps":[{"line":1,"note":"Sətir 1: cem = 0. Hələ heç nə toplanmayıb, ona görə 0-dan başlayırıq. Bu sətir dövrdən kənardadır, yoxsa hər təkrarda cem sıfırlanardı."},{"line":2,"note":"Sətir 2: i 1, 2, 3, 4, 5 dəyərlərini alacaq."},{"line":3,"note":"Sətir 3: cem = cem + i. Python əvvəlcə sağ tərəfi hesablayır (köhnə cem + i), sonra nəticəni cem-ə yazır."},{"line":4,"note":"Sətir 4: hər təkrarın sonunda i və cem çap olunur."},{"line":3,"note":"İcra izi: i = 1: cem = 0 + 1 = 1. i = 2: cem = 1 + 2 = 3. i = 3: cem = 3 + 3 = 6. i = 4: cem = 6 + 4 = 10. i = 5: cem = 10 + 5 = 15."},{"line":5,"note":"Sətir 5: girintisizdir, dövr bitəndən sonra bir dəfə işləyir və yekun cəmi çap edir."}]}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('8a8b1bee-60b6-45a1-8bd4-6a6b21b164f1', '30000000-0000-4000-8000-000000000009', 'az', 'explanation', 17, 'Sətir-sətir izah və İcra addımları', '{"text":"for dövrü təkcə ədədlərlə yox, mətnlə də işləyir. Burada \"banan\" sözündəki a hərflərini sayırıq.","steps":[{"line":1,"note":"Sətir 1: metn dəyişəninə \"banan\" yazılır."},{"line":2,"note":"Sətir 2: say = 0. Hələ heç bir a görməmişik. Bu da bir akkumulyatordur."},{"line":3,"note":"Sətir 3: harf dəyişəni mətnin hərflərini soldan sağa bir-bir alır: b, a, n, a, n."},{"line":4,"note":"Sətir 4: if ilə yoxlayırıq: hazırkı hərf \"a\"-dırmı? Bu sətir də dövrün içindədir."},{"line":5,"note":"Sətir 5: yalnız şərt doğru olanda işləyir (iki səviyyə girinti). say bir vahid artır."},{"line":6,"note":"Sətir 6: if-dən kənardadır (bir səviyyə girinti), ona görə hər hərf üçün işləyir."},{"line":3,"note":"İcra izi: harf = b → a deyil, say = 0. harf = a → say = 1. harf = n → say = 1. harf = a → say = 2. harf = n → say = 2."},{"line":7,"note":"Sətir 7: dövrdən sonra yekun nəticəni çap edir."}]}'::jsonb, NULL, NULL, true)
+VALUES ('8a8b1bee-60b6-45a1-8bd4-6a6b21b164f1', '30000000-0000-4000-8000-000000000009', 'az', 'code', 17, 'Nümunə 5: mətnin hərflərini gəzmək', '{"language":"python","filename":"metn_uzerinde.py","code":"metn = \"banan\"\nsay = 0\nfor harf in metn:\n    if harf == \"a\":\n        say = say + 1\n    print(f\"harf = {harf}, say = {say}\")\nprint(f\"a hərfi {say} dəfə var\")","expected_output":"harf = b, say = 0\nharf = a, say = 1\nharf = n, say = 1\nharf = a, say = 2\nharf = n, say = 2\na hərfi 2 dəfə var"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('3bc9f0cd-42ca-4f5b-8cdf-e1ef99fcfb21', '30000000-0000-4000-8000-000000000009', 'az', 'note', 18, 'Dövr dəyişəninin adı', '{"text":"Dövr dəyişəninin adını özün seçə bilərsən: `i`, `say`, `harf`, `gun`. Ədədlər üçün adətən `i` yazılır, amma mənalı ad kodu daha oxunaqlı edir. Əgər dəyişənin dəyərindən dövrün içində istifadə etmirsənsə, yenə də yazmalısan — sintaksis bunu tələb edir."}'::jsonb, NULL, NULL, true)
+VALUES ('3bc9f0cd-42ca-4f5b-8cdf-e1ef99fcfb21', '30000000-0000-4000-8000-000000000009', 'az', 'explanation', 18, 'Sətir-sətir izah və İcra addımları', '{"text":"for dövrü təkcə ədədlərlə yox, mətnlə də işləyir. Burada \"banan\" sözündəki a hərflərini sayırıq.","steps":[{"line":1,"note":"Sətir 1: metn dəyişəninə \"banan\" yazılır."},{"line":2,"note":"Sətir 2: say = 0. Hələ heç bir a görməmişik. Bu da bir akkumulyatordur."},{"line":3,"note":"Sətir 3: harf dəyişəni mətnin hərflərini soldan sağa bir-bir alır: b, a, n, a, n."},{"line":4,"note":"Sətir 4: if ilə yoxlayırıq: hazırkı hərf \"a\"-dırmı? Bu sətir də dövrün içindədir."},{"line":5,"note":"Sətir 5: yalnız şərt doğru olanda işləyir (iki səviyyə girinti). say bir vahid artır."},{"line":6,"note":"Sətir 6: if-dən kənardadır (bir səviyyə girinti), ona görə hər hərf üçün işləyir."},{"line":3,"note":"İcra izi: harf = b → a deyil, say = 0. harf = a → say = 1. harf = n → say = 1. harf = a → say = 2. harf = n → say = 2."},{"line":7,"note":"Sətir 7: dövrdən sonra yekun nəticəni çap edir."}]}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('39be7671-ac09-4fca-8ae1-969de6b53730', '30000000-0000-4000-8000-000000000009', 'az', 'warning', 19, 'Xəta 1: sətrin sonunda iki nöqtəni unutmaq', '{"text":"for sətrinin sonunda `:` yazılmalıdır. Onsuz Python dövrün harada başladığını anlamır.","common_mistake":"for i in range(3)\n    print(i)","why_it_happens":"Python for sətrinin sonunda iki nöqtə gözləyir. O olmadığı üçün kodu oxuya bilmir və SyntaxError (yazılış qaydası xətası) verir.","corrected_code":"for i in range(3):\n    print(i)","expected_error":"SyntaxError"}'::jsonb, NULL, NULL, true)
+VALUES ('39be7671-ac09-4fca-8ae1-969de6b53730', '30000000-0000-4000-8000-000000000009', 'az', 'note', 19, 'Dövr dəyişəninin adı', '{"text":"Dövr dəyişəninin adını özün seçə bilərsən: `i`, `say`, `harf`, `gun`. Ədədlər üçün adətən `i` yazılır, amma mənalı ad kodu daha oxunaqlı edir. Əgər dəyişənin dəyərindən dövrün içində istifadə etmirsənsə, yenə də yazmalısan — sintaksis bunu tələb edir."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('1c688398-bab6-4ceb-8c7d-3f4ca53da691', '30000000-0000-4000-8000-000000000009', 'az', 'warning', 20, 'Xəta 2: bədəni girintisiz yazmaq', '{"text":"Dövrün içində təkrarlanmalı sətir içəri çəkilməyibsə, Python bədənin harada olduğunu bilmir.","common_mistake":"for i in range(3):\nprint(i)","why_it_happens":"Python dövrün bədənini yalnız girinti ilə tanıyır. for sətrindən sonra içəri çəkilmiş sətir gözləyir, tapmayanda IndentationError (girinti xətası) verir.","corrected_code":"for i in range(3):\n    print(i)","expected_error":"IndentationError"}'::jsonb, NULL, NULL, true)
+VALUES ('1c688398-bab6-4ceb-8c7d-3f4ca53da691', '30000000-0000-4000-8000-000000000009', 'az', 'warning', 20, 'Xəta 1: sətrin sonunda iki nöqtəni unutmaq', '{"text":"for sətrinin sonunda `:` yazılmalıdır. Onsuz Python dövrün harada başladığını anlamır.","common_mistake":"for i in range(3)\n    print(i)","why_it_happens":"Python for sətrinin sonunda iki nöqtə gözləyir. O olmadığı üçün kodu oxuya bilmir və SyntaxError (yazılış qaydası xətası) verir.","corrected_code":"for i in range(3):\n    print(i)","expected_error":"SyntaxError"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('5e0c8b46-05b7-4272-8a95-2e991965b575', '30000000-0000-4000-8000-000000000009', 'az', 'warning', 21, 'Xəta 3: bir vahid səhv (son ədəd daxil olmur)', '{"text":"Bu xəta proqramı çökdürmür, amma səhv nəticə verir. 1-dən 5-ə qədər çap etmək istəyirik, lakin range(1, 5) yazırıq.","common_mistake":"for i in range(1, 5):\n    print(i)","why_it_happens":"range(1, 5) yalnız 1, 2, 3, 4 verir, çünki stop (5) daxil olmur. 5-i də almaq üçün stop-u bir vahid böyük yazmaq lazımdır. Belə xətalara \"off-by-one\" (bir vahid səhv) deyilir.","corrected_code":"for i in range(1, 6):\n    print(i)"}'::jsonb, NULL, NULL, true)
+VALUES ('5e0c8b46-05b7-4272-8a95-2e991965b575', '30000000-0000-4000-8000-000000000009', 'az', 'warning', 21, 'Xəta 2: bədəni girintisiz yazmaq', '{"text":"Dövrün içində təkrarlanmalı sətir içəri çəkilməyibsə, Python bədənin harada olduğunu bilmir.","common_mistake":"for i in range(3):\nprint(i)","why_it_happens":"Python dövrün bədənini yalnız girinti ilə tanıyır. for sətrindən sonra içəri çəkilmiş sətir gözləyir, tapmayanda IndentationError (girinti xətası) verir.","corrected_code":"for i in range(3):\n    print(i)","expected_error":"IndentationError"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('f9a4c994-1613-4b79-8f6e-02567281daa6', '30000000-0000-4000-8000-000000000009', 'az', 'warning', 22, 'Xəta 4: input() nəticəsini ədədə çevirməmək', '{"text":"range() tam ədəd tələb edir, input() isə həmişə mətn qaytarır.","common_mistake":"n = input()\nfor i in range(n):\n    print(i)","why_it_happens":"input() \"3\" kimi mətn qaytarır, 3 ədədini yox. range() isə mətnlə işləyə bilmir və TypeError verir. Həll: int(input()).","corrected_code":"n = int(input())\nfor i in range(n):\n    print(i)","expected_error":"TypeError","verify_stdin":"3"}'::jsonb, NULL, NULL, true)
+VALUES ('f9a4c994-1613-4b79-8f6e-02567281daa6', '30000000-0000-4000-8000-000000000009', 'az', 'warning', 22, 'Xəta 3: bir vahid səhv (son ədəd daxil olmur)', '{"text":"Bu xəta proqramı çökdürmür, amma səhv nəticə verir. 1-dən 5-ə qədər çap etmək istəyirik, lakin range(1, 5) yazırıq.","common_mistake":"for i in range(1, 5):\n    print(i)","why_it_happens":"range(1, 5) yalnız 1, 2, 3, 4 verir, çünki stop (5) daxil olmur. 5-i də almaq üçün stop-u bir vahid böyük yazmaq lazımdır. Belə xətalara \"off-by-one\" (bir vahid səhv) deyilir.","corrected_code":"for i in range(1, 6):\n    print(i)"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('913a88cd-4db7-4e34-8707-068df62fbf9b', '30000000-0000-4000-8000-000000000009', 'az', 'exercise', 23, 'Praktik Tapşırıq: 1-dən N-ə qədər çap et', '{"display_mode":"inline"}'::jsonb, '52000bc8-56d3-4707-873a-386ea39ebe9f', NULL, true)
+VALUES ('913a88cd-4db7-4e34-8707-068df62fbf9b', '30000000-0000-4000-8000-000000000009', 'az', 'warning', 23, 'Xəta 4: input() nəticəsini ədədə çevirməmək', '{"text":"range() tam ədəd tələb edir, input() isə həmişə mətn qaytarır.","common_mistake":"n = input()\nfor i in range(n):\n    print(i)","why_it_happens":"input() \"3\" kimi mətn qaytarır, 3 ədədini yox. range() isə mətnlə işləyə bilmir və TypeError verir. Həll: int(input()).","corrected_code":"n = int(input())\nfor i in range(n):\n    print(i)","expected_error":"TypeError","verify_stdin":"3"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('46dcf79f-8523-41f9-8709-9aa20ceba453', '30000000-0000-4000-8000-000000000009', 'az', 'explanation', 24, 'Həll və izah: 1-dən N-ə qədər çap et', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"n = int(input())\nfor i in range(1, n + 1):\n    print(i)","reveal_explanation":"N daxil olsun deyə stop kimi n + 1 yazırıq, çünki range stop-u daxil etmir. Dövr dəyişəni i 1-dən n-ə qədər dəyər alır və hər dəfə çap olunur. n = 3 üçün: range(1, 4) → i = 1, 2, 3.","verify_stdin":"3"}'::jsonb, NULL, NULL, true)
+VALUES ('46dcf79f-8523-41f9-8709-9aa20ceba453', '30000000-0000-4000-8000-000000000009', 'az', 'exercise', 24, 'Praktik Tapşırıq: 1-dən N-ə qədər çap et', '{"display_mode":"inline"}'::jsonb, '52000bc8-56d3-4707-873a-386ea39ebe9f', NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('afb64098-c7b9-40a1-8d35-c86e13775909', '30000000-0000-4000-8000-000000000009', 'az', 'exercise', 25, 'Praktik Tapşırıq: Geriyə sayım', '{"display_mode":"inline"}'::jsonb, '4048cc8e-5646-43a2-82d2-c7395f442f3d', NULL, true)
+VALUES ('afb64098-c7b9-40a1-8d35-c86e13775909', '30000000-0000-4000-8000-000000000009', 'az', 'explanation', 25, 'Həll və izah: 1-dən N-ə qədər çap et', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"n = int(input())\nfor i in range(1, n + 1):\n    print(i)","reveal_explanation":"N daxil olsun deyə stop kimi n + 1 yazırıq, çünki range stop-u daxil etmir. Dövr dəyişəni i 1-dən n-ə qədər dəyər alır və hər dəfə çap olunur. n = 3 üçün: range(1, 4) → i = 1, 2, 3.","verify_stdin":"3"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('500a5ca9-faae-4c5a-8a43-08f4fe716cad', '30000000-0000-4000-8000-000000000009', 'az', 'explanation', 26, 'Həll və izah: Geriyə sayım', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"n = int(input())\nfor i in range(n, 0, -1):\n    print(i)\nprint(\"Başladı!\")","reveal_explanation":"Geriyə saymaq üçün addım -1 olmalıdır: range(n, 0, -1). n-dən başlayır, hər dəfə 1 azalır və 0-a çatmadan dayanır, yəni sonuncu ədəd 1 olur. \"Başladı!\" sətri girintisizdir, deməli dövr bitəndən sonra bir dəfə çap olunur.","verify_stdin":"3"}'::jsonb, NULL, NULL, true)
+VALUES ('500a5ca9-faae-4c5a-8a43-08f4fe716cad', '30000000-0000-4000-8000-000000000009', 'az', 'exercise', 26, 'Praktik Tapşırıq: Geriyə sayım', '{"display_mode":"inline"}'::jsonb, '4048cc8e-5646-43a2-82d2-c7395f442f3d', NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('0cd8d219-7a49-4212-80cd-e5bc9d50ca34', '30000000-0000-4000-8000-000000000009', 'az', 'exercise', 27, 'Praktik Tapşırıq: 1-dən N-ə qədər cüt ədədlərin cəmi', '{"display_mode":"inline"}'::jsonb, '04a520f2-e753-46fc-80ed-b90c247709ae', NULL, true)
+VALUES ('0cd8d219-7a49-4212-80cd-e5bc9d50ca34', '30000000-0000-4000-8000-000000000009', 'az', 'explanation', 27, 'Həll və izah: Geriyə sayım', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"n = int(input())\nfor i in range(n, 0, -1):\n    print(i)\nprint(\"Başladı!\")","reveal_explanation":"Geriyə saymaq üçün addım -1 olmalıdır: range(n, 0, -1). n-dən başlayır, hər dəfə 1 azalır və 0-a çatmadan dayanır, yəni sonuncu ədəd 1 olur. \"Başladı!\" sətri girintisizdir, deməli dövr bitəndən sonra bir dəfə çap olunur.","verify_stdin":"3"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('e655d5a9-0fb5-48e1-8efa-b8feb63bc1c4', '30000000-0000-4000-8000-000000000009', 'az', 'explanation', 28, 'Həll və izah: 1-dən N-ə qədər cüt ədədlərin cəmi', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"n = int(input())\ncem = 0\nfor i in range(2, n + 1, 2):\n    cem = cem + i\nprint(cem)","reveal_explanation":"range(2, n + 1, 2) 2-dən başlayır və 2-2 irəliləyir, yəni yalnız cüt ədədləri verir. n daxil olsun deyə stop n + 1 yazılır. cem = 0 dövrdən əvvəl yaradılır, hər təkrarda cem = cem + i ilə cüt ədəd əlavə olunur. n = 6 üçün: 0+2=2, 2+4=6, 6+6=12. n = 1 olanda range(2, 2, 2) boşdur, dövr heç işləmir və cem 0 qalır.","verify_stdin":"6"}'::jsonb, NULL, NULL, true)
+VALUES ('e655d5a9-0fb5-48e1-8efa-b8feb63bc1c4', '30000000-0000-4000-8000-000000000009', 'az', 'exercise', 28, 'Praktik Tapşırıq: 1-dən N-ə qədər cüt ədədlərin cəmi', '{"display_mode":"inline"}'::jsonb, '04a520f2-e753-46fc-80ed-b90c247709ae', NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('6ee22b53-144d-489b-878c-2c53d535814f', '30000000-0000-4000-8000-000000000009', 'az', 'exercise', 29, 'Praktik Tapşırıq: Sait hərfləri say', '{"display_mode":"inline"}'::jsonb, '75416472-99bd-4906-8bbc-64023d0cb6fd', NULL, true)
+VALUES ('6ee22b53-144d-489b-878c-2c53d535814f', '30000000-0000-4000-8000-000000000009', 'az', 'explanation', 29, 'Həll və izah: 1-dən N-ə qədər cüt ədədlərin cəmi', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"n = int(input())\ncem = 0\nfor i in range(2, n + 1, 2):\n    cem = cem + i\nprint(cem)","reveal_explanation":"range(2, n + 1, 2) 2-dən başlayır və 2-2 irəliləyir, yəni yalnız cüt ədədləri verir. n daxil olsun deyə stop n + 1 yazılır. cem = 0 dövrdən əvvəl yaradılır, hər təkrarda cem = cem + i ilə cüt ədəd əlavə olunur. n = 6 üçün: 0+2=2, 2+4=6, 6+6=12. n = 1 olanda range(2, 2, 2) boşdur, dövr heç işləmir və cem 0 qalır.","verify_stdin":"6"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('fd016210-2731-40ec-802f-859427d24763', '30000000-0000-4000-8000-000000000009', 'az', 'explanation', 30, 'Həll və izah: Sait hərfləri say', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"soz = input()\nsay = 0\nfor harf in soz:\n    if harf in \"aeəıioöuü\":\n        say = say + 1\nprint(say)","reveal_explanation":"Dövr sözün hər hərfini harf dəyişəninə verir. if harf in \"aeəıioöuü\" hərfin saitlər mətninin içində olub-olmadığını yoxlayır. Doğrudursa say 1 artır. \"kitab\" üçün: k (yox), i (say=1), t (yox), a (say=2), b (yox) → 2. \"mmm\" üçün heç bir sait yoxdur, cavab 0.","verify_stdin":"kitab"}'::jsonb, NULL, NULL, true)
+VALUES ('fd016210-2731-40ec-802f-859427d24763', '30000000-0000-4000-8000-000000000009', 'az', 'exercise', 30, 'Praktik Tapşırıq: Sait hərfləri say', '{"display_mode":"inline"}'::jsonb, '75416472-99bd-4906-8bbc-64023d0cb6fd', NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('d30b2f5f-9e9d-4c86-8326-ee0acea7c5de', '30000000-0000-4000-8000-000000000009', 'az', 'explanation', 31, 'Çətin tapşırıq: faktorial', '{"text":"Müstəqil düşün. İstifadəçi N ədədi daxil edir (N ≥ 1). 1·2·3·…·N hasilini (N faktorial) tap və çap et.\n\nMəsələn N = 5 üçün 1·2·3·4·5 = 120.\n\nİpucu: cəm yığmağa bənzəyir, amma bu dəfə hasil yığırıq. Başlanğıc dəyər nə olmalıdır? Əgər 0 yazsan, nə baş verər?","language":"python","reveal_title":"Əvvəlcə özün cəhd et — Nümunə həlli və izahı göstər","reveal_code":"n = int(input())\nhasil = 1\nfor i in range(1, n + 1):\n    hasil = hasil * i\nprint(hasil)","verify_stdin":"5","reveal_explanation":"Hasil yığanda başlanğıc dəyər 1 olmalıdır, çünki 1 vurmada neytraldır (x * 1 = x). Başlanğıcı 0 yazsaq, 0 vurulan hər şey 0 olar. İcra izi (N = 5): hasil = 1. i = 1: 1·1 = 1. i = 2: 1·2 = 2. i = 3: 2·3 = 6. i = 4: 6·4 = 24. i = 5: 24·5 = 120. Dövr bitir və 120 çap olunur."}'::jsonb, NULL, NULL, true)
+VALUES ('d30b2f5f-9e9d-4c86-8326-ee0acea7c5de', '30000000-0000-4000-8000-000000000009', 'az', 'explanation', 31, 'Həll və izah: Sait hərfləri say', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"soz = input()\nsay = 0\nfor harf in soz:\n    if harf in \"aeəıioöuü\":\n        say = say + 1\nprint(say)","reveal_explanation":"Dövr sözün hər hərfini harf dəyişəninə verir. if harf in \"aeəıioöuü\" hərfin saitlər mətninin içində olub-olmadığını yoxlayır. Doğrudursa say 1 artır. \"kitab\" üçün: k (yox), i (say=1), t (yox), a (say=2), b (yox) → 2. \"mmm\" üçün heç bir sait yoxdur, cavab 0.","verify_stdin":"kitab"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('49bb860d-bbe7-4751-8953-57229c616f41', '30000000-0000-4000-8000-000000000009', 'az', 'quiz', 32, 'Dərs 4.1 üzrə qısa test', '{"display_mode":"inline"}'::jsonb, NULL, '9dad2078-9269-498f-8464-152ab9987390', true)
+VALUES ('49bb860d-bbe7-4751-8953-57229c616f41', '30000000-0000-4000-8000-000000000009', 'az', 'explanation', 32, 'Çətin tapşırıq: faktorial', '{"text":"Müstəqil düşün. İstifadəçi N ədədi daxil edir (N ≥ 1). 1·2·3·…·N hasilini (N faktorial) tap və çap et.\n\nMəsələn N = 5 üçün 1·2·3·4·5 = 120.\n\nİpucu: cəm yığmağa bənzəyir, amma bu dəfə hasil yığırıq. Başlanğıc dəyər nə olmalıdır? Əgər 0 yazsan, nə baş verər?","language":"python","reveal_title":"Əvvəlcə özün cəhd et — Nümunə həlli və izahı göstər","reveal_code":"n = int(input())\nhasil = 1\nfor i in range(1, n + 1):\n    hasil = hasil * i\nprint(hasil)","verify_stdin":"5","reveal_explanation":"Hasil yığanda başlanğıc dəyər 1 olmalıdır, çünki 1 vurmada neytraldır (x * 1 = x). Başlanğıcı 0 yazsaq, 0 vurulan hər şey 0 olar. İcra izi (N = 5): hasil = 1. i = 1: 1·1 = 1. i = 2: 1·2 = 2. i = 3: 2·3 = 6. i = 4: 6·4 = 24. i = 5: 24·5 = 120. Dövr bitir və 120 çap olunur."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('3baccb06-1d5c-415d-8119-a2009a3ff225', '30000000-0000-4000-8000-000000000009', 'az', 'summary', 33, 'Dərsin Xülasəsi', '{"key_takeaways":["for dövrü təkrarların sayı məlum olanda işlədilir.","range(stop), range(start, stop), range(start, stop, step) — stop heç vaxt daxil olmur.","Mənfi addım (məsələn -1) geriyə saymağa imkan verir.","Dövrün bədəni girinti ilə təyin olunur və for sətri : ilə bitir.","Cəm üçün cem = 0, hasil üçün hasil = 1 ilə başlayırıq və dövrdə yeniləyirik.","for harf in metn ilə mətnin hərflərini gəzmək olar."],"completion_criteria":["range()-in üç formasını və hansı ədədləri verdiyini izah edə bilirəm.","Dövr dəyişəninin hər təkrarda dəyərini kağız üzərində izləyə bilirəm.","Cəm yığan dövr yaza bilirəm.","Tapşırıqların hamısını yerinə yetirmişəm və testi keçmişəm."],"next_step_hint":"for dövrü təkrarların sayı məlum olanda yaxşıdır. Bəs sayı əvvəlcədən bilmiriksə? Məsələn istifadəçi 0 yazana qədər ədəd oxumaq lazımdırsa. Növbəti dərsdə şərt doğru olduqca işləyən while dövrünü öyrənəcəyik."}'::jsonb, NULL, NULL, true)
+VALUES ('3baccb06-1d5c-415d-8119-a2009a3ff225', '30000000-0000-4000-8000-000000000009', 'az', 'quiz', 33, 'Dərs 4.1 üzrə qısa test', '{"display_mode":"inline"}'::jsonb, NULL, '9dad2078-9269-498f-8464-152ab9987390', true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('dc85510d-feaa-411a-83e5-b0b06e335635', '30000000-0000-4000-8000-000000000009', 'az', 'summary', 34, 'Dərsin Xülasəsi', '{"key_takeaways":["for dövrü təkrarların sayı məlum olanda işlədilir.","range(stop), range(start, stop), range(start, stop, step) — stop heç vaxt daxil olmur.","Mənfi addım (məsələn -1) geriyə saymağa imkan verir.","Dövrün bədəni girinti ilə təyin olunur və for sətri : ilə bitir.","Cəm üçün cem = 0, hasil üçün hasil = 1 ilə başlayırıq və dövrdə yeniləyirik.","for harf in metn ilə mətnin hərflərini gəzmək olar."],"completion_criteria":["range()-in üç formasını və hansı ədədləri verdiyini izah edə bilirəm.","Dövr dəyişəninin hər təkrarda dəyərini kağız üzərində izləyə bilirəm.","Cəm yığan dövr yaza bilirəm.","Tapşırıqların hamısını yerinə yetirmişəm və testi keçmişəm."],"next_step_hint":"for dövrü təkrarların sayı məlum olanda yaxşıdır. Bəs sayı əvvəlcədən bilmiriksə? Məsələn istifadəçi 0 yazana qədər ədəd oxumaq lazımdırsa. Növbəti dərsdə şərt doğru olduqca işləyən while dövrünü öyrənəcəyik."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
 VALUES ('e5f35a07-80bb-4859-8277-c0b3bccbfa3b', '48693cb3-121b-441e-84f6-bb120070f3fd', 'az', 'paragraph', 1, 'Niyə bu mövzunu öyrənirik?', '{"text":"Həyatda çox işin neçə dəfə təkrarlanacağını əvvəlcədən bilmirik. \"Şorba qaynayana qədər qarışdır\", \"istifadəçi düzgün parol yazana qədər soruş\" — burada təkrarların sayı məlum deyil, yalnız dayanma şərti məlumdur. Məhz belə hallar üçün while dövrü var.","objectives":["while dövrünün necə işlədiyini izah etmək: şərt hər təkrardan əvvəl yoxlanılır","Sayğaclı while dövrü yazmaq","Akkumulyator (cəm) ilə while dövrü yazmaq","İstifadəçi daxil etməsi ilə idarə olunan dövr yazmaq (məsələn 0 və ya \"bitdi\" yazanda dayanmaq)","Sonsuz dövrün niyə yaranlığını bilmək və ondan qaçmaq","for və while arasında düzgün seçim etmək"],"prerequisites":["Dərs 4.1: for dövrü və range()","Müqayisə operatorları (<, <=, ==, !=) və True/False","input() və int()"]}'::jsonb, NULL, NULL, true)
@@ -4348,7 +9186,7 @@ INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sor
 VALUES ('96208db7-36ce-41ed-8c1f-ebc242a7ee34', 'e8b69278-0ea1-4876-8579-992a160c2331', 'az', 'heading', 5, NULL, '{"level":2,"text":"Texniki izah: dəyişənlər, end=\"\" və break"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('5ea6ae72-8fde-4429-8dc2-0e2cb05f8f09', 'e8b69278-0ea1-4876-8579-992a160c2331', 'az', 'paragraph', 6, NULL, '{"text":"1) Xarici və daxili dövr üçün **fərqli dəyişən adları** seçilməlidir (məsələn `setir` və `sutun`, və ya `i` və `j`). Eyni adı yazsanız, daxili dövr xarici dəyişənin dəyərini əzər.\n2) Xarici dövr $N$ dəfə, daxili dövr $M$ dəfə işləyirsə, daxili dövrün bədəni cəmi $N \\times M$ dəfə icra olunur.\n3) `print(x, end=\" \")` ifadəsində `end` adlı parametr çapdan sonra yeni sətir (`\\n`) əvəzinə boşluq qoyur. Daxili dövr bitəndən sonra xarici dövrün içində yazılan boş `print()` növbəti sətrə keçidi təmin edir.\n4) Daxili dövrün içində yazılan `break` **yalnız daxili dövrü** dayandırır; xarici dövr öz növbəti təkrarı ilə davam edir."}'::jsonb, NULL, NULL, true)
+VALUES ('5ea6ae72-8fde-4429-8dc2-0e2cb05f8f09', 'e8b69278-0ea1-4876-8579-992a160c2331', 'az', 'paragraph', 6, NULL, '{"text":"1) Xarici və daxili dövr üçün **fərqli dəyişən adları** seçilməlidir (məsələn `setir` və `sutun`, və ya `i` və `j`). Eyni adı yazsanız, daxili dövr xarici dəyişənin dəyərini əzər.\n2) Xarici dövr N dəfə, daxili dövr M dəfə işləyirsə, daxili dövrün bədəni cəmi N × M dəfə icra olunur.\n3) `print(x, end=\" \")` ifadəsində `end` adlı parametr çapdan sonra yeni sətir (`\\n`) əvəzinə boşluq qoyur. Daxili dövr bitəndən sonra xarici dövrün içində yazılan boş `print()` növbəti sətrə keçidi təmin edir.\n4) Daxili dövrün içində yazılan `break` **yalnız daxili dövrü** dayandırır; xarici dövr öz növbəti təkrarı ilə davam edir."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
 VALUES ('82b9f78f-a665-4acc-829e-48855bb6e439', 'e8b69278-0ea1-4876-8579-992a160c2331', 'az', 'code', 7, 'İç-içə dövr və end="" sintaksisi', '{"language":"python","filename":"nested_sintaksis.py","code":"for setir in range(1, 3):\n    for sutun in range(1, 4):\n        print(f\"({setir},{sutun})\", end=\" \")\n    print()","expected_output":"(1,1) (1,2) (1,3) \n(2,1) (2,2) (2,3) "}'::jsonb, NULL, NULL, true)
@@ -4393,7 +9231,7 @@ INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sor
 VALUES ('9dea466a-d24b-40f5-87ff-3a2ba2c43dfe', 'e8b69278-0ea1-4876-8579-992a160c2331', 'az', 'exercise', 20, 'Praktik Tapşırıq: Cəmi hədəfə bərabər olan cütlüklər', '{"display_mode":"inline"}'::jsonb, 'c53ba1f1-0a79-4b1f-8a32-a5916903cd80', NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('0f848517-743e-4760-855f-a187f120942e', 'e8b69278-0ea1-4876-8579-992a160c2331', 'az', 'explanation', 21, 'Həll və izah: Cəmi hədəfə bərabər olan cütlüklər', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"n = int(input())\nhedef = int(input())\nfor a in range(1, n + 1):\n    for b in range(1, n + 1):\n        if a + b == hedef:\n            print(a, b)","reveal_explanation":"Xarici dövr `a`-nı 1..n, daxili dövr `b`-ni 1..n aralığında dəyişir. Bütün $n \\times n$ cütlük yoxlanılır və yalnız `a + b == hedef` şərtini ödəyənlər çap olunur.","verify_stdin":"3\n4"}'::jsonb, NULL, NULL, true)
+VALUES ('0f848517-743e-4760-855f-a187f120942e', 'e8b69278-0ea1-4876-8579-992a160c2331', 'az', 'explanation', 21, 'Həll və izah: Cəmi hədəfə bərabər olan cütlüklər', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"n = int(input())\nhedef = int(input())\nfor a in range(1, n + 1):\n    for b in range(1, n + 1):\n        if a + b == hedef:\n            print(a, b)","reveal_explanation":"Xarici dövr `a`-nı 1..n, daxili dövr `b`-ni 1..n aralığında dəyişir. Bütün n × n cütlük yoxlanılır və yalnız `a + b == hedef` şərtini ödəyənlər çap olunur.","verify_stdin":"3\n4"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
 VALUES ('553efacd-9cba-4920-8c8e-fa88e8408324', 'e8b69278-0ea1-4876-8579-992a160c2331', 'az', 'explanation', 22, 'Çətinlik: 1-dən N-ə qədər bütün sadə ədədlər', '{"text":"İstifadəçi N ədədi daxil edir (N ≥ 2). 2-dən N-ə qədər (N daxil) olan bütün SADƏ ədədləri ayrı sətirlərdə çap et. İpucu: Dərs 4.3-də tək bir ədədin sadə olub-olmadığını yoxlamağı öyrəndin. İndi həmin yoxlamanı xarici `for eded in range(2, n + 1):` dövrünün içinə yerləşdir!","language":"python","reveal_title":"Əvvəlcə özün cəhd et — Nümunə həlli və izahı göstər","reveal_code":"n = int(input())\nfor eded in range(2, n + 1):\n    sade = True\n    for bolen in range(2, eded):\n        if eded % bolen == 0:\n            sade = False\n            break\n    if sade:\n        print(eded)","verify_stdin":"10","reveal_explanation":"Xarici dövr 2-dən `n`-ə qədər hər `eded`-i götürür. Vacib nöqtə: `sade = True` xarici dövrün İÇİNDƏ (daxili dövrdən əvvəl) sıfırlanmalıdır ki, hər yeni ədəd üçün yenidən `True` ilə başlasın. Daxili dövr `2..eded-1` aralığında bölən taparsa `sade = False` qoyub `break` ilə yalnız daxili dövrdən çıxır."}'::jsonb, NULL, NULL, true)
@@ -4543,67 +9381,70 @@ INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sor
 VALUES ('0d2400b2-7a97-47d2-8754-2355945dcca3', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'example', 4, 'Analogiya: Google Docs ortaq sənəd linki vs. faylın kopyası', '{"scenario":"`b = a` dostuna eyni Google Docs sənədinin linkini göndərmək kimidir: dostun sənəddə nəsə silsə, sən baxanda da silinmiş görəcəksən (çünki sənəd təkdir). `b = a[:]` isə faylın \"Make a copy\" (surətini çıxar) düyməsini basıb ayrı fayl yaratmaqdır: biri dəyişəndə o biri dəyişmir.","language":"python","walkthrough":"Dərs 1.3-də `x = 5; y = x; x = 7` nümunəsində `int` dəyişməz (immutable) olduğu üçün problem çıxmırdı. Siyahı isə dəyişəbilən (mutable) obyektdir: `b[0] = 99` və ya `b.append(99)` yaddaşdakı həmin ortaq siyahı obyektinin içini dəyişdirir."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('2555c73e-e5cc-4d01-8601-b097aef9ed95', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'heading', 5, NULL, '{"level":2,"text":"Texniki izah: dilimləmə, split/join, sorted() vs .sort()"}'::jsonb, NULL, NULL, true)
+VALUES ('2555c73e-e5cc-4d01-8601-b097aef9ed95', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'image', 5, 'Diaqram: Siyahı yaddaş istinadı (b = a) vs Müstəqil kopya (b = a[:])', '{"url":"/diagrams/python-list-reference.svg","alt":"b = a yazdıqda hər iki dəyişənin eyni siyahıya baxdığını, b = a[:] yazdıqda isə ayrıca kopya yarandığını göstərən diaqram","caption":"Siyahını dəyişdirməzdən əvvəl orijinalı qorumaq istəyirsinizsə b = a[:] və ya a.copy() istifadə edin."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('56e9c4b4-9438-4853-8045-33b08db68f72', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'paragraph', 6, NULL, '{"text":"1) `a[start:stop:step]` həmişə **yeni siyahı** qaytarır. `a[::-1]` siyahını tərsinə çevrilmiş yeni siyahı kimi verir, `a[:]` isə tam səthi surətini (shallow copy) çıxarır.\n2) `s.split()` arqumentsiz çağırıldıqda ardıcıl bütün boşluqlara görə bölür. `s.split(\",\")` vergülə görə bölür. Diqqət: `split()` həmişə **mətnlərdən (`str`) ibarət siyahı** qaytarır; içində rəqəmlər varsa dövrlə `int()`-ə çevirmək lazımdır.\n3) `ayirici.join(siyahi)` yalnız bütün elementləri `str` olan siyahı ilə işləyir (içində `int` varsa `TypeError` verir).\n4) `sorted(a)` əsl siyahıya toxunmur, sıralanmış **yeni** siyahı qaytarır. `a.sort()` isə siyahını yerində dəyişir və geri `None` qaytarır."}'::jsonb, NULL, NULL, true)
+VALUES ('56e9c4b4-9438-4853-8045-33b08db68f72', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'heading', 6, NULL, '{"level":2,"text":"Texniki izah: dilimləmə, split/join, sorted() vs .sort()"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('c3615eb6-e039-4c5c-81d5-9413c9bc6f16', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'code', 7, 'Dilimləmə, split/join və hazır funksiyalar', '{"language":"python","filename":"list_ops_sintaksis.py","code":"a = [40, 10, 30, 20]\nprint(a[1:3])\nprint(sum(a), min(a), max(a))\nprint(sorted(a))\nsozler = \"Python cox sadedir\".split()\nprint(\"-\".join(sozler))","expected_output":"[10, 30]\n100 10 40\n[10, 20, 30, 40]\nPython-cox-sadedir"}'::jsonb, NULL, NULL, true)
+VALUES ('c3615eb6-e039-4c5c-81d5-9413c9bc6f16', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'paragraph', 7, NULL, '{"text":"1) `a[start:stop:step]` həmişə **yeni siyahı** qaytarır. `a[::-1]` siyahını tərsinə çevrilmiş yeni siyahı kimi verir, `a[:]` isə tam səthi surətini (shallow copy) çıxarır.\n2) `s.split()` arqumentsiz çağırıldıqda ardıcıl bütün boşluqlara görə bölür. `s.split(\",\")` vergülə görə bölür. Diqqət: `split()` həmişə **mətnlərdən (`str`) ibarət siyahı** qaytarır; içində rəqəmlər varsa dövrlə `int()`-ə çevirmək lazımdır.\n3) `ayirici.join(siyahi)` yalnız bütün elementləri `str` olan siyahı ilə işləyir (içində `int` varsa `TypeError` verir).\n4) `sorted(a)` əsl siyahıya toxunmur, sıralanmış **yeni** siyahı qaytarır. `a.sort()` isə siyahını yerində dəyişir və geri `None` qaytarır."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('2ae3fdb8-61f6-4d28-84dd-a542527117c6', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'code', 8, 'Nümunə 1: dilimləmə və hazır funksiyalar (sum, min, max, sorted)', '{"language":"python","filename":"list_funksiyalar.py","code":"ballar = [75, 90, 60, 85, 100]\nprint(\"İlk 3:\", ballar[:3])\nprint(\"Son 2:\", ballar[-2:])\nprint(\"Tərsi:\", ballar[::-1])\nprint(\"Min:\", min(ballar), \"Max:\", max(ballar), \"Cəm:\", sum(ballar))\nprint(\"Sıralı:\", sorted(ballar))\nprint(\"Əsl siyahı dəyişmədi:\", ballar)","expected_output":"İlk 3: [75, 90, 60]\nSon 2: [85, 100]\nTərsi: [100, 85, 60, 90, 75]\nMin: 60 Max: 100 Cəm: 410\nSıralı: [60, 75, 85, 90, 100]\nƏsl siyahı dəyişmədi: [75, 90, 60, 85, 100]"}'::jsonb, NULL, NULL, true)
+VALUES ('2ae3fdb8-61f6-4d28-84dd-a542527117c6', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'code', 8, 'Dilimləmə, split/join və hazır funksiyalar', '{"language":"python","filename":"list_ops_sintaksis.py","code":"a = [40, 10, 30, 20]\nprint(a[1:3])\nprint(sum(a), min(a), max(a))\nprint(sorted(a))\nsozler = \"Python cox sadedir\".split()\nprint(\"-\".join(sozler))","expected_output":"[10, 30]\n100 10 40\n[10, 20, 30, 40]\nPython-cox-sadedir"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('9db5f556-da2b-496a-8aa9-99f0aa46807e', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'explanation', 9, 'Sətir-sətir izah və İcra addımları', '{"text":"Dilimləmə və `sorted()` yeni siyahı yaradır, `ballar` siyahısının özü isə dəyişmir.","steps":[{"line":2,"note":"`ballar[:3]` → 0, 1, 2-ci indekslər: `[75, 90, 60]`."},{"line":3,"note":"`ballar[-2:]` → sondan 2-ci elementdən axıra qədər: `[85, 100]`."},{"line":4,"note":"`ballar[::-1]` → addım -1 olduğu üçün sondan əvvələ yeni siyahı."},{"line":6,"note":"`sorted(ballar)` artan sıra ilə yeni siyahı qaytarır; 7-ci sətir təsdiq edir ki, `ballar` əvvəlki sırasındadır."}]}'::jsonb, NULL, NULL, true)
+VALUES ('9db5f556-da2b-496a-8aa9-99f0aa46807e', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'code', 9, 'Nümunə 1: dilimləmə və hazır funksiyalar (sum, min, max, sorted)', '{"language":"python","filename":"list_funksiyalar.py","code":"ballar = [75, 90, 60, 85, 100]\nprint(\"İlk 3:\", ballar[:3])\nprint(\"Son 2:\", ballar[-2:])\nprint(\"Tərsi:\", ballar[::-1])\nprint(\"Min:\", min(ballar), \"Max:\", max(ballar), \"Cəm:\", sum(ballar))\nprint(\"Sıralı:\", sorted(ballar))\nprint(\"Əsl siyahı dəyişmədi:\", ballar)","expected_output":"İlk 3: [75, 90, 60]\nSon 2: [85, 100]\nTərsi: [100, 85, 60, 90, 75]\nMin: 60 Max: 100 Cəm: 410\nSıralı: [60, 75, 85, 90, 100]\nƏsl siyahı dəyişmədi: [75, 90, 60, 85, 100]"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('290225ef-8daf-4e2f-85d1-aa74d26ad869', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'code', 10, 'Nümunə 2: bir sətirdə yazılmış ədədləri split() ilə oxumaq', '{"language":"python","filename":"split_join.py","code":"setir = \"10 25 15\"\nhisseler = setir.split()\nprint(\"Mətn siyahısı:\", hisseler)\nededler = []\nfor h in hisseler:\n    ededler.append(int(h))\nprint(\"Ədəd siyahısı:\", ededler, \"Cəm:\", sum(ededler))","expected_output":"Mətn siyahısı: [''10'', ''25'', ''15'']\nƏdəd siyahısı: [10, 25, 15] Cəm: 50"}'::jsonb, NULL, NULL, true)
+VALUES ('290225ef-8daf-4e2f-85d1-aa74d26ad869', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'explanation', 10, 'Sətir-sətir izah və İcra addımları', '{"text":"Dilimləmə və `sorted()` yeni siyahı yaradır, `ballar` siyahısının özü isə dəyişmir.","steps":[{"line":2,"note":"`ballar[:3]` → 0, 1, 2-ci indekslər: `[75, 90, 60]`."},{"line":3,"note":"`ballar[-2:]` → sondan 2-ci elementdən axıra qədər: `[85, 100]`."},{"line":4,"note":"`ballar[::-1]` → addım -1 olduğu üçün sondan əvvələ yeni siyahı."},{"line":6,"note":"`sorted(ballar)` artan sıra ilə yeni siyahı qaytarır; 7-ci sətir təsdiq edir ki, `ballar` əvvəlki sırasındadır."}]}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('155cd788-f239-407a-8d17-6712111c19b1', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'explanation', 11, 'Sətir-sətir izah və İcra addımları', '{"text":"`.split()` mətni boşluqlara görə bölür, amma elementlər hələ `str` olur; dövrlə `int()`-ə çeviririk.","steps":[{"line":2,"note":"`\"10 25 15\".split()` → `[''10'', ''25'', ''15'']`."},{"line":5,"note":"Hər `h` mətnini `int(h)` ilə tam ədədə çevirib `ededler` siyahısına əlavə edirik."},{"line":7,"note":"İndi `sum(ededler)` ilə riyazi cəmi (50) tapmaq mümkündür."}]}'::jsonb, NULL, NULL, true)
+VALUES ('155cd788-f239-407a-8d17-6712111c19b1', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'code', 11, 'Nümunə 2: bir sətirdə yazılmış ədədləri split() ilə oxumaq', '{"language":"python","filename":"split_join.py","code":"setir = \"10 25 15\"\nhisseler = setir.split()\nprint(\"Mətn siyahısı:\", hisseler)\nededler = []\nfor h in hisseler:\n    ededler.append(int(h))\nprint(\"Ədəd siyahısı:\", ededler, \"Cəm:\", sum(ededler))","expected_output":"Mətn siyahısı: [''10'', ''25'', ''15'']\nƏdəd siyahısı: [10, 25, 15] Cəm: 50"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('a29d8a51-ec35-4715-8819-619de6de535d', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'code', 12, 'Nümunə 3: b = a (ortaqlıq) və b = a[:] (müstəqil surət)', '{"language":"python","filename":"list_aliasing.py","code":"a = [1, 2]\nb = a\nb.append(3)\nprint(\"Ortaq:\", a, b)\nc = a[:]\nc.append(99)\nprint(\"Surətdən sonra a:\", a, \"c:\", c)","expected_output":"Ortaq: [1, 2, 3] [1, 2, 3]\nSurətdən sonra a: [1, 2, 3] c: [1, 2, 3, 99]"}'::jsonb, NULL, NULL, true)
+VALUES ('a29d8a51-ec35-4715-8819-619de6de535d', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'explanation', 12, 'Sətir-sətir izah və İcra addımları', '{"text":"`.split()` mətni boşluqlara görə bölür, amma elementlər hələ `str` olur; dövrlə `int()`-ə çeviririk.","steps":[{"line":2,"note":"`\"10 25 15\".split()` → `[''10'', ''25'', ''15'']`."},{"line":5,"note":"Hər `h` mətnini `int(h)` ilə tam ədədə çevirib `ededler` siyahısına əlavə edirik."},{"line":7,"note":"İndi `sum(ededler)` ilə riyazi cəmi (50) tapmaq mümkündür."}]}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('f156e461-d113-4bf9-8e6b-8c36a813ec3a', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'explanation', 13, 'Sətir-sətir izah və İcra addımları', '{"text":"Bu nümunəni diqqətlə izlə: `b = a` və `c = a[:]` tamamilə fərqli davranır.","steps":[{"line":2,"note":"`b = a` — `b` adı `a` ilə EYNİ siyahı obyektinə bağlanır."},{"line":3,"note":"`b.append(3)` həmin tək siyahını dəyişir, ona görə `a` da `[1, 2, 3]` görünür."},{"line":5,"note":"`c = a[:]` — bütün elementlərin yeni siyahıya surətini çıxarır."},{"line":6,"note":"`c.append(99)` yalnız `c`-ni dəyişir; `a` `[1, 2, 3]` olaraq qalır."}]}'::jsonb, NULL, NULL, true)
+VALUES ('f156e461-d113-4bf9-8e6b-8c36a813ec3a', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'code', 13, 'Nümunə 3: b = a (ortaqlıq) və b = a[:] (müstəqil surət)', '{"language":"python","filename":"list_aliasing.py","code":"a = [1, 2]\nb = a\nb.append(3)\nprint(\"Ortaq:\", a, b)\nc = a[:]\nc.append(99)\nprint(\"Surətdən sonra a:\", a, \"c:\", c)","expected_output":"Ortaq: [1, 2, 3] [1, 2, 3]\nSurətdən sonra a: [1, 2, 3] c: [1, 2, 3, 99]"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('c3670de9-4076-4642-8b07-59d52ede52b8', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'warning', 14, 'Xəta 1: split() nəticəsini int()-ə çevirmədən sum() etmək', '{"text":"`split()` mətn siyahısı qaytarır, `sum()` isə yalnız ədədləri toplaya bilir.","common_mistake":"hisseler = \"10 20 30\".split()\nprint(sum(hisseler))","why_it_happens":"`hisseler` içində `''10''`, `''20''`, `''30''` mətnləri var. `sum()` başlanğıc 0 ədədinin üzərinə mətn gələ bilmir və `TypeError` verir.","corrected_code":"hisseler = \"10 20 30\".split()\nededler = []\nfor h in hisseler:\n    ededler.append(int(h))\nprint(sum(ededler))","expected_error":"TypeError"}'::jsonb, NULL, NULL, true)
+VALUES ('c3670de9-4076-4642-8b07-59d52ede52b8', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'explanation', 14, 'Sətir-sətir izah və İcra addımları', '{"text":"Bu nümunəni diqqətlə izlə: `b = a` və `c = a[:]` tamamilə fərqli davranır.","steps":[{"line":2,"note":"`b = a` — `b` adı `a` ilə EYNİ siyahı obyektinə bağlanır."},{"line":3,"note":"`b.append(3)` həmin tək siyahını dəyişir, ona görə `a` da `[1, 2, 3]` görünür."},{"line":5,"note":"`c = a[:]` — bütün elementlərin yeni siyahıya surətini çıxarır."},{"line":6,"note":"`c.append(99)` yalnız `c`-ni dəyişir; `a` `[1, 2, 3]` olaraq qalır."}]}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('7de73f10-7bbe-4583-8e97-179159bcba36', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'warning', 15, 'Xəta 2: ədəd siyahısını birbaşa join() etmək', '{"text":"`join()` yalnız mətn (`str`) elementlərini birləşdirə bilir.","common_mistake":"a = [1, 2, 3]\nprint(\"-\".join(a))","why_it_happens":"`a` siyahısının elementləri `int` növündədir. `join` isə `str` gözləyir və `TypeError: sequence item 0: expected str instance, int found` verir.","corrected_code":"a = [1, 2, 3]\nmetnler = []\nfor x in a:\n    metnler.append(str(x))\nprint(\"-\".join(metnler))","expected_error":"TypeError"}'::jsonb, NULL, NULL, true)
+VALUES ('7de73f10-7bbe-4583-8e97-179159bcba36', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'warning', 15, 'Xəta 1: split() nəticəsini int()-ə çevirmədən sum() etmək', '{"text":"`split()` mətn siyahısı qaytarır, `sum()` isə yalnız ədədləri toplaya bilir.","common_mistake":"hisseler = \"10 20 30\".split()\nprint(sum(hisseler))","why_it_happens":"`hisseler` içində `''10''`, `''20''`, `''30''` mətnləri var. `sum()` başlanğıc 0 ədədinin üzərinə mətn gələ bilmir və `TypeError` verir.","corrected_code":"hisseler = \"10 20 30\".split()\nededler = []\nfor h in hisseler:\n    ededler.append(int(h))\nprint(sum(ededler))","expected_error":"TypeError"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('85134443-148d-444c-8738-fbce234d795a', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'warning', 16, 'Xəta 3: siyahı üzərində dövr gedərkən həmin siyahıdan element silmək', '{"text":"Dövr gedən siyahıdan `.remove()` etdikdə elementlər sola sürüşür və növbəti element ötürülür!","common_mistake":"a = [2, 4, 5, 7]\nfor x in a:\n    if x % 2 == 0:\n        a.remove(x)\nprint(a)","why_it_happens":"0-cı indeksdəki `2` silinəndə `4` 0-cı indeksə sürüşür, amma dövr 1-ci indeksə (`5`-ə) keçir və `4` yoxlanmadan qalır (`[4, 5, 7]` çıxır). Düzgün yol: uyğun elementləri YENİ siyahıya yığmaqdır.","corrected_code":"a = [2, 4, 5, 7]\ntekler = []\nfor x in a:\n    if x % 2 != 0:\n        tekler.append(x)\nprint(tekler)"}'::jsonb, NULL, NULL, true)
+VALUES ('85134443-148d-444c-8738-fbce234d795a', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'warning', 16, 'Xəta 2: ədəd siyahısını birbaşa join() etmək', '{"text":"`join()` yalnız mətn (`str`) elementlərini birləşdirə bilir.","common_mistake":"a = [1, 2, 3]\nprint(\"-\".join(a))","why_it_happens":"`a` siyahısının elementləri `int` növündədir. `join` isə `str` gözləyir və `TypeError: sequence item 0: expected str instance, int found` verir.","corrected_code":"a = [1, 2, 3]\nmetnler = []\nfor x in a:\n    metnler.append(str(x))\nprint(\"-\".join(metnler))","expected_error":"TypeError"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('82415723-1d07-4166-88e4-f04be8af105e', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'exercise', 17, 'Praktik Tapşırıq: Bir sətirdəki ədədlərin cəmi və ən böyüyü', '{"display_mode":"inline"}'::jsonb, '2e0d6a66-f131-4f8f-8476-259be5cc67a9', NULL, true)
+VALUES ('82415723-1d07-4166-88e4-f04be8af105e', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'warning', 17, 'Xəta 3: siyahı üzərində dövr gedərkən həmin siyahıdan element silmək', '{"text":"Dövr gedən siyahıdan `.remove()` etdikdə elementlər sola sürüşür və növbəti element ötürülür!","common_mistake":"a = [2, 4, 5, 7]\nfor x in a:\n    if x % 2 == 0:\n        a.remove(x)\nprint(a)","why_it_happens":"0-cı indeksdəki `2` silinəndə `4` 0-cı indeksə sürüşür, amma dövr 1-ci indeksə (`5`-ə) keçir və `4` yoxlanmadan qalır (`[4, 5, 7]` çıxır). Düzgün yol: uyğun elementləri YENİ siyahıya yığmaqdır.","corrected_code":"a = [2, 4, 5, 7]\ntekler = []\nfor x in a:\n    if x % 2 != 0:\n        tekler.append(x)\nprint(tekler)"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('4775f9a7-3bde-4100-8528-baee91051fc2', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'explanation', 18, 'Həll və izah: Bir sətirdəki ədədlərin cəmi və ən böyüyü', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"hisseler = input().split()\nededler = []\nfor h in hisseler:\n    ededler.append(int(h))\nprint(f\"Cəm: {sum(ededler)}, Maks: {max(ededler)}\")","reveal_explanation":"`input().split()` mətn siyahısı verir. Dövrlə hər biri `int(h)` olaraq `ededler` siyahısına yığılır, sonra `sum(ededler)` və `max(ededler)` f-string ilə çap edilir.","verify_stdin":"10 4 25 8"}'::jsonb, NULL, NULL, true)
+VALUES ('4775f9a7-3bde-4100-8528-baee91051fc2', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'exercise', 18, 'Praktik Tapşırıq: Bir sətirdəki ədədlərin cəmi və ən böyüyü', '{"display_mode":"inline"}'::jsonb, '2e0d6a66-f131-4f8f-8476-259be5cc67a9', NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('9755d553-a7f5-4cb6-83a8-597afcd10e47', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'exercise', 19, 'Praktik Tapşırıq: Sözlərin sırasını tərsinə çevir', '{"display_mode":"inline"}'::jsonb, 'c3c65afa-4f9c-4cca-8d33-ba85b6ddb55a', NULL, true)
+VALUES ('9755d553-a7f5-4cb6-83a8-597afcd10e47', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'explanation', 19, 'Həll və izah: Bir sətirdəki ədədlərin cəmi və ən böyüyü', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"hisseler = input().split()\nededler = []\nfor h in hisseler:\n    ededler.append(int(h))\nprint(f\"Cəm: {sum(ededler)}, Maks: {max(ededler)}\")","reveal_explanation":"`input().split()` mətn siyahısı verir. Dövrlə hər biri `int(h)` olaraq `ededler` siyahısına yığılır, sonra `sum(ededler)` və `max(ededler)` f-string ilə çap edilir.","verify_stdin":"10 4 25 8"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('a2a5ddfe-23a8-4344-8d05-ce82f324c65b', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'explanation', 20, 'Həll və izah: Sözlərin sırasını tərsinə çevir', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"sozler = input().split()\nters = sozler[::-1]\nprint(\" \".join(ters))","reveal_explanation":"`split()` cümləni sözlər siyahısına bölür (`[\"Mən\", \"Python\", \"öyrənirəm\"]`). `sozler[::-1]` siyahını tərsinə çevirir, `\" \".join(ters)` isə yenidən boşluqla birləşdirir.","verify_stdin":"Mən Python öyrənirəm"}'::jsonb, NULL, NULL, true)
+VALUES ('a2a5ddfe-23a8-4344-8d05-ce82f324c65b', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'exercise', 20, 'Praktik Tapşırıq: Sözlərin sırasını tərsinə çevir', '{"display_mode":"inline"}'::jsonb, 'c3c65afa-4f9c-4cca-8d33-ba85b6ddb55a', NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('2430ae67-1ae0-4218-8e44-e0fd031dcaa5', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'exercise', 21, 'Praktik Tapşırıq: Ən kiçik və ən böyük olmadan ortalama (Olimpiada qaydası)', '{"display_mode":"inline"}'::jsonb, '8586062a-f068-40f0-80c9-beb363eae05e', NULL, true)
+VALUES ('2430ae67-1ae0-4218-8e44-e0fd031dcaa5', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'explanation', 21, 'Həll və izah: Sözlərin sırasını tərsinə çevir', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"sozler = input().split()\nters = sozler[::-1]\nprint(\" \".join(ters))","reveal_explanation":"`split()` cümləni sözlər siyahısına bölür (`[\"Mən\", \"Python\", \"öyrənirəm\"]`). `sozler[::-1]` siyahını tərsinə çevirir, `\" \".join(ters)` isə yenidən boşluqla birləşdirir.","verify_stdin":"Mən Python öyrənirəm"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('c8050d02-3eb5-44e1-8b15-bb940773005e', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'explanation', 22, 'Həll və izah: Ən kiçik və ən böyük olmadan ortalama (Olimpiada qaydası)', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"hisseler = input().split()\nxallar = []\nfor h in hisseler:\n    xallar.append(int(h))\nsirali = sorted(xallar)\norta_xallar = sirali[1:-1]\nprint(sum(orta_xallar))","reveal_explanation":"`sorted(xallar)` xalları artan sıra ilə düzür: 0-cı indeks ən kiçik, sonuncu (`-1`) isə ən böyük olur. `sirali[1:-1]` dilimi 1-ci indeksdən sonuncudan əvvəlkiyə qədər götürür (yəni hər iki ucu kəsir) və `sum()` onların cəmini hesablayır.","verify_stdin":"10 2 8 5 9"}'::jsonb, NULL, NULL, true)
+VALUES ('c8050d02-3eb5-44e1-8b15-bb940773005e', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'exercise', 22, 'Praktik Tapşırıq: Ən kiçik və ən böyük olmadan ortalama (Olimpiada qaydası)', '{"display_mode":"inline"}'::jsonb, '8586062a-f068-40f0-80c9-beb363eae05e', NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('31ad7c72-da36-475e-8d40-26ae112d1a2a', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'explanation', 23, 'Çətinlik: Sıranı pozmadan təkrarlananları sil', '{"text":"İstifadəçi bir sətirdə boşluqla ayrılmış sözlər daxil edir (məsələn `alma nar alma armud nar`). İlk rast gəlinmə sırasını QORUYARAQ təkrarlanan sözləri sil və nəticəni boşluqla birləşdirib çap et (`alma nar armud`). İpucu: boş `unikal = []` siyahısı yarat; hər söz üçün `if soz not in unikal:` doğru olduqda əlavə et.","language":"python","reveal_title":"Əvvəlcə özün cəhd et — Nümunə həlli və izahı göstər","reveal_code":"sozler = input().split()\nunikal = []\nfor s in sozler:\n    if s not in unikal:\n        unikal.append(s)\nprint(\" \".join(unikal))","verify_stdin":"alma nar alma armud nar","reveal_explanation":"`unikal` siyahısı yalnız daha əvvəl görünməmiş sözləri qəbul edir (`if s not in unikal:`). Beləliklə həm təkrarlar atılır, həm də sözlərin ilk gəliş sırası dəqiq qorunur."}'::jsonb, NULL, NULL, true)
+VALUES ('31ad7c72-da36-475e-8d40-26ae112d1a2a', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'explanation', 23, 'Həll və izah: Ən kiçik və ən böyük olmadan ortalama (Olimpiada qaydası)', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"hisseler = input().split()\nxallar = []\nfor h in hisseler:\n    xallar.append(int(h))\nsirali = sorted(xallar)\norta_xallar = sirali[1:-1]\nprint(sum(orta_xallar))","reveal_explanation":"`sorted(xallar)` xalları artan sıra ilə düzür: 0-cı indeks ən kiçik, sonuncu (`-1`) isə ən böyük olur. `sirali[1:-1]` dilimi 1-ci indeksdən sonuncudan əvvəlkiyə qədər götürür (yəni hər iki ucu kəsir) və `sum()` onların cəmini hesablayır.","verify_stdin":"10 2 8 5 9"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('3f96af6d-b7cb-4814-89c9-5188bdf39d71', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'quiz', 24, 'Dərs 5.2 üzrə qısa test', '{"display_mode":"inline"}'::jsonb, NULL, '9d262820-76b2-402c-8065-771bcf2e6ea3', true)
+VALUES ('3f96af6d-b7cb-4814-89c9-5188bdf39d71', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'explanation', 24, 'Çətinlik: Sıranı pozmadan təkrarlananları sil', '{"text":"İstifadəçi bir sətirdə boşluqla ayrılmış sözlər daxil edir (məsələn `alma nar alma armud nar`). İlk rast gəlinmə sırasını QORUYARAQ təkrarlanan sözləri sil və nəticəni boşluqla birləşdirib çap et (`alma nar armud`). İpucu: boş `unikal = []` siyahısı yarat; hər söz üçün `if soz not in unikal:` doğru olduqda əlavə et.","language":"python","reveal_title":"Əvvəlcə özün cəhd et — Nümunə həlli və izahı göstər","reveal_code":"sozler = input().split()\nunikal = []\nfor s in sozler:\n    if s not in unikal:\n        unikal.append(s)\nprint(\" \".join(unikal))","verify_stdin":"alma nar alma armud nar","reveal_explanation":"`unikal` siyahısı yalnız daha əvvəl görünməmiş sözləri qəbul edir (`if s not in unikal:`). Beləliklə həm təkrarlar atılır, həm də sözlərin ilk gəliş sırası dəqiq qorunur."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('800e39c1-6535-4db7-8d4d-1a5fc942f8c5', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'summary', 25, 'Dərsin Xülasəsi', '{"key_takeaways":["`a[start:stop:step]` yeni siyahı qaytarır; `a[::-1]` tərsini, `a[:]` isə müstəqil surətini verir.","`sum()`, `min()`, `max()`, `sorted()` siyahılarla işləyən ən vacib hazır funksiyalardır.","`split()` mətni siyahıya bölür, `join()` mətn siyahısını birləşdirir.","`b = a` eyni siyahıya ikinci ad verir; müstəqil kopya üçün `b = a[:]` yaz. Dövr gedən siyahıdan birbaşa element silmə."],"completion_criteria":["Bir sətirdə verilmiş ədədləri `split()` ilə oxuyub ədəd siyahısına çevirə bilirəm","`b = a` və `b = a[:]` arasındakı fərqi izah edə bilirəm","`sorted(a)` ilə `a.sort()` fərqini bilirəm"],"next_step_hint":"Siyahılar dəyişəbiləndir. Bəs elə məlumatlar var ki, proqram boyu dəyişməsinə qəti qadağa qoymaq və ya eyni dəyərin iki dəfə təkrarlanmasına imkan verməmək istəyirik — növbəti dərsdə Kortejləri (`tuple`) və Çoxluqları (`set`) öyrənəcəyik."}'::jsonb, NULL, NULL, true)
+VALUES ('800e39c1-6535-4db7-8d4d-1a5fc942f8c5', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'quiz', 25, 'Dərs 5.2 üzrə qısa test', '{"display_mode":"inline"}'::jsonb, NULL, '9d262820-76b2-402c-8065-771bcf2e6ea3', true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('aab456d4-1cd9-4fe5-8144-6bf3fc8e3378', '07c4692f-ce69-435b-86a6-d4e81136a465', 'az', 'summary', 26, 'Dərsin Xülasəsi', '{"key_takeaways":["`a[start:stop:step]` yeni siyahı qaytarır; `a[::-1]` tərsini, `a[:]` isə müstəqil surətini verir.","`sum()`, `min()`, `max()`, `sorted()` siyahılarla işləyən ən vacib hazır funksiyalardır.","`split()` mətni siyahıya bölür, `join()` mətn siyahısını birləşdirir.","`b = a` eyni siyahıya ikinci ad verir; müstəqil kopya üçün `b = a[:]` yaz. Dövr gedən siyahıdan birbaşa element silmə."],"completion_criteria":["Bir sətirdə verilmiş ədədləri `split()` ilə oxuyub ədəd siyahısına çevirə bilirəm","`b = a` və `b = a[:]` arasındakı fərqi izah edə bilirəm","`sorted(a)` ilə `a.sort()` fərqini bilirəm"],"next_step_hint":"Siyahılar dəyişəbiləndir. Bəs elə məlumatlar var ki, proqram boyu dəyişməsinə qəti qadağa qoymaq və ya eyni dəyərin iki dəfə təkrarlanmasına imkan verməmək istəyirik — növbəti dərsdə Kortejləri (`tuple`) və Çoxluqları (`set`) öyrənəcəyik."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
 VALUES ('aaa6e03a-7162-4fbd-8545-93206b7ef600', 'c91e4d5f-b672-499f-8637-36d54ba8d641', 'az', 'paragraph', 1, 'Niyə bu mövzunu öyrənirik?', '{"text":"Siyahı hər işə yarayır, amma iki halda daha uyğun kolleksiya var: (1) Xəritədə Bakının koordinatı `(40.4093, 49.8671)` və ya həftənin günləri kimi **heç vaxt təsadüfən dəyişdirilməməli** sabit qruplar üçün **kortej (`tuple`)**; (2) Sayta daxil olan unikal istifadəçilər kimi **təkrara icazə verilməyən** və içində ildırım sürəti ilə axtarış edilən toplular üçün **çoxluq (`set`)**.","objectives":["Dairəvi mötərizə `(...)` ilə `tuple` yaratmaq və onun dəyişməz (`immutable`) olduğunu bilmək","Kortej açılışı (`x, y = koordinat` və `a, b = b, a`) yazmaq","`set()` və `{...}` ilə çoxluq yaratmaq, təkrarların avtomatik silindiyini görmək","`add()` və `discard()` ilə çoxluğa element əlavə/silmək","İki çoxluğun ortaq elementlərini (`&`), birləşməsini (`|`) və fərqini (`-`) tapmaq","`list`, `tuple` və `set` arasında nə vaxt hansını seçməli olduğunu müəyyənləşdirmək"],"prerequisites":["Dərs 5.1 və 5.2: siyahılar (`list`), indeks və dəyişəbilənlik anlayışı"]}'::jsonb, NULL, NULL, true)
@@ -4969,58 +9810,61 @@ INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sor
 VALUES ('3fb793e6-89eb-4cae-8859-be89ff75a2fb', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'example', 4, 'Analogiya: otaqdakı qeyd dəftəri (lokal) və binanın elan lövhəsi (qlobal)', '{"scenario":"Hər işçinin öz otağında (funksiya daxilində) şəxsi qeyd dəftəri var — otaqdan çıxanda o qeydləri başqa otaqdakı adam görmür (lokal). Dəhlizdəki elan lövhəsini (qlobal) isə hamı oxuya bilir.","language":"python","walkthrough":"Rekursiya isə Matryoşka gəlincikləri kimidir: hər gəlinciyi açanda içindən eyni formada daha kiçik gəlincik çıxır, ən kiçik bütöv gəlinciyə (baza halına) çatanda açmaq dayanır."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('5c59ddcc-a38b-4954-81a5-4ac419615943', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'heading', 5, NULL, '{"level":2,"text":"Texniki izah: UnboundLocalError, lambda key və rekursiya yığını"}'::jsonb, NULL, NULL, true)
+VALUES ('5c59ddcc-a38b-4954-81a5-4ac419615943', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'image', 5, 'Diaqram: Funksiya Çağırış Yığını (Call Stack) və LEGB Görünüş Sahəsi', '{"url":"/diagrams/python-call-stack.svg","alt":"Python çağırış yığını (LIFO) və Local, Enclosing, Global, Built-in (LEGB) axtarış qaydası diaqramı","caption":"Hər funksiya çağırışı yığında öz lokal çərçivəsini yaradır və return icra olunan kimi həmin çərçivə silinir."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('aecefd6e-7c7c-4d24-8ef0-61a645da030e', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'paragraph', 6, NULL, '{"text":"1) **Scope qaydası:** Funksiyadan çöldə lokal dəyişənə müraciət `NameError` verir. Əgər qlobal `x` varsa və funksiyanın içində `x = x + 1` yazsanız, Python `x`-i lokal sanır və hələ dəyər almamış oxunduğu üçün `UnboundLocalError` verir. Ən yaxşı təcrübə: dəyəri parametr kimi ötür və yeni dəyəri `return` et.\n2) **Lambda:** `lambda p1, p2: ifade` avtomatik olaraq `ifade`-nin nəticəsini qaytarır (içində `return` sözü yazılmır).\n3) **Rekursiya:** Hər rekursiv çağırış iki hissədən ibarət olmalıdır: (a) **baza halı** — özünü çağırmadan birbaşa cavab qaytarır; (b) **rekursiv addım** — məsələni kiçildərək (məsələn `n - 1`) özünü çağırır. Baza halı olmasa `RecursionError` baş verir."}'::jsonb, NULL, NULL, true)
+VALUES ('aecefd6e-7c7c-4d24-8ef0-61a645da030e', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'heading', 6, NULL, '{"level":2,"text":"Texniki izah: UnboundLocalError, lambda key və rekursiya yığını"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('8b527e7d-08d5-44e7-8aa1-22115b69f71b', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'code', 7, 'Scope, lambda və rekursiya sintaksisi', '{"language":"python","filename":"scope_lambda_rec.py","code":"sozler = [\"nar\", \"alma\", \"banan\"]\nprint(sorted(sozler, key=lambda s: len(s)))\n\ndef fakt(n):\n    if n <= 1:\n        return 1\n    return n * fakt(n - 1)\n\nprint(\"5! =\", fakt(5))","expected_output":"[''nar'', ''alma'', ''banan'']\n5! = 120"}'::jsonb, NULL, NULL, true)
+VALUES ('8b527e7d-08d5-44e7-8aa1-22115b69f71b', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'paragraph', 7, NULL, '{"text":"1) **Scope qaydası:** Funksiyadan çöldə lokal dəyişənə müraciət `NameError` verir. Əgər qlobal `x` varsa və funksiyanın içində `x = x + 1` yazsanız, Python `x`-i lokal sanır və hələ dəyər almamış oxunduğu üçün `UnboundLocalError` verir. Ən yaxşı təcrübə: dəyəri parametr kimi ötür və yeni dəyəri `return` et.\n2) **Lambda:** `lambda p1, p2: ifade` avtomatik olaraq `ifade`-nin nəticəsini qaytarır (içində `return` sözü yazılmır).\n3) **Rekursiya:** Hər rekursiv çağırış iki hissədən ibarət olmalıdır: (a) **baza halı** — özünü çağırmadan birbaşa cavab qaytarır; (b) **rekursiv addım** — məsələni kiçildərək (məsələn `n - 1`) özünü çağırır. Baza halı olmasa `RecursionError` baş verir."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('6fdfecd2-d5e0-421f-8f2c-5491c5d78387', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'code', 8, 'Nümunə 1: lokal və qlobal dəyişən müstəqilliyi', '{"language":"python","filename":"scope_numune.py","code":"x = 100\ndef sınaq():\n    x = 5\n    print(\"Funksiya içində x:\", x)\n\nsınaq()\nprint(\"Çöldəki x dəyişmədi:\", x)","expected_output":"Funksiya içində x: 5\nÇöldəki x dəyişmədi: 100"}'::jsonb, NULL, NULL, true)
+VALUES ('6fdfecd2-d5e0-421f-8f2c-5491c5d78387', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'code', 8, 'Scope, lambda və rekursiya sintaksisi', '{"language":"python","filename":"scope_lambda_rec.py","code":"sozler = [\"nar\", \"alma\", \"banan\"]\nprint(sorted(sozler, key=lambda s: len(s)))\n\ndef fakt(n):\n    if n <= 1:\n        return 1\n    return n * fakt(n - 1)\n\nprint(\"5! =\", fakt(5))","expected_output":"[''nar'', ''alma'', ''banan'']\n5! = 120"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('decc6e8d-ac0d-4dc3-83fc-e812a84b50ee', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'explanation', 9, 'Sətir-sətir izah və İcra addımları', '{"text":"Funksiyanın içindəki `x = 5` yalnız lokal `x` yaradır, çöldəki `x = 100` toxunulmaz qalır.","steps":[{"line":1,"note":"Qlobal `x = 100` yaradılır."},{"line":3,"note":"`sınaq()` içindəki `x = 5` tamamilə ayrı lokal dəyişəndir."},{"line":7,"note":"Funksiya bitəndən sonra qlobal `x` yenə `100`-dür."}]}'::jsonb, NULL, NULL, true)
+VALUES ('decc6e8d-ac0d-4dc3-83fc-e812a84b50ee', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'code', 9, 'Nümunə 1: lokal və qlobal dəyişən müstəqilliyi', '{"language":"python","filename":"scope_numune.py","code":"x = 100\ndef sınaq():\n    x = 5\n    print(\"Funksiya içində x:\", x)\n\nsınaq()\nprint(\"Çöldəki x dəyişmədi:\", x)","expected_output":"Funksiya içində x: 5\nÇöldəki x dəyişmədi: 100"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('a85a2fc7-ba64-4dcf-8044-24b589ccc53d', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'code', 10, 'Nümunə 2: lambda ilə lüğətlər siyahısını bala görə sıralamaq', '{"language":"python","filename":"lambda_sort.py","code":"telebeler = [\n    {\"ad\": \"Aysel\", \"bal\": 88},\n    {\"ad\": \"Murad\", \"bal\": 95},\n    {\"ad\": \"Ləman\", \"bal\": 72},\n]\nsirali = sorted(telebeler, key=lambda t: t[\"bal\"], reverse=True)\nfor t in sirali:\n    print(f\"{t[''ad'']}: {t[''bal'']}\")","expected_output":"Murad: 95\nAysel: 88\nLəman: 72"}'::jsonb, NULL, NULL, true)
+VALUES ('a85a2fc7-ba64-4dcf-8044-24b589ccc53d', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'explanation', 10, 'Sətir-sətir izah və İcra addımları', '{"text":"Funksiyanın içindəki `x = 5` yalnız lokal `x` yaradır, çöldəki `x = 100` toxunulmaz qalır.","steps":[{"line":1,"note":"Qlobal `x = 100` yaradılır."},{"line":3,"note":"`sınaq()` içindəki `x = 5` tamamilə ayrı lokal dəyişəndir."},{"line":7,"note":"Funksiya bitəndən sonra qlobal `x` yenə `100`-dür."}]}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('2c2080ae-b639-49e3-8741-20e5eb56ab2e', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'explanation', 11, 'Sətir-sətir izah və İcra addımları', '{"text":"`key=lambda t: t[\"bal\"]` Python-a deyir ki, hər tələbə lüğətini onun `\"bal\"` dəyərinə görə müqayisə et; `reverse=True` isə böyükdən kiçiyə düzür.","steps":[{"line":6,"note":"`lambda t: t[\"bal\"]` hər lüğətdən balı çıxarır (88, 95, 72)."},{"line":7,"note":"`reverse=True` olduğu üçün 95 → 88 → 72 sırası ilə düzülür."}]}'::jsonb, NULL, NULL, true)
+VALUES ('2c2080ae-b639-49e3-8741-20e5eb56ab2e', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'code', 11, 'Nümunə 2: lambda ilə lüğətlər siyahısını bala görə sıralamaq', '{"language":"python","filename":"lambda_sort.py","code":"telebeler = [\n    {\"ad\": \"Aysel\", \"bal\": 88},\n    {\"ad\": \"Murad\", \"bal\": 95},\n    {\"ad\": \"Ləman\", \"bal\": 72},\n]\nsirali = sorted(telebeler, key=lambda t: t[\"bal\"], reverse=True)\nfor t in sirali:\n    print(f\"{t[''ad'']}: {t[''bal'']}\")","expected_output":"Murad: 95\nAysel: 88\nLəman: 72"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('fbbd2f59-b201-4c8d-81b0-264fd323e137', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'code', 12, 'Nümunə 3: rekursiya ilə 1-dən n-ə qədər cəm', '{"language":"python","filename":"rekursiya_cem.py","code":"def rek_cem(n):\n    if n == 1:\n        return 1\n    return n + rek_cem(n - 1)\n\nprint(rek_cem(4))","expected_output":"10"}'::jsonb, NULL, NULL, true)
+VALUES ('fbbd2f59-b201-4c8d-81b0-264fd323e137', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'explanation', 12, 'Sətir-sətir izah və İcra addımları', '{"text":"`key=lambda t: t[\"bal\"]` Python-a deyir ki, hər tələbə lüğətini onun `\"bal\"` dəyərinə görə müqayisə et; `reverse=True` isə böyükdən kiçiyə düzür.","steps":[{"line":6,"note":"`lambda t: t[\"bal\"]` hər lüğətdən balı çıxarır (88, 95, 72)."},{"line":7,"note":"`reverse=True` olduğu üçün 95 → 88 → 72 sırası ilə düzülür."}]}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('a0d20f8c-d5d8-4a46-83cb-9af8d77045cf', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'explanation', 13, 'Sətir-sətir izah və İcra addımları', '{"text":"`rek_cem(4)` → `4 + rek_cem(3)` → `4 + 3 + rek_cem(2)` → `4 + 3 + 2 + 1 = 10`.","steps":[{"line":2,"note":"Baza halı: `n == 1` olduqda özünü çağırmır, birbaşa `1` qaytarır."},{"line":4,"note":"Rekursiv addım: `n + rek_cem(n - 1)` ilə məsələni bir vahid kiçildir."}]}'::jsonb, NULL, NULL, true)
+VALUES ('a0d20f8c-d5d8-4a46-83cb-9af8d77045cf', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'code', 13, 'Nümunə 3: rekursiya ilə 1-dən n-ə qədər cəm', '{"language":"python","filename":"rekursiya_cem.py","code":"def rek_cem(n):\n    if n == 1:\n        return 1\n    return n + rek_cem(n - 1)\n\nprint(rek_cem(4))","expected_output":"10"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('b2f0ca96-0c0a-4157-82d1-e81ac22cc4f2', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'warning', 14, 'Xəta 1: lokal dəyişəni funksiyadan çöldə oxumaq (NameError)', '{"text":"Funksiya daxilində yaradılan dəyişən çöldə mövcud deyil.","common_mistake":"def hesabla():\n    gizli_cavab = 42\nhesabla()\nprint(gizli_cavab)","why_it_happens":"`gizli_cavab` yalnız `hesabla()` işləyərkən lokal olaraq mövcud idi. Çöldə istifadə etmək üçün onu `return` etmək lazımdır.","corrected_code":"def hesabla():\n    gizli_cavab = 42\n    return gizli_cavab\ncavab = hesabla()\nprint(cavab)","expected_error":"NameError"}'::jsonb, NULL, NULL, true)
+VALUES ('b2f0ca96-0c0a-4157-82d1-e81ac22cc4f2', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'explanation', 14, 'Sətir-sətir izah və İcra addımları', '{"text":"`rek_cem(4)` → `4 + rek_cem(3)` → `4 + 3 + rek_cem(2)` → `4 + 3 + 2 + 1 = 10`.","steps":[{"line":2,"note":"Baza halı: `n == 1` olduqda özünü çağırmır, birbaşa `1` qaytarır."},{"line":4,"note":"Rekursiv addım: `n + rek_cem(n - 1)` ilə məsələni bir vahid kiçildir."}]}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('9a4b990e-6ffc-4096-81f1-a72d8dca67b1', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'warning', 15, 'Xəta 2: baza halı olmayan rekursiya (RecursionError)', '{"text":"Dayanma şərti olmadıqda funksiya özünü sonsuz çağırır və yaddaş limiti dolur.","common_mistake":"def sonsuz(n):\n    return sonsuz(n - 1)\nsonsuz(5)","why_it_happens":"Heç bir `if` (baza halı) olmadığı üçün çağırışlar dayanmır və Python `RecursionError: maximum recursion depth exceeded` ilə proqramı qoruyur.","corrected_code":"def geri(n):\n    if n <= 0:\n        return 0\n    return geri(n - 1)\nprint(geri(5))","expected_error":"RecursionError"}'::jsonb, NULL, NULL, true)
+VALUES ('9a4b990e-6ffc-4096-81f1-a72d8dca67b1', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'warning', 15, 'Xəta 1: lokal dəyişəni funksiyadan çöldə oxumaq (NameError)', '{"text":"Funksiya daxilində yaradılan dəyişən çöldə mövcud deyil.","common_mistake":"def hesabla():\n    gizli_cavab = 42\nhesabla()\nprint(gizli_cavab)","why_it_happens":"`gizli_cavab` yalnız `hesabla()` işləyərkən lokal olaraq mövcud idi. Çöldə istifadə etmək üçün onu `return` etmək lazımdır.","corrected_code":"def hesabla():\n    gizli_cavab = 42\n    return gizli_cavab\ncavab = hesabla()\nprint(cavab)","expected_error":"NameError"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('c3267413-af00-48b7-815b-bc860c667746', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'exercise', 16, 'Praktik Tapşırıq: Sözləri uzunluğuna görə sırala (lambda)', '{"display_mode":"inline"}'::jsonb, 'd3958b1c-617d-4afb-8d66-25fa29ca96de', NULL, true)
+VALUES ('c3267413-af00-48b7-815b-bc860c667746', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'warning', 16, 'Xəta 2: baza halı olmayan rekursiya (RecursionError)', '{"text":"Dayanma şərti olmadıqda funksiya özünü sonsuz çağırır və yaddaş limiti dolur.","common_mistake":"def sonsuz(n):\n    return sonsuz(n - 1)\nsonsuz(5)","why_it_happens":"Heç bir `if` (baza halı) olmadığı üçün çağırışlar dayanmır və Python `RecursionError: maximum recursion depth exceeded` ilə proqramı qoruyur.","corrected_code":"def geri(n):\n    if n <= 0:\n        return 0\n    return geri(n - 1)\nprint(geri(5))","expected_error":"RecursionError"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('8ad4c373-18a4-4b94-8878-0724cc705fda', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'explanation', 17, 'Həll və izah: Sözləri uzunluğuna görə sırala (lambda)', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"sozler = input().split()\nsirali = sorted(sozler, key=lambda s: len(s))\nprint(\" \".join(sirali))","reveal_explanation":"`key=lambda s: len(s)` hər sözün uzunluğunu açar kimi verir və `sorted()` sözləri həmin uzunluğa görə artan sırada düzür.","verify_stdin":"proqram kod python"}'::jsonb, NULL, NULL, true)
+VALUES ('8ad4c373-18a4-4b94-8878-0724cc705fda', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'exercise', 17, 'Praktik Tapşırıq: Sözləri uzunluğuna görə sırala (lambda)', '{"display_mode":"inline"}'::jsonb, 'd3958b1c-617d-4afb-8d66-25fa29ca96de', NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('1b3d5568-e032-40d7-82b9-181ee71be77f', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'exercise', 18, 'Praktik Tapşırıq: Rekursiya ilə rəqəmlərin cəmi', '{"display_mode":"inline"}'::jsonb, '47445a4f-ce7e-430e-825e-49d18fa4b594', NULL, true)
+VALUES ('1b3d5568-e032-40d7-82b9-181ee71be77f', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'explanation', 18, 'Həll və izah: Sözləri uzunluğuna görə sırala (lambda)', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"sozler = input().split()\nsirali = sorted(sozler, key=lambda s: len(s))\nprint(\" \".join(sirali))","reveal_explanation":"`key=lambda s: len(s)` hər sözün uzunluğunu açar kimi verir və `sorted()` sözləri həmin uzunluğa görə artan sırada düzür.","verify_stdin":"proqram kod python"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('9fc1b6ac-048f-4fd5-8360-8c9c2e7e158a', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'explanation', 19, 'Həll və izah: Rekursiya ilə rəqəmlərin cəmi', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"def reqem_cemi(n):\n    if n < 10:\n        return n\n    return (n % 10) + reqem_cemi(n // 10)\n\nprint(reqem_cemi(int(input())))","reveal_explanation":"`n % 10` son rəqəmi verir, `n // 10` isə qalan rəqəmləri kiçik məsələ kimi `reqem_cemi`-nə ötürür. Tək rəqəmə (`n < 10`) çatdıqda rekursiya dayanır.","verify_stdin":"1234"}'::jsonb, NULL, NULL, true)
+VALUES ('9fc1b6ac-048f-4fd5-8360-8c9c2e7e158a', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'exercise', 19, 'Praktik Tapşırıq: Rekursiya ilə rəqəmlərin cəmi', '{"display_mode":"inline"}'::jsonb, '47445a4f-ce7e-430e-825e-49d18fa4b594', NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('bb2db7d6-1f5d-43f1-8578-7004f072d6a8', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'explanation', 20, 'Çətinlik: Məhsulları qiymətə görə sırala', '{"text":"Əvvəl N, sonra N sətirdə `<məhsul> <qiymət>` (tam ədəd) verilir. Onları `(ad, qiymet)` kortejləri kimi siyahıya yığ, `sorted(..., key=lambda x: x[1])` ilə ən ucuzdan ən bahalıya sırala və hər birini `<ad>: <qiymet>` kimi çap et.","language":"python","reveal_title":"Əvvəlcə özün cəhd et — Nümunə həlli və izahı göstər","reveal_code":"n = int(input())\nmehsullar = []\nfor i in range(n):\n    ad, q = input().split()\n    mehsullar.append((ad, int(q)))\nfor ad, q in sorted(mehsullar, key=lambda m: m[1]):\n    print(f\"{ad}: {q}\")","verify_stdin":"3\nKitab 12\nQələm 2\nDəftər 5","reveal_explanation":"Hər kortejdə 1-ci indeks (`m[1]`) qiymətdir. `key=lambda m: m[1]` kortejləri qiymətə görə sıralayır."}'::jsonb, NULL, NULL, true)
+VALUES ('bb2db7d6-1f5d-43f1-8578-7004f072d6a8', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'explanation', 20, 'Həll və izah: Rekursiya ilə rəqəmlərin cəmi', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"def reqem_cemi(n):\n    if n < 10:\n        return n\n    return (n % 10) + reqem_cemi(n // 10)\n\nprint(reqem_cemi(int(input())))","reveal_explanation":"`n % 10` son rəqəmi verir, `n // 10` isə qalan rəqəmləri kiçik məsələ kimi `reqem_cemi`-nə ötürür. Tək rəqəmə (`n < 10`) çatdıqda rekursiya dayanır.","verify_stdin":"1234"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('d743a722-36f5-4524-8574-676018bb13b8', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'quiz', 21, 'Dərs 6.3 üzrə qısa test', '{"display_mode":"inline"}'::jsonb, NULL, '1d39fc12-99b4-4022-8b8f-aada5c07a075', true)
+VALUES ('d743a722-36f5-4524-8574-676018bb13b8', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'explanation', 21, 'Çətinlik: Məhsulları qiymətə görə sırala', '{"text":"Əvvəl N, sonra N sətirdə `<məhsul> <qiymət>` (tam ədəd) verilir. Onları `(ad, qiymet)` kortejləri kimi siyahıya yığ, `sorted(..., key=lambda x: x[1])` ilə ən ucuzdan ən bahalıya sırala və hər birini `<ad>: <qiymet>` kimi çap et.","language":"python","reveal_title":"Əvvəlcə özün cəhd et — Nümunə həlli və izahı göstər","reveal_code":"n = int(input())\nmehsullar = []\nfor i in range(n):\n    ad, q = input().split()\n    mehsullar.append((ad, int(q)))\nfor ad, q in sorted(mehsullar, key=lambda m: m[1]):\n    print(f\"{ad}: {q}\")","verify_stdin":"3\nKitab 12\nQələm 2\nDəftər 5","reveal_explanation":"Hər kortejdə 1-ci indeks (`m[1]`) qiymətdir. `key=lambda m: m[1]` kortejləri qiymətə görə sıralayır."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('c50f2371-a022-4908-8783-b314f7a6f468', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'summary', 22, 'Dərsin Xülasəsi', '{"key_takeaways":["Funksiya daxilində yaradılan dəyişənlər lokaldır; məlumatı funksiya ilə `parametr → return` vasitəsilə mübadilə et.","`lambda x: ...` birsətirli adsız funksiyadır, `sorted(..., key=...)` üçün idealdır.","Hər rekursiv funksiyanın mütləq dayanma nöqtəsi (baza halı) olmalıdır."],"completion_criteria":["Lokal və qlobal dəyişən fərqini kod üzərində göstərə bilirəm","`sorted()` içində `key=lambda ...` işlədə bilirəm","Sadə rekursiv funksiyada baza halını və rekursiv addımı ayıra bilirəm"],"next_step_hint":"İndi Modul 6-nın yekun layihəsində bir neçə kiçik, təmiz funksiyanı bir-biri ilə əlaqələndirib tam funksional **Sifariş və Çek Hesablayıcı Sistem** quracağıq."}'::jsonb, NULL, NULL, true)
+VALUES ('c50f2371-a022-4908-8783-b314f7a6f468', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'quiz', 22, 'Dərs 6.3 üzrə qısa test', '{"display_mode":"inline"}'::jsonb, NULL, '1d39fc12-99b4-4022-8b8f-aada5c07a075', true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('048bd64a-3e17-49af-845b-d86659fb7a9c', 'dda1b341-54a6-431b-8114-6f301103d532', 'az', 'summary', 23, 'Dərsin Xülasəsi', '{"key_takeaways":["Funksiya daxilində yaradılan dəyişənlər lokaldır; məlumatı funksiya ilə `parametr → return` vasitəsilə mübadilə et.","`lambda x: ...` birsətirli adsız funksiyadır, `sorted(..., key=...)` üçün idealdır.","Hər rekursiv funksiyanın mütləq dayanma nöqtəsi (baza halı) olmalıdır."],"completion_criteria":["Lokal və qlobal dəyişən fərqini kod üzərində göstərə bilirəm","`sorted()` içində `key=lambda ...` işlədə bilirəm","Sadə rekursiv funksiyada baza halını və rekursiv addımı ayıra bilirəm"],"next_step_hint":"İndi Modul 6-nın yekun layihəsində bir neçə kiçik, təmiz funksiyanı bir-biri ilə əlaqələndirib tam funksional **Sifariş və Çek Hesablayıcı Sistem** quracağıq."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
 VALUES ('02eb57da-9a43-4928-84f7-775886fbbcce', '0939359d-2dc2-4c37-8c05-2c883e8ae159', 'az', 'paragraph', 1, 'Niyə bu mövzunu öyrənirik?', '{"text":"Peşəkar proqramçılar 200 sətirlik tək bir qarışıq kod yazmırlar — məsələni hər biri tək bir iş görən kiçik funksiyalara bölürlər (buna **dekompozisiya** deyilir). Belə kodu həm oxumaq, həm də test etmək çox asandır.","objectives":["Məsələni 3 müstəqil funksiyaya bölmək və bir funksiyanın içindən digərini çağırmaq","`ara_cem(sifarisler)`, `endirim_faizi(mebleg, vip=False)` və `yekun_hesabla(sifarisler, vip=False)` funksiyalarını qurmaq","Hər funksiyanı ayrıca test halları ilə yoxlamaq"],"prerequisites":["Dərs 5.1–5.5: siyahılar və lüğətlər","Dərs 6.1–6.3: funksiyalar, default parametrlər və `return`"]}'::jsonb, NULL, NULL, true)
@@ -5176,16 +10020,22 @@ INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sor
 VALUES ('f76ba710-2730-4c79-87d0-1d9213df5ed6', 'd9953ab3-50c9-436b-8d9d-4058016a683f', 'az', 'exercise', 14, 'Praktik Tapşırıq: Modul quruluşu: çevrənin uzunluğu və sahəsi', '{"display_mode":"inline"}'::jsonb, '1e1a0b2b-fc99-47f2-8077-0e88d1a0fcb4', NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('abb2067f-5011-41bb-8b10-a2b33bbbcc50', 'd9953ab3-50c9-436b-8d9d-4058016a683f', 'az', 'explanation', 15, 'Həll və izah: Modul quruluşu: çevrənin uzunluğu və sahəsi', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"import math\n\ndef cevre_uzunlugu(r):\n    return round(2 * math.pi * r, 2)\n\ndef daire_sahesi(r):\n    return round(math.pi * r * r, 2)\n\nif __name__ == \"__main__\":\n    r = float(input())\n    print(cevre_uzunlugu(r))\n    print(daire_sahesi(r))","reveal_explanation":"`math.pi` $\\pi \\approx 3.14159...$ sabitini verir. Funksiyalar modul səviyyəsində təyin edilir, `input()` və `print()` isə `if __name__ == \"__main__\":` qoruyucusunun içində yerləşir.","verify_stdin":"10"}'::jsonb, NULL, NULL, true)
+VALUES ('abb2067f-5011-41bb-8b10-a2b33bbbcc50', 'd9953ab3-50c9-436b-8d9d-4058016a683f', 'az', 'explanation', 15, 'Həll və izah: Modul quruluşu: çevrənin uzunluğu və sahəsi', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"import math\n\ndef cevre_uzunlugu(r):\n    return round(2 * math.pi * r, 2)\n\ndef daire_sahesi(r):\n    return round(math.pi * r * r, 2)\n\nif __name__ == \"__main__\":\n    r = float(input())\n    print(cevre_uzunlugu(r))\n    print(daire_sahesi(r))","reveal_explanation":"`math.pi` sabitini (`π ≈ 3.14159...`) verir. Funksiyalar modul səviyyəsində təyin edilir, `input()` və `print()` isə `if __name__ == \"__main__\":` qoruyucusunun içində yerləşir.","verify_stdin":"10"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('597a8c09-89d0-46d1-891c-17269d6d109e', 'd9953ab3-50c9-436b-8d9d-4058016a683f', 'az', 'explanation', 16, 'Çətinlik: Fayl adının standart modulla toqquşub-toqquşmadığını yoxla', '{"text":"Standart modul adları siyahısı verilib: `qadagan = {\"math\", \"random\", \"json\", \"sys\", \"time\"}`. İstifadəçi yaratmaq istədiyi faylın adını daxil edir (məsələn `random.py` və ya `hesab.py`). Sondakı `.py` hissəsini kənarlaşdır və ad `qadagan` çoxluğundadırsa `Təhlükəli ad: standart modulu kölgələyir`, əks halda `Yararlı fayl adı` çap et.","language":"python","reveal_title":"Əvvəlcə özün cəhd et — Nümunə həlli və izahı göstər","reveal_code":"qadagan = {\"math\", \"random\", \"json\", \"sys\", \"time\"}\nfayl = input().strip()\nif fayl.endswith(\".py\"):\n    ad = fayl[:-3]\nelse:\n    ad = fayl\nif ad in qadagan:\n    print(\"Təhlükəli ad: standart modulu kölgələyir\")\nelse:\n    print(\"Yararlı fayl adı\")","verify_stdin":"random.py","reveal_explanation":"`fayl[:-3]` sondakı 3 simvolu (`.py`) kəsir. Əgər qalan ad `qadagan` çoxluğunda varsa, həmin ad standart kitabxananı kölgələyəcəyi üçün xəbərdarlıq verilir."}'::jsonb, NULL, NULL, true)
+VALUES ('597a8c09-89d0-46d1-891c-17269d6d109e', 'd9953ab3-50c9-436b-8d9d-4058016a683f', 'az', 'exercise', 16, 'Praktik Tapşırıq: Yenidən istifadə olunan modul: Valyuta və faiz köməkçisi', '{"display_mode":"inline"}'::jsonb, '566438ad-e5f9-4e91-8375-c2f4889140f6', NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('526676b8-3a80-4df3-8038-0b66847231b7', 'd9953ab3-50c9-436b-8d9d-4058016a683f', 'az', 'quiz', 17, 'Dərs 7.2 üzrə qısa test', '{"display_mode":"inline"}'::jsonb, NULL, '007bfae1-08ec-415a-8f91-1479c4e468cd', true)
+VALUES ('526676b8-3a80-4df3-8038-0b66847231b7', 'd9953ab3-50c9-436b-8d9d-4058016a683f', 'az', 'explanation', 17, 'Həll və izah: Yenidən istifadə olunan modul: Valyuta və faiz köməkçisi', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"QADAGAN_MODULLAR = {\"math\", \"random\", \"json\", \"os\", \"sys\"}\n\ndef azn_to_usd(mebleg, kurs=1.7):\n    return round(mebleg / kurs, 2)\n\ndef fayl_adi_uygundurmu(ad):\n    temiz = ad[:-3] if ad.endswith(\".py\") else ad\n    return len(temiz) > 0 and temiz not in QADAGAN_MODULLAR\n\nif __name__ == \"__main__\":\n    mebleg = float(input())\n    fayl = input().strip()\n    print(azn_to_usd(mebleg))\n    print(fayl_adi_uygundurmu(fayl))","reveal_explanation":"Təkrar istifadə olunan funksiyalar və sabitlər faylın yuxarısında təyin olunur; `input()` / `print()` yalnız birbaşa icrada işləyən `if __name__ == \"__main__\":` blokunda saxlanır.","verify_stdin":"170\nhesab.py"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('a7d73c96-fc38-48b7-8e62-1d628849089a', 'd9953ab3-50c9-436b-8d9d-4058016a683f', 'az', 'summary', 18, 'Dərsin Xülasəsi', '{"key_takeaways":["Kompüterdə Python quraşdırarkən \"Add to PATH\" seçilir və `python --version` ilə yoxlanılır.","Hər `.py` faylı bir moduldur; öz fayllarını standart modul adları (`random.py`, `math.py`) ilə adlandırma.","`if __name__ == \"__main__\":` bloku yalnız fayl birbaşa işə salınanda icra olunur."],"completion_criteria":["Kompüterdə `.py` faylının necə yaradılıb işə salındığını bilirəm","Modul kölgələməsi (shadowing) xətasını və `__name__ == \"__main__\"` qaydasını izah edə bilirəm"],"next_step_hint":"Proqram bağlananda bütün dəyişənlər RAM yaddaşından silinir. Bəs nəticələri diskdə qalıcı olaraq necə saxlayaq və sonradan oxuyaq? Növbəti dərsdə **Fayllarla İşləməyi (`open`, `with`, oxuma/yazma)** öyrənəcəyik."}'::jsonb, NULL, NULL, true)
+VALUES ('a7d73c96-fc38-48b7-8e62-1d628849089a', 'd9953ab3-50c9-436b-8d9d-4058016a683f', 'az', 'explanation', 18, 'Çətinlik: Fayl adının standart modulla toqquşub-toqquşmadığını yoxla', '{"text":"Standart modul adları siyahısı verilib: `qadagan = {\"math\", \"random\", \"json\", \"sys\", \"time\"}`. İstifadəçi yaratmaq istədiyi faylın adını daxil edir (məsələn `random.py` və ya `hesab.py`). Sondakı `.py` hissəsini kənarlaşdır və ad `qadagan` çoxluğundadırsa `Təhlükəli ad: standart modulu kölgələyir`, əks halda `Yararlı fayl adı` çap et.","language":"python","reveal_title":"Əvvəlcə özün cəhd et — Nümunə həlli və izahı göstər","reveal_code":"qadagan = {\"math\", \"random\", \"json\", \"sys\", \"time\"}\nfayl = input().strip()\nif fayl.endswith(\".py\"):\n    ad = fayl[:-3]\nelse:\n    ad = fayl\nif ad in qadagan:\n    print(\"Təhlükəli ad: standart modulu kölgələyir\")\nelse:\n    print(\"Yararlı fayl adı\")","verify_stdin":"random.py","reveal_explanation":"`fayl[:-3]` sondakı 3 simvolu (`.py`) kəsir. Əgər qalan ad `qadagan` çoxluğunda varsa, həmin ad standart kitabxananı kölgələyəcəyi üçün xəbərdarlıq verilir."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('7e3f979a-e54d-486b-8d52-fc1154ef92d8', 'd9953ab3-50c9-436b-8d9d-4058016a683f', 'az', 'quiz', 19, 'Dərs 7.2 üzrə qısa test', '{"display_mode":"inline"}'::jsonb, NULL, '007bfae1-08ec-415a-8f91-1479c4e468cd', true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('b3882ced-0870-4cbb-8520-5e1eaf069a3d', 'd9953ab3-50c9-436b-8d9d-4058016a683f', 'az', 'summary', 20, 'Dərsin Xülasəsi', '{"key_takeaways":["Kompüterdə Python quraşdırarkən \"Add to PATH\" seçilir və `python --version` ilə yoxlanılır.","Hər `.py` faylı bir moduldur; öz fayllarını standart modul adları (`random.py`, `math.py`) ilə adlandırma.","`if __name__ == \"__main__\":` bloku yalnız fayl birbaşa işə salınanda icra olunur."],"completion_criteria":["Kompüterdə `.py` faylının necə yaradılıb işə salındığını bilirəm","Modul kölgələməsi (shadowing) xətasını və `__name__ == \"__main__\"` qaydasını izah edə bilirəm"],"next_step_hint":"Proqram bağlananda bütün dəyişənlər RAM yaddaşından silinir. Bəs nəticələri diskdə qalıcı olaraq necə saxlayaq və sonradan oxuyaq? Növbəti dərsdə **Fayllarla İşləməyi (`open`, `with`, oxuma/yazma)** öyrənəcəyik."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
 VALUES ('ac62598c-ba28-433b-8d40-0ed58e5f7623', 'd80d93f2-7ac2-4b11-8b37-e53b6b97a721', 'az', 'paragraph', 1, 'Niyə bu mövzunu öyrənirik?', '{"text":"Proqram işini bitirib bağlanan kimi dəyişənlərdəki və siyahılardakı bütün məlumatlar operativ yaddaşdan (RAM) silinir. Hesabatları, istifadəçi qeydlərini və ya oyun xallarını qalıcı olaraq diskdə saxlamaq üçün **fayllarla işləməyi** bilməliyik.","objectives":["`with open(fayl, rejim, encoding=\"utf-8\") as f:` blokunun niyə ən təhlükəsiz yol olduğunu bilmək","`\"w\"` (yenidən yazma), `\"a\"` (sona əlavə etmə) və `\"r\"` (oxuma) rejimlərinin fərqini izah etmək","`f.write()` ilə fayla mətn yazmaq (`\\n` yeni sətir simvolunun vacibliyi)","`f.read()` və `for setir in f:` ilə faylı oxuyub `.strip()` ilə təmizləmək"],"prerequisites":["Dərs 3.1: `\\n`, `.strip()` və `.split()`","Dərs 4.1: `for` dövrü"]}'::jsonb, NULL, NULL, true)
@@ -5308,13 +10158,13 @@ INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sor
 VALUES ('2592f3a6-8e2b-4dbd-8e3e-4f2424a2af67', '836541dc-2af9-405c-8cce-a08056293b66', 'az', 'summary', 20, 'Dərsin Xülasəsi', '{"key_takeaways":["`try / except` gözlənilən icra xətalarını (`ValueError`, `ZeroDivisionError`, `FileNotFoundError`) tutub proqramın çökməsinin qarşısını alır.","Həmişə konkret istisna növünü (`except ValueError:`) göstər.","Məntiq xətalarını tapmaq üçün aralıq dəyişənləri izlə və sərhəd hallarını test et."],"completion_criteria":["`try / except` ilə istifadəçi daxiletməsini və bölmə əməliyyatını qoruya bilirəm","`Traceback` xəta mesajını oxuyub səhvin hansı sətirdə və niyə baş verdiyini tapıram"],"next_step_hint":"Təbriklər, Modul 7 tamamlandı! Artıq bütün təməl alətlərə sahibsən. Növbəti modulda (Modul 8) proqramçı kimi düşünməyin zirvəsi olan **Əsas Alqoritmləri (axtarış, sıralama, iki göstərici)** və **Obyekt-Yönümlü Proqramlaşdırmanı (OOP: `class`, `object`, `__init__`, irsiyyət)** öyrənəcəyik."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('fad17a61-b84d-49e2-8e34-48fc7595e03e', 'cc7ef8e3-7799-4b19-863e-bc37351d1ed7', 'az', 'paragraph', 1, 'Niyə bu mövzunu öyrənirik?', '{"text":"10 elementli siyahıda axtarış etmək üçün istənilən kod saniyənin milyonda birində işləyir. Bəs siyahıda 1 milyon müştəri varsa? Tək-tək əvvəldən axıra baxsan (`xətti axtarış`), 1.000.000 addım lazım olar; amma siyahı sıralıdırsa və ortadan bölərək axtarsan (`ikilik axtarış`), cəmi **20 addıma** taparsan! Yaxşı proqramçı təkcə işləyən kod yox, ağıllı alqoritm quran insandır.","objectives":["4 addımlı məsələ həlli planını (Anla → Kiçik nümunə ilə əllə həll et → Alqoritm qur → Sərhəd hallarını yoxla) tətbiq etmək","Xətti axtarış (`linear search`) funksiyasını yazmaq və neçə addım atdığını hesablamaq","Sıralı siyahıda İkilik axtarış (`binary search`) alqoritmini `sol` və `sag` göstəriciləri ilə yazmaq","Xətti ($N$ addım) və ikilik ($\\log_2 N$ addım) axtarışın sürət fərqini izah etmək"],"prerequisites":["Dərs 4.1–4.4: `for`, `while` və iç-içə dövrlər","Dərs 5.1–5.2: siyahılar və indekslər","Dərs 6.1: funksiyalar və `return`"]}'::jsonb, NULL, NULL, true)
+VALUES ('fad17a61-b84d-49e2-8e34-48fc7595e03e', 'cc7ef8e3-7799-4b19-863e-bc37351d1ed7', 'az', 'paragraph', 1, 'Niyə bu mövzunu öyrənirik?', '{"text":"10 elementli siyahıda axtarış etmək üçün istənilən kod saniyənin milyonda birində işləyir. Bəs siyahıda 1 milyon müştəri varsa? Tək-tək əvvəldən axıra baxsan (`xətti axtarış`), 1.000.000 addım lazım olar; amma siyahı sıralıdırsa və ortadan bölərək axtarsan (`ikilik axtarış`), cəmi **20 addıma** taparsan! Yaxşı proqramçı təkcə işləyən kod yox, ağıllı alqoritm quran insandır.","objectives":["4 addımlı məsələ həlli planını (Anla → Kiçik nümunə ilə əllə həll et → Alqoritm qur → Sərhəd hallarını yoxla) tətbiq etmək","Xətti axtarış (`linear search`) funksiyasını yazmaq və neçə addım atdığını hesablamaq","Sıralı siyahıda İkilik axtarış (`binary search`) alqoritmini `sol` və `sag` göstəriciləri ilə yazmaq","Xətti (N addım) və ikilik (log₂(N) addım) axtarışın sürət fərqini izah etmək"],"prerequisites":["Dərs 4.1–4.4: `for`, `while` və iç-içə dövrlər","Dərs 5.1–5.2: siyahılar və indekslər","Dərs 6.1: funksiyalar və `return`"]}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
 VALUES ('4427682f-d9aa-4c4f-86cd-5931f226d1e2', 'cc7ef8e3-7799-4b19-863e-bc37351d1ed7', 'az', 'heading', 2, NULL, '{"level":2,"text":"Xətti axtarış vs. İkilik (Binary) axtarış"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('d851c1c8-70d4-4726-803f-cfcfa08ef576', 'cc7ef8e3-7799-4b19-863e-bc37351d1ed7', 'az', 'paragraph', 3, NULL, '{"text":"**1) Xətti axtarış (Linear Search):** Siyahının 0-cı elementindən başlayıb axtardığımız dəyəri tapana qədər bir-bir sağa gedirik. Siyahı qarışıq (sırasız) olduqda yeganə yol budur. Ən pis halda $N$ elementin hamısına baxırıq.\n\n**2) İkilik axtarış (Binary Search):** Yalnız **SIRALI** siyahıda işləyir! Dərs 4.5-dəki \"Gizli ədədi tap\" oyununu xatırla: 1..100 arasında ədəd tapmaq üçün həmişə tam **ortanı** (`50`) deyirsən. `\"Çox kiçik\"` deyilirsə sol yarını, `\"Çox böyük\"` deyilirsə sağ yarını bir həmlədə tullayırsan! Hər addımda axtarış sahəsi 2 dəfə kiçilir (`sol = orta + 1` və ya `sag = orta - 1`)."}'::jsonb, NULL, NULL, true)
+VALUES ('d851c1c8-70d4-4726-803f-cfcfa08ef576', 'cc7ef8e3-7799-4b19-863e-bc37351d1ed7', 'az', 'paragraph', 3, NULL, '{"text":"**1) Xətti axtarış (Linear Search):** Siyahının 0-cı elementindən başlayıb axtardığımız dəyəri tapana qədər bir-bir sağa gedirik. Siyahı qarışıq (sırasız) olduqda yeganə yol budur. Ən pis halda N elementin hamısına baxırıq.\n\n**2) İkilik axtarış (Binary Search):** Yalnız **SIRALI** siyahıda işləyir! Dərs 4.5-dəki \"Gizli ədədi tap\" oyununu xatırla: 1..100 arasında ədəd tapmaq üçün həmişə tam **ortanı** (`50`) deyirsən. `\"Çox kiçik\"` deyilirsə sol yarını, `\"Çox böyük\"` deyilirsə sağ yarını bir həmlədə tullayırsan! Hər addımda axtarış sahəsi 2 dəfə kiçilir (`sol = orta + 1` və ya `sag = orta - 1`)."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
 VALUES ('013f69b5-aa7b-4497-8b35-d8706fbc779a', 'cc7ef8e3-7799-4b19-863e-bc37351d1ed7', 'az', 'example', 4, 'Analogiya: qalın lüğətdə söz axtarmaq', '{"scenario":"1000 səhifəlik kağız lüğətdə `\"Python\"` sözünü axtaranda 1-ci səhifədən başlayıb tək-tək vərəqləmirsən (xətti axtarış). Kitabı təxminən ortadan açırsan (`500-cü səhifə, \"M\"` hərfi). `\"P\"` hərfi `\"M\"`-dən sonra gəldiyi üçün ilk 500 səhifəni bir anda kənara qoyub qalan hissənin ortasını açırsan (ikilik axtarış).","language":"python","walkthrough":"Texniki şərt: İkilik axtarış yalnız elementlər artan (və ya azalan) sıra ilə düzüldükdə doğru işləyir. Sırasız siyahıda ortadakı elementə baxıb sağ və ya sol tərəfi atmaq mümkün deyil."}'::jsonb, NULL, NULL, true)
@@ -5332,7 +10182,7 @@ INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sor
 VALUES ('150b56de-ec41-4020-8593-0222ac2c903f', 'cc7ef8e3-7799-4b19-863e-bc37351d1ed7', 'az', 'code', 8, 'Nümunə 1: xətti və ikilik axtarışın addım sayını müqayisə etmək', '{"language":"python","filename":"addim_muqayise.py","code":"def ikilik_addim_sayi(a, hedef):\n    sol = 0\n    sag = len(a) - 1\n    addim = 0\n    while sol <= sag:\n        addim = addim + 1\n        orta = (sol + sag) // 2\n        if a[orta] == hedef:\n            return addim\n        elif a[orta] < hedef:\n            sol = orta + 1\n        else:\n            sag = orta - 1\n    return addim\n\na = list(range(1, 1025))\nprint(\"1024 elementdə 1024-ü tapmaq (ikilik):\", ikilik_addim_sayi(a, 1024), \"addım\")","expected_output":"1024 elementdə 1024-ü tapmaq (ikilik): 11 addım"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('ff08987a-268b-4737-8411-8f2de902efbc', 'cc7ef8e3-7799-4b19-863e-bc37351d1ed7', 'az', 'explanation', 9, 'Sətir-sətir izah və İcra addımları', '{"text":"1024 elementli siyahının ən sonundakı ədədi xətti axtarış 1024 addıma, ikilik axtarış isə cəmi 11 addıma tapır!","steps":[{"line":16,"note":"`list(range(1, 1025))` 1-dən 1024-ə qədər sıralı siyahı qurur."},{"line":17,"note":"Hər addımda siyahı yarıya bölündüyü üçün $2^{10} = 1024$ üzrə 11 yoxlama kifayət edir."}]}'::jsonb, NULL, NULL, true)
+VALUES ('ff08987a-268b-4737-8411-8f2de902efbc', 'cc7ef8e3-7799-4b19-863e-bc37351d1ed7', 'az', 'explanation', 9, 'Sətir-sətir izah və İcra addımları', '{"text":"1024 elementli siyahının ən sonundakı ədədi xətti axtarış 1024 addıma, ikilik axtarış isə cəmi 11 addıma tapır!","steps":[{"line":16,"note":"`list(range(1, 1025))` 1-dən 1024-ə qədər sıralı siyahı qurur."},{"line":17,"note":"Hər addımda siyahı yarıya bölündüyü üçün 2^10 = 1024 üzrə 11 yoxlama kifayət edir."}]}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
 VALUES ('accb7726-9962-4b1a-8875-f32458fdf365', 'cc7ef8e3-7799-4b19-863e-bc37351d1ed7', 'az', 'code', 10, 'Nümunə 2: seçmə sıralaması (Selection Sort) — sıralama necə işləyir?', '{"language":"python","filename":"selection_sort.py","code":"a = [29, 10, 14, 37]\nn = len(a)\nfor i in range(n):\n    min_ind = i\n    for j in range(i + 1, n):\n        if a[j] < a[min_ind]:\n            min_ind = j\n    a[i], a[min_ind] = a[min_ind], a[i]\nprint(\"Sıralanmış:\", a)","expected_output":"Sıralanmış: [10, 14, 29, 37]"}'::jsonb, NULL, NULL, true)
@@ -5359,13 +10209,13 @@ INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sor
 VALUES ('845fff78-2283-4d36-8e2a-04486ea11014', 'cc7ef8e3-7799-4b19-863e-bc37351d1ed7', 'az', 'explanation', 17, 'Həll və izah: İkilik axtarışda neçə yoxlama addımı atıldı?', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"a = [int(h) for h in input().split()]\nhedef = int(input())\nsol = 0\nsag = len(a) - 1\naddim = 0\ntapilan = -1\nwhile sol <= sag:\n    addim = addim + 1\n    orta = (sol + sag) // 2\n    if a[orta] == hedef:\n        tapilan = orta\n        break\n    elif a[orta] < hedef:\n        sol = orta + 1\n    else:\n        sag = orta - 1\nprint(tapilan, addim)","reveal_explanation":"Hər `while sol <= sag:` təkrarında `orta` hesablanmazdan əvvəl `addim` 1 artırılır. Tapıldıqda `tapilan = orta` qoyulub `break` edilir.","verify_stdin":"10 20 30 40 50\n30"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('66914773-b6c3-42e3-8695-852e57dbcc19', 'cc7ef8e3-7799-4b19-863e-bc37351d1ed7', 'az', 'explanation', 18, 'Çətinlik: Sıralı siyahıda cəmi hədəf olan iki ədəd (İki göstərici alqoritmi)', '{"text":"Artan sıralı siyahı (1-ci sətir) və `hedef` cəm (2-ci sətir) verilir. İç-içə dövr İŞLƏTMƏDƏN, `sol = 0` və `sag = len(a) - 1` iki göstəricisi ilə `a[sol] + a[sag] == hedef` olan cütlüyü tap: cəm hədəfdən kiçikdirsə `sol`-u 1 artır, böyükdürsə `sag`-ı 1 azalt! Tapıldıqda `<a[sol]> <a[sag]>` çap et, yoxdursa `Yoxdur` çap et.","language":"python","reveal_title":"Əvvəlcə özün cəhd et — Nümunə həlli və izahı göstər","reveal_code":"a = [int(h) for h in input().split()]\nhedef = int(input())\nsol = 0\nsag = len(a) - 1\ntapildi = False\nwhile sol < sag:\n    cem = a[sol] + a[sag]\n    if cem == hedef:\n        print(a[sol], a[sag])\n        tapildi = True\n        break\n    elif cem < hedef:\n        sol = sol + 1\n    else:\n        sag = sag - 1\nif not tapildi:\n    print(\"Yoxdur\")","verify_stdin":"2 4 7 11 15\n15","reveal_explanation":"Siyahı sıralı olduğu üçün cəm kiçikdirsə onu böyütməyin yeganə yolu `sol` göstəricisini sağa çəkməkdir; böyükdürsə `sag` göstəricisini sola çəkirik. Bu üsul $N^2$ əvəzinə cəmi $N$ addıma işləyir!"}'::jsonb, NULL, NULL, true)
+VALUES ('66914773-b6c3-42e3-8695-852e57dbcc19', 'cc7ef8e3-7799-4b19-863e-bc37351d1ed7', 'az', 'explanation', 18, 'Çətinlik: Sıralı siyahıda cəmi hədəf olan iki ədəd (İki göstərici alqoritmi)', '{"text":"Artan sıralı siyahı (1-ci sətir) və `hedef` cəm (2-ci sətir) verilir. İç-içə dövr İŞLƏTMƏDƏN, `sol = 0` və `sag = len(a) - 1` iki göstəricisi ilə `a[sol] + a[sag] == hedef` olan cütlüyü tap: cəm hədəfdən kiçikdirsə `sol`-u 1 artır, böyükdürsə `sag`-ı 1 azalt! Tapıldıqda `<a[sol]> <a[sag]>` çap et, yoxdursa `Yoxdur` çap et.","language":"python","reveal_title":"Əvvəlcə özün cəhd et — Nümunə həlli və izahı göstər","reveal_code":"a = [int(h) for h in input().split()]\nhedef = int(input())\nsol = 0\nsag = len(a) - 1\ntapildi = False\nwhile sol < sag:\n    cem = a[sol] + a[sag]\n    if cem == hedef:\n        print(a[sol], a[sag])\n        tapildi = True\n        break\n    elif cem < hedef:\n        sol = sol + 1\n    else:\n        sag = sag - 1\nif not tapildi:\n    print(\"Yoxdur\")","verify_stdin":"2 4 7 11 15\n15","reveal_explanation":"Siyahı sıralı olduğu üçün cəm kiçikdirsə onu böyütməyin yeganə yolu `sol` göstəricisini sağa çəkməkdir; böyükdürsə `sag` göstəricisini sola çəkirik. Bu üsul N² əvəzinə cəmi N addıma işləyir!"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
 VALUES ('b3b58069-0ca9-4b76-8fcd-c2be6c22eaa2', 'cc7ef8e3-7799-4b19-863e-bc37351d1ed7', 'az', 'quiz', 19, 'Dərs 8.1 üzrə qısa test', '{"display_mode":"inline"}'::jsonb, NULL, '007728e2-178e-4a1e-80c0-17ff8e48bd61', true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('27bff3a4-fd6b-4582-800e-8fa8bf2e3ca1', 'cc7ef8e3-7799-4b19-863e-bc37351d1ed7', 'az', 'summary', 20, 'Dərsin Xülasəsi', '{"key_takeaways":["Xətti axtarış istənilən siyahıda işləyir ($N$ addım); İkilik axtarış yalnız sıralı siyahıda işləyir və hər addımda sahəni yarıya bölür ($\\log_2 N$ addım).","Kod yazmazdan əvvəl məsələni kiçik nümunə üzərində kağızda əllə həll et və sərhəd hallarını yoxla."],"completion_criteria":["Xətti və ikilik axtarış funksiyalarını sıfırdan yaza bilirəm","İkilik axtarışın niyə sıralı siyahı tələb etdiyini izah edə bilirəm"],"next_step_hint":"İndiyə qədər məlumatları (lüğət, siyahı) bir yerdə, onlarla işləyən funksiyaları isə başqa yerdə saxlayırdıq. Növbəti dərsdə məlumatı və davranışı vahid bir qəlibdə birləşdirən **Obyekt-Yönümlü Proqramlaşdırmaya (OOP: `class`, `object`, `__init__`, `self`)** qədəm qoyuruq!"}'::jsonb, NULL, NULL, true)
+VALUES ('27bff3a4-fd6b-4582-800e-8fa8bf2e3ca1', 'cc7ef8e3-7799-4b19-863e-bc37351d1ed7', 'az', 'summary', 20, 'Dərsin Xülasəsi', '{"key_takeaways":["Xətti axtarış istənilən siyahıda işləyir (N addım); İkilik axtarış yalnız sıralı siyahıda işləyir və hər addımda sahəni yarıya bölür (log₂(N) addım).","Kod yazmazdan əvvəl məsələni kiçik nümunə üzərində kağızda əllə həll et və sərhəd hallarını yoxla."],"completion_criteria":["Xətti və ikilik axtarış funksiyalarını sıfırdan yaza bilirəm","İkilik axtarışın niyə sıralı siyahı tələb etdiyini izah edə bilirəm"],"next_step_hint":"İndiyə qədər məlumatları (lüğət, siyahı) bir yerdə, onlarla işləyən funksiyaları isə başqa yerdə saxlayırdıq. Növbəti dərsdə məlumatı və davranışı vahid bir qəlibdə birləşdirən **Obyekt-Yönümlü Proqramlaşdırmaya (OOP: `class`, `object`, `__init__`, `self`)** qədəm qoyuruq!"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
 VALUES ('2bb2b4a5-c01c-48b8-8bd1-99a83651db8a', 'af185990-e820-4be7-8bcd-d027d6f01b3a', 'az', 'paragraph', 1, 'Niyə bu mövzunu öyrənirik?', '{"text":"Böyük oyunlarda, bank sistemlərində və veb tətbiqlərdə `Tələbə`, `BankHesabı`, `Sifariş`, `Oyunçu` kimi varlıqlar olur. Hər `BankHesabı`-nın öz məlumatları (**atributları**: `sahib`, `balans`) və öz hərəkətləri (**metodları**: `pul_yatir()`, `pul_cek()`) var. Məlumatı və onun funksiyalarını tək bir səliqəli qəlibdə birləşdirməyə **Obyekt-Yönümlü Proqramlaşdırma (OOP)** deyilir.","objectives":["**Sinif (`class`)** (çertyoj/qəlib) ilə **Obyekt (`instance`)** (həmin qəlibdən yaradılmış konkret nümunə) fərqini izah etmək","`__init__(self, ...)` konstruktoru ilə obyektə başlanğıc atributlar (`self.ad = ad`) vermək","`self` parametrinin nə üçün lazım olduğunu (\"hazırkı obyektin özü\") anlamaq","Sinfin içində metodlar yazıb obyekt üzərindən (`hesab.pul_yatir(50)`) çağırmaq"],"prerequisites":["Dərs 5.4: lüğətlər","Dərs 6.1–6.2: funksiyalar, parametrlər və `return`"]}'::jsonb, NULL, NULL, true)
@@ -5380,52 +10230,55 @@ INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sor
 VALUES ('b2206667-6276-4fab-89a8-e7194dc55671', 'af185990-e820-4be7-8bcd-d027d6f01b3a', 'az', 'example', 4, 'Analogiya: avtomobil zavodundakı çertyoj (class) və yoldakı maşınlar (objects)', '{"scenario":"Mühəndisin çəkdiyi çertyoj (`class Avtomobil`) sinifdir — çertyojun özünə minib sürmək olmaz! Zavod həmin çertyoj əsasında göy rəngli bir maşın (`m1 = Avtomobil(\"Göy\")`) və qırmızı rəngli ikinci maşın (`m2 = Avtomobil(\"Qırmızı\")`) istehsal edir. Bunlar obyektlərdir. `m1.suretlendir(20)` yalnız göy maşının sürətini artırır, qırmızı maşın dayanmış qalır (`self` məhz hansı maşının qaz pedalına basıldığını bildirir).","language":"python","walkthrough":"Adlandırma qaydası (PEP 8): dəyişən və funksiyalar `snake_case` ilə yazılırdısa, sinif adları həmişə Böyük Hərflə (**`PascalCase`**) yazılır: `class BankHesabi:`, `class Telebe:`."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('1fc527af-1432-4954-88f4-31c21eece9aa', 'af185990-e820-4be7-8bcd-d027d6f01b3a', 'az', 'heading', 5, NULL, '{"level":2,"text":"Texniki izah: __init__ və metod çağırışı necə işləyir?"}'::jsonb, NULL, NULL, true)
+VALUES ('1fc527af-1432-4954-88f4-31c21eece9aa', 'af185990-e820-4be7-8bcd-d027d6f01b3a', 'az', 'image', 5, 'Diaqram: OOP Sinif (Class) Çertyoju və Müstəqil Obyektlər (Instances)', '{"url":"/diagrams/python-oop-class-instance.svg","alt":"class Telebe qəlibindən t1 və t2 adlı iki müstəqil obyektin necə yaradıldığını göstərən OOP diaqramı","caption":"Hər yaradılan obyekt (t1, t2) öz müstəqil atribut yaddaşına malikdir; self həmin konkret obyekti göstərir."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('b3748021-583b-4166-8bf8-e3ffa261e581', 'af185990-e820-4be7-8bcd-d027d6f01b3a', 'az', 'paragraph', 6, NULL, '{"text":"1) `t1 = Telebe(\"Aysel\", 95)` yazdıqda Python yaddaşda yeni boş obyekt yaradır və onu birinci arqument (`self`) kimi `__init__(self, \"Aysel\", 95)` metoduna ötürür.\n2) Sinfin içindəki hər adi metodun **birinci parametri mütləq `self`** olmalıdır (`def melumat(self):`), amma metodu çağıranda `t1.melumat()` yazırıq — `self`-i Python mötərizənin içinə özü avtomatik qoyur!\n3) Metodun içində həmin obyektin atributuna çatmaq üçün həmişə `self.atribut_adi` yazılır (sadəcə `atribut_adi` yazsan `NameError` olar)."}'::jsonb, NULL, NULL, true)
+VALUES ('b3748021-583b-4166-8bf8-e3ffa261e581', 'af185990-e820-4be7-8bcd-d027d6f01b3a', 'az', 'heading', 6, NULL, '{"level":2,"text":"Texniki izah: __init__ və metod çağırışı necə işləyir?"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('b43c692c-f45d-48cd-85ba-b5bb53c92169', 'af185990-e820-4be7-8bcd-d027d6f01b3a', 'az', 'code', 7, 'Sinif və Obyekt sintaksisi', '{"language":"python","filename":"oop_sintaksis.py","code":"class Telebe:\n    def __init__(self, ad, bal):\n        self.ad = ad\n        self.bal = bal\n\n    def kecdimi(self):\n        return self.bal >= 51\n\nt1 = Telebe(\"Aysel\", 95)\nt2 = Telebe(\"Murad\", 40)\nprint(t1.ad, t1.kecdimi())\nprint(t2.ad, t2.kecdimi())","expected_output":"Aysel True\nMurad False"}'::jsonb, NULL, NULL, true)
+VALUES ('b43c692c-f45d-48cd-85ba-b5bb53c92169', 'af185990-e820-4be7-8bcd-d027d6f01b3a', 'az', 'paragraph', 7, NULL, '{"text":"1) `t1 = Telebe(\"Aysel\", 95)` yazdıqda Python yaddaşda yeni boş obyekt yaradır və onu birinci arqument (`self`) kimi `__init__(self, \"Aysel\", 95)` metoduna ötürür.\n2) Sinfin içindəki hər adi metodun **birinci parametri mütləq `self`** olmalıdır (`def melumat(self):`), amma metodu çağıranda `t1.melumat()` yazırıq — `self`-i Python mötərizənin içinə özü avtomatik qoyur!\n3) Metodun içində həmin obyektin atributuna çatmaq üçün həmişə `self.atribut_adi` yazılır (sadəcə `atribut_adi` yazsan `NameError` olar)."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('5d3d338b-fa4b-42c4-8eb2-a77d20769488', 'af185990-e820-4be7-8bcd-d027d6f01b3a', 'az', 'code', 8, 'Nümunə 1: iki müstəqil obyekt yaratmaq və atributlarını dəyişmək', '{"language":"python","filename":"iki_obyekt.py","code":"class Oyunçu:\n    def __init__(self, ad):\n        self.ad = ad\n        self.xal = 0\n\n    def xal_qazan(self, miqdar):\n        self.xal = self.xal + miqdar\n\np1 = Oyunçu(\"Aysel\")\np2 = Oyunçu(\"Orxan\")\np1.xal_qazan(10)\np1.xal_qazan(5)\np2.xal_qazan(20)\nprint(f\"{p1.ad}: {p1.xal}\")\nprint(f\"{p2.ad}: {p2.xal}\")","expected_output":"Aysel: 15\nOrxan: 20"}'::jsonb, NULL, NULL, true)
+VALUES ('5d3d338b-fa4b-42c4-8eb2-a77d20769488', 'af185990-e820-4be7-8bcd-d027d6f01b3a', 'az', 'code', 8, 'Sinif və Obyekt sintaksisi', '{"language":"python","filename":"oop_sintaksis.py","code":"class Telebe:\n    def __init__(self, ad, bal):\n        self.ad = ad\n        self.bal = bal\n\n    def kecdimi(self):\n        return self.bal >= 51\n\nt1 = Telebe(\"Aysel\", 95)\nt2 = Telebe(\"Murad\", 40)\nprint(t1.ad, t1.kecdimi())\nprint(t2.ad, t2.kecdimi())","expected_output":"Aysel True\nMurad False"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('b2874175-9ddd-4333-8a05-b1599c26bb6d', 'af185990-e820-4be7-8bcd-d027d6f01b3a', 'az', 'explanation', 9, 'Sətir-sətir izah və İcra addımları', '{"text":"`p1` və `p2` eyni `Oyunçu` sinfindən yaradılsa da, hər birinin öz `self.xal` yaddaşı var.","steps":[{"line":9,"note":"`p1` yaradılır: `p1.ad = \"Aysel\"`, `p1.xal = 0`."},{"line":11,"note":"`p1.xal_qazan(10)` çağırılanda `self` → `p1` olur, yalnız `p1.xal` 10-a qalxır."},{"line":13,"note":"`p2.xal_qazan(20)` çağırılanda `self` → `p2` olur."}]}'::jsonb, NULL, NULL, true)
+VALUES ('b2874175-9ddd-4333-8a05-b1599c26bb6d', 'af185990-e820-4be7-8bcd-d027d6f01b3a', 'az', 'code', 9, 'Nümunə 1: iki müstəqil obyekt yaratmaq və atributlarını dəyişmək', '{"language":"python","filename":"iki_obyekt.py","code":"class Oyunçu:\n    def __init__(self, ad):\n        self.ad = ad\n        self.xal = 0\n\n    def xal_qazan(self, miqdar):\n        self.xal = self.xal + miqdar\n\np1 = Oyunçu(\"Aysel\")\np2 = Oyunçu(\"Orxan\")\np1.xal_qazan(10)\np1.xal_qazan(5)\np2.xal_qazan(20)\nprint(f\"{p1.ad}: {p1.xal}\")\nprint(f\"{p2.ad}: {p2.xal}\")","expected_output":"Aysel: 15\nOrxan: 20"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('b28d18dc-51bd-4ada-86d1-7c645e9ccb8e', 'af185990-e820-4be7-8bcd-d027d6f01b3a', 'az', 'code', 10, 'Nümunə 2: obyektlər siyahısı ilə işləmək', '{"language":"python","filename":"obyekt_siyahisi.py","code":"class Mehsul:\n    def __init__(self, ad, qiymet, say):\n        self.ad = ad\n        self.qiymet = qiymet\n        self.say = say\n\n    def umumi_deyer(self):\n        return self.qiymet * self.say\n\nsebet = [Mehsul(\"Kitab\", 10, 2), Mehsul(\"Qələm\", 2, 5)]\ncem = 0\nfor m in sebet:\n    cem = cem + m.umumi_deyer()\nprint(\"Səbət cəmi:\", cem)","expected_output":"Səbət cəmi: 30"}'::jsonb, NULL, NULL, true)
+VALUES ('b28d18dc-51bd-4ada-86d1-7c645e9ccb8e', 'af185990-e820-4be7-8bcd-d027d6f01b3a', 'az', 'explanation', 10, 'Sətir-sətir izah və İcra addımları', '{"text":"`p1` və `p2` eyni `Oyunçu` sinfindən yaradılsa da, hər birinin öz `self.xal` yaddaşı var.","steps":[{"line":9,"note":"`p1` yaradılır: `p1.ad = \"Aysel\"`, `p1.xal = 0`."},{"line":11,"note":"`p1.xal_qazan(10)` çağırılanda `self` → `p1` olur, yalnız `p1.xal` 10-a qalxır."},{"line":13,"note":"`p2.xal_qazan(20)` çağırılanda `self` → `p2` olur."}]}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('299b358b-bfb2-4d76-888e-6a31f949a25f', 'af185990-e820-4be7-8bcd-d027d6f01b3a', 'az', 'explanation', 11, 'Sətir-sətir izah və İcra addımları', '{"text":"Obyektləri adi ədəd və ya lüğət kimi siyahının içinə qoyub `for` dövrü ilə gəzə bilirik.","steps":[{"line":10,"note":"`sebet` siyahısında 2 ədəd `Mehsul` obyekti saxlanılır."},{"line":13,"note":"Hər `m` obyekti öz `m.umumi_deyer()` metodunu hesablayır (`20` və `10`)."}]}'::jsonb, NULL, NULL, true)
+VALUES ('299b358b-bfb2-4d76-888e-6a31f949a25f', 'af185990-e820-4be7-8bcd-d027d6f01b3a', 'az', 'code', 11, 'Nümunə 2: obyektlər siyahısı ilə işləmək', '{"language":"python","filename":"obyekt_siyahisi.py","code":"class Mehsul:\n    def __init__(self, ad, qiymet, say):\n        self.ad = ad\n        self.qiymet = qiymet\n        self.say = say\n\n    def umumi_deyer(self):\n        return self.qiymet * self.say\n\nsebet = [Mehsul(\"Kitab\", 10, 2), Mehsul(\"Qələm\", 2, 5)]\ncem = 0\nfor m in sebet:\n    cem = cem + m.umumi_deyer()\nprint(\"Səbət cəmi:\", cem)","expected_output":"Səbət cəmi: 30"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('07ff57c1-a18a-4089-82bf-dc6bb1c06aa2', 'af185990-e820-4be7-8bcd-d027d6f01b3a', 'az', 'warning', 12, 'Xəta 1: metodun içində self. yazmağı unutmaq (NameError)', '{"text":"Metodun içində atributa `self.ad` əvəzinə sadəcə `ad` kimi müraciət etmək.","common_mistake":"class Telebe:\n    def __init__(self, ad):\n        self.ad = ad\n    def salam(self):\n        return f\"Salam, {ad}\"\nt = Telebe(\"Aysel\")\nprint(t.salam())","why_it_happens":"`ad` yalnız `__init__` metodunun lokal parametri idi. `salam` metodunda həmin obyektin atributunu oxumaq üçün `self.ad` yazılmalıdır.","corrected_code":"class Telebe:\n    def __init__(self, ad):\n        self.ad = ad\n    def salam(self):\n        return f\"Salam, {self.ad}\"\nt = Telebe(\"Aysel\")\nprint(t.salam())","expected_error":"NameError"}'::jsonb, NULL, NULL, true)
+VALUES ('07ff57c1-a18a-4089-82bf-dc6bb1c06aa2', 'af185990-e820-4be7-8bcd-d027d6f01b3a', 'az', 'explanation', 12, 'Sətir-sətir izah və İcra addımları', '{"text":"Obyektləri adi ədəd və ya lüğət kimi siyahının içinə qoyub `for` dövrü ilə gəzə bilirik.","steps":[{"line":10,"note":"`sebet` siyahısında 2 ədəd `Mehsul` obyekti saxlanılır."},{"line":13,"note":"Hər `m` obyekti öz `m.umumi_deyer()` metodunu hesablayır (`20` və `10`)."}]}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('90f9e931-e79b-48ec-853a-f1e402fc69a1', 'af185990-e820-4be7-8bcd-d027d6f01b3a', 'az', 'warning', 13, 'Xəta 2: metodun başlığında self parametrini unutmaq (TypeError)', '{"text":"`def salam():` yazıb `t.salam()` çağıranda Python obyekti 1-ci arqument kimi ötürür və xəta çıxır.","common_mistake":"class Telebe:\n    def salam():\n        return \"Salam\"\nt = Telebe()\nprint(t.salam())","why_it_happens":"`t.salam()` çağırışı əslində `Telebe.salam(t)` deməkdir. Metod 0 parametr gözlədiyi halda 1 arqument (`t`) aldığı üçün `TypeError: Telebe.salam() takes 0 positional arguments but 1 was given` verir.","corrected_code":"class Telebe:\n    def salam(self):\n        return \"Salam\"\nt = Telebe()\nprint(t.salam())","expected_error":"TypeError"}'::jsonb, NULL, NULL, true)
+VALUES ('90f9e931-e79b-48ec-853a-f1e402fc69a1', 'af185990-e820-4be7-8bcd-d027d6f01b3a', 'az', 'warning', 13, 'Xəta 1: metodun içində self. yazmağı unutmaq (NameError)', '{"text":"Metodun içində atributa `self.ad` əvəzinə sadəcə `ad` kimi müraciət etmək.","common_mistake":"class Telebe:\n    def __init__(self, ad):\n        self.ad = ad\n    def salam(self):\n        return f\"Salam, {ad}\"\nt = Telebe(\"Aysel\")\nprint(t.salam())","why_it_happens":"`ad` yalnız `__init__` metodunun lokal parametri idi. `salam` metodunda həmin obyektin atributunu oxumaq üçün `self.ad` yazılmalıdır.","corrected_code":"class Telebe:\n    def __init__(self, ad):\n        self.ad = ad\n    def salam(self):\n        return f\"Salam, {self.ad}\"\nt = Telebe(\"Aysel\")\nprint(t.salam())","expected_error":"NameError"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('0d9fdb64-0426-40f9-8ecf-63e27a5f84c6', 'af185990-e820-4be7-8bcd-d027d6f01b3a', 'az', 'exercise', 14, 'Praktik Tapşırıq: Duzbucaqli sinfi (sahe və perimetr metodları)', '{"display_mode":"inline"}'::jsonb, '2e3fc4ba-09d0-47c4-8788-4de9f9a8c7c5', NULL, true)
+VALUES ('0d9fdb64-0426-40f9-8ecf-63e27a5f84c6', 'af185990-e820-4be7-8bcd-d027d6f01b3a', 'az', 'warning', 14, 'Xəta 2: metodun başlığında self parametrini unutmaq (TypeError)', '{"text":"`def salam():` yazıb `t.salam()` çağıranda Python obyekti 1-ci arqument kimi ötürür və xəta çıxır.","common_mistake":"class Telebe:\n    def salam():\n        return \"Salam\"\nt = Telebe()\nprint(t.salam())","why_it_happens":"`t.salam()` çağırışı əslində `Telebe.salam(t)` deməkdir. Metod 0 parametr gözlədiyi halda 1 arqument (`t`) aldığı üçün `TypeError: Telebe.salam() takes 0 positional arguments but 1 was given` verir.","corrected_code":"class Telebe:\n    def salam(self):\n        return \"Salam\"\nt = Telebe()\nprint(t.salam())","expected_error":"TypeError"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('473b8ea6-f136-45f1-849f-2324ae6930cd', 'af185990-e820-4be7-8bcd-d027d6f01b3a', 'az', 'explanation', 15, 'Həll və izah: Duzbucaqli sinfi (sahe və perimetr metodları)', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"class Duzbucaqli:\n    def __init__(self, en, uzunluq):\n        self.en = en\n        self.uzunluq = uzunluq\n\n    def sahe(self):\n        return self.en * self.uzunluq\n\n    def perimetr(self):\n        return 2 * (self.en + self.uzunluq)\n\na = int(input())\nb = int(input())\nd = Duzbucaqli(a, b)\nprint(d.sahe(), d.perimetr())","reveal_explanation":"`__init__` tərəfləri `self.en` və `self.uzunluq`-da saxlayır. `sahe` və `perimetr` metodları əlavə parametr istəmir, birbaşa `self` üzərindən hesablayır.","verify_stdin":"4\n5"}'::jsonb, NULL, NULL, true)
+VALUES ('473b8ea6-f136-45f1-849f-2324ae6930cd', 'af185990-e820-4be7-8bcd-d027d6f01b3a', 'az', 'exercise', 15, 'Praktik Tapşırıq: Duzbucaqli sinfi (sahe və perimetr metodları)', '{"display_mode":"inline"}'::jsonb, '2e3fc4ba-09d0-47c4-8788-4de9f9a8c7c5', NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('da2f2b5f-c48e-4657-80a1-36f7d4379a5e', 'af185990-e820-4be7-8bcd-d027d6f01b3a', 'az', 'exercise', 16, 'Praktik Tapşırıq: Sayğac (Counter) sinfi', '{"display_mode":"inline"}'::jsonb, '7419012c-b9ee-4db0-8ed2-6611f499c639', NULL, true)
+VALUES ('da2f2b5f-c48e-4657-80a1-36f7d4379a5e', 'af185990-e820-4be7-8bcd-d027d6f01b3a', 'az', 'explanation', 16, 'Həll və izah: Duzbucaqli sinfi (sahe və perimetr metodları)', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"class Duzbucaqli:\n    def __init__(self, en, uzunluq):\n        self.en = en\n        self.uzunluq = uzunluq\n\n    def sahe(self):\n        return self.en * self.uzunluq\n\n    def perimetr(self):\n        return 2 * (self.en + self.uzunluq)\n\na = int(input())\nb = int(input())\nd = Duzbucaqli(a, b)\nprint(d.sahe(), d.perimetr())","reveal_explanation":"`__init__` tərəfləri `self.en` və `self.uzunluq`-da saxlayır. `sahe` və `perimetr` metodları əlavə parametr istəmir, birbaşa `self` üzərindən hesablayır.","verify_stdin":"4\n5"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('f7942c19-0b49-4a24-86cc-50d18a4e89c5', 'af185990-e820-4be7-8bcd-d027d6f01b3a', 'az', 'explanation', 17, 'Həll və izah: Sayğac (Counter) sinfi', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"class Saygac:\n    def __init__(self, baslangic=0):\n        self.deyer = baslangic\n\n    def artir(self):\n        self.deyer = self.deyer + 1\n\n    def sifirla(self):\n        self.deyer = 0\n\nn = int(input())\ns = Saygac()\nfor i in range(n):\n    s.artir()\nprint(s.deyer)","reveal_explanation":"`Saygac` öz daxili vəziyyətini (`self.deyer`) saxlayır və metodlar həmin vəziyyəti idarə edir.","verify_stdin":"5"}'::jsonb, NULL, NULL, true)
+VALUES ('f7942c19-0b49-4a24-86cc-50d18a4e89c5', 'af185990-e820-4be7-8bcd-d027d6f01b3a', 'az', 'exercise', 17, 'Praktik Tapşırıq: Sayğac (Counter) sinfi', '{"display_mode":"inline"}'::jsonb, '7419012c-b9ee-4db0-8ed2-6611f499c639', NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('02c1257b-d3b4-40f7-8242-cbf43c07d53b', 'af185990-e820-4be7-8bcd-d027d6f01b3a', 'az', 'explanation', 18, 'Çətinlik: Kitabxana Kitabı sinfi (icarəyə götür və qaytar)', '{"text":"`Kitab` sinfi yarat: `__init__(self, ad)` içində `self.ad = ad` və `self.mövcuddur = True` olsun. `gotur(self)` metodu kitab mövcuddursa `self.mövcuddur = False` edib `\"Verildi\"` qaytarsın, artıq götürülübsə `\"Artıq icarədədir\"` qaytarsın. `qaytar(self)` metodu `self.mövcuddur = True` edib `\"Qaytarıldı\"` qaytarsın. `\"Python\"` kitabı yarat, ardıcıl `gotur()`, `gotur()`, `qaytar()`, `gotur()` nəticələrini çap et.","language":"python","reveal_title":"Əvvəlcə özün cəhd et — Nümunə həlli və izahı göstər","reveal_code":"class Kitab:\n    def __init__(self, ad):\n        self.ad = ad\n        self.movcuddur = True\n\n    def gotur(self):\n        if self.movcuddur:\n            self.movcuddur = False\n            return \"Verildi\"\n        return \"Artıq icarədədir\"\n\n    def qaytar(self):\n        self.movcuddur = True\n        return \"Qaytarıldı\"\n\nk = Kitab(\"Python\")\nprint(k.gotur())\nprint(k.gotur())\nprint(k.qaytar())\nprint(k.gotur())","reveal_explanation":"Obyekt öz `self.movcuddur` vəziyyətini yadda saxladığı üçün ikinci `gotur()` çağırışı kitabın artıq icarədə olduğunu bilir."}'::jsonb, NULL, NULL, true)
+VALUES ('02c1257b-d3b4-40f7-8242-cbf43c07d53b', 'af185990-e820-4be7-8bcd-d027d6f01b3a', 'az', 'explanation', 18, 'Həll və izah: Sayğac (Counter) sinfi', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"class Saygac:\n    def __init__(self, baslangic=0):\n        self.deyer = baslangic\n\n    def artir(self):\n        self.deyer = self.deyer + 1\n\n    def sifirla(self):\n        self.deyer = 0\n\nn = int(input())\ns = Saygac()\nfor i in range(n):\n    s.artir()\nprint(s.deyer)","reveal_explanation":"`Saygac` öz daxili vəziyyətini (`self.deyer`) saxlayır və metodlar həmin vəziyyəti idarə edir.","verify_stdin":"5"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('016e2d93-3cf5-4296-870e-934f5ef5b7f3', 'af185990-e820-4be7-8bcd-d027d6f01b3a', 'az', 'quiz', 19, 'Dərs 8.2 üzrə qısa test', '{"display_mode":"inline"}'::jsonb, NULL, 'd1b909b2-01d4-41a2-8799-c6aab270ed28', true)
+VALUES ('016e2d93-3cf5-4296-870e-934f5ef5b7f3', 'af185990-e820-4be7-8bcd-d027d6f01b3a', 'az', 'explanation', 19, 'Çətinlik: Kitabxana Kitabı sinfi (icarəyə götür və qaytar)', '{"text":"`Kitab` sinfi yarat: `__init__(self, ad)` içində `self.ad = ad` və `self.mövcuddur = True` olsun. `gotur(self)` metodu kitab mövcuddursa `self.mövcuddur = False` edib `\"Verildi\"` qaytarsın, artıq götürülübsə `\"Artıq icarədədir\"` qaytarsın. `qaytar(self)` metodu `self.mövcuddur = True` edib `\"Qaytarıldı\"` qaytarsın. `\"Python\"` kitabı yarat, ardıcıl `gotur()`, `gotur()`, `qaytar()`, `gotur()` nəticələrini çap et.","language":"python","reveal_title":"Əvvəlcə özün cəhd et — Nümunə həlli və izahı göstər","reveal_code":"class Kitab:\n    def __init__(self, ad):\n        self.ad = ad\n        self.movcuddur = True\n\n    def gotur(self):\n        if self.movcuddur:\n            self.movcuddur = False\n            return \"Verildi\"\n        return \"Artıq icarədədir\"\n\n    def qaytar(self):\n        self.movcuddur = True\n        return \"Qaytarıldı\"\n\nk = Kitab(\"Python\")\nprint(k.gotur())\nprint(k.gotur())\nprint(k.qaytar())\nprint(k.gotur())","reveal_explanation":"Obyekt öz `self.movcuddur` vəziyyətini yadda saxladığı üçün ikinci `gotur()` çağırışı kitabın artıq icarədə olduğunu bilir."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('dff8b51a-5fa0-4eb4-89c9-bd06b2aeb910', 'af185990-e820-4be7-8bcd-d027d6f01b3a', 'az', 'summary', 20, 'Dərsin Xülasəsi', '{"key_takeaways":["`class Ad:` yeni sinif (qəlib), `obj = Ad(...)` isə yeni obyekt yaradır.","`__init__(self, ...)` obyektin başlanğıc atributlarını (`self.x = x`) təyin edir.","Sinfin daxilində atributlara və digər metodlara həmişə `self.` vasitəsilə müraciət olunur."],"completion_criteria":["`__init__` və bir neçə metoddan ibarət sinif yaza bilirəm","Eyni sinifdən bir neçə müstəqil obyekt yaradıb işlədə bilirəm"],"next_step_hint":"Bəs kimsə bank hesabı obyektində `hesab.balans = -1000000` yazıb qaydaları poza bilərmi? Və ya `Tələbə` və `Müəllim` siniflərində ortaq olan `ad`, `yas` kodlarını təkrar yazmamaq üçün nə edirik? Növbəti dərsdə **Kapsulyasiya, İrsiyyət (Inheritance) və Polimorfizmi** öyrənəcəyik."}'::jsonb, NULL, NULL, true)
+VALUES ('dff8b51a-5fa0-4eb4-89c9-bd06b2aeb910', 'af185990-e820-4be7-8bcd-d027d6f01b3a', 'az', 'quiz', 20, 'Dərs 8.2 üzrə qısa test', '{"display_mode":"inline"}'::jsonb, NULL, 'd1b909b2-01d4-41a2-8799-c6aab270ed28', true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('0ddce8f1-33dc-402f-8b97-7c62f3e5f6bb', 'af185990-e820-4be7-8bcd-d027d6f01b3a', 'az', 'summary', 21, 'Dərsin Xülasəsi', '{"key_takeaways":["`class Ad:` yeni sinif (qəlib), `obj = Ad(...)` isə yeni obyekt yaradır.","`__init__(self, ...)` obyektin başlanğıc atributlarını (`self.x = x`) təyin edir.","Sinfin daxilində atributlara və digər metodlara həmişə `self.` vasitəsilə müraciət olunur."],"completion_criteria":["`__init__` və bir neçə metoddan ibarət sinif yaza bilirəm","Eyni sinifdən bir neçə müstəqil obyekt yaradıb işlədə bilirəm"],"next_step_hint":"Bəs kimsə bank hesabı obyektində `hesab.balans = -1000000` yazıb qaydaları poza bilərmi? Və ya `Tələbə` və `Müəllim` siniflərində ortaq olan `ad`, `yas` kodlarını təkrar yazmamaq üçün nə edirik? Növbəti dərsdə **Kapsulyasiya, İrsiyyət (Inheritance) və Polimorfizmi** öyrənəcəyik."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
 VALUES ('3a8e0975-dfc7-4f6b-8b6b-075d2732f83a', 'f152ea55-eb86-41e8-810e-186b49715853', 'az', 'paragraph', 1, 'Niyə bu mövzunu öyrənirik?', '{"text":"Bank hesabının balansını kənardan birbaşa `hesab.balans = -5000` yazıb korlamaq təhlükəlidir — dəyişiklik yalnız yoxlama aparan `pul_yatir()` və `pul_cek()` metodları ilə olmalıdır (**Kapsulyasiya**). Bundan əlavə, `AdiHesab` və `emanetHesabi` 90% eyni qayda ilə işləyirsə, ortaq kodu baza sinifdə yazıb miras almaq (**İrsiyyət**) və fərqli siniflərdə eyni adlı metodu özünəməxsus icra etmək (**Polimorfizm**) OOP-nin 3 sütunudur.","objectives":["**Kapsulyasiya (`Encapsulation`):** `self._balans` konvensiyası və yoxlayıcı metodlarla məlumatı qorumaq","`__str__(self)` metodu ilə `print(obyekt)` çağırışında oxunaqlı mətn qaytarmaq","**İrsiyyət (`Inheritance`):** `class AltSinif(AnaSinif):` və `super().__init__(...)` ilə ana sinfin kodunu miras almaq","**Polimorfizm (`Polymorphism`):** müxtəlif alt-siniflərdə eyni adlı metodu yenidən təyin etmək (method overriding)"],"prerequisites":["Dərs 8.2: `class`, `__init__`, `self` və metodlar"]}'::jsonb, NULL, NULL, true)
@@ -5635,7 +10488,688 @@ INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sor
 VALUES ('5f0371c5-b66e-4110-8a5c-4a22c961aa7e', '72d3749e-1548-47eb-8db8-320acb242789', 'az', 'summary', 15, 'Dərsin Xülasəsi', '{"key_takeaways":["Sıfırdan başlayaraq dəyişənlər, şərtlər, dövrlər, kolleksiyalar, funksiyalar, fayllar, `try/except`, alqoritmlər və OOP siniflərini tam mənimsədin!","Böyük proqramları həmişə kiçik, aydın məsuliyyətli siniflərə və funksiyalara bölərək qur."],"completion_criteria":["Yekun Buraxılış Layihəsini müstəqil şəkildə yazıb bütün avtomatik testlərdən keçirə bilirəm","Öz ideyalarımı Python-da sıfırdan layihələndirib işlək proqrama çevirə bilirəm"],"next_step_hint":"Təbriklər — Kodera Akademiyasının \"Python Proqramlaşdırma — Sıfırdan Başlanğıc\" kursunu tam bitirdin! İndi bu təməl üzərində Veb Backend (FastAPI/Django), Verilənlər Analitikası (SQL, Pandas) və ya Avtomatlaşdırma layihələrinə keçə bilərsən."}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
-VALUES ('63000000-0000-4000-8000-000000000003', '30000000-0000-4000-8000-000000000010', 'az', 'code', 1, 'İlk SELECT sorğusu', '{"language":"sql","filename":"query.sql","code":"SELECT full_name, email\nFROM profiles\nWHERE account_status = ''active'';"}'::jsonb, NULL, NULL, true)
+VALUES ('1f34c074-5049-47c6-8ac0-f61bd5c3a239', 'cd5de9e4-4a50-4c38-8663-e6b6c2ec942b', 'az', 'paragraph', 1, 'Niyə bu mövzunu öyrənirik?', '{"text":"Layihə böyüdükcə \"bu funksiya siyahı gözləyir, yoxsa lüğət? `None` qaytara bilərmi?\" sualları hər addımda ortaya çıxır. Tip işarələri (Type Hints) kodu özü-özünü izah edən sənədə çevirir, redaktorun (VS Code / PyCharm) avtotamamlamasını gücləndirir və xətaları kod işə düşməzdən əvvəl tapmağa kömək edir.","objectives":["Dəyişən, funksiya parametri və qayıdış dəyərinə tip işarəsi yazmaq","`list[int]`, `dict[str, float]` və `tuple[str, int]` kimi kolleksiya tiplərini işlətmək","`Optional[T]` (`T | None`) və `Union[int, float]` (`int | float`) fərqini anlamaq","Tip işarələrinin Python-un icra anında (runtime) məcburi yoxlama etmədiyini bilmək"],"prerequisites":["Funksiyalar, parametrlər və `return` (Modul 6)","Siyahılar, kortejlər və lüğətlər (Modul 5)"]}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('fa2af995-064d-41d0-801f-7e401751fdf0', 'cd5de9e4-4a50-4c38-8663-e6b6c2ec942b', 'az', 'heading', 2, NULL, '{"level":2,"text":"Sadə izah: Qutunun üzərindəki aydın etiket"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('931532cc-69ec-4dd2-8f1c-6bd35d25b2a6', 'cd5de9e4-4a50-4c38-8663-e6b6c2ec942b', 'az', 'paragraph', 3, NULL, '{"text":"Python dinamik tipli dildir — dəyişənə əvvəl ədəd, sonra mətn yaza bilərsiniz. Amma böyük layihədə bu sərbəstlik qarışıqlıq yarada bilər.\n\n**Tip işarəsi (Type Hint)** dəyişənin və ya funksiyanın üzərinə yapışdırılan şəffaf etiket kimidir: `\"bu parametr tam ədədlər siyahısıdır (`list[int]`), nəticə isə kəsr ədəddir (`float`)\"`. Kodun işləmə sürətini azaltmır, amma həm komanda yoldaşlarınız, həm də IDE/statik yoxlayıcılar (`mypy`, `pyright`) xətaları dərhal görür."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('cec72210-7680-48ae-830e-4cd40f7b37be', 'cd5de9e4-4a50-4c38-8663-e6b6c2ec942b', 'az', 'example', 4, 'Anbar qutularının etiketlənməsi', '{"scenario":"Bir anbarda 500 qutu varsa, içini açmadan üzərindəki \"Yalnız şüşə qablar\" yazısına baxıb necə daşıyacağınızı bilirsiniz. Tip işarələri də proqramda funksiyanın gözlədiyi və qaytardığı məlumatı dərhal göstərir.","language":"python","code":"def orta_qiymet(qiymetler: list[float]) -> float:\n    return round(sum(qiymetler) / len(qiymetler), 2)\n\nprint(orta_qiymet([12.5, 17.5, 20.0]))","expected_output":"16.67","walkthrough":"`: list[float]` parametrin tipini, `-> float` isə funksiyanın qaytardığı dəyərin tipini bildirir."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('07bac075-ef2f-43c7-87c3-e733cfb69411', 'cd5de9e4-4a50-4c38-8663-e6b6c2ec942b', 'az', 'heading', 5, NULL, '{"level":2,"text":"Texniki izah: Müasir Python 3.10+ sintaksisi, Optional və Union"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('a39634a6-2656-4538-8936-e87172479855', 'cd5de9e4-4a50-4c38-8663-e6b6c2ec942b', 'az', 'paragraph', 6, NULL, '{"text":"Python 3.9+ versiyalarından etibarən kolleksiya tiplərini birbaşa daxili tiplərlə yazmaq olur: `list[int]`, `dict[str, float]`, `set[str]`, `tuple[str, int]`.\n\n- **`Optional[str]`** və ya müasir yazılışı ilə **`str | None`**: Dəyərin ya `str`, ya da `None` ola biləcəyini göstərir (məsələn, axtarış tapılmayanda `None` qaytarmaq).\n- **`Union[int, float]`** və ya müasir yazılışı ilə **`int | float`**: Dəyərin bir neçə mümkün tipdən biri ola biləcəyini bildirir.\n- **Vacib runtime qaydası:** Python interpretatoru icra zamanı tip işarələrini avtomatik bloklamır — onları `funksiya.__annotations__` lüğətində saxlayır. Statik yoxlama üçün `mypy` / `pyright`, icra anında yoxlama üçün isə `isinstance()` istifadə olunur."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('fa226480-f065-486c-897d-a52e1598ad3f', 'cd5de9e4-4a50-4c38-8663-e6b6c2ec942b', 'az', 'code', 7, 'Optional, Union və kolleksiya tipləri birlikdə', '{"language":"python","filename":"typing_demo.py","code":"from typing import Optional, Union\n\nNumber = Union[int, float]\n\ndef qiymet_tap(katalog: dict[str, float], mehsul: str) -> Optional[float]:\n    return katalog.get(mehsul)\n\ndef ikiqat(x: Number) -> float:\n    return float(x * 2)\n\nkatalog: dict[str, float] = {\"alma\": 2.4, \"pendir\": 8.5}\nprint(qiymet_tap(katalog, \"alma\"))\nprint(qiymet_tap(katalog, \"banan\"))\nprint(ikiqat(5))","expected_output":"2.4\nNone\n10.0"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('1fb68599-2928-493a-8375-cb5a8732109b', 'cd5de9e4-4a50-4c38-8663-e6b6c2ec942b', 'az', 'code', 8, 'Siyahı və lüğət tipləri ilə tələbə analitikası', '{"language":"python","filename":"student_typing.py","code":"def kecenleri_tap(ballar: dict[str, list[int]], kecid: int = 51) -> list[str]:\n    kecenler: list[str] = []\n    for ad, qiymetler in ballar.items():\n        if qiymetler and (sum(qiymetler) / len(qiymetler)) >= kecid:\n            kecenler.append(ad)\n    return sorted(kecenler)\n\njurnal: dict[str, list[int]] = {\n    \"Murad\": [45, 50],\n    \"Aysel\": [85, 95],\n    \"Ləman\": [60, 70],\n}\nprint(kecenleri_tap(jurnal))","expected_output":"[''Aysel'', ''Ləman'']"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('18d7625b-bcc1-4f19-8653-76ae64ae791a', 'cd5de9e4-4a50-4c38-8663-e6b6c2ec942b', 'az', 'explanation', 9, 'Sətir-sətir izah və İcra addımları', '{"text":"Mürəkkəb iç-içə tipləri oxumaq çox asandır — soldan sağa oxuyun:","steps":[{"line":1,"note":"`dict[str, list[int]]`: açarları `str`, dəyərləri tam ədədlər siyahısı olan lüğət."},{"line":2,"note":"Lokal dəyişənə də tip göstərmək olar (`kecenler: list[str] = []`)."},{"line":4,"note":"Boş siyahıda sıfıra bölmənin qarşısını `if qiymetler` alır."}]}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('99aab42a-c3c6-4742-8f5a-95517ff0dfbe', 'cd5de9e4-4a50-4c38-8663-e6b6c2ec942b', 'az', 'code', 10, '`__annotations__` və `T | None` (Python 3.10+) yazılışı', '{"language":"python","filename":"union_pipe.py","code":"def ilk_musbet(ededler: list[int]) -> int | None:\n    for x in ededler:\n        if x > 0:\n            return x\n    return None\n\nprint(ilk_musbet([-3, 0, 7, 2]))\nprint(ilk_musbet([-5, -1]))\nprint(\"return\" in ilk_musbet.__annotations__)","expected_output":"7\nNone\nTrue"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('bf6613d8-4c36-48e9-83a1-edcfa925192c', 'cd5de9e4-4a50-4c38-8663-e6b6c2ec942b', 'az', 'explanation', 11, 'Sətir-sətir izah və İcra addımları', '{"text":"Python 3.10+ versiyasında `Optional[int]` yerinə qısa `int | None` da yazıla bilər:","steps":[{"line":1,"note":"`-> int | None` funksiyanın tam ədəd və ya `None` qaytardığını bildirir."},{"line":9,"note":"Python bütün tip anotasiyalarını funksiyanın `__annotations__` atributunda saxlayır."}]}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('8088f222-2be5-403d-8cf2-66f792e9c740', 'cd5de9e4-4a50-4c38-8663-e6b6c2ec942b', 'az', 'warning', 12, 'Səhv: Tip işarəsinin icra zamanı səhv tipi avtomatik dayandıracağını düşünmək', '{"text":"Tip işarələri səhv növ arqument göndəriləndə Python-u öz-özünə dayandırmır — təhlükəli girişlər üçün `isinstance()` yoxlaması lazımdır.","common_mistake":"def kvadrat(x: int) -> int:\n    return x * x\n\nprint(kvadrat(\"5\"))","why_it_happens":"Python `x: int` anotasiyasını icra anında yoxlamır; yalnız `\"5\" * \"5\"` əməliyyatı baş verəndə `TypeError` yaranır.","corrected_code":"def kvadrat(x: int) -> int:\n    if not isinstance(x, int) or isinstance(x, bool):\n        raise TypeError(\"Tam ədəd gözlənilir\")\n    return x * x\n\nprint(kvadrat(5))","expected_error":"TypeError"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('7ed1fbd7-61ca-4bd7-816f-465b869d3e08', 'cd5de9e4-4a50-4c38-8663-e6b6c2ec942b', 'az', 'warning', 13, 'Səhv: `Optional[int]`-i "parametrin ötürülməsi məcburi deyil" kimi başa düşmək', '{"text":"`Optional[int]` sadəcə `int | None` deməkdir; parametrin default dəyəri olmasa çağırış zamanı yenə arqument ötürmək tələb olunur.","common_mistake":"from typing import Optional\ndef salamla(ad: Optional[str]) -> str:\n    return f\"Salam, {ad or ''qonaq''}\"\n\nprint(salamla())","why_it_happens":"`ad: Optional[str]` default dəyər təyin etmir; arqumenti buraxa bilmək üçün `= None` də yazılmalıdır.","corrected_code":"from typing import Optional\ndef salamla(ad: Optional[str] = None) -> str:\n    return f\"Salam, {ad or ''qonaq''}\"\n\nprint(salamla())","expected_error":"TypeError"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('00dbfaf2-42e6-491e-81ba-9d394526e47e', 'cd5de9e4-4a50-4c38-8663-e6b6c2ec942b', 'az', 'exercise', 14, 'Praktik Tapşırıq: Tip anotasiyalı kassa cəmi (`list[float]` → `float`)', '{"display_mode":"inline"}'::jsonb, 'bf19fe4f-2893-4e2d-8608-0206b92d64c3', NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('fa265369-2255-4f74-8ce1-089e0643dd9b', 'cd5de9e4-4a50-4c38-8663-e6b6c2ec942b', 'az', 'explanation', 15, 'Həll və izah: Tip anotasiyalı kassa cəmi (`list[float]` → `float`)', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"def sebet_cemi(qiymetler: list[float], endirim_faizi: float = 0.0) -> float:\n    cem = sum(qiymetler)\n    return round(cem * (1 - endirim_faizi / 100), 2)\n\nif __name__ == \"__main__\":\n    qiymetler = [float(x) for x in input().split()]\n    faiz = float(input())\n    print(sebet_cemi(qiymetler, faiz))","reveal_explanation":"Həm parametrlər (`list[float]`, `float`), həm də qayıdış dəyəri (`-> float`) aydın göstərilib; `sebet_cemi.__annotations__` vasitəsilə anotasiyalar saxlanır.","verify_stdin":"10.0 20.0 30.0\n10"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('e54d2f62-025d-41a0-83fa-606195f910fc', 'cd5de9e4-4a50-4c38-8663-e6b6c2ec942b', 'az', 'exercise', 16, 'Praktik Tapşırıq: `Optional` ilə təhlükəsiz qiymət axtarışı (`dict[str, float]`)', '{"display_mode":"inline"}'::jsonb, 'd8ebd23e-767f-4ca9-8c9c-5b3db2dd4476', NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('e1b1c9e7-2dcc-4e32-8e62-e7dd86889d45', 'cd5de9e4-4a50-4c38-8663-e6b6c2ec942b', 'az', 'explanation', 17, 'Həll və izah: `Optional` ilə təhlükəsiz qiymət axtarışı (`dict[str, float]`)', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"from typing import Optional\n\ndef mehsul_qiymeti(katalog: dict[str, float], ad: str) -> Optional[float]:\n    return katalog.get(ad)\n\nif __name__ == \"__main__\":\n    n = int(input())\n    katalog: dict[str, float] = {}\n    for _ in range(n):\n        h = input().split()\n        katalog[h[0]] = float(h[1])\n    axtar = input().strip()\n    netice = mehsul_qiymeti(katalog, axtar)\n    print(\"Tapılmadı\" if netice is None else netice)","reveal_explanation":"`katalog.get(ad)` açar tapılmayanda `None` qaytarır və `Optional[float]` kontraktına tam uyğun gəlir.","verify_stdin":"2\nalma 2.5\nsüd 3.2\nalma"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('fa3e8fc0-50be-40e5-8a4e-9b1ed0df900b', 'cd5de9e4-4a50-4c38-8663-e6b6c2ec942b', 'az', 'explanation', 18, 'Müstəqil tapşırıq: `Union[int, float]` ilə ümumi məbləğ normalizatoru', '{"text":"`cevir_qepiye(mebleg: int | float) -> int` funksiyası yazın: istər tam AZN (`int`), istərsə də kəsr AZN (`float`) verilsin, `round(mebleg * 100)` ilə qəpik dəyərini `int` kimi qaytarsın.","language":"python","reveal_title":"Əvvəlcə özün cəhd et — Nümunə həlli və izahı göstər","reveal_code":"def cevir_qepiye(mebleg: int | float) -> int:\n    return int(round(mebleg * 100))\n\nprint(cevir_qepiye(12), cevir_qepiye(4.75))","reveal_explanation":"Pul hesablamalarında kəsr xətalarından yayınmaq üçün tam qəpik (`int`) formatına çevirmək peşəkar üsuldur."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('a010980b-31f3-43ef-87c0-60057f68b9d4', 'cd5de9e4-4a50-4c38-8663-e6b6c2ec942b', 'az', 'quiz', 19, '10.1 Quiz: Tip işarələri (Type Hints)', '{"display_mode":"inline"}'::jsonb, NULL, 'd8e2a398-0888-49d1-84cf-04f805c79260', true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('2f3bfcac-8031-4185-8040-eff0988ed426', 'cd5de9e4-4a50-4c38-8663-e6b6c2ec942b', 'az', 'summary', 20, 'Dərsin Xülasəsi', '{"key_takeaways":["Tip işarələri kodu özü-özünü izah edən edir və statik yoxlayıcıların (`mypy`, `pyright`) xətaları erkən tapmasına şərait yaradır.","Müasir Python-da `list[int]`, `dict[str, float]`, `int | None` (`Optional[int]`) və `int | float` (`Union[int, float]`) əsas tikinti bloklarıdır.","Tip anotasiyaları runtime məhdudiyyət qoymur; kritik giriş yoxlamaları üçün `isinstance()` və ya validasiya yazılmalıdır."],"completion_criteria":["Hər iki tip-anotasiyalı məşqi bütün testlərdən keçirmək","Quizi minimum 70% nəticə ilə tamamlamaq"],"next_step_hint":"Tip işarələrini öyrəndikdən sonra növbəti dərsdə onların ən güclü tətbiqlərindən biri olan `@dataclass` modellərini, eləcə də `*args` və `**kwargs` mexanizmini öyrənəcəyik."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('688a6118-9109-48d4-8036-f90ccb9f5807', '0a567ad3-e93c-4b28-8bb1-7533baa55a05', 'az', 'paragraph', 1, 'Niyə bu mövzunu öyrənirik?', '{"text":"Real backend və data layihələrində məlumat daşıyan siniflər (`User`, `Order`, `Product`) çox yazılır. Hər dəfə `__init__`, `__repr__`, `__eq__` metodlarını əllə yazmaq həm vaxt itkisi, həm də xəta mənbəyidir. `@dataclass` bunları avtomatik yaradır; `*args` və `**kwargs` isə istənilən sayda arqument qəbul edən çevik API və köməkçi funksiyalar qurmağa imkan verir.","objectives":["`@dataclass` dekoratoru ilə təmiz məlumat sinifləri yaratmaq","`frozen=True` və `field(default_factory=list)` parametrlərini düzgün tətbiq etmək","`*args` (mövqe arqumentləri korteji) və `**kwargs` (açar-söz arqumentləri lüğəti) mexanizmini işlətmək","Funksiya çağırışında `*siyahi` və `**luget` açılışını (unpacking) tətbiq etmək"],"prerequisites":["Siniflər və `__init__` (Modul 8)","Tip işarələri (Dərs 10.1)"]}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('10c5d5db-d86a-484a-844a-687e3758c79a', '0a567ad3-e93c-4b28-8bb1-7533baa55a05', 'az', 'heading', 2, NULL, '{"level":2,"text":"Sadə izah: Avtomatik sinif generatoru və sonsuz qəbul qapısı"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('bd5adbd5-ce55-403d-8e08-e087a36ae7b3', '0a567ad3-e93c-4b28-8bb1-7533baa55a05', 'az', 'paragraph', 3, NULL, '{"text":"**1) `@dataclass`:** Adi sinifdə 5 sahə üçün 15 sətir təkrarlanan `__init__`, `__repr__`, `__eq__` kodu yazmalı olursunuz. `@dataclass` yazanda sadəcə sahələri və tiplərini sadalayırsınız — Python qalan hamısını sizin yerinizə yaradır.\n\n**2) `*args` və `**kwargs`:** Bəzən funksiyaya 2, bəzən 10 arqument göndərilir (məsələn `print(1, 2, 3)` və ya `hesabla(vergi=18, endirim=5)`). `*args` artıq mövqe arqumentlərini `tuple` kimi, `**kwargs` isə artıq açar-söz arqumentlərini `dict` kimi toplayır."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('d8174136-26f9-41ff-862a-e6ce8d3c3559', '0a567ad3-e93c-4b28-8bb1-7533baa55a05', 'az', 'example', 4, 'Sifariş blankı və açıq menyu', '{"scenario":"`@dataclass` standart məlumat blankıdır (ad, qiymət, miqdar). `*args` və `**kwargs` isə \"neçə əlavə maddə və ya qeyd istəsəniz yazın, hamısını qəbul edəcəyəm\" deyən çevik sifariş sistemidir.","language":"python","code":"from dataclasses import dataclass\n\n@dataclass\nclass Mehsul:\n    ad: str\n    qiymet: float\n    say: int = 1\n\n    def umumi(self) -> float:\n        return round(self.qiymet * self.say, 2)\n\nm1 = Mehsul(\"Kitab\", 15.0, 2)\nm2 = Mehsul(\"Kitab\", 15.0, 2)\nprint(m1)\nprint(m1 == m2, m1.umumi())","expected_output":"Mehsul(ad=''Kitab'', qiymet=15.0, say=2)\nTrue 30.0","walkthrough":"Adi sinifdə `m1 == m2` `False` verərdi (fərqli yaddaş ünvanları), `@dataclass` isə avtomatik dəyər əsaslı `__eq__` yaradır."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('ad0ea075-d5cf-440f-8c35-ef570095113e', '0a567ad3-e93c-4b28-8bb1-7533baa55a05', 'az', 'heading', 5, NULL, '{"level":2,"text":"Texniki izah: `default_factory`, `frozen=True` və parametr ardıcıllığı"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('abceea23-f32d-475d-860c-42a6b7affd1b', '0a567ad3-e93c-4b28-8bb1-7533baa55a05', 'az', 'paragraph', 6, NULL, '{"text":"- **`field(default_factory=list)`:** `@dataclass` içində `etiketler: list[str] = []` yazmaq qadağandır (`ValueError` verir!), çünki bütün obyektlər eyni siyahını paylaşardı. Hər obyektə yeni boş siyahı vermək üçün `etiketler: list[str] = field(default_factory=list)` yazılır.\n- **`@dataclass(frozen=True)`:** Obyekti dəyişməz (immutable) edir; sahəni dəyişməyə çalışdıqda `FrozenInstanceError` yaranır.\n- **Parametrlərin düzgün sırası:** `def f(mecburi, default=1, *args, kw_only=True, **kwargs):`. Çağırış zamanı `*siyahi` siyahını mövqe arqumentlərinə, `**luget` isə lüğəti açar-söz arqumentlərinə açır."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('3b50b5f8-b421-4616-8e88-93ee614c5f27', '0a567ad3-e93c-4b28-8bb1-7533baa55a05', 'az', 'code', 7, '`default_factory`, `frozen=True` və `*args`/`**kwargs`', '{"language":"python","filename":"dataclass_args.py","code":"from dataclasses import dataclass, field\n\n@dataclass(frozen=True)\nclass Koordinat:\n    x: int\n    y: int\n\n@dataclass\nclass Qrup:\n    ad: str\n    uzvler: list[str] = field(default_factory=list)\n\ndef log_yaz(basliq: str, *mesajlar: str, **meta: object) -> str:\n    govde = \" | \".join(mesajlar)\n    elave = \", \".join(f\"{k}={v}\" for k, v in sorted(meta.items()))\n    return f\"[{basliq}] {govde} ({elave})\"\n\nq = Qrup(\"Python-1\")\nq.uzvler.append(\"Aysel\")\nprint(Koordinat(3, 4), q)\nprint(log_yaz(\"INFO\", \"Başladı\", \"Hazırdır\", kod=200, istifadeci=\"aysel\"))","expected_output":"Koordinat(x=3, y=4) Qrup(ad=''Python-1'', uzvler=[''Aysel''])\n[INFO] Başladı | Hazırdır (istifadeci=aysel, kod=200)"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('cd504bf2-f9ae-4a09-8660-8adc33112d54', '0a567ad3-e93c-4b28-8bb1-7533baa55a05', 'az', 'code', 8, 'Siyahı və lüğətin `*` / `**` ilə açılması (unpacking)', '{"language":"python","filename":"unpacking_demo.py","code":"def cek_yarat(musteri: str, *qiymetler: float, endirim: float = 0.0) -> str:\n    cem = sum(qiymetler)\n    yekun = round(cem * (1 - endirim / 100), 2)\n    return f\"{musteri}: {yekun} AZN\"\n\nmeblegler = [20.0, 30.0, 50.0]\nsecimler = {\"endirim\": 10.0}\nprint(cek_yarat(\"Murad\", *meblegler, **secimler))","expected_output":"Murad: 90.0 AZN"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('bb67587b-29dd-472f-8cf7-f970f71d67ac', '0a567ad3-e93c-4b28-8bb1-7533baa55a05', 'az', 'explanation', 9, 'Sətir-sətir izah və İcra addımları', '{"text":"Funksiyanı çağırarkən `*` və `**` kolleksiyanı arqumentlərə bölür:","steps":[{"line":1,"note":"`*qiymetler`-dən sonra gələn `endirim` yalnız açar-söz (keyword-only) ilə ötürülə bilər."},{"line":8,"note":"`*meblegler` üç ayrı float kimi, `**secimler` isə `endirim=10.0` kimi ötürülür."}]}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('2a529ece-c82e-4453-859d-0e9f9be17ec1', '0a567ad3-e93c-4b28-8bb1-7533baa55a05', 'az', 'warning', 10, 'Səhv: `@dataclass` sahəsində birbaşa `= []` yazmaq', '{"text":"Python `@dataclass` içində dəyişəbilən default dəyəri (`[]`, `{}`) dərhal `ValueError` ilə bloklayır.","common_mistake":"from dataclasses import dataclass\n@dataclass\nclass Telebe:\n    ad: str\n    ballar: list[int] = []","why_it_happens":"Əgər icazə verilsəydi, bütün `Telebe` obyektləri yaddaşda eyni `ballar` siyahısını paylaşardı.","corrected_code":"from dataclasses import dataclass, field\n@dataclass\nclass Telebe:\n    ad: str\n    ballar: list[int] = field(default_factory=list)\n\nt1 = Telebe(\"Aysel\")\nt2 = Telebe(\"Murad\")\nt1.ballar.append(95)\nprint(t1.ballar, t2.ballar)","expected_error":"ValueError"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('67d4a423-8cff-4b84-89bd-578677d71b90', '0a567ad3-e93c-4b28-8bb1-7533baa55a05', 'az', 'exercise', 11, 'Praktik Tapşırıq: `@dataclass` ilə `Sifaris` modeli (`field(default_factory=list)`)', '{"display_mode":"inline"}'::jsonb, 'f8f2db98-991d-4259-823c-f42f622d8e5a', NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('ede571d1-03a2-490e-8f21-d069576f75eb', '0a567ad3-e93c-4b28-8bb1-7533baa55a05', 'az', 'explanation', 12, 'Həll və izah: `@dataclass` ilə `Sifaris` modeli (`field(default_factory=list)`)', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"from dataclasses import dataclass, field\n\n@dataclass\nclass Sifaris:\n    musteri: str\n    qiymetler: list[float] = field(default_factory=list)\n\n    def elave_et(self, qiymet: float) -> None:\n        if qiymet > 0:\n            self.qiymetler.append(qiymet)\n\n    def cem(self) -> float:\n        return round(sum(self.qiymetler), 2)\n\nif __name__ == \"__main__\":\n    ad = input().strip()\n    s = Sifaris(ad)\n    for x in input().split():\n        s.elave_et(float(x))\n    print(f\"{s.musteri}: {s.cem()}\")","reveal_explanation":"`field(default_factory=list)` hər `Sifaris` obyektinə öz müstəqil siyahısını verir; `elave_et` mənfi və sıfır qiymətləri süzür.","verify_stdin":"Aysel\n12.5 7.5 -3"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('90bc85f9-cfc8-4914-8bbc-f1731e3ba6ad', '0a567ad3-e93c-4b28-8bb1-7533baa55a05', 'az', 'exercise', 13, 'Praktik Tapşırıq: `*args` və `**kwargs` ilə çevik hesabat formatlayıcı', '{"display_mode":"inline"}'::jsonb, '91b95a62-3b38-426f-8653-08cf37f34561', NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('c8e93ec1-eedb-4a6e-8b1a-919c97db47a9', '0a567ad3-e93c-4b28-8bb1-7533baa55a05', 'az', 'explanation', 14, 'Həll və izah: `*args` və `**kwargs` ilə çevik hesabat formatlayıcı', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"def hesabat_yarat(basliq: str, *deyerler: int, **parametrler: str) -> str:\n    metn = f\"{basliq} | cem={sum(deyerler)}\"\n    if parametrler:\n        hisseler = [f\"{k}={v}\" for k, v in sorted(parametrler.items())]\n        metn += \" | \" + \", \".join(hisseler)\n    return metn\n\nif __name__ == \"__main__\":\n    basliq = input().strip()\n    ededler = [int(x) for x in input().split()]\n    meta_xett = input().strip()\n    meta = {}\n    if meta_xett and meta_xett != \"-\":\n        for item in meta_xett.split():\n            k, v = item.split(\"=\")\n            meta[k] = v\n    print(hesabat_yarat(basliq, *ededler, **meta))","reveal_explanation":"`*deyerler` istənilən sayda tam ədədi kortej kimi, `**parametrler` isə açar-söz parametrlərini lüğət kimi qəbul edir. `sorted(parametrler.items())` çıxışı deterministik saxlayır.","verify_stdin":"Satış\n10 20 30\nseher=Baki valyuta=AZN"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('10ac0f8c-dc4e-40f3-83b3-1d11f02622fc', '0a567ad3-e93c-4b28-8bb1-7533baa55a05', 'az', 'explanation', 15, 'Müstəqil tapşırıq: `frozen=True` ilə dəyişməz `Konfiq` modeli', '{"text":"`@dataclass(frozen=True)` ilə `host: str` və `port: int = 8000` sahələri olan `Konfiq` sinfi yaradın və `url()` metodunun `f\"http://{self.host}:{self.port}\"` qaytarmasını təmin edin.","language":"python","reveal_title":"Əvvəlcə özün cəhd et — Nümunə həlli və izahı göstər","reveal_code":"from dataclasses import dataclass\n\n@dataclass(frozen=True)\nclass Konfiq:\n    host: str\n    port: int = 8000\n\n    def url(self) -> str:\n        return f\"http://{self.host}:{self.port}\"\n\nprint(Konfiq(\"localhost\", 5173).url())","reveal_explanation":"Konfiqurasiya obyektlərini `frozen=True` etmək onların proqram gedişində təsadüfən dəyişdirilməsinin qarşısını alır."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('0bd2c8ff-8de6-440c-8f47-1ca9eb17e494', '0a567ad3-e93c-4b28-8bb1-7533baa55a05', 'az', 'quiz', 16, '10.2 Quiz: dataclasses, *args və **kwargs', '{"display_mode":"inline"}'::jsonb, NULL, 'daf65b9e-f235-456d-87f8-05b28618da3a', true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('859a4e82-10bd-424b-8fe3-556d3593835d', '0a567ad3-e93c-4b28-8bb1-7533baa55a05', 'az', 'summary', 17, 'Dərsin Xülasəsi', '{"key_takeaways":["`@dataclass` məlumat siniflərində təkrarlanan kodu aradan qaldırır və dəyər müqayisəsini (`==`) hazır verir.","Mutable sahələr üçün həmişə `field(default_factory=list)` / `default_factory=dict` yazın.","`*args` (`tuple`) və `**kwargs` (`dict`) istənilən sayda arqument qəbul edən çevik funksiyalar yaratmağa imkan verir."],"completion_criteria":["`Sifaris` dataclass və `hesabat_yarat` məşqlərini tam keçmək","Quizi minimum 70% nəticə ilə tamamlamaq"],"next_step_hint":"İndi kodumuzu daha peşəkar üslubda (PEP 8, docstrings, Clean Code) yazmağı və lokal layihələrdə `venv`/`pip`/`requirements.txt` ilə asılılıq idarəsini öyrənəcəyik."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('7a27ede4-50f5-4435-8886-276527936ab1', '0e718f32-b581-4bec-89eb-2b99f3cf1073', 'az', 'paragraph', 1, 'Niyə bu mövzunu öyrənirik?', '{"text":"Kod bir dəfə yazılır, amma onlarla dəfə oxunur. İş müsahibələrində və real komandalarda təkcə \"işləyən\" kod kifayət etmir: adlandırma aydın olmalı, funksiyalar qısa və sənədləşdirilmiş olmalı, layihənin kitabxanaları isə digər layihələrlə toqquşmaması üçün `venv` daxilində izolyasiya edilməlidir.","objectives":["PEP 8 adlandırma standartlarını (`snake_case`, `PascalCase`, `UPPER_SNAKE_CASE`) tətbiq etmək","Funksiyalara aydın `docstring` yazmaq və `__doc__` atributundan oxumaq","Tək məsuliyyət (Single Responsibility) və \"sehrli ədədlərdən\" (magic numbers) qaçmaq prinsiplərini tətbiq etmək","`python -m venv .venv`, `pip install` və `requirements.txt` iş axınını anlamaq"],"prerequisites":["Modullar və kompüterdə Python quraşdırılması (Dərs 7.2)","Tip işarələri (Dərs 10.1)"]}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('b1d25004-866c-4d62-8dce-fd8cbb43ac1a', '0e718f32-b581-4bec-89eb-2b99f3cf1073', 'az', 'heading', 2, NULL, '{"level":2,"text":"Sadə izah: Təmiz mətbəx və ayrılmış iş masası"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('c8b6a5e3-825d-4027-8564-d6fce1e149d4', '0e718f32-b581-4bec-89eb-2b99f3cf1073', 'az', 'paragraph', 3, NULL, '{"text":"**PEP 8** Python cəmiyyətinin rəsmi üslub bələdçisidir: bütün Python proqramçıları eyni qaydalarla yazdıqda başqasının kodunu oxumaq öz kodunuzu oxumaq qədər asan olur.\n\n**Virtual mühit (`venv`)** isə hər layihə üçün ayrıca qutu kimidir. Təsəvvür edin: 1-ci layihəniz köhnə `django==4.2`, 2-ci layihəniz isə yeni `django==5.1` tələb edir. `venv` olmadan onlar bir-birini pozar; hər layihədə öz `.venv` qovluğunu yaratdıqda heç bir toqquşma baş vermir."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('e5b6ea03-3f75-4e10-8b99-4b7c612e1bfc', '0e718f32-b581-4bec-89eb-2b99f3cf1073', 'az', 'example', 4, 'İki layihə, iki ayrı alət çantası', '{"scenario":"Elektrik ustası ilə santexnikin alətlərini bir çantaya tökmürsünüz — hər işin öz çantası (`venv`) və siyahısı (`requirements.txt`) olur.","language":"python","code":"EDV_FAIZI = 0.18  # Sehrli ədəd əvəzinə aydın sabit (UPPER_SNAKE_CASE)\n\ndef edv_elave_et(mebleg: float) -> float:\n    \"\"\"Verilən məbləğə 18% ƏDV əlavə edib yuvarlaqlaşdırılmış dəyəri qaytarır.\"\"\"\n    return round(mebleg * (1 + EDV_FAIZI), 2)\n\nprint(edv_elave_et(100.0))\nprint(bool(edv_elave_et.__doc__))","expected_output":"118.0\nTrue","walkthrough":"Funksiyanın ilk sətrindəki üçqat dırnaq (`\"\"\"...\"\"\"`) adi şərh (`#`) deyil — Python onu `funksiya.__doc__` atributunda saxlayır və `help()` əmrində göstərir."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('db1d8ebc-1df3-4a63-85cf-c7787db5ef2e', '0e718f32-b581-4bec-89eb-2b99f3cf1073', 'az', 'heading', 5, NULL, '{"level":2,"text":"Texniki izah: PEP 8, Clean Code və `venv` + `pip` + `requirements.txt`"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('47959c8a-067b-4751-856e-4f530bb1caea', '0e718f32-b581-4bec-89eb-2b99f3cf1073', 'az', 'paragraph', 6, NULL, '{"text":"**1. PEP 8 əsas qaydaları:**\n- Dəyişən və funksiya adları: `snake_case` (`orta_bal_hesabla`)\n- Sinif adları: `PascalCase` (`BankHesabi`)\n- Sabitlər: `UPPER_SNAKE_CASE` (`MAX_CEHD = 5`)\n- Girinti: həmişə 4 boşluq (Tab deyil); sətir uzunluğu maksimum 79–100 simvol.\n\n**2. Təmiz Kod prinsipləri:**\n- **Tək Məsuliyyət (SRP):** Bir funksiya bir aydın işi görməlidir (həm giriş oxumaq, həm hesablamaq, həm fayla yazmaq hamısı bir funksiyada olmamalıdır).\n- **Sehrli ədədlərdən qaçın:** `x * 0.18` əvəzinə `EDV_FAIZI = 0.18` sabiti istifadə edin.\n\n**3. Terminalda `venv` və `pip` iş axını (lokal kompüter üçün):**\n- Brauzerdəki Pyodide mühiti izolyasiya olunmuş WebAssembly olduğu üçün `venv` və `pip install` əmrləri yalnız lokal kompüter terminalında (VS Code / PowerShell / bash) icra edilir. Aşağıdakı əmrlər real layihəyə başlamağın standart ardıcıllığıdır."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('3f27b072-cb0e-4aa0-8d00-4b421522d8e4', '0e718f32-b581-4bec-89eb-2b99f3cf1073', 'az', 'code', 7, 'Lokal terminal əmrləri: venv yaratmaq, aktivləşdirmək və requirements.txt (yalnız lokal terminal)', '{"language":"python","filename":"terminal_venv_commands.sh","code":"# 1. Layihə qovluğunda virtual mühit yaradın\npython -m venv .venv\n\n# 2. Aktivləşdirin:\n# Windows (PowerShell):  .\\.venv\\Scripts\\Activate.ps1\n# macOS / Linux:         source .venv/bin/activate\n\n# 3. Paket quraşdırın və versiyaları qeydə alın\npip install fastapi uvicorn\npip freeze > requirements.txt\n\n# 4. Başqa kompüterdə bütün paketləri eyni versiya ilə bərpa edin\npip install -r requirements.txt"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('94060971-51ba-40a1-832e-dd05485fadb5', '0e718f32-b581-4bec-89eb-2b99f3cf1073', 'az', 'code', 8, 'Refaktorinq: qarışıq kodu təmiz funksiyalara bölmək', '{"language":"python","filename":"clean_refactor.py","code":"MINIMUM_KECID_BALI = 51\n\ndef orta_hesabla(ballar: list[int]) -> float:\n    \"\"\"Ballar siyahısının ədədi ortasını qaytarır; boşdursa 0.0.\"\"\"\n    if not ballar:\n        return 0.0\n    return round(sum(ballar) / len(ballar), 1)\n\ndef kecid_statusu(orta: float) -> str:\n    \"\"\"Orta bala görə tələbənin keçid statusunu qaytarır.\"\"\"\n    return \"Keçdi\" if orta >= MINIMUM_KECID_BALI else \"Kəsildi\"\n\norta = orta_hesabla([60, 72, 81])\nprint(orta, kecid_statusu(orta))","expected_output":"71.0 Keçdi"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('e15b81c0-ae4f-4de4-8cc0-19c92ef87c2c', '0e718f32-b581-4bec-89eb-2b99f3cf1073', 'az', 'explanation', 9, 'Sətir-sətir izah və İcra addımları', '{"text":"Hər funksiya kiçik, saf (pure) və ayrılıqda test edilə biləndir:","steps":[{"line":1,"note":"Sabit dəyər faylın yuxarısında açıq adla verilib."},{"line":3,"note":"`orta_hesabla` yalnız orta hesablayır, `print()` və ya `input()` çağırmır."},{"line":9,"note":"`kecid_statusu` yalnız status qərarı verir — sabah hədd dəyişsə yalnız 1-ci sətir yenilənir."}]}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('29e5500c-ba0e-4152-880f-4a9910ecb17e', '0e718f32-b581-4bec-89eb-2b99f3cf1073', 'az', 'note', 10, 'Brauzer Pyodide mühiti haqqında qeyd', '{"text":"Brauzerdəki Pyodide 0.27.5 izolyasiya olunmuş sandbox olduğu üçün `venv` yaratmaq və internetdən `pip install` etmək əvəzinə, burada təmiz kod refaktorinqi və real `requirements.txt` faylının mətnini analiz edən Python aləti yazacağıq."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('11ba092b-f546-4d93-8c2f-e900a2a1d49e', '0e718f32-b581-4bec-89eb-2b99f3cf1073', 'az', 'warning', 11, 'Səhv: `.venv` qovluğunu Git repozitoriyasına göndərmək', '{"text":"`.venv` qovluğu minlərlə fayl və əməliyyat sisteminə məxsus binar fayllar saxlayır — onu Git-ə salmaq olmaz! Yalnız `requirements.txt` paylaşılır və `.venv/` `.gitignore` faylına əlavə olunur.","common_mistake":"# SƏHV YANAŞMA: \"requirements.txt\" olmadan sabit versiyasız boş sətir oxumaq\nsetir = \"fastapi==0.115.0\"\nad, versiya = setir.split(\"=\")  # 3 hissə qaytarır: ValueError!","why_it_happens":"`\"==\"` iki bərabər işarəsi olduğu üçün `.split(\"=\")` 3 element (`[\"fastapi\", \"\", \"0.115.0\"]`) qaytarır və 2 dəyişənə açılarkən `ValueError` verir.","corrected_code":"setir = \"fastapi==0.115.0\"\nad, versiya = setir.split(\"==\", maxsplit=1)\nprint(ad, versiya)","expected_error":"ValueError"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('ca19d751-750d-46a9-88c5-f11ee8229acb', '0e718f32-b581-4bec-89eb-2b99f3cf1073', 'az', 'exercise', 12, 'Praktik Tapşırıq: `requirements.txt` oxuyucu və paket versiyası analizatoru', '{"display_mode":"inline"}'::jsonb, 'e58fabb4-b4de-4676-8534-d28c376b4a63', NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('ad8b8328-abda-43f0-88c2-0eae79613239', '0e718f32-b581-4bec-89eb-2b99f3cf1073', 'az', 'explanation', 13, 'Həll və izah: `requirements.txt` oxuyucu və paket versiyası analizatoru', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"def parse_requirements(metn: str) -> dict[str, str]:\n    \"\"\"requirements.txt mətnini paket -> versiya lüğətinə çevirir.\"\"\"\n    netice: dict[str, str] = {}\n    for xam in metn.splitlines():\n        setir = xam.strip()\n        if not setir or setir.startswith(\"#\"):\n            continue\n        if \"==\" in setir:\n            ad, ver = setir.split(\"==\", 1)\n            netice[ad.strip().lower()] = ver.strip()\n        else:\n            netice[setir.lower()] = \"latest\"\n    return netice\n\nif __name__ == \"__main__\":\n    n = int(input())\n    setirler = [input() for _ in range(n)]\n    paketler = parse_requirements(\"\\n\".join(setirler))\n    for ad, ver in sorted(paketler.items()):\n        print(f\"{ad}: {ver}\")","reveal_explanation":"Real Python alətlərində konfiqurasiya faylları oxunarkən boş sətirlər, şərhlər (`#`), əlavə boşluqlar və böyük-kiçik hərf fərqləri həmişə təmizlənir.","verify_stdin":"4\n# Backend paketləri\nFastAPI==0.115.0\n\npytest"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('4a6ea758-2fdb-462f-86f0-3627a5fe034b', '0e718f32-b581-4bec-89eb-2b99f3cf1073', 'az', 'exercise', 14, 'Praktik Tapşırıq: Təmiz kod refaktorinqi: PEP 8 sabitləri və docstring ilə vergi kalkulyatoru', '{"display_mode":"inline"}'::jsonb, 'b193482b-e3d4-4888-867f-686a25646432', NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('4dcb06f0-4d06-4bbc-80e6-c2d2b144ab4f', '0e718f32-b581-4bec-89eb-2b99f3cf1073', 'az', 'explanation', 15, 'Həll və izah: Təmiz kod refaktorinqi: PEP 8 sabitləri və docstring ilə vergi kalkulyatoru', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"VERGI_FAIZI = 0.14\nSOSIAL_FAIZ = 0.03\n\ndef tutulma_hesabla(brut: float) -> float:\n    \"\"\"Ümumi vergi və sosial tutulmanı hesablayır.\"\"\"\n    return round(brut * (VERGI_FAIZI + SOSIAL_FAIZ), 2)\n\ndef xalis_maas(brut: float) -> float:\n    \"\"\"Brüt maaşdan tutulmaları çıxaraq xalis maaşı qaytarır.\"\"\"\n    return round(brut - tutulma_hesabla(brut), 2)\n\nif __name__ == \"__main__\":\n    print(xalis_maas(float(input())))","reveal_explanation":"Məntiq iki kiçik, sənədləşdirilmiş funksiyaya bölünüb və sehrli ədədlər (`0.14`, `0.03`) sabitlərə çıxarılıb.","verify_stdin":"1000"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('e6cd82f7-bcae-4a0a-8d66-0be21a4dda03', '0e718f32-b581-4bec-89eb-2b99f3cf1073', 'az', 'explanation', 16, 'Müstəqil tapşırıq: PEP 8 ad yoxlayıcısı', '{"text":"`snake_case_dirmi(ad: str) -> bool` funksiyası yazın: ad boş deyilsə, yalnız kiçik ASCII hərf (`a-z`), rəqəm və `_` simvollarından ibarətdirsə və rəqəmlə başlamırsa `True` qaytarsın.","language":"python","reveal_title":"Əvvəlcə özün cəhd et — Nümunə həlli və izahı göstər","reveal_code":"def snake_case_dirmi(ad: str) -> bool:\n    \"\"\"Adın sadə PEP 8 snake_case qaydasına uyğunluğunu yoxlayır.\"\"\"\n    if not ad or ad[0].isdigit():\n        return False\n    return all((\"a\" <= c <= \"z\") or c.isdigit() or c == \"_\" for c in ad)\n\nprint(snake_case_dirmi(\"orta_bal\"), snake_case_dirmi(\"OrtaBal\"))","reveal_explanation":"Bu cür kiçik yoxlayıcı funksiyalar linter alətlərinin (`ruff`, `flake8`) əsas məntiqini göstərir."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('cf0599c1-24d7-44a3-8c78-0c3ebc7b8da5', '0e718f32-b581-4bec-89eb-2b99f3cf1073', 'az', 'quiz', 17, '10.3 Quiz: PEP 8, Clean Code, Docstrings və venv/pip', '{"display_mode":"inline"}'::jsonb, NULL, 'acce24b2-9561-4560-8fdc-f44be67436e1', true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('e3e3b6f1-9e77-4893-80da-8b333d1e9d2a', '0e718f32-b581-4bec-89eb-2b99f3cf1073', 'az', 'summary', 18, 'Dərsin Xülasəsi', '{"key_takeaways":["PEP 8 (`snake_case`, `PascalCase`, `UPPER_SNAKE_CASE`, 4 boşluq) kodun peşəkar oxunaqlılığını təmin edir.","Docstring (`\"\"\"...\"\"\"`) funksiyanın məqsədini izah edir və `.__doc__` atributunda əlçatan olur.","Real layihələrdə həmişə `python -m venv .venv` yaradın və asılılıqları `requirements.txt` faylında qeydə alın."],"completion_criteria":["`parse_requirements` və vergi kalkulyatoru refaktorinq məşqlərini tamamlamaq","Quizi minimum 70% nəticə ilə keçmək"],"next_step_hint":"Təmiz və kiçik funksiyalar yazdıqdan sonra onların hər dəyişiklikdə düzgün işlədiyinə əmin olmaq lazımdır — növbəti dərsdə `unittest` ilə avtomatik vahid testləri quracağıq!"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('09084c12-08b3-44dd-8feb-12b4089fd329', '434f54f9-939c-460f-8e79-987cadcdd590', 'az', 'paragraph', 1, 'Niyə bu mövzunu öyrənirik?', '{"text":"Proqramda bir sətri düzəldəndə başqa yerdə gizli xəta (regression) yaratmamağın yeganə etibarlı yolu avtomatik testlərdir. `unittest` Python-un daxili standart test kitabxanasıdır — əlavə heç nə quraşdırmadan həm lokal kompüterdə, həm də birbaşa Kodera brauzer mühitində (Pyodide) işləyir!","objectives":["`assert` ifadəsini və `AssertionError` mexanizmini anlamaq","`unittest.TestCase` sinfindən törəyən test sinifləri və `test_*` metodları yazmaq","`assertEqual`, `assertTrue`, `assertFalse`, `assertAlmostEqual` və `assertRaises` istifadə etmək","`setUp()` metodu və Arrange-Act-Assert (AAA) strukturu ilə təmiz testlər qurmaq"],"prerequisites":["OOP və irsiyyət (`class Sub(Base):`) (Modul 8)","İstisnalar (`try/except`, `raise`) (Dərs 7.4)"]}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('ec10bfd9-1a93-42b2-8ac3-d174e98ff205', '434f54f9-939c-460f-8e79-987cadcdd590', 'az', 'heading', 2, NULL, '{"level":2,"text":"Sadə izah: Hər dəyişiklikdən sonra işləyən avtomatik müfəttiş"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('ca5c5d8d-8295-4e8b-867c-a632f77fd7e2', '434f54f9-939c-460f-8e79-987cadcdd590', 'az', 'paragraph', 3, NULL, '{"text":"İndiyə qədər yazdığınız funksiyanı yoxlamaq üçün hər dəfə əllə `print()` yazıb gözlə baxırdınız. 50 funksiyalı layihədə bunu əllə etmək qeyri-mümkündür.\n\n**Vahid testi (Unit Test)** hər funksiyanı ayrıca sınaqdan keçirən kiçik avtomatik proqramdır. Bir düymə ilə (və ya `python -m unittest` əmri ilə) 200 test 1 saniyədən az müddətdə işləyir və hansı funksiyanın pozulduğunu dəqiq göstərir."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('b9f77a90-9acf-43c7-8851-4a5d66318244', '434f54f9-939c-460f-8e79-987cadcdd590', 'az', 'example', 4, 'Avtomobil zavodunda keyfiyyət yoxlama xətti', '{"scenario":"Avtomobili satmazdan əvvəl əyləci, işıqları və mühərriki ayrıca sınaqdan keçirirlər. Proqramda da hər funksiyanın normal, sərhəd (0, boş siyahı) və xəta halları ayrıca test metodları ilə yoxlanır.","language":"python","code":"import io\nimport unittest\n\ndef bol(a: float, b: float) -> float:\n    if b == 0:\n        raise ZeroDivisionError(\"Sıfıra bölmək olmaz\")\n    return a / b\n\nclass TestBol(unittest.TestCase):\n    def test_normal_bolme(self):\n        self.assertEqual(bol(10, 2), 5.0)\n\n    def test_sifira_bolme_xetasi(self):\n        with self.assertRaises(ZeroDivisionError):\n            bol(10, 0)\n\nsuite = unittest.defaultTestLoader.loadTestsFromTestCase(TestBol)\nnetice = unittest.TextTestRunner(stream=io.StringIO()).run(suite)\nprint(netice.wasSuccessful(), netice.testsRun)","expected_output":"True 2","walkthrough":"Lokal terminalda faylın sonunda `unittest.main()` yazılır və `python -m unittest` ilə işə salınır. Brauzerdə (`Pyodide`) isə `TestLoader` + `TextTestRunner` istifadə etməklə nəticəni birbaşa proqram içindən oxuya bilirik."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('44ad77e9-d688-4897-8d20-9fcb983f737a', '434f54f9-939c-460f-8e79-987cadcdd590', 'az', 'heading', 5, NULL, '{"level":2,"text":"Texniki izah: `TestCase` metodları, `setUp()` və AAA qaydası"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('ddce1e6c-a4f9-4213-87d3-4e42f2b0bb2b', '434f54f9-939c-460f-8e79-987cadcdd590', 'az', 'paragraph', 6, NULL, '{"text":"1. **Adlandırma:** Yalnız `test_` ön şəkilçisi ilə başlayan metodlar `unittest` tərəfindən test kimi icra olunur (`def yoxla(self):` ötürülür!).\n2. **Əsas assertion metodları:**\n   - `self.assertEqual(a, b)` — dəyərlər bərabərdirmi (`==`)\n   - `self.assertAlmostEqual(a, b, places=2)` — kəsr (`float`) ədədləri yuvarlaqlıq fərqi ilə yoxlayır (`0.1 + 0.2` vs `0.3`)\n   - `self.assertTrue(x)` / `self.assertFalse(x)` / `self.assertIsNone(x)`\n   - `with self.assertRaises(ValueError): ...` — kodun gözlənilən xətanı qaldırdığını sübut edir.\n3. **`setUp(self)`:** Hər bir `test_*` metodundan ƏVVƏL avtomatik çağırılır ki, hər test təmiz, təzə obyektlərlə başlasın (testlər bir-birinə təsir etməsin!).\n4. **AAA (Arrange – Act – Assert):** Hazırla → İcra et → Yoxla."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('8352c82d-45b6-4499-8bdb-3bc4021e766b', '434f54f9-939c-460f-8e79-987cadcdd590', 'az', 'code', 7, '`setUp()` və `assertAlmostEqual` nümunəsi', '{"language":"python","filename":"test_sebet.py","code":"import io\nimport unittest\n\nclass Sebet:\n    def __init__(self) -> None:\n        self.qiymetler: list[float] = []\n    def elave_et(self, q: float) -> None:\n        if q < 0:\n            raise ValueError(\"Mənfi qiymət olmaz\")\n        self.qiymetler.append(q)\n    def cem(self) -> float:\n        return sum(self.qiymetler)\n\nclass TestSebet(unittest.TestCase):\n    def setUp(self) -> None:\n        self.sebet = Sebet()\n\n    def test_kesr_cem(self) -> None:\n        self.sebet.elave_et(0.1)\n        self.sebet.elave_et(0.2)\n        self.assertAlmostEqual(self.sebet.cem(), 0.3, places=5)\n\n    def test_menfi_qiymet_xetasi(self) -> None:\n        with self.assertRaises(ValueError):\n            self.sebet.elave_et(-5.0)\n\nsuite = unittest.defaultTestLoader.loadTestsFromTestCase(TestSebet)\nres = unittest.TextTestRunner(stream=io.StringIO()).run(suite)\nprint(res.wasSuccessful(), res.testsRun)","expected_output":"True 2"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('5a8d42b8-c9fc-4f35-8002-472b1c25e1fd', '434f54f9-939c-460f-8e79-987cadcdd590', 'az', 'code', 8, 'Sadə `assert` ilə funksiya yoxlaması', '{"language":"python","filename":"assert_basics.py","code":"def faktorial(n: int) -> int:\n    if n < 0:\n        raise ValueError(\"Mənfi ədəd olmaz\")\n    cavab = 1\n    for i in range(2, n + 1):\n        cavab *= i\n    return cavab\n\nassert faktorial(0) == 1\nassert faktorial(5) == 120\nprint(\"Bütün assert yoxlamaları keçdi!\")","expected_output":"Bütün assert yoxlamaları keçdi!"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('5a1b5488-cf8a-44db-80e1-99c6c1cc2154', '434f54f9-939c-460f-8e79-987cadcdd590', 'az', 'explanation', 9, 'Sətir-sətir izah və İcra addımları', '{"text":"`assert şərt` doğru olduqda səssiz keçir, yanlış olduqda `AssertionError` qaldırır:","steps":[{"line":9,"note":"Sərhəd halı: `0! == 1`."},{"line":10,"note":"Normal hal: `5! == 120`."}]}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('70d3666f-bf8a-4aad-8784-668ec535125d', '434f54f9-939c-460f-8e79-987cadcdd590', 'az', 'warning', 10, 'Səhv: `assertRaises` blokunu `with` olmadan funksiyanı birbaşa çağırmaq', '{"text":"`self.assertRaises(ValueError, int(\"abc\"))` yazdıqda `int(\"abc\")` `assertRaises`-ə çatmadan dərhal çökməyə səbəb olur!","common_mistake":"import unittest\nt = unittest.TestCase()\nt.assertRaises(ValueError, int(\"abc\"))","why_it_happens":"Python əvvəlcə arqumentləri hesablayır — `int(\"abc\")` dərhal icra olunur və `assertRaises` onu tuta bilmir.","corrected_code":"import unittest\nt = unittest.TestCase()\nwith t.assertRaises(ValueError):\n    int(\"abc\")\nprint(\"Xəta düzgün tutuldu\")","expected_error":"ValueError"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('454cbeb8-f7f0-4dd4-8da3-5659756381be', '434f54f9-939c-460f-8e79-987cadcdd590', 'az', 'exercise', 11, 'Praktik Tapşırıq: `unittest.TestCase` ilə parol yoxlayıcısı testi', '{"display_mode":"inline"}'::jsonb, '55eb3738-8242-40a9-81cc-d44f4b6f31d2', NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('cc156a44-842d-4090-8d5f-9702dc67cf40', '434f54f9-939c-460f-8e79-987cadcdd590', 'az', 'explanation', 12, 'Həll və izah: `unittest.TestCase` ilə parol yoxlayıcısı testi', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"import io\nimport unittest\n\ndef parol_gucludurmu(parol: str) -> bool:\n    if not isinstance(parol, str):\n        raise TypeError(\"Parol mətn olmalıdır\")\n    if len(parol) < 8:\n        return False\n    reqem_var = any(c.isdigit() for c in parol)\n    boyuk_var = any(c.isupper() for c in parol)\n    return reqem_var and boyuk_var\n\nclass TestParol(unittest.TestCase):\n    def test_guclu_parol(self) -> None:\n        self.assertTrue(parol_gucludurmu(\"Kodera2026\"))\n\n    def test_zeif_parollar(self) -> None:\n        self.assertFalse(parol_gucludurmu(\"Ab1\"))\n        self.assertFalse(parol_gucludurmu(\"kodera2026\"))\n        self.assertFalse(parol_gucludurmu(\"KoderaAz\"))\n\n    def test_tip_xetasi(self) -> None:\n        with self.assertRaises(TypeError):\n            parol_gucludurmu(12345678)\n\nif __name__ == \"__main__\":\n    suite = unittest.defaultTestLoader.loadTestsFromTestCase(TestParol)\n    res = unittest.TextTestRunner(stream=io.StringIO()).run(suite)\n    print(res.wasSuccessful())","reveal_explanation":"Üç test metodu funksiyanın müsbət, mənfi (sərhəd) və istisna yollarının hamısını yoxlayır. Gizli test həm də sizin `TestParol` sinfinizin zədəli (buggy) funksiyanı tuta bildiyini sınaqdan keçirir!","verify_stdin":""}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('89592bbd-5da3-40c5-832d-fe3e78a9aeaf', '434f54f9-939c-460f-8e79-987cadcdd590', 'az', 'exercise', 13, 'Praktik Tapşırıq: TDD: `Kassa` sinfi və onun `TestKassa` vahid testləri', '{"display_mode":"inline"}'::jsonb, 'bac270f1-2be4-4581-8299-2595ec210ad1', NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('70c4e1ce-1219-4906-8f23-b469b6fd8e28', '434f54f9-939c-460f-8e79-987cadcdd590', 'az', 'explanation', 14, 'Həll və izah: TDD: `Kassa` sinfi və onun `TestKassa` vahid testləri', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"import io\nimport unittest\n\nclass Kassa:\n    def __init__(self) -> None:\n        self.mebleg = 0.0\n\n    def elave_et(self, qiymet: float) -> None:\n        if qiymet < 0:\n            raise ValueError(\"Qiymət mənfi ola bilməz\")\n        self.mebleg += qiymet\n\n    def endirim_tetbiq_et(self, faiz: float) -> float:\n        if not (0 <= faiz <= 100):\n            raise ValueError(\"Faiz 0–100 aralığında olmalıdır\")\n        return round(self.mebleg * (1 - faiz / 100), 2)\n\nclass TestKassa(unittest.TestCase):\n    def setUp(self) -> None:\n        self.kassa = Kassa()\n\n    def test_hesablama(self) -> None:\n        self.kassa.elave_et(60.0)\n        self.kassa.elave_et(40.0)\n        self.assertAlmostEqual(self.kassa.endirim_tetbiq_et(15), 85.0)\n\n    def test_xetali_girisler(self) -> None:\n        with self.assertRaises(ValueError):\n            self.kassa.elave_et(-1.0)\n        with self.assertRaises(ValueError):\n            self.kassa.endirim_tetbiq_et(120)\n\nif __name__ == \"__main__\":\n    suite = unittest.defaultTestLoader.loadTestsFromTestCase(TestKassa)\n    res = unittest.TextTestRunner(stream=io.StringIO()).run(suite)\n    print(f\"OK:{res.testsRun >= 2 and res.wasSuccessful()}\")","reveal_explanation":"`setUp()` hər testə təzə `Kassa()` verir; `Kassa` isə biznes qaydalarını `ValueError` ilə qoruyur.","verify_stdin":""}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('44df4122-a506-40eb-85c7-b8c95ac053c7', '434f54f9-939c-460f-8e79-987cadcdd590', 'az', 'explanation', 15, 'Müstəqil tapşırıq: `setUp` ilə siyahı əməliyyatlarını təcrid etmək', '{"text":"`TestSiyahi(unittest.TestCase)` sinfində `setUp()` metodu `self.data = [1, 2]` yaratsın, iki ayrı test metodu `self.data.append(...)` etsə belə hər testdə uzunluğun `3` olduğunu sübut etsin.","language":"python","reveal_title":"Əvvəlcə özün cəhd et — Nümunə həlli və izahı göstər","reveal_code":"import io, unittest\n\nclass TestSiyahi(unittest.TestCase):\n    def setUp(self) -> None:\n        self.data = [1, 2]\n    def test_bir(self) -> None:\n        self.data.append(3)\n        self.assertEqual(len(self.data), 3)\n    def test_iki(self) -> None:\n        self.data.append(4)\n        self.assertEqual(len(self.data), 3)\n\ns = unittest.defaultTestLoader.loadTestsFromTestCase(TestSiyahi)\nr = unittest.TextTestRunner(stream=io.StringIO()).run(s)\nprint(r.wasSuccessful(), r.testsRun)","reveal_explanation":"`setUp()` hər testdən əvvəl yenidən işlədiyi üçün testlər bir-birinin vəziyyətini çirkləndirmir."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('b037c86e-8b8e-4536-81ac-ac03ceb1c1d6', '434f54f9-939c-460f-8e79-987cadcdd590', 'az', 'quiz', 16, '10.4 Quiz: unittest və Vahid Testləri', '{"display_mode":"inline"}'::jsonb, NULL, '9f347cf3-5a66-400a-8afe-0e25a455235a', true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('d6f12920-43a4-4d88-8ffa-0077e8ecc57f', '434f54f9-939c-460f-8e79-987cadcdd590', 'az', 'summary', 17, 'Dərsin Xülasəsi', '{"key_takeaways":["`unittest.TestCase` ilə yazılmış `test_*` metodları kod dəyişdikcə xətaları saniyələr içində tutur.","`assertAlmostEqual` kəsr ədədlər, `with self.assertRaises(...)` isə istisna testləri üçün vacibdir.","`setUp()` hər testdən əvvəl təmiz başlanğıc vəziyyəti quraraq test izolyasiyasını qoruyur."],"completion_criteria":["`TestParol` və `Kassa`/`TestKassa` məşqlərini bütün görünən və gizli testlərdən keçirmək","Quizi minimum 70% nəticə ilə tamamlamaq"],"next_step_hint":"Modul 10-da kod keyfiyyəti və test mədəniyyətini qazandıq. İndi Modul 11-də Python-un daxili mexanizmlərinə: iteratorlar, generatorlar, dekoratorlar, kontekst menecerləri və standart kitabxanaya dərindən daxil olacağıq!"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('a45f58af-267e-4b29-88ee-c488ac3e58c3', '8802af5c-4b43-4ba7-8537-1b00af99508a', 'az', 'paragraph', 1, 'Niyə bu mövzunu öyrənirik?', '{"text":"10 milyon sətirlik log faylını adi siyahıya (`list`) yükləmək kompüterin RAM yaddaşını saniyələr içində doldurub proqramı çökdürə bilər. Generatorlar (`yield`) məlumatı bütünlüklə yaddaşda saxlamır — hər dəfə yalnız növbəti 1 elementi tələb olunduqda (lazy evaluation) istehsal edir.","objectives":["Iterable (`list`, `str`, `range`) ilə Iterator (`iter()`, `next()`, `StopIteration`) arasındakı fərqi izah etmək","`yield` açar sözü ilə generator funksiyaları yazmaq","List comprehension (`[...]`) ilə generator ifadəsi (`(...)`) arasındakı yaddaş fərqini anlamaq","Generatorun yalnız bir dəfə gəzilə bilən (one-shot) təbiətini bilmək"],"prerequisites":["Dövrlər (`for`, `while`) (Modul 4)","List comprehension (Dərs 9.1)"]}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('47165539-cf2e-4d95-80b5-2fc30cfe67af', '8802af5c-4b43-4ba7-8537-1b00af99508a', 'az', 'heading', 2, NULL, '{"level":2,"text":"Sadə izah: Bütün çörəkləri anbara yığmaq, yoxsa sifarişlə isti-isti bişirmək?"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('e4915948-5562-4480-8396-1b8333b4c7ca', '8802af5c-4b43-4ba7-8537-1b00af99508a', 'az', 'paragraph', 3, NULL, '{"text":"Siyahı (`list`) bütün elementləri əvvəlcədən hazırlayıb yaddaşa yığır. **Generator** isə \"tənbəl\" (lazy) mexanizmdir: `next()` çağırılana qədər heç nə hesablamır, çağırılanda bir dəyəri `yield` ilə verir və öz yerini yadda saxlayaraq pauza edir.\n\nNövbəti dəfə `next()` (və ya `for` dövrünün növbəti addımı) gəldikdə generator qaldığı sətirdən davam edir. Elementlər bitəndə Python daxildə `StopIteration` siqnalı verir və `for` dövrü səliqə ilə dayanır."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('5ec7c2ec-21f5-40a8-889e-991589af3253', '8802af5c-4b43-4ba7-8537-1b00af99508a', 'az', 'example', 4, 'Avtobus növbəsi bileti aparatı', '{"scenario":"Növbə aparatı əvvəlcədən 1 milyon bilet çap edib yerə tökmür. Hər müştəri düyməni basanda (`next()`) cari nömrəni çap edir (`yield`) və sayğacı 1 vahid irəli çəkir.","language":"python","code":"def geri_sayim(n: int):\n    while n > 0:\n        yield n\n        n -= 1\n\ng = geri_sayim(3)\nprint(next(g), next(g), next(g))","expected_output":"3 2 1","walkthrough":"`return` funksiyanı birdəfəlik bitirir; `yield` isə dəyəri qaytarır, amma funksiyanın lokal dəyişənlərini (`n`) yadda saxlayaraq pauza edir."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('61c93020-038f-42d3-8e3e-6abf2e0c2484', '8802af5c-4b43-4ba7-8537-1b00af99508a', 'az', 'heading', 5, NULL, '{"level":2,"text":"Texniki izah: İterator protokolu (`__iter__`/`__next__`) və Generator ifadələri"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('ceabbe8a-4a35-4b03-8c67-9b72a6ae55dc', '8802af5c-4b43-4ba7-8537-1b00af99508a', 'az', 'paragraph', 6, NULL, '{"text":"- **Iterable:** Üzərində `for` işləyə bilən və `iter(obj)` çağırıldıqda iterator qaytaran obyekt (`list`, `tuple`, `str`, `dict`, `set`).\n- **Iterator:** Həm `__iter__()` (özünü qaytaran), həm də `__next__()` (növbəti elementi verən və bitəndə `StopIteration` qaldıran) metodlarına malik obyekt.\n- **Generator ifadəsi:** Kvadrat mötərizə `[x*x for x in range(10)]` əvəzinə yumru mötərizə `(x*x for x in range(10))` yazıldıqda yaddaşda siyahı yaranmır — birbaşa generator obyekti yaranır. `sum(x*x for x in range(1000))` əlavə siyahı yaratmadan cəmi hesablayır!\n- **Diqqət (tükənmə / exhaustion):** Generator bir dəfə axıra qədər gəzildikdən sonra boşalır; ikinci `for` dövrü 0 element verər."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('15a8f9b0-a068-4bef-8fe1-c7b0397c51d8', '8802af5c-4b43-4ba7-8537-1b00af99508a', 'az', 'code', 7, 'İterator protokolu, `yield` və generator ifadəsi müqayisəsi', '{"language":"python","filename":"generators_demo.py","code":"siyahi = [10, 20]\nit = iter(siyahi)\nprint(next(it), next(it), next(it, \"Bitdi\"))\n\n# Generator ifadəsi: yaddaşda siyahı yaratmadan cəm\nkvadrat_cem = sum(x * x for x in range(1, 5))\nprint(\"Kvadratlar cəmi:\", kvadrat_cem)\n\n# Generator bir dəfə tükənir:\ng = (x * 2 for x in [1, 2, 3])\nprint(\"1-ci gəziş:\", list(g))\nprint(\"2-ci gəziş:\", list(g))","expected_output":"10 20 Bitdi\nKvadratlar cəmi: 30\n1-ci gəziş: [2, 4, 6]\n2-ci gəziş: []"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('582515f4-7c1f-479a-8564-7a07a4d300a3', '8802af5c-4b43-4ba7-8537-1b00af99508a', 'az', 'code', 8, 'Öz sinif-iteratorumuz (`__iter__` və `__next__`)', '{"language":"python","filename":"custom_iterator.py","code":"class AddimSaygaci:\n    def __init__(self, basla: int, son: int, addim: int = 1) -> None:\n        self.cari = basla\n        self.son = son\n        self.addim = addim\n\n    def __iter__(self):\n        return self\n\n    def __next__(self) -> int:\n        if self.cari > self.son:\n            raise StopIteration\n        deyer = self.cari\n        self.cari += self.addim\n        return deyer\n\nprint(list(AddimSaygaci(2, 8, 2)))","expected_output":"[2, 4, 6, 8]"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('8a388a31-10c3-4ef4-80a8-a1e57b669981', '8802af5c-4b43-4ba7-8537-1b00af99508a', 'az', 'explanation', 9, 'Sətir-sətir izah və İcra addımları', '{"text":"Python-da `for` dövrünün arxa planda necə işlədiyini bu sinif açıq göstərir:","steps":[{"line":7,"note":"`for` dövrü əvvəlcə `iter(obyekt)` → `__iter__()` çağırır."},{"line":10,"note":"Hər addımda `next(it)` → `__next__()` çağırılır."},{"line":12,"note":"`StopIteration` qaldırıldıqda `for` dövrü avtomatik dayanır."}]}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('4655886b-18d3-493e-8477-95fdd982091b', '8802af5c-4b43-4ba7-8537-1b00af99508a', 'az', 'warning', 10, 'Səhv: Bitmiş iterator üzərində default dəyərsiz `next()` çağırmaq', '{"text":"İteratorda element qalmadıqda `next(it)` çağırmaq `StopIteration` xətası qaldırır; təhlükəsiz oxumaq üçün `next(it, None)` istifadə olunur.","common_mistake":"it = iter([10])\nprint(next(it))\nprint(next(it))","why_it_happens":"1 elementli iteratordan 2-ci dəfə `next()` istədikdə element qalmadığı üçün `StopIteration` baş verir.","corrected_code":"it = iter([10])\nprint(next(it, None))\nprint(next(it, None))","expected_error":"StopIteration"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('40ce8c01-0a76-4ebd-8888-004defea4e66', '8802af5c-4b43-4ba7-8537-1b00af99508a', 'az', 'exercise', 11, 'Praktik Tapşırıq: `yield` ilə Fibonaççi generatoru (`fibonacci_gen`)', '{"display_mode":"inline"}'::jsonb, 'e99ea996-072f-494a-8c3e-544e9e688b32', NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('3b49f190-b61d-4862-8a55-7c4d75d56ec8', '8802af5c-4b43-4ba7-8537-1b00af99508a', 'az', 'explanation', 12, 'Həll və izah: `yield` ilə Fibonaççi generatoru (`fibonacci_gen`)', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"def fibonacci_gen(n: int):\n    a, b = 0, 1\n    for _ in range(n):\n        yield a\n        a, b = b, a + b\n\nif __name__ == \"__main__\":\n    n = int(input())\n    print(\" \".join(str(x) for x in fibonacci_gen(n)))","reveal_explanation":"`yield a` hər dəfə növbəti Fibonaççi ədədini yaddaşda siyahı yığmadan istehsal edir; `inspect.isgeneratorfunction(fibonacci_gen)` bu funksiyanın həqiqi generator olduğunu təsdiqləyir.","verify_stdin":"6"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('07a48340-e0a1-4abe-8b70-b2e60f2b4b93', '8802af5c-4b43-4ba7-8537-1b00af99508a', 'az', 'exercise', 13, 'Praktik Tapşırıq: Tənbəl (lazy) log filtr generatoru', '{"display_mode":"inline"}'::jsonb, 'bc074eec-a229-40e6-88a6-0b4665f122d9', NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('bb05b273-e6c4-4699-822b-67fc159b6f3c', '8802af5c-4b43-4ba7-8537-1b00af99508a', 'az', 'explanation', 14, 'Həll və izah: Tənbəl (lazy) log filtr generatoru', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"def xeta_setirleri(setirler):\n    for s in setirler:\n        temiz = s.strip()\n        if temiz.startswith(\"ERROR:\"):\n            yield temiz\n\nif __name__ == \"__main__\":\n    n = int(input())\n    loglar = [input() for _ in range(n)]\n    print(next(xeta_setirleri(loglar), \"Xəta yoxdur\"))","reveal_explanation":"İlk `ERROR:` sətri tapılan kimi `next()` dayanır — milyonlarla qalan sətir heç oxunmur!","verify_stdin":"3\nINFO: Başladı\nERROR: Baza bağlandı\nERROR: Vaxt bitdi"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('d2fc55d5-0fbd-4a99-8e76-6ac169666180', '8802af5c-4b43-4ba7-8537-1b00af99508a', 'az', 'explanation', 15, 'Müstəqil tapşırıq: Generator ifadəsi ilə ilk 100-dən böyük kvadratı tapmaq', '{"text":"Siyahı yaratmadan tək sətirdə `next((x*x for x in range(1, 100) if x*x > 100), None)` ilə ilk 100-dən böyük kvadrat ədədi tapıb çap edin.","language":"python","reveal_title":"Əvvəlcə özün cəhd et — Nümunə həlli və izahı göstər","reveal_code":"ilk = next((x * x for x in range(1, 100) if x * x > 100), None)\nprint(ilk)","reveal_explanation":"Generator ifadəsi yalnız `x=11` (`121`) çatana qədər hesablayır və dərhal dayanır."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('5cec35c7-e702-4640-8490-6073ab4056aa', '8802af5c-4b43-4ba7-8537-1b00af99508a', 'az', 'quiz', 16, '11.1 Quiz: İteratorlar və Generatorlar', '{"display_mode":"inline"}'::jsonb, NULL, 'ed222f20-f260-4089-8da0-9ca263322d94', true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('4a0c2496-8da1-4e86-8973-a23f193168ac', '8802af5c-4b43-4ba7-8537-1b00af99508a', 'az', 'summary', 17, 'Dərsin Xülasəsi', '{"key_takeaways":["Iterable (`iter()` qəbul edən) ilə Iterator (`next()` qəbul edən, bitəndə `StopIteration` verən) fərqli anlayışlardır.","`yield` və generator ifadələri `(expr for x in seq)` yaddaş səmərəliliyi və axın emalı üçün əvəzsizdir.","Generator yalnız bir dəfə gəzilə bilər; ikinci dəfə lazımdırsa yenidən yaradılmalıdır."],"completion_criteria":["`fibonacci_gen` və tənbəl `xeta_setirleri` generator məşqlərini tam keçmək","Quizi minimum 70% nəticə ilə tamamlamaq"],"next_step_hint":"İndi Python-da funksiyaların özünü dəyişən kimi ötürməyi, qapanmaları (closures) və real framework-lərin (FastAPI, Flask, pytest) ürəyi olan dekoratorları (`@decorator`) öyrənəcəyik!"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('b89a1fd9-4833-41bc-89dc-a49f9e59a807', 'cc2a2486-854c-4ee4-84b4-bbf4fa445176', 'az', 'paragraph', 1, 'Niyə bu mövzunu öyrənirik?', '{"text":"Python-da `@dataclass`, `@app.get(\"/users\")`, `@login_required`, `@lru_cache` kimi `@` işarəli konstruksiyaları hər yerdə görəcəksiniz. Bunların hamısı **dekoratordur**! Dekoratorların necə işlədiyini dərindən anlamaq sizi adi istifadəçidən peşəkar Python mühəndisinə yüksəldir.","objectives":["Qapanmanın (closure) xarici funksiya bitdikdən sonra da əhatə dəyişənlərini necə yadda saxladığını anlamaq","Daxili funksiyadan xarici lokal dəyişəni yeniləmək üçün `nonlocal` açar sözünü tətbiq etmək","`*args, **kwargs` ilə istənilən funksiyanı bürüyən (wrapper) dekorator yazmaq","`@functools.wraps(func)` istifadə edərək orijinal funksiyanın `__name__` və `__doc__` məlumatlarını qorumaq"],"prerequisites":["Görünüş sahəsi (scope) (Dərs 6.3)","`*args` və `**kwargs` (Dərs 10.2)"]}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('30937085-d2e9-4f05-8da8-a29e206ac345', 'cc2a2486-854c-4ee4-84b4-bbf4fa445176', 'az', 'heading', 2, NULL, '{"level":2,"text":"Sadə izah: Yaddaşlı daxili funksiya və hədiyyə bükümü"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('66bde9a7-9476-47ae-8402-c8850c91f77a', 'cc2a2486-854c-4ee4-84b4-bbf4fa445176', 'az', 'paragraph', 3, NULL, '{"text":"**1) Closure (Qapanma):** Bir funksiyanın içində ikinci funksiya yaradıb onu geri qaytarsanız, daxili funksiya yaradıldığı mühitin dəyişənlərini \"çantasında\" özü ilə aparır.\n\n**2) Dekorator (`@dekorator`):** Mövcud funksiyanın koduna toxunmadan onun ƏVVƏLİNƏ və ya SONUNA əlavə davranış (məsələn, log yazmaq, giriş icazəsini yoxlamaq, çağırışları saymaq, vaxtı ölçmək) əlavə edən bürüyücü funksiyadır. `@dekorator` yazmaq əslində `f = dekorator(f)` deməkdir!"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('eb003172-1811-487d-8a3e-0684d59a8b65', 'cc2a2486-854c-4ee4-84b4-bbf4fa445176', 'az', 'example', 4, 'Hədiyyə qutusunu bürümək', '{"scenario":"Hədiyyənin özünü (orijinal funksiyanı) dəyişmirsiniz — sadəcə ətrafına qoruyucu qutu və lent (dekorator) əlavə edirsiniz. `@functools.wraps` isə qutunun üzərinə orijinal hədiyyənin adını (`__name__`) və izahını (`__doc__`) yenidən yapışdırır.","language":"python","code":"def vurucu_yarat(emsal: int):\n    def vur(x: int) -> int:\n        return x * emsal  # emsal xarici funksiyadan yadda saxlanır (closure)\n    return vur\n\nikiqat = vurucu_yarat(2)\nucqat = vurucu_yarat(3)\nprint(ikiqat(7), ucqat(7))","expected_output":"14 21","walkthrough":"`vurucu_yarat(2)` artıq işini bitirsə də, qaytardığı `ikiqat` funksiyası `emsal = 2` dəyərini öz qapanmasında (`closure`) saxlamağa davam edir."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('833cfb74-d601-4ed0-81aa-36ac94b8fe4b', 'cc2a2486-854c-4ee4-84b4-bbf4fa445176', 'az', 'heading', 5, NULL, '{"level":2,"text":"Texniki izah: `nonlocal`, dekorator strukturu və `functools.wraps`"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('68b69146-1c8e-4501-8dce-2f5155ae8ba2', 'cc2a2486-854c-4ee4-84b4-bbf4fa445176', 'az', 'paragraph', 6, NULL, '{"text":"- **`nonlocal`:** Daxili funksiya xarici funksiyanın dəyişənini OXUYA bilir, amma ona yeni dəyər MƏNİMSƏTMƏK (`say += 1`) istədikdə `nonlocal say` yazmalıdır — əks halda Python `UnboundLocalError` verir.\n- **Standart dekorator şablonu:**\n  1. `def menim_dekoratorum(func):`\n  2. `@functools.wraps(func)`\n  3. `def wrapper(*args, **kwargs):` — əvvəlki iş → `netice = func(*args, **kwargs)` → sonrakı iş → `return netice`\n  4. `return wrapper`\n- **Niyə `@functools.wraps(func)` vacibdir?** Onsuz bürünmüş funksiyanın `f.__name__` dəyəri `\"wrapper\"`, `f.__doc__` dəyəri isə `None` olar — bu isə sazlamanı, sənədləşdirməni və test alətlərini pozur!"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('6238e3b4-9173-4c95-861b-939f4a4ed084', 'cc2a2486-854c-4ee4-84b4-bbf4fa445176', 'az', 'code', 7, '`@functools.wraps` ilə peşəkar dekorator', '{"language":"python","filename":"decorator_wraps.py","code":"from functools import wraps\n\ndef musbet_teleb_et(func):\n    @wraps(func)\n    def wrapper(*args, **kwargs):\n        if any(isinstance(a, (int, float)) and a < 0 for a in args):\n            raise ValueError(\"Mənfi arqument qəbul edilmir\")\n        return func(*args, **kwargs)\n    return wrapper\n\n@musbet_teleb_et\ndef kvadrat_sahe(teref: int) -> int:\n    \"\"\"Kvadratın sahəsini hesablayır.\"\"\"\n    return teref * teref\n\nprint(kvadrat_sahe(6), kvadrat_sahe.__name__, bool(kvadrat_sahe.__doc__))","expected_output":"36 kvadrat_sahe True"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('43ec92d0-46c7-48cb-82bc-8bc93ea13b87', 'cc2a2486-854c-4ee4-84b4-bbf4fa445176', 'az', 'code', 8, '`nonlocal` ilə yaddaşlı sayğac qapanması', '{"language":"python","filename":"closure_nonlocal.py","code":"def saygac_yarat(baslangic: int = 0):\n    say = baslangic\n    def artir(addim: int = 1) -> int:\n        nonlocal say\n        say += addim\n        return say\n    return artir\n\ns = saygac_yarat(10)\nprint(s(), s(5), s())","expected_output":"11 16 17"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('c24a8f28-2766-46c6-893f-0f4b1204472f', 'cc2a2486-854c-4ee4-84b4-bbf4fa445176', 'az', 'explanation', 9, 'Sətir-sətir izah və İcra addımları', '{"text":"`nonlocal say` daxili funksiyaya xarici sahədəki `say` dəyişənini yeniləmək icazəsi verir:","steps":[{"line":2,"note":"`say` xarici funksiyanın lokal dəyişənidir."},{"line":4,"note":"`nonlocal say` olmasa `say += addim` `UnboundLocalError` verər."},{"line":10,"note":"Hər çağırış əvvəlki vəziyyəti qoruyub artırır."}]}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('572acb23-b255-4d97-8bce-92c48145a89f', 'cc2a2486-854c-4ee4-84b4-bbf4fa445176', 'az', 'warning', 10, 'Səhv: Daxili funksiyada `nonlocal` yazmadan xarici dəyişəni artırmaq', '{"text":"`say = say + 1` yazdıqda Python `say`-ı daxili lokal dəyişən kimi tanıyır və hələ təyin edilmədiyinə görə `UnboundLocalError` qaldırır.","common_mistake":"def qur():\n    say = 0\n    def artir():\n        say += 1\n        return say\n    return artir\n\nf = qur()\nf()","why_it_happens":"Daxili funksiyada mənimsətmə (`=`, `+=`) gördükdə Python dəyişəni yerli (local) sayır; xarici qapanmadakı dəyişəni dəyişmək üçün `nonlocal` şərtdir.","corrected_code":"def qur():\n    say = 0\n    def artir():\n        nonlocal say\n        say += 1\n        return say\n    return artir\n\nf = qur()\nprint(f(), f())","expected_error":"UnboundLocalError"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('bf4ed63a-1808-4b1a-8f02-5fa31538acce', 'cc2a2486-854c-4ee4-84b4-bbf4fa445176', 'az', 'exercise', 11, 'Praktik Tapşırıq: Qapanma (Closure) ilə məhdudiyyətli endirim fabriki', '{"display_mode":"inline"}'::jsonb, 'cc517895-109f-477b-847d-3fa8d297b48e', NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('b4e42b81-85a0-4801-8e02-53a8ce2dd888', 'cc2a2486-854c-4ee4-84b4-bbf4fa445176', 'az', 'explanation', 12, 'Həll və izah: Qapanma (Closure) ilə məhdudiyyətli endirim fabriki', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"def endirim_fabrikasi(faiz: float):\n    def tetbiq_et(qiymet: float) -> float:\n        return round(qiymet * (1 - faiz / 100), 2)\n    return tetbiq_et\n\nif __name__ == \"__main__\":\n    faiz = float(input())\n    qiymetler = [float(x) for x in input().split()]\n    hesabla = endirim_fabrikasi(faiz)\n    print(\" \".join(str(hesabla(q)) for q in qiymetler))","reveal_explanation":"Hər `endirim_fabrikasi(faiz)` çağırışı öz `faiz` dəyərini yadda saxlayan müstəqil funksiya qaytarır.","verify_stdin":"20\n100 50"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('b0f997c6-55cf-4780-849a-cd4b8d5eca10', 'cc2a2486-854c-4ee4-84b4-bbf4fa445176', 'az', 'exercise', 13, 'Praktik Tapşırıq: `@functools.wraps` ilə çağırış sayan dekorator (`cagiris_say`)', '{"display_mode":"inline"}'::jsonb, '793f3970-4346-4497-86a2-c4c678f5a9b0', NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('03a2878c-f61a-4573-86f5-1d2c86198426', 'cc2a2486-854c-4ee4-84b4-bbf4fa445176', 'az', 'explanation', 14, 'Həll və izah: `@functools.wraps` ilə çağırış sayan dekorator (`cagiris_say`)', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"from functools import wraps\n\ndef cagiris_say(func):\n    @wraps(func)\n    def wrapper(*args, **kwargs):\n        wrapper.say += 1\n        return func(*args, **kwargs)\n    wrapper.say = 0\n    return wrapper\n\n@cagiris_say\ndef topla(a: int, b: int) -> int:\n    \"\"\"İki ədədi toplayır.\"\"\"\n    return a + b\n\nif __name__ == \"__main__\":\n    n = int(input())\n    for _ in range(n):\n        a, b = map(int, input().split())\n        print(topla(a, b))\n    print(f\"Cəmi çağırış: {topla.say}\")","reveal_explanation":"Python-da funksiyalar da obyekt olduğu üçün `wrapper.say = 0` kimi atribut saxlaya bilirlər; `@wraps(func)` isə `topla.__name__ == \"topla\"` və `topla.__doc__` məlumatlarını qoruyur.","verify_stdin":"2\n3 4\n10 5"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('f2dba238-c9bc-4c00-8529-2b9dd683e467', 'cc2a2486-854c-4ee4-84b4-bbf4fa445176', 'az', 'explanation', 15, 'Müstəqil tapşırıq: Nəticəni böyük hərflərə çevirən dekorator', '{"text":"`@boyuk_herf` dekoratoru yazın: bəzədiyi funksiyanın qaytardığı `str` nəticəni `.upper()` edib qaytarsın və `@wraps(func)` istifadə etsin.","language":"python","reveal_title":"Əvvəlcə özün cəhd et — Nümunə həlli və izahı göstər","reveal_code":"from functools import wraps\n\ndef boyuk_herf(func):\n    @wraps(func)\n    def wrapper(*args, **kwargs):\n        return str(func(*args, **kwargs)).upper()\n    return wrapper\n\n@boyuk_herf\ndef mesaj(ad: str) -> str:\n    return f\"salam, {ad}\"\n\nprint(mesaj(\"kodera\"), mesaj.__name__)","reveal_explanation":"Dekorator funksiyanın qaytardığı dəyəri dəyişdirərək (transform edərək) çağırana ötürür."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('6f5c68ab-0941-4e64-84a2-00049bddfa39', 'cc2a2486-854c-4ee4-84b4-bbf4fa445176', 'az', 'quiz', 16, '11.2 Quiz: Closures, Dekoratorlar və functools.wraps', '{"display_mode":"inline"}'::jsonb, NULL, 'd52bfd4b-c785-449e-82bc-cc361b88512d', true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('034c32c1-07a5-4cfe-8f98-b654f4f59b31', 'cc2a2486-854c-4ee4-84b4-bbf4fa445176', 'az', 'summary', 17, 'Dərsin Xülasəsi', '{"key_takeaways":["Qapanma (closure) xarici sahənin dəyişənlərini yadda saxlayır; onları dəyişmək üçün `nonlocal` işlədilir.","`@dekorator` = `f = dekorator(f)` — mövcud funksiyaya toxunmadan davranış əlavə etməyin ən təmiz yoludur.","Hər peşəkar dekoratorda mütləq `@functools.wraps(func)` istifadə edin."],"completion_criteria":["`endirim_fabrikasi` və `@cagiris_say` məşqlərini tam keçmək","Quizi minimum 70% nəticə ilə tamamlamaq"],"next_step_hint":"İndi `with open(...)` blokunun arxasında gizlənən sehri öyrənəcəyik: öz kontekst menecerlərimizi (`__enter__`/`__exit__`) və layihəyə məxsus xüsusi istisnaları (custom exceptions) yazacağıq!"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('8e181a1d-2250-4a82-8421-5a19b48e689e', 'b0308526-8622-41b3-8242-134cf0f70646', 'az', 'paragraph', 1, 'Niyə bu mövzunu öyrənirik?', '{"text":"Fayllar, verilənlər bazası əlaqələri, şəbəkə bağlantıları və tranzaksiyalar iş bitəndə (hətta arada xəta baş versə belə!) mütləq təmizlənməlidir. Öz kontekst menecerinizi və layihəyə məxsus istisna siniflərinizi (`BalansCatismirXetasi`) yazmaq proqramınızı son dərəcə etibarlı və oxunaqlı edir.","objectives":["Kontekst meneceri protokolunu (`__enter__` və `__exit__`) siniflə tətbiq etmək","`__exit__(self, exc_type, exc_val, exc_tb)` parametrlərini və `True`/`False` qayıdışının fərqini bilmək","`contextlib.contextmanager` dekoratoru ilə qısa kontekst meneceri yazmaq","`Exception` sinfindən törəyən xüsusi istisna (Custom Exception) sinifləri yaratmaq və `raise` etmək"],"prerequisites":["Fayllarla `with open()` və `try/except` (Modul 7)","OOP və irsiyyət (Modul 8), Generatorlar və Dekoratorlar (Dərs 11.1–11.2)"]}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('0b57d34b-533a-474d-8f3d-0e5a413c3187', 'b0308526-8622-41b3-8242-134cf0f70646', 'az', 'heading', 2, NULL, '{"level":2,"text":"Sadə izah: Avtomatik açar-kilid və dəqiq diaqnoz etiketi"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('a1e72377-0633-4fd3-897d-aa02a17928c3', 'b0308526-8622-41b3-8242-134cf0f70646', 'az', 'paragraph', 3, NULL, '{"text":"**1) Kontekst meneceri (`with`):** Otağa girəndə işığı avtomatik yandıran (`__enter__`), çıxanda isə — hətta tələsik və ya xəta ilə çıxsanız belə — işığı mütləq söndürən (`__exit__`) ağıllı sensordur.\n\n**2) Xüsusi istisna (Custom Exception):** Hər biznes xətası üçün ümumi `ValueError` atmaq əvəzinə, `class BalansCatismirXetasi(Exception):` yaradırsınız. Beləcə `except BalansCatismirXetasi:` yazaraq onu digər səhvlərdən dərhal fərqləndirə bilirsiniz."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('7b41d582-f350-4106-8eb2-093d1b98852f', 'b0308526-8622-41b3-8242-134cf0f70646', 'az', 'example', 4, 'Bank tranzaksiyası: ya tam icra, ya geri qaytarma', '{"scenario":"Pul köçürməsi zamanı yarımçıq xəta baş verərsə, kontekst menecerinin `__exit__` metodu `exc_type is not None` olduğunu görür və əməliyyatı təhlükəsiz geri qaytarır (rollback).","language":"python","code":"class BalansCatismirXetasi(Exception):\n    def __init__(self, teleb: float, movcud: float) -> None:\n        self.teleb = teleb\n        self.movcud = movcud\n        super().__init__(f\"Balans çatmır: {teleb} > {movcud}\")\n\ntry:\n    raise BalansCatismirXetasi(150.0, 80.0)\nexcept BalansCatismirXetasi as e:\n    print(e, \"| çatışmayan:\", e.teleb - e.movcud)","expected_output":"Balans çatmır: 150.0 > 80.0 | çatışmayan: 70.0","walkthrough":"Xüsusi istisnalar həmişə `Exception` sinfindən törəməlidir (heç vaxt `BaseException`-dan yox, çünki `BaseException` `KeyboardInterrupt`-ı da əhatə edir)."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('db57d708-56f9-4c05-8d91-9aed31db84d5', 'b0308526-8622-41b3-8242-134cf0f70646', 'az', 'heading', 5, NULL, '{"level":2,"text":"Texniki izah: `__enter__`, `__exit__` və `@contextmanager`"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('d42f27fa-8067-41bd-8144-66b13cf5eee8', 'b0308526-8622-41b3-8242-134cf0f70646', 'az', 'paragraph', 6, NULL, '{"text":"1. **`__enter__(self)`:** `with Obyekt() as x:` blokuna girəndə çağırılır; qaytardığı dəyər `as x` dəyişəninə bağlanır.\n2. **`__exit__(self, exc_type, exc_val, exc_tb)`:** Blokdan çıxanda HƏMİŞƏ çağırılır.\n   - Xəta olmayıbsa, üç parametr də `None` olur.\n   - Xəta baş veribsə, `exc_type` xətanın sinfi (`ValueError` və s.) olur.\n   - `__exit__` `False` (və ya `None`) qaytararsa xəta çölə ötürülür (normal və tövsiyə olunan davranış); `True` qaytararsa xəta udulur (suppressed).\n3. **`@contextmanager`:** `contextlib` modulundan istifadə edərək `yield`-dən əvvəl hazırlıq, `finally:` içində isə təmizlik yazmaqla eyni şeyi qısa funksiya kimi qurmaq olar."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('ca3ddd0c-1a8e-4b21-8e0d-314e3e29dcf2', 'b0308526-8622-41b3-8242-134cf0f70646', 'az', 'code', 7, 'Sinif əsaslı və `@contextmanager` əsaslı kontekst meneceri', '{"language":"python","filename":"context_manager_demo.py","code":"from contextlib import contextmanager\n\nclass Izleyici:\n    def __init__(self, ad: str) -> None:\n        self.ad = ad\n        self.veziyyet = \"gözləyir\"\n    def __enter__(self):\n        self.veziyyet = \"aktiv\"\n        return self\n    def __exit__(self, exc_type, exc_val, exc_tb) -> bool:\n        self.veziyyet = \"xəta\" if exc_type else \"tamamlandı\"\n        return False  # xətanı gizlətmə\n\n@contextmanager\ndef muveqqeti_deyis(luget: dict, acar: str, yeni_deyer):\n    kohne = luget.get(acar)\n    luget[acar] = yeni_deyer\n    try:\n        yield luget\n    finally:\n        luget[acar] = kohne\n\niz = Izleyici(\"hesabat\")\nwith iz:\n    print(\"İçəridə:\", iz.veziyyet)\nprint(\"Çöldə:\", iz.veziyyet)\n\nayar = {\"rejim\": \"prod\"}\nwith muveqqeti_deyis(ayar, \"rejim\", \"test\"):\n    print(\"Müvəqqəti:\", ayar[\"rejim\"])\nprint(\"Bərpa olundu:\", ayar[\"rejim\"])","expected_output":"İçəridə: aktiv\nÇöldə: tamamlandı\nMüvəqqəti: test\nBərpa olundu: prod"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('1d3add74-6c68-4823-8b17-7ee136553a19', 'b0308526-8622-41b3-8242-134cf0f70646', 'az', 'code', 8, 'İstisna iyerarxiyası ilə dəqiq xəta idarəsi', '{"language":"python","filename":"custom_exception_hierarchy.py","code":"class AkademiyaXetasi(Exception):\n    \"\"\"Bütün akademiya domen xətalarının ana sinfi.\"\"\"\n\nclass BalAraliqXetasi(AkademiyaXetasi):\n    \"\"\"Bal 0–100 aralığından kənara çıxdıqda qaldırılır.\"\"\"\n\ndef bal_qeyd_et(bal: int) -> int:\n    if not (0 <= bal <= 100):\n        raise BalAraliqXetasi(f\"Yanlış bal: {bal}\")\n    return bal\n\ntry:\n    bal_qeyd_et(120)\nexcept AkademiyaXetasi as e:\n    print(type(e).__name__, \"->\", e)","expected_output":"BalAraliqXetasi -> Yanlış bal: 120"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('8872e0e9-a224-4d48-8313-9cab2daa0798', 'b0308526-8622-41b3-8242-134cf0f70646', 'az', 'explanation', 9, 'Sətir-sətir izah və İcra addımları', '{"text":"Ana domen xətası (`AkademiyaXetasi`) yaratmaq həm konkret, həm də ümumi tutmağa imkan verir:","steps":[{"line":4,"note":"`BalAraliqXetasi`, `AkademiyaXetasi`-dan törəyir."},{"line":14,"note":"`except AkademiyaXetasi` bütün alt domen xətalarını tuta bilir."}]}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('952758be-8fe2-4b2f-8956-f9337f212ba4', 'b0308526-8622-41b3-8242-134cf0f70646', 'az', 'warning', 10, 'Səhv: `@contextmanager` içində təmizlik kodunu `finally:` olmadan yazmaq', '{"text":"`yield` sonrası təmizlik kodu `try / finally` içində olmasa, `with` blokunda xəta baş verəndə təmizlik ümumiyyətlə işləməz!","common_mistake":"from contextlib import contextmanager\nhadiseler = []\n@contextmanager\ndef pis_menecer():\n    hadiseler.append(\"acildi\")\n    yield\n    hadiseler.append(\"baglandi\")  # xəta olanda işləməyəcək!\n\nwith pis_menecer():\n    raise RuntimeError(\"partladı\")","why_it_happens":"`with` blokundakı istisna generatorun `yield` nöqtəsində yenidən qaldırılır; `try / finally` yoxdursa ondan sonrakı sətir atlanır.","corrected_code":"from contextlib import contextmanager\nhadiseler = []\n@contextmanager\ndef yaxsi_menecer():\n    hadiseler.append(\"acildi\")\n    try:\n        yield\n    finally:\n        hadiseler.append(\"baglandi\")\n\ntry:\n    with yaxsi_menecer():\n        raise RuntimeError(\"partladı\")\nexcept RuntimeError:\n    pass\nprint(hadiseler)","expected_error":"RuntimeError"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('0f12f20a-192d-4cb2-875d-211dee42d5b8', 'b0308526-8622-41b3-8242-134cf0f70646', 'az', 'exercise', 11, 'Praktik Tapşırıq: Tranzaksiya qoruyucusu kontekst meneceri (`SiyahiTranzaksiyasi`)', '{"display_mode":"inline"}'::jsonb, 'b22de447-543e-44b7-8433-3abf947903f5', NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('bd1fe2f9-79c8-493d-83e1-26a5204af461', 'b0308526-8622-41b3-8242-134cf0f70646', 'az', 'explanation', 12, 'Həll və izah: Tranzaksiya qoruyucusu kontekst meneceri (`SiyahiTranzaksiyasi`)', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"class SiyahiTranzaksiyasi:\n    def __init__(self, siyahi: list) -> None:\n        self.siyahi = siyahi\n        self.muveqqeti: list = []\n\n    def __enter__(self) -> list:\n        self.muveqqeti = list(self.siyahi)\n        return self.muveqqeti\n\n    def __exit__(self, exc_type, exc_val, exc_tb) -> bool:\n        if exc_type is None:\n            self.siyahi[:] = self.muveqqeti\n        return False\n\nif __name__ == \"__main__\":\n    ededler = [int(x) for x in input().split()]\n    yeniler = input().split()\n    try:\n        with SiyahiTranzaksiyasi(ededler) as tmp:\n            for token in yeniler:\n                tmp.append(int(token))\n    except ValueError:\n        pass\n    print(ededler)","reveal_explanation":"Bu real verilənlər bazası tranzaksiyalarının (atomicity: ya hamısı, ya heç biri) klassik kontekst meneceri modelidir!","verify_stdin":"1 2\n3 4"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('589d2c10-ab4a-4588-8fc7-5fa88c84bf37', 'b0308526-8622-41b3-8242-134cf0f70646', 'az', 'exercise', 13, 'Praktik Tapşırıq: Xüsusi istisna iyerarxiyası ilə ödəniş yoxlayıcısı', '{"display_mode":"inline"}'::jsonb, 'da96908c-6596-4ded-85f9-90a20bfc0be7', NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('6b1ca345-d199-4df4-80a7-3e03b338ab62', 'b0308526-8622-41b3-8242-134cf0f70646', 'az', 'explanation', 14, 'Həll və izah: Xüsusi istisna iyerarxiyası ilə ödəniş yoxlayıcısı', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"class OdenisXetasi(Exception):\n    pass\n\nclass YanlisMeblegXetasi(OdenisXetasi):\n    pass\n\nclass BalansCatismirXetasi(OdenisXetasi):\n    pass\n\ndef ode(balans: float, mebleg: float) -> float:\n    if mebleg <= 0:\n        raise YanlisMeblegXetasi(\"Məbləğ müsbət olmalıdır\")\n    if mebleg > balans:\n        raise BalansCatismirXetasi(\"Balans çatmır\")\n    return round(balans - mebleg, 2)\n\nif __name__ == \"__main__\":\n    b = float(input())\n    m = float(input())\n    try:\n        print(ode(b, m))\n    except OdenisXetasi as e:\n        print(f\"{type(e).__name__}: {e}\")","reveal_explanation":"Həm konkret istisnaları (`YanlisMeblegXetasi`, `BalansCatismirXetasi`), həm də onların ortaq ana sinfini (`OdenisXetasi`) tutmaq mümkündür.","verify_stdin":"100\n35.5"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('5f97aed9-a345-4954-8150-f3f1825d7b81', 'b0308526-8622-41b3-8242-134cf0f70646', 'az', 'explanation', 15, 'Müstəqil tapşırıq: `@contextmanager` ilə icra addımlarının qeydi', '{"text":"`@contextmanager` ilə `blok(ad: str)` meneceri yazın: girişdə `f\"START:{ad}\"`, `finally` blokunda isə `f\"END:{ad}\"` çap etsin.","language":"python","reveal_title":"Əvvəlcə özün cəhd et — Nümunə həlli və izahı göstər","reveal_code":"from contextlib import contextmanager\n\n@contextmanager\ndef blok(ad: str):\n    print(f\"START:{ad}\")\n    try:\n        yield\n    finally:\n        print(f\"END:{ad}\")\n\nwith blok(\"sync\"):\n    print(\"WORK\")","reveal_explanation":"`try / finally` sayəsində blok içində xəta baş versə belə `END:sync` mütləq icra olunur."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('c42dc72c-e3b0-4301-8c3c-4d6ca1afcaa2', 'b0308526-8622-41b3-8242-134cf0f70646', 'az', 'quiz', 16, '11.3 Quiz: Kontekst Menecerləri və Xüsusi İstisnalar', '{"display_mode":"inline"}'::jsonb, NULL, '77cca4e7-57a1-49d2-8855-dcf94dba415f', true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('97640981-cd25-4a82-8b9a-13a36d419237', 'b0308526-8622-41b3-8242-134cf0f70646', 'az', 'summary', 17, 'Dərsin Xülasəsi', '{"key_takeaways":["Sinifdə `__enter__` / `__exit__` və ya `contextlib.contextmanager` + `try/finally` resurs təhlükəsizliyi yaradır.","`__exit__` içində `exc_type is None` yoxlaması xətasız commit və xətalı rollback arasında qərar verməyə imkan verir.","Layihəyə məxsus `Exception` alt-sinifləri biznes qaydalarını aydın və idarəolunan edir."],"completion_criteria":["`SiyahiTranzaksiyasi` və `OdenisXetasi` məşqlərini bütün testlərdən keçirmək","Quizi minimum 70% nəticə ilə tamamlamaq"],"next_step_hint":"İndi Python-un gündəlik mühəndislikdə ən çox istifadə olunan standart kitabxana alətlərini öyrənəcəyik: `re`, `datetime`, `pathlib`, `csv`, `Counter` və `defaultdict`!"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('db082a0e-48c4-422d-862f-4e8ad5b3fb97', 'f61942f9-2696-4e69-8a04-2b8b07563c86', 'az', 'paragraph', 1, 'Niyə bu mövzunu öyrənirik?', '{"text":"Python-un \"batareyalar daxildir\" (batteries included) fəlsəfəsi onun zəngin standart kitabxanasındadır. Mətndən nömrə çıxarmaq (`re`), bitmə tarixini hesablamaq (`datetime`), əməliyyat sistemindən asılı olmayan yollar qurmaq (`pathlib`), cədvəl oxumaq (`csv`) və tezlik/qruplaşdırma hesablamaq (`Counter`, `defaultdict`) üçün kənar paket quraşdırmağa belə ehtiyac yoxdur — hamısı həm lokal Python-da, həm də brauzerdəki Pyodide mühitində hazır işləyir!","objectives":["`re.search`, `re.findall` və `re.sub` ilə mətn şablonlarını tapmaq və təmizləmək","`datetime.date`, `datetime.fromisoformat` və `timedelta` ilə tarix hesablamaları aparmaq","`pathlib.Path` ilə müasir fayl yolu əməliyyatları (`.stem`, `.suffix`, `/`, `.read_text()`, `.write_text()`) icra etmək","`csv.DictReader`, `collections.Counter` və `collections.defaultdict` ilə məlumat analitikası qurmaq"],"prerequisites":["Mətnlər, lüğətlər və fayllarla iş (Modullar 3, 5, 7)"]}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('c26b0b5c-66db-49e1-8510-cd9572227bbe', 'f61942f9-2696-4e69-8a04-2b8b07563c86', 'az', 'heading', 2, NULL, '{"level":2,"text":"Sadə izah: Proqramçının İsveçrə bıçağı dəsti"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('7947566a-0c9a-4877-84b1-e012c618bb44', 'f61942f9-2696-4e69-8a04-2b8b07563c86', 'az', 'paragraph', 3, NULL, '{"text":"Real layihələrdə ən tez-tez qarşılaşdığınız 5 tapşırıq və onların rəsmi Python aləti:\n1. **Mətndə şablon axtarmaq** (e-poçt, telefon, sifariş kodu) → `re`\n2. **Tarix və müddət hesablamaq** (\"14 gün sonra hansı tarixdir?\") → `datetime` + `timedelta`\n3. **Fayl yolları ilə işləmək** (`qovluq / \"hesabat.csv\"`) → `pathlib.Path`\n4. **Excel/CSV cədvəl məlumatını oxumaq** → `csv`\n5. **Tezlik saymaq və avtomatik qruplaşdırmaq** → `collections.Counter` və `collections.defaultdict`"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('e994802d-fd57-4d1d-82e5-8c0278197ca4', 'f61942f9-2696-4e69-8a04-2b8b07563c86', 'az', 'example', 4, 'Əllə velosiped icad etməmək', '{"scenario":"Bir sözün mətndə neçə dəfə keçdiyini saymaq üçün 5 sətir `if/else` yazmaq yerinə `Counter(sozler).most_common(3)` yazmaq həm daha qısa, həm daha sürətli, həm də xətasızdır.","language":"python","code":"from collections import Counter, defaultdict\n\nsaylar = Counter([\"alma\", \"armud\", \"alma\", \"nar\", \"alma\"])\nprint(saylar.most_common(2))\n\nqruplar: defaultdict[str, list[str]] = defaultdict(list)\nfor ad, qrup in [(\"Aysel\", \"A\"), (\"Murad\", \"B\"), (\"Nigar\", \"A\")]:\n    qruplar[qrup].append(ad)\nprint(dict(qruplar))","expected_output":"[(''alma'', 3), (''armud'', 1)]\n{''A'': [''Aysel'', ''Nigar''], ''B'': [''Murad'']}","walkthrough":"`defaultdict(list)` olmayan açara müraciət etdikdə `KeyError` vermir — avtomatik yeni boş siyahı `[]` yaradır!"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('e836dba0-5ffe-42b8-8009-50a92e6aecb2', 'f61942f9-2696-4e69-8a04-2b8b07563c86', 'az', 'heading', 5, NULL, '{"level":2,"text":"Texniki izah: `re`, `datetime`, `pathlib`, `csv` birlikdə"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('9370906a-2f2b-4cf5-831b-3492f986684c', 'f61942f9-2696-4e69-8a04-2b8b07563c86', 'az', 'paragraph', 6, NULL, '{"text":"- **`re` (Regular Expressions):** Həmişə **raw string** (`r\"...\"`) yazın ki, `\\d` kimi işarələr Python tərəfindən səhv yozulmasın:\n  - `\\d` (rəqəm), `\\w` (hərf/rəqəm/`_`), `+` (1 və ya daha çox), `{n}` (dəqiq `n` dəfə), `\\s+` (boşluqlar).\n  - `re.findall(pattern, text)` bütün uyğunluqları siyahı kimi qaytarır; `re.sub(pattern, repl, text)` əvəzləyir.\n- **`datetime` & `timedelta`:** `date.fromisoformat(\"2026-05-01\") + timedelta(days=14)` → `2026-05-15`; iki tarixin fərqi `(d2 - d1).days` verir.\n- **`pathlib.Path`:** `p = Path(\"data\") / \"sales.csv\"` — `p.name` (`\"sales.csv\"`), `p.stem` (`\"sales\"`), `p.suffix` (`\".csv\"`). Windows-da da, Linux-da da `/` operatoru düzgün işləyir.\n- **`csv`:** `csv.DictReader(io.StringIO(metn))` və ya fayl obyekti hər sətri sütun adlarına görə lüğət kimi oxuyur."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('7d9ecb72-ecc5-4644-83ce-8dbceff12a8d', 'f61942f9-2696-4e69-8a04-2b8b07563c86', 'az', 'code', 7, '`re`, `datetime`, `pathlib` və `csv` bir arada', '{"language":"python","filename":"stdlib_toolkit.py","code":"import csv\nimport io\nimport re\nfrom datetime import date, timedelta\nfrom pathlib import Path\n\n# 1. re: sifariş kodlarını tapmaq\nkodlar = re.findall(r\"ORD-\\d{4}\", \"Sifarişlər: ORD-1024 və ORD-2048\")\nprint(\"Kodlar:\", kodlar)\n\n# 2. datetime & timedelta\nbasla = date.fromisoformat(\"2026-03-01\")\nson = basla + timedelta(days=10)\nprint(\"Son tarix:\", son.isoformat(), \"| Fərq:\", (son - basla).days)\n\n# 3. pathlib.Path\np = Path(\"hesabatlar\") / \"mart_2026.csv\"\nprint(p.name, p.stem, p.suffix)\n\n# 4. csv.DictReader\ncsv_metn = \"ad,mebleg\\nAysel,40\\nMurad,60\"\ncem = sum(int(s[\"mebleg\"]) for s in csv.DictReader(io.StringIO(csv_metn)))\nprint(\"CSV cəmi:\", cem)","expected_output":"Kodlar: [''ORD-1024'', ''ORD-2048'']\nSon tarix: 2026-03-11 | Fərq: 10\nmart_2026.csv mart_2026 .csv\nCSV cəmi: 100"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('e4c8c374-302d-4751-8985-1f4771abdde2', 'f61942f9-2696-4e69-8a04-2b8b07563c86', 'az', 'code', 8, '`pathlib.Path` ilə fayl yazıb oxumaq (Pyodide MEMFS daxilində də işləyir!)', '{"language":"python","filename":"pathlib_rw.py","code":"from pathlib import Path\n\nfayl = Path(\"temp_kodera_demo.txt\")\nfayl.write_text(\"Sətir 1\\nSətir 2\", encoding=\"utf-8\")\nsetirler = fayl.read_text(encoding=\"utf-8\").splitlines()\nfayl.unlink()  # müvəqqəti faylı təmizləyirik\nprint(len(setirler), setirler[0])","expected_output":"2 Sətir 1"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('964e4259-285f-48ce-85ec-da120989cc9f', 'f61942f9-2696-4e69-8a04-2b8b07563c86', 'az', 'explanation', 9, 'Sətir-sətir izah və İcra addımları', '{"text":"`Path.write_text` və `Path.read_text` kiçik fayllar üçün `with open(...)` yazılışını 1 sətrə endirir:","steps":[{"line":4,"note":"Faylı yaradır, UTF-8 ilə yazır və avtomatik bağlayır."},{"line":6,"note":"`.unlink()` müvəqqəti faylı silir."}]}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('ffe65276-56a9-4209-802f-94f0965b5382', 'f61942f9-2696-4e69-8a04-2b8b07563c86', 'az', 'warning', 10, 'Səhv: `re` axtarışında tapılmayan nəticənin `.group()` metodunu yoxlamadan çağırmaq', '{"text":"`re.search(...)` heç nə tapmadıqda `None` qaytarır; birbaşa `.group()` çağırmaq `AttributeError` verir!","common_mistake":"import re\nm = re.search(r\"\\d+\", \"rəqəm yoxdur\")\nprint(m.group())","why_it_happens":"`m` `None` olduğu üçün `None.group()` `AttributeError` qaldırır.","corrected_code":"import re\nm = re.search(r\"\\d+\", \"rəqəm yoxdur\")\nprint(m.group() if m else \"Tapılmadı\")","expected_error":"AttributeError"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('6c2f5060-7a7c-4a6d-8e88-6f7a57c207d9', 'f61942f9-2696-4e69-8a04-2b8b07563c86', 'az', 'exercise', 11, 'Praktik Tapşırıq: `re` ilə sifariş kodlarını çıxarmaq və artıq boşluqları təmizləmək', '{"display_mode":"inline"}'::jsonb, '75739559-d88e-42a2-86ac-84b8b64512b6', NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('98fda2f7-8488-4501-8c6f-9acb05da0d6e', 'f61942f9-2696-4e69-8a04-2b8b07563c86', 'az', 'explanation', 12, 'Həll və izah: `re` ilə sifariş kodlarını çıxarmaq və artıq boşluqları təmizləmək', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"import re\n\ndef kodlari_tap(metn: str) -> list[str]:\n    return re.findall(r\"AZ-\\d{4}\\b\", metn)\n\ndef bosluqlari_temizle(metn: str) -> str:\n    return re.sub(r\"\\s+\", \" \", metn).strip()\n\nif __name__ == \"__main__\":\n    xam = input()\n    print(bosluqlari_temizle(xam))\n    kodlar = kodlari_tap(xam)\n    print(\", \".join(kodlar) if kodlar else \"Yoxdur\")","reveal_explanation":"`r\"AZ-\\d{4}\\b\"` dəqiq 4 rəqəmli kodları tutur (5 rəqəmli `AZ-12345`-i səhvən götürmür!), `re.sub(r\"\\s+\", \" \", ...)` isə bütün boşluq/tab ardıcıllıqlarını normallaşdırır.","verify_stdin":"   Sifariş   AZ-1024   və   AZ-9088   hazırdır  "}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('028fc190-cf12-4374-891a-d8a1b05d3617', 'f61942f9-2696-4e69-8a04-2b8b07563c86', 'az', 'exercise', 13, 'Praktik Tapşırıq: `datetime` və `timedelta` ilə abunəlik bitmə tarixi kalkulyatoru', '{"display_mode":"inline"}'::jsonb, '662a9cde-7ee0-4b62-87d6-b2e7baa63725', NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('874a9eda-c512-48a7-8b87-0139574bfcbc', 'f61942f9-2696-4e69-8a04-2b8b07563c86', 'az', 'explanation', 14, 'Həll və izah: `datetime` və `timedelta` ilə abunəlik bitmə tarixi kalkulyatoru', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"from datetime import date, timedelta\n\ndef bitme_tarixi(baslama_iso: str, gun_sayi: int) -> str:\n    d = date.fromisoformat(baslama_iso)\n    return (d + timedelta(days=gun_sayi)).isoformat()\n\ndef qalan_gun(bugun_iso: str, son_iso: str) -> int:\n    return (date.fromisoformat(son_iso) - date.fromisoformat(bugun_iso)).days\n\nif __name__ == \"__main__\":\n    baslama = input().strip()\n    gun = int(input())\n    bugun = input().strip()\n    son = bitme_tarixi(baslama, gun)\n    print(son)\n    print(qalan_gun(bugun, son))","reveal_explanation":"`datetime.date` uzun illəri (fevral 29) və ay sonlarını avtomatik dəqiq hesablayır — təqvim hesablamalarını heç vaxt əllə etməyin!","verify_stdin":"2026-01-25\n10\n2026-02-01"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('ffb67e8f-efd4-4de0-8b39-143432ad6677', 'f61942f9-2696-4e69-8a04-2b8b07563c86', 'az', 'exercise', 15, 'Praktik Tapşırıq: `pathlib`, `csv`, `Counter` və `defaultdict` ilə satış analitikası', '{"display_mode":"inline"}'::jsonb, 'c9fcd501-f9a3-4a85-8175-4fc23f56b273', NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('cea037f3-974d-40d7-87fa-834d9feae493', 'f61942f9-2696-4e69-8a04-2b8b07563c86', 'az', 'explanation', 16, 'Həll və izah: `pathlib`, `csv`, `Counter` və `defaultdict` ilə satış analitikası', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"import csv\nfrom collections import Counter, defaultdict\nfrom pathlib import Path\n\nif __name__ == \"__main__\":\n    n = int(input())\n    csv_metn = \"\\n\".join(input() for _ in range(n))\n    fayl = Path(\"satis_demo.csv\")\n    fayl.write_text(csv_metn, encoding=\"utf-8\")\n    kat_cem: defaultdict[str, int] = defaultdict(int)\n    mehsul_say: Counter[str] = Counter()\n    try:\n        with fayl.open(\"r\", encoding=\"utf-8\", newline=\"\") as f:\n            for setir in csv.DictReader(f):\n                kat_cem[setir[\"kateqoriya\"]] += int(setir[\"mebleg\"])\n                mehsul_say[setir[\"mehsul\"]] += 1\n    finally:\n        if fayl.exists():\n            fayl.unlink()\n    for kat, cem in sorted(kat_cem.items()):\n        print(f\"{kat}: {cem}\")\n    top_ad, top_say = sorted(mehsul_say.items(), key=lambda x: (-x[1], x[0]))[0]\n    print(f\"Top: {top_ad} ({top_say})\")","reveal_explanation":"Dörd standart kitabxana (`pathlib`, `csv`, `defaultdict`, `Counter`) birlikdə real analitika boru kəməri (pipeline) əmələ gətirir və Pyodide yaddaş fayl sistemində (MEMFS) qüsursuz işləyir.","verify_stdin":"5\nkateqoriya,mehsul,mebleg\nKitab,Python,25\nTexnika,Siçan,30\nKitab,Python,25\nTexnika,Klaviatura,70"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('4a96dea2-99ac-40a0-8ac3-556f7c5b28ae', 'f61942f9-2696-4e69-8a04-2b8b07563c86', 'az', 'explanation', 17, 'Müstəqil tapşırıq: `Counter` ilə mətndəki ən çox işlənən 2 söz', '{"text":"`re.findall(r\"[a-zA-ZəöüçşğıƏÖÜÇŞĞI]+\", metn.lower())` və `Counter.most_common(2)` istifadə edərək `\"Kod yaz, kod oxu, təmiz kod!\"` cümləsində ən çox keçən 2 sözü çap edin.","language":"python","reveal_title":"Əvvəlcə özün cəhd et — Nümunə həlli və izahı göstər","reveal_code":"import re\nfrom collections import Counter\n\nmetn = \"Kod yaz, kod oxu, təmiz kod!\"\nsozler = re.findall(r\"[a-zA-ZəöüçşğıƏÖÜÇŞĞI]+\", metn.lower())\nprint(Counter(sozler).most_common(2))","reveal_explanation":"Regex durğu işarələrini təmizləyir, `Counter.most_common(2)` isə ən tez-tez rast gəlinən sözləri dərhal qaytarır."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('80b771c5-39ff-4c0a-874b-e18f06158b00', 'f61942f9-2696-4e69-8a04-2b8b07563c86', 'az', 'quiz', 18, '11.4 Quiz: re, datetime, pathlib, csv və collections', '{"display_mode":"inline"}'::jsonb, NULL, '3b169e20-b43e-4894-8ef1-127b3d2f319d', true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('160c8754-f4f6-4b57-83df-d7b6c2a5f6cb', 'f61942f9-2696-4e69-8a04-2b8b07563c86', 'az', 'summary', 19, 'Dərsin Xülasəsi', '{"key_takeaways":["`re` (`findall`, `search`, `sub` + `r\"...\"`) mətn analizi və təmizləməsində çox güclüdür.","`datetime`/`timedelta` təqvim hesablamalarını, `pathlib.Path` fayl yollarını, `csv.DictReader` cədvəlləri təhlükəsiz idarə edir.","`collections.Counter` və `collections.defaultdict` tezlik və qruplaşdırma kodunu qısa və sürətli edir."],"completion_criteria":["`re`, `datetime` və `pathlib+csv+Counter` məşqlərinin üçünü də tam keçmək","Quizi minimum 70% nəticə ilə tamamlamaq"],"next_step_hint":"Modul 11-i tamamladınız! İndi final Modul 12-yə — Real Dünya Python, Verilənlər Bazası (`sqlite3` + SQL), REST API & FastAPI, Big-O mürəkkəbliyi, `asyncio` və Böyük Buraxılış Layihəsinə keçirik!"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('56158560-9c3e-46fe-8dce-09208c6f788d', '42aeb8c1-cfc0-4952-86ad-825d04413fc4', 'az', 'paragraph', 1, 'Niyə bu mövzunu öyrənirik?', '{"text":"Real tətbiqlər məlumatları adi `.txt` fayllarında deyil, relasiyalı verilənlər bazalarında (SQLite, PostgreSQL) saxlayır. Python-un standart `sqlite3` modulu lokal kompüterdə sıfır quraşdırma ilə işləyir, amma yanlış yazılış (`f-string` ilə SQL qurmaq) proqramı ən təhlükəli kibertəhlükəsizlik boşluğuna — **SQL Injection** hücumuna açıq qoyur!","objectives":["Lokal Python-da `sqlite3.connect()`, `with conn:` və `cursor.execute()` axınını anlamaq","`f-string` ilə SQL qurmağın niyə **SQL Injection** yaratdığını real nümunə ilə izah etmək","Parametrləşdirilmiş sorğuların (`WHERE email = ?`, `(email,)`) məlumatı koddan necə ayırdığını bilmək","Python məlumat modellərini Kodera **SQL Playground** (`/dashboard/lab`) təcrübəsi ilə əlaqələndirmək"],"prerequisites":["Kontekst menecerləri (`with`) (Dərs 11.3)","SQL `SELECT` / `WHERE` təməl anlayışı (və ya Kodera SQL Playground)"]}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('fcd2a3ae-9ddc-4852-836c-597619d1bfcf', '42aeb8c1-cfc0-4952-86ad-825d04413fc4', 'az', 'heading', 2, NULL, '{"level":2,"text":"Sadə izah: Baza sorğusunu təhlükəsiz blank kimi doldurmaq"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('abbe9eb9-08fa-4480-8f0a-d557542dca09', '42aeb8c1-cfc0-4952-86ad-825d04413fc4', 'az', 'paragraph', 3, NULL, '{"text":"Təsəvvür edin ki, bir istifadəçi ad yerinə `Aysel` deyil, `'' OR ''1''=''1` yazır. Əgər siz SQL sorğusunu `f\"SELECT * FROM users WHERE name = ''{ad}''\"` kimi birləşdirsəniz, verilənlər bazası bunu yeni SQL əmri kimi oxuyub BÜTÜN istifadəçilərin məlumatını sızdırar!\n\n**Parametrləşdirilmiş sorğu (`?` yer tutucusu)** isə SQL əmrini və istifadəçinin dəyərini ayrı göndərir. Verilənlər bazası `'' OR ''1''=''1` yazısını SQL əmri kimi deyil, sadəcə qəribə bir mətn kimi axtarır və hücum tamamilə zərərsizləşir."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('63dcba25-eaf5-4ac9-8a06-cd357773d81b', '42aeb8c1-cfc0-4952-86ad-825d04413fc4', 'az', 'example', 4, 'İmzalanmış rəsmi blank vs ağ kağız', '{"scenario":"Rəsmi blankda qaydalar əvvəlcədən çap olunub, siz yalnız boş xanaya (`?`) adınızı yazırsınız — ora yeni qanun əlavə edə bilməzsiniz. Parametrləşdirilmiş SQL sorğusu da bazaya əvvəlcə struktur planını, sonra isə xanaların dəyərlərini ayrıca göndərir.","language":"python","code":"ad = \"'' OR ''1''=''1\"\ntehlukeli_sql = f\"SELECT * FROM students_demo WHERE full_name = ''{ad}''\"\nprint(\"Təhlükəli:\", tehlukeli_sql)\nprint(\"Təhlükəsiz şablon: SELECT * FROM students_demo WHERE full_name = ? | params:\", (ad,))","expected_output":"Təhlükəli: SELECT * FROM students_demo WHERE full_name = '''' OR ''1''=''1''\nTəhlükəsiz şablon: SELECT * FROM students_demo WHERE full_name = ? | params: (\"'' OR ''1''=''1\",)","walkthrough":"Birinci sətirdə `OR ''1''=''1''` həmişə doğrudur! İkinci yanaşmada isə SQL strukturuna heç bir kənar komanda qarışmır."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('d58f1ded-c9bd-4730-85c6-22a8862e1827', '42aeb8c1-cfc0-4952-86ad-825d04413fc4', 'az', 'heading', 5, NULL, '{"level":2,"text":"Texniki izah: Lokal `sqlite3` + Kodera SQL Playground və Pyodide qeydi"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('c4424c77-300a-4b07-80dc-92a12c90d021', '42aeb8c1-cfc0-4952-86ad-825d04413fc4', 'az', 'paragraph', 6, NULL, '{"text":"- **Lokal Python-da `sqlite3`:** `conn = sqlite3.connect(\"kodera.db\")`, `with conn:` uğurlu olanda avtomatik `COMMIT`, xəta olanda `ROLLBACK` edir.\n- **Tək parametrli kortej qaydası:** `cursor.execute(\"SELECT * FROM users WHERE id = ?\", (user_id,))` — `(user_id,)` içindəki **vergül** mütləqdir, çünki `execute` ikinci arqument kimi kortej/ardıcıllıq gözləyir!\n- **Brauzer Pyodide 0.27.5 uyğunluq qeydi:** Kodera-nın sürətli izolyasiya olunmuş Pyodide 0.27.5 əsas mühitinə C-əsaslı `sqlite3` genişlənməsi daxil deyil. Buna görə:\n  1. Həqiqi interaktiv SQL sorğularını (SELECT, JOIN, GROUP BY, `students_demo` cədvəli) birbaşa **Kodera SQL Playground** (`/dashboard/lab`) bölməsində real brauzer SQLite (`sql.js`) üzərində icra edə bilərsiniz!\n  2. Aşağıdakı Python məşqlərində isə Pyodide-də 100% işləyən təhlükəsiz parametrləşdirilmiş sorğu bağlayıcısı və SQL Injection-a davamlı mini-cədvəl mühərriki yazacağıq."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('be11281c-6b15-419b-8880-bd0b0b663028', '42aeb8c1-cfc0-4952-86ad-825d04413fc4', 'az', 'code', 7, 'Lokal Python-da real `sqlite3` istifadəsi (kompüterdə icra üçün nümunə)', '{"language":"python","filename":"sqlite_local_example.py","code":"import sqlite3\n\nwith sqlite3.connect(\"kodera_local.db\") as conn:\n    cur = conn.cursor()\n    cur.execute(\"\"\"\n        CREATE TABLE IF NOT EXISTS students_demo (\n            id INTEGER PRIMARY KEY,\n            full_name TEXT NOT NULL,\n            gpa REAL NOT NULL\n        )\n    \"\"\")\n    # TƏHLÜKƏSİZ: parametrləşdirilmiş INSERT və SELECT\n    cur.execute(\n        \"INSERT INTO students_demo (full_name, gpa) VALUES (?, ?)\",\n        (\"Aysel Məmmədova\", 94.5),\n    )\n    rows = cur.execute(\n        \"SELECT full_name, gpa FROM students_demo WHERE gpa >= ?\",\n        (85.0,),\n    ).fetchall()\n    print(rows)"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('e61035df-b7c5-4a5c-88f6-811901b7dd69', '42aeb8c1-cfc0-4952-86ad-825d04413fc4', 'az', 'code', 8, 'Pyodide-də işləyən təhlükəsiz SQL parametr bağlayıcısı modeli', '{"language":"python","filename":"safe_sql_binder.py","code":"def sql_deyer_formatla(val: int | float | str | None) -> str:\n    if val is None:\n        return \"NULL\"\n    if isinstance(val, bool) or not isinstance(val, (int, float, str)):\n        raise TypeError(\"Dəstəklənməyən SQL parametr tipi\")\n    if isinstance(val, (int, float)):\n        return str(val)\n    return \"''\" + val.replace(\"''\", \"''''\") + \"''\"\n\nprint(sql_deyer_formatla(90))\nprint(sql_deyer_formatla(\"O''Reilly\"))\nprint(sql_deyer_formatla(None))","expected_output":"90\n''O''''Reilly''\nNULL"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('97b91730-7e65-4605-82a6-6b4afd1e8a69', '42aeb8c1-cfc0-4952-86ad-825d04413fc4', 'az', 'explanation', 9, 'Sətir-sətir izah və İcra addımları', '{"text":"SQL standartında mətn içindəki tək dırnaq ikiqat tək dırnaqla (`''''`) qaçırılır (escape olunur):","steps":[{"line":2,"note":"Python `None` → SQL `NULL`."},{"line":8,"note":"`\"O''Reilly\"` → `''O''''Reilly''` — dırnaq mətnin xaricinə çıxa bilmir!"}]}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('c42b6d06-63e6-4cf3-84bd-874fcf1bec7c', '42aeb8c1-cfc0-4952-86ad-825d04413fc4', 'az', 'note', 10, 'Kodera SQL Playground ilə əlaqə', '{"text":"Python backend proqramlarında yazdığınız `SELECT`, `WHERE`, `GROUP BY` və `JOIN` sorğularını canlı SQLite verilənlər bazasında sınaqdan keçirmək üçün menyudan **Laboratoriya → SQL Playground** (`/dashboard/lab`) bölməsinə keçid edə bilərsiniz."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('ec7a5ccc-eed0-4d5d-82fd-2b879c7561ea', '42aeb8c1-cfc0-4952-86ad-825d04413fc4', 'az', 'warning', 11, 'Səhv: Tək SQL parametrini vergülsüz `(user_id)` kimi ötürmək', '{"text":"`(42)` kortej deyil, sadəcə tam ədəddir! `sqlite3` `execute()` ikinci arqument kimi ardıcıllıq (`tuple`/`list`) gözlədiyi üçün `(42,)` yazılmalıdır.","common_mistake":"def execute_mock(sql: str, params: tuple):\n    if not isinstance(params, tuple):\n        raise TypeError(\"Parametrlər tuple olmalıdır\")\n    return sql, params\n\nexecute_mock(\"SELECT * FROM users WHERE id = ?\", (42))","why_it_happens":"Vergülsüz `(42)` sadəcə mötərizəli `int`-dir; tək elementli kortej mütləq `(42,)` yazılır.","corrected_code":"def execute_mock(sql: str, params: tuple):\n    if not isinstance(params, tuple):\n        raise TypeError(\"Parametrlər tuple olmalıdır\")\n    return sql, params\n\nprint(execute_mock(\"SELECT * FROM users WHERE id = ?\", (42,)))","expected_error":"TypeError"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('161c69d8-d934-4333-8dd2-de65c639bd73', '42aeb8c1-cfc0-4952-86ad-825d04413fc4', 'az', 'exercise', 12, 'Praktik Tapşırıq: Təhlükəsiz parametrləşdirilmiş SQL bağlayıcısı (`bind_sql`)', '{"display_mode":"inline"}'::jsonb, 'a23129b9-b24b-4844-8c49-5b43d87176e3', NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('da26c89d-9cee-4bdc-8274-9252825847bd', '42aeb8c1-cfc0-4952-86ad-825d04413fc4', 'az', 'explanation', 13, 'Həll və izah: Təhlükəsiz parametrləşdirilmiş SQL bağlayıcısı (`bind_sql`)', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"def bind_sql(template: str, params: tuple) -> str:\n    if template.count(\"?\") != len(params):\n        raise ValueError(\"Parametr sayı uyğun gəlmir\")\n    hisseler = template.split(\"?\")\n    netice = [hisseler[0]]\n    for p, sonraki in zip(params, hisseler[1:]):\n        if p is None:\n            deyer = \"NULL\"\n        elif isinstance(p, bool):\n            raise TypeError(\"bool dəstəklənmir\")\n        elif isinstance(p, (int, float)):\n            deyer = str(p)\n        elif isinstance(p, str):\n            deyer = \"''\" + p.replace(\"''\", \"''''\") + \"''\"\n        else:\n            raise TypeError(\"Dəstəklənməyən tip\")\n        netice.append(deyer)\n        netice.append(sonraki)\n    return \"\".join(netice)\n\nif __name__ == \"__main__\":\n    sql = input()\n    param = input()\n    print(bind_sql(sql, (param,)))","reveal_explanation":"`template.split(\"?\")` ilə şablonu bir dəfə parçalayıb hissələri yığmaq hətta parametrin özünün içində `?` simvolu olsa belə (məsələn `\"Salam?\"`) ikinci əvəzləmə xətasının qarşısını alır!","verify_stdin":"SELECT * FROM students_demo WHERE full_name = ?\nAysel"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('aff90c8f-7df8-479a-885a-bfddb513f77a', '42aeb8c1-cfc0-4952-86ad-825d04413fc4', 'az', 'exercise', 14, 'Praktik Tapşırıq: SQL Injection-a davamlı yaddaş cədvəli (`MiniCedvel`)', '{"display_mode":"inline"}'::jsonb, '7f8c3c2a-117c-4cb1-8468-3ba446746ae5', NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('8a8ef7ce-118f-4acf-87f9-d19118562cc0', '42aeb8c1-cfc0-4952-86ad-825d04413fc4', 'az', 'explanation', 15, 'Həll və izah: SQL Injection-a davamlı yaddaş cədvəli (`MiniCedvel`)', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"class MiniCedvel:\n    def __init__(self) -> None:\n        self.setirler: list[dict] = []\n\n    def elave_et(self, **sutunlar) -> None:\n        self.setirler.append(dict(sutunlar))\n\n    def sec(self, sutun: str, deyer) -> list[dict]:\n        return [s for s in self.setirler if s.get(sutun) == deyer]\n\nif __name__ == \"__main__\":\n    cedvel = MiniCedvel()\n    n = int(input())\n    for _ in range(n):\n        ad, seher, bal = input().split()\n        cedvel.elave_et(ad=ad, seher=seher, bal=int(bal))\n    hedef = input().strip()\n    tapilan = cedvel.sec(\"seher\", hedef)\n    print(\", \".join(r[\"ad\"] for r in tapilan) if tapilan else \"Tapılmadı\")","reveal_explanation":"Dəqiq bərabərlik yoxlaması (`s.get(sutun) == deyer`) parametrli SQL `WHERE seher = ?` davranışını əks etdirir: `\"'' OR ''1''=''1\"` göndərildikdə heç bir məlumat sızmır.","verify_stdin":"3\nAysel Bakı 95\nMurad Gəncə 80\nNigar Bakı 88\nBakı"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('b8062358-a2e5-4819-8204-4de3a395419a', '42aeb8c1-cfc0-4952-86ad-825d04413fc4', 'az', 'explanation', 16, 'Müstəqil tapşırıq: SQL Injection risk skaneri', '{"text":"`tehlukeli_sorgudurmu(kod_setri: str) -> bool` funksiyası yazın: sətirdə həm `\"SELECT\"` (böyük-kiçik fərqi olmadan), həm də `f\"` (və ya `.format(`) varsa `True` qaytarsın.","language":"python","reveal_title":"Əvvəlcə özün cəhd et — Nümunə həlli və izahı göstər","reveal_code":"def tehlukeli_sorgudurmu(kod_setri: str) -> bool:\n    k = kod_setri.lower()\n    return \"select\" in k and (''f\"'' in k or \"f''\" in k or \".format(\" in k)\n\nprint(tehlukeli_sorgudurmu(''cur.execute(f\"SELECT * FROM u WHERE id={x}\")''))\nprint(tehlukeli_sorgudurmu(''cur.execute(\"SELECT * FROM u WHERE id=?\", (x,))''))","reveal_explanation":"Statik təhlükəsizlik skanerləri (`bandit`, `semgrep`) məhz bu məntiqlə SQL string birləşdirmələrini tutur."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('15a2b110-e4df-46d8-8ba2-8494dfda4b34', '42aeb8c1-cfc0-4952-86ad-825d04413fc4', 'az', 'quiz', 17, '12.1 Quiz: sqlite3 və SQL Injection Müdafiəsi', '{"display_mode":"inline"}'::jsonb, NULL, 'bdcad77d-e109-4683-8b5f-b2b5eef1b28b', true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('a9841cd5-e6d4-4b47-8b43-c88cbc11299e', '42aeb8c1-cfc0-4952-86ad-825d04413fc4', 'az', 'summary', 18, 'Dərsin Xülasəsi', '{"key_takeaways":["Heç vaxt istifadəçi girişini `f-string` və ya `+` ilə SQL sorğusuna birləşdirməyin — həmişə `?` parametrləşdirilmiş sorğu istifadə edin.","Tək parametrli kortej `(x,)` vergül ilə yazılır.","Real SQL sorğularını Kodera SQL Playground-da, backend məntiqini isə Python-da məşq edin."],"completion_criteria":["`bind_sql` və `MiniCedvel` məşqlərini bütün testlərdən keçirmək","Quizi minimum 70% nəticə ilə tamamlamaq"],"next_step_hint":"Verilənlər bazasını öyrəndikdən sonra növbəti dərsdə backend-in dünya ilə danışdığı dili: HTTP, REST API, JSON cavab strukturları, status kodları və FastAPI əsaslarını öyrənəcəyik!"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('9ae8fa19-b1d1-4a91-8d3d-173ad21b2d6e', 'b30a3931-c38b-4f68-802a-9674859924c5', 'az', 'paragraph', 1, 'Niyə bu mövzunu öyrənirik?', '{"text":"Mobil tətbiqlər, veb saytlar (Kodera-nın özü daxil!) və serverlər bir-biri ilə **HTTP REST API** və **JSON** vasitəsilə danışır. Python-un ən populyar müasir backend framework-ü olan **FastAPI** məhz Modul 10-da öyrəndiyiniz tip işarələri (Type Hints) əsasında qurulub!","objectives":["HTTP metodlarının (`GET`, `POST`, `PUT`/`PATCH`, `DELETE`) rolunu düzgün ayırmaq","Əsas HTTP status kodlarını (`200`, `201`, `400`, `401`, `403`, `404`, `422`, `500`) yerində istifadə etmək","Ardıcıl JSON cavab zərfləri (`{\"ok\": true, \"data\": ...}` / `{\"ok\": false, \"error\": ...}`) dizayn etmək","Sadə **FastAPI** marşrutlarının (`@app.get`, `@app.post`, Pydantic model) quruluşunu oxuyub yazmaq"],"prerequisites":["JSON (`json.dumps`/`json.loads`) (Dərs 7.1)","Tip işarələri və dekoratorlar (Dərs 10.1, 11.2)"]}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('a81838cf-3215-4518-8dbf-0605e14bb920', 'b30a3931-c38b-4f68-802a-9674859924c5', 'az', 'heading', 2, NULL, '{"level":2,"text":"Sadə izah: Restoranda ofisiant (HTTP) və standart sifariş qabı (JSON)"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('705ee6ce-0d8a-434f-82be-08ef74762e53', 'b30a3931-c38b-4f68-802a-9674859924c5', 'az', 'paragraph', 3, NULL, '{"text":"Brauzeriniz (müştəri / client) serverə (mətbəxə) HTTP sorğusu göndərir:\n- **`GET /api/courses`** — \"Mənə kursların siyahısını gətir\" (məlumatı dəyişmir)\n- **`POST /api/courses`** — \"Yeni kurs yarat\" (gövdədə JSON göndərir)\n- **`PATCH /api/courses/5`** — \"5 nömrəli kursu qismən yenilə\"\n- **`DELETE /api/courses/5`** — \"5 nömrəli kursu sil\"\n\nServer isə 3 rəqəmli **status kodu** (məsələn `200 OK`, `201 Created`, `404 Not Found`) və **JSON məlumatı** ilə cavab verir."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('c12a1e4e-eb80-4302-87eb-b0ee00525d90', 'b30a3931-c38b-4f68-802a-9674859924c5', 'az', 'example', 4, 'Status kod ailələri (2xx / 4xx / 5xx)', '{"scenario":"`2xx` = \"Hər şey uğurludur\" (`200 OK`, `201 Created`), `4xx` = \"Müştəri tərəfdə səhv/icazə problemi var\" (`400 Bad Request`, `401 Unauthorized`, `403 Forbidden`, `404 Not Found`, `422 Validation Error`), `5xx` = \"Serverin daxilində gözlənilməz xəta baş verdi\" (`500 Internal Server Error`).","language":"python","code":"import json\n\ncavab = {\"ok\": True, \"status\": 201, \"data\": {\"id\": 1, \"ad\": \"Aysel\"}}\nprint(json.dumps(cavab, ensure_ascii=False))","expected_output":"{\"ok\": true, \"status\": 201, \"data\": {\"id\": 1, \"ad\": \"Aysel\"}}","walkthrough":"JSON-da Python-un `True`/`False`/`None` dəyərləri avtomatik `true`/`false`/`null` olur."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('2702cf20-307f-4559-83e6-4af60382fb6e', 'b30a3931-c38b-4f68-802a-9674859924c5', 'az', 'heading', 5, NULL, '{"level":2,"text":"Texniki izah: FastAPI əsasları və brauzer uyğunluğu qeydi"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('777ef2e1-fb73-4366-8770-a85cc4568bc4', 'b30a3931-c38b-4f68-802a-9674859924c5', 'az', 'paragraph', 6, NULL, '{"text":"Lokal kompüterinizdə `pip install fastapi uvicorn` quraşdırdıqdan sonra cəmi 15 sətirlik Python kodu ilə tam sənədləşdirilmiş (`/docs` Swagger UI!) sürətli REST API qaldıra bilərsiniz.\n\n**Brauzer Pyodide 0.27.5 qeydi:** Real HTTP server (`uvicorn`) şəbəkə portu dinlədiyi və xarici paket (`fastapi`) tələb etdiyi üçün birbaşa Pyodide sandbox-da işə salına bilməz. Buna görə aşağıda əvvəlcə real FastAPI tətbiqinin nümunəsini görəcək, məşqlərdə isə Pyodide-də tam işləyən saf Python REST Router və JSON cavab mühərriki quracağıq!"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('15556822-bbe3-468a-8a72-4d867f5b6842', 'b30a3931-c38b-4f68-802a-9674859924c5', 'az', 'code', 7, 'Real FastAPI nümunəsi (lokal kompüterdə `uvicorn app:app --reload` ilə işlədilir)', '{"language":"python","filename":"fastapi_local_app.py","code":"from fastapi import FastAPI, HTTPException\nfrom pydantic import BaseModel\n\napp = FastAPI(title=\"Kodera Mini API\")\ntelebeler: dict[int, dict] = {1: {\"id\": 1, \"ad\": \"Aysel\", \"bal\": 95}}\n\nclass YeniTelebe(BaseModel):\n    ad: str\n    bal: int\n\n@app.get(\"/api/telebeler/{tid}\")\ndef telebe_al(tid: int):\n    if tid not in telebeler:\n        raise HTTPException(status_code=404, detail=\"Tələbə tapılmadı\")\n    return {\"ok\": True, \"data\": telebeler[tid]}\n\n@app.post(\"/api/telebeler\", status_code=201)\ndef telebe_yarat(body: YeniTelebe):\n    yeni_id = max(telebeler, default=0) + 1\n    telebeler[yeni_id] = {\"id\": yeni_id, \"ad\": body.ad, \"bal\": body.bal}\n    return {\"ok\": True, \"data\": telebeler[yeni_id]}"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('e2f261b6-ad0f-4518-824f-dda8a30b5a9c', 'b30a3931-c38b-4f68-802a-9674859924c5', 'az', 'code', 8, 'Pyodide-də işləyən JSON API cavab qurucusu və status təsnifatı', '{"language":"python","filename":"api_envelope.py","code":"import json\n\ndef cavab_qur(status: int, data=None, error: str | None = None) -> tuple[int, str]:\n    body = {\"ok\": False, \"error\": error} if error else {\"ok\": True, \"data\": data}\n    return status, json.dumps(body, ensure_ascii=False)\n\nprint(cavab_qur(200, {\"kurs\": \"Python\"}))\nprint(cavab_qur(404, error=\"Tapılmadı\"))","expected_output":"(200, ''{\"ok\": true, \"data\": {\"kurs\": \"Python\"}}'')\n(404, ''{\"ok\": false, \"error\": \"Tapılmadı\"}'')"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('e7fa6e04-34fc-42a9-8f68-0b2981d35bfb', 'b30a3931-c38b-4f68-802a-9674859924c5', 'az', 'explanation', 9, 'Sətir-sətir izah və İcra addımları', '{"text":"Hər API cavabının eyni zərf (`ok`, `data`/`error`) formasında olması frontend-in işini çox asanlaşdırır:","steps":[{"line":4,"note":"Xəta varsa `ok: false` və `error`, yoxdursa `ok: true` və `data`."},{"line":5,"note":"`ensure_ascii=False` Azərbaycan hərflərini oxunaqlı saxlayır."}]}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('3fef8030-5772-4187-8767-6117429b42d4', 'b30a3931-c38b-4f68-802a-9674859924c5', 'az', 'warning', 10, 'Səhv: Tapılmayan resurs üçün `200 OK` statusu qaytarmaq', '{"text":"Məlumat tapılmadıqda `200` qaytarmaq REST qaydalarını pozur — müştəri (brauzer/mobil) bunu uğurlu cavab sanar. Resurs yoxdursa `404`, giriş yoxdursa `401`, icazə yoxdursa `403`, məlumat yanlışdırsa `400`/`422` qaytarılmalıdır.","common_mistake":"import json\n# Səhv: etibarsız JSON mətni (tək dırnaq) parse etmək\njson.loads(\"{''ad'': ''Aysel''}\")","why_it_happens":"JSON standartı yalnız cüt dırnaq (`\"...\"`) qəbul edir; tək dırnaqlı mətn `json.JSONDecodeError` (alt-sinfi `ValueError`) qaldırır.","corrected_code":"import json\nprint(json.loads(''{\"ad\": \"Aysel\"}'')[\"ad\"])","expected_error":"JSONDecodeError"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('11d3293a-550b-4843-872c-2032ad85ab8b', 'b30a3931-c38b-4f68-802a-9674859924c5', 'az', 'exercise', 11, 'Praktik Tapşırıq: HTTP Status sinifləndiricisi və JSON cavab qurucusu', '{"display_mode":"inline"}'::jsonb, '6606b832-29b8-4009-8228-abe415427dcb', NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('ad630b87-c4a4-4639-8243-f7f5cfd53a1e', 'b30a3931-c38b-4f68-802a-9674859924c5', 'az', 'explanation', 12, 'Həll və izah: HTTP Status sinifləndiricisi və JSON cavab qurucusu', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"import json\n\ndef status_sinfi(kod: int) -> str:\n    if 200 <= kod < 300:\n        return \"success\"\n    if 400 <= kod < 500:\n        return \"client_error\"\n    if 500 <= kod < 600:\n        return \"server_error\"\n    return \"other\"\n\ndef api_cavab(kod: int, data=None, error: str | None = None) -> str:\n    if error is not None:\n        payload = {\"error\": error, \"ok\": False, \"status\": kod}\n    else:\n        payload = {\"data\": data, \"ok\": True, \"status\": kod}\n    return json.dumps(payload, ensure_ascii=False, sort_keys=True)\n\nif __name__ == \"__main__\":\n    kod = int(input())\n    mesaj = input().strip()\n    if kod >= 400:\n        print(api_cavab(kod, error=mesaj))\n    else:\n        print(api_cavab(kod, data={\"mesaj\": mesaj}))\n    print(status_sinfi(kod))","reveal_explanation":"`sort_keys=True` JSON açarlarını sabit ardıcıllıqda saxlayır ki, avtomatik testlər deterministik müqayisə apara bilsin.","verify_stdin":"201\nYaradıldı"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('82dac86f-51f3-4165-8ee2-d04be636b796', 'b30a3931-c38b-4f68-802a-9674859924c5', 'az', 'exercise', 13, 'Praktik Tapşırıq: Mini REST API Router (`MiniAPI` — GET & POST simulyatoru)', '{"display_mode":"inline"}'::jsonb, 'a98ae65f-794f-4cda-8bcd-e7348b776775', NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('3c312ea3-cea6-493c-8aa7-f93a1c07d756', 'b30a3931-c38b-4f68-802a-9674859924c5', 'az', 'explanation', 14, 'Həll və izah: Mini REST API Router (`MiniAPI` — GET & POST simulyatoru)', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"import json\n\nclass MiniAPI:\n    def __init__(self) -> None:\n        self.db: dict[int, dict] = {}\n        self._next_id = 1\n\n    def handle(self, method: str, path: str, body_json: str = \"\") -> tuple[int, dict]:\n        if method == \"POST\" and path == \"/items\":\n            try:\n                data = json.loads(body_json)\n            except (ValueError, TypeError):\n                return 400, {\"error\": \"Yanlış giriş\"}\n            if not isinstance(data, dict) or not str(data.get(\"ad\", \"\")).strip():\n                return 400, {\"error\": \"Yanlış giriş\"}\n            item_id = self._next_id\n            self._next_id += 1\n            self.db[item_id] = {\"id\": item_id, \"ad\": str(data[\"ad\"]).strip()}\n            return 201, self.db[item_id]\n        if method == \"GET\" and path.startswith(\"/items/\"):\n            try:\n                item_id = int(path.split(\"/\", 2)[2])\n            except ValueError:\n                return 404, {\"error\": \"Tapılmadı\"}\n            if item_id in self.db:\n                return 200, self.db[item_id]\n            return 404, {\"error\": \"Tapılmadı\"}\n        return 404, {\"error\": \"Marşrut yoxdur\"}\n\nif __name__ == \"__main__\":\n    api = MiniAPI()\n    n = int(input())\n    for _ in range(n):\n        h = input().split(\" \", 2)\n        method, path = h[0], h[1]\n        body = h[2] if len(h) > 2 else \"\"\n        st, res = api.handle(method, path, body)\n        print(f\"{st} {json.dumps(res, ensure_ascii=False, sort_keys=True)}\")","reveal_explanation":"Bu `MiniAPI` sinfi FastAPI/Flask kimi web framework-lərin daxildə etdiyi əsas 3 işi (routing, JSON parsing/validation, status kodu qaytarma) şəffaf şəkildə göstərir.","verify_stdin":"3\nPOST /items {\"ad\": \"Kitab\"}\nGET /items/1\nGET /items/99"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('2f07c89e-ebaf-4419-846e-c346c8fe4202', 'b30a3931-c38b-4f68-802a-9674859924c5', 'az', 'explanation', 15, 'Müstəqil tapşırıq: `DELETE /items/<id>` marşrutunu dizayn etmək', '{"text":"Verilmiş lüğətdən (`db = {1: \"Kitab\"}`) açar silən `delete_item(db, item_id)` funksiyası yazın: varsa silib `(200, {\"deleted\": item_id})`, yoxdursa `(404, {\"error\": \"Tapılmadı\"})` qaytarsın.","language":"python","reveal_title":"Əvvəlcə özün cəhd et — Nümunə həlli və izahı göstər","reveal_code":"def delete_item(db: dict[int, str], item_id: int) -> tuple[int, dict]:\n    if item_id in db:\n        del db[item_id]\n        return 200, {\"deleted\": item_id}\n    return 404, {\"error\": \"Tapılmadı\"}\n\ndb = {1: \"Kitab\"}\nprint(delete_item(db, 1), delete_item(db, 1))","reveal_explanation":"Birinci `DELETE` `200`, ikinci eyni `DELETE` isə artıq resurs olmadığı üçün `404` qaytarır."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('dd12915a-0c26-4df6-8f6d-1cf03572dddd', 'b30a3931-c38b-4f68-802a-9674859924c5', 'az', 'quiz', 16, '12.2 Quiz: HTTP, REST API, Status Kodları və FastAPI', '{"display_mode":"inline"}'::jsonb, NULL, '2810f9bf-0c1f-49d5-8183-3c1fc5a59ea0', true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('17ec9376-f46a-4115-86ec-d917cad2e9af', 'b30a3931-c38b-4f68-802a-9674859924c5', 'az', 'summary', 17, 'Dərsin Xülasəsi', '{"key_takeaways":["REST metodları: `GET` (oxu), `POST` (yarat), `PUT`/`PATCH` (yenilə), `DELETE` (sil).","Status kodlarını dəqiq seçin: `200`/`201` (uğur), `400`/`422` (səhv giriş), `401` (girişsiz), `403` (icazəsiz), `404` (tapılmadı), `500` (server xətası).","FastAPI Python tip işarələri üzərində avtomatik validasiya və `/docs` sənədləşdirməsi qurur."],"completion_criteria":["`status_sinfi`/`api_cavab` və `MiniAPI` məşqlərini tam keçmək","Quizi minimum 70% nəticə ilə tamamlamaq"],"next_step_hint":"API-niz işləyir, amma 100.000 istifadəçi gələndə yavaşlayırsa nə edəcəksiniz? Növbəti dərsdə Big-O mürəkkəbliyini, `list` vs `set` vs `dict` seçimini, memoizasiyanı və sıralama ticarətlərini öyrənəcəyik!"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('fa15abfa-81dc-4c08-8039-08875f009896', 'cac662ca-797e-42dc-8169-527c0b01e694', 'az', 'paragraph', 1, 'Niyə bu mövzunu öyrənirik?', '{"text":"100 elementdə 1 millisaniyədə işləyən `O(n^2)` alqoritm 100.000 elementdə dəqiqələrlə donub qala bilər. Düzgün məlumat strukturunu (`set`/`dict` əvəzinə `list` seçməmək) və memoizasiyanı (`@lru_cache`) bilmək proqramınızı 1000 dəfə sürətləndirir — həm də texniki iş müsahibələrinin ən əsas mövzusudur!","objectives":["`O(1)`, `O(log n)`, `O(n)`, `O(n log n)` və `O(n^2)` artım əyrilərini müqayisə etmək","`x in list` (`O(n)`) ilə `x in set` / `x in dict` (`O(1)` orta) arasındakı dramatik fərqi tətbiq etmək","Sadə rekursiyanın `O(2^n)` təhlükəsini `@functools.lru_cache` (memoizasiya) ilə `O(n)`-ə endirmək","Python-un daxili `sorted()` / `.sort()` (Timsort — `O(n log n)`, stabil) alqoritminin xüsusiyyətlərini bilmək"],"prerequisites":["Xətti və ikilik axtarış (Dərs 8.1)","Rekursiya (Dərs 6.3), `set` və `dict` (Modul 5)"]}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('c2635d75-cb1d-448b-82c9-a99d9d69afbc', 'cac662ca-797e-42dc-8169-527c0b01e694', 'az', 'heading', 2, NULL, '{"level":2,"text":"Sadə izah: Məlumat 10 dəfə böyüyəndə vaxt neçə dəfə artır?"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('73ecbd58-724a-46a1-8db0-50950dc59433', 'cac662ca-797e-42dc-8169-527c0b01e694', 'az', 'paragraph', 3, NULL, '{"text":"**Big-O notasiyası** saniyələri yox, məlumat ölçüsü `n` böyüdükcə əməliyyat sayının **necə böyüdüyünü** göstərir:\n- **`O(1)` (Sabit):** Siyahıda `a[5]` oxumaq və ya `dict[\"aysel\"]` / `x in set` — istər 10, istər 10 milyon element olsun, təxminən 1 addım!\n- **`O(log n)` (Loqarifmik):** Sıralı siyahıda ikilik axtarış — 1.000.000 elementdə cəmi ~20 addım.\n- **`O(n)` (Xətti):** Bir `for` dövrü, `x in list`, `sum(list)`.\n- **`O(n log n)`:** Python-un `sorted()` (Timsort) sıralaması.\n- **`O(n^2)` (Kvadratik):** İç-içə iki `for` dövrü — 10.000 elementdə 100 milyon addım!"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('879cf6fa-c3c2-4635-8502-b3bd421e5ffa', 'cac662ca-797e-42dc-8169-527c0b01e694', 'az', 'example', 4, 'Sözlükdə (lütğətdə) söz tapmaq vs qarışıq vərəqləri bir-bir çevirmək', '{"scenario":"Qarışıq vərəqlər yığınında (`list`) bir adı axtarmaq orta hesabla yarısını çevirmək deməkdir (`O(n)`). Hash cədvəli (`dict`/`set`) isə sizə birbaşa dəqiq rəf nömrəsini verir (`O(1)`)!","language":"python","code":"# O(n^2) yerinə O(n): iki siyahının ortaq elementləri\na = [1, 2, 3, 4, 5, 6]\nb = [4, 5, 6, 7, 8, 9]\nortaq = sorted(set(a) & set(b))\nprint(ortaq)","expected_output":"[4, 5, 6]","walkthrough":"Əgər `[x for x in a if x in b]` yazsaydıq, hər `x` üçün `b` siyahısı başdan sona axtarılar (`O(n * m)`). `set(a) & set(b)` isə `O(n + m)` vaxtda işləyir!"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('cfbdbd51-e686-4c44-868b-903115d93f94', 'cac662ca-797e-42dc-8169-527c0b01e694', 'az', 'image', 5, 'Diaqram: Big-O böyümə əyriləri (n artdıqca addım sayı)', '{"url":"/diagrams/python-big-o-growth.svg","alt":"O(1), O(log n), O(n), O(n log n) və O(n^2) əyrilərinin müqayisəsi","caption":"Məlumat ölçüsü n artdıqca O(n^2) kəskin yüksəlir, O(1) və O(log n) isə demək olar ki, sabit qalır."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('0e2e77cd-ae2a-4591-8c79-064846feadad', 'cac662ca-797e-42dc-8169-527c0b01e694', 'az', 'heading', 6, NULL, '{"level":2,"text":"Texniki izah: Rekursiyada `@lru_cache` və Timsort stabilliyi"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('82dea0a7-9edd-4919-8c79-8d0d99b2e992', 'cac662ca-797e-42dc-8169-527c0b01e694', 'az', 'paragraph', 7, NULL, '{"text":"1. **Rekursiya tələsi:** Sadə `fib(n) = fib(n-1) + fib(n-2)` eyni alt-məsələləri milyonlarla dəfə təkrar hesablayır (`O(2^n)` — `fib(45)` saniyələr/dəqiqələr çəkir!). Üzərinə **`@functools.lru_cache(maxsize=None)`** əlavə edildikdə hər `n` yalnız 1 dəfə hesablanır və nəticə lüğətdə keşlənir → **`O(n)`**!\n2. **Sıralama ticarəti:** Python-un `sorted()` və `.sort()` funksiyaları **Timsort** (`O(n log n)` ən pis, qismən sıralı məlumatda `O(n)`) işlədir və **stabildir** — açarı bərabər olan elementlərin ilkin sırası pozulmur.\n3. **Yaddaş vs Sürət ticarəti (Time-Space Tradeoff):** `set`/`dict` və `@lru_cache` əlavə RAM yaddaşı (`O(n)`) istifadə edərək vaxtı `O(n^2)`/`O(2^n)`-dən `O(n)`-ə salır."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('8f56145b-48c6-403a-8314-cf28e1baf7c9', 'cac662ca-797e-42dc-8169-527c0b01e694', 'az', 'code', 8, '`@lru_cache` ilə `O(2^n)`-dən `O(n)`-ə sıçrayış və stabil sıralama', '{"language":"python","filename":"bigo_lru_sort.py","code":"from functools import lru_cache\n\n@lru_cache(maxsize=None)\ndef fib(n: int) -> int:\n    if n <= 1:\n        return n\n    return fib(n - 1) + fib(n - 2)\n\nprint(\"fib(50):\", fib(50))\n\n# Stabil sıralama: bal bərabər olduqda əvvəlki sıra (Aysel, Nigar) qorunur\ntelebeler = [(\"Aysel\", 90), (\"Murad\", 80), (\"Nigar\", 90)]\nprint(sorted(telebeler, key=lambda t: t[1], reverse=True))","expected_output":"fib(50): 12586269025\n[(''Aysel'', 90), (''Nigar'', 90), (''Murad'', 80)]"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('fc18a70c-b528-433c-84f6-0ace9049b476', 'cac662ca-797e-42dc-8169-527c0b01e694', 'az', 'code', 9, '`O(n)` Two-Sum alqoritmi (`dict` ilə tək keçid)', '{"language":"python","filename":"two_sum_fast.py","code":"def iki_cem_var(ededler: list[int], hedef: int) -> bool:\n    gorulenler: set[int] = set()\n    for x in ededler:\n        if (hedef - x) in gorulenler:\n            return True\n        gorulenler.add(x)\n    return False\n\nprint(iki_cem_var([2, 7, 11, 15], 9))\nprint(iki_cem_var([1, 2, 3], 10))","expected_output":"True\nFalse"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('bff770e9-4908-416f-858e-00770652e616', 'cac662ca-797e-42dc-8169-527c0b01e694', 'az', 'explanation', 10, 'Sətir-sətir izah və İcra addımları', '{"text":"İç-içə iki dövr (`O(n^2)`) əvəzinə `set` ilə cəmi 1 keçid (`O(n)`) kifayətdir:","steps":[{"line":2,"note":"`gorulenler` çoxluğunda `in` yoxlaması orta `O(1)` vaxt aparır."},{"line":4,"note":"Cari `x` üçün çatışmayan cüt (`hedef - x`) əvvəllər görülübsə dərhal `True`!"}]}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('97d68db8-1382-4642-80a7-f679bda94d51', 'cac662ca-797e-42dc-8169-527c0b01e694', 'az', 'warning', 11, 'Səhv: Böyük dövrün içində `if x in boyuk_siyahi:` yazmaq', '{"text":"Xarici dövr `O(n)`, içindəki `x in list` yenə `O(n)` → cəmi `O(n^2)`! Siyahını dövrdən əvvəl `set`-ə çevirməklə dərhal `O(n)` olur.","common_mistake":"# Səhv: unhashable list-i lru_cache funksiyasına göndərmək\nfrom functools import lru_cache\n@lru_cache\ndef cemle(a):\n    return sum(a)\ncemle([1, 2, 3])","why_it_happens":"`@lru_cache` arqumentləri daxili lüğətdə açar kimi saxlayır; `list` hashable deyil, ona görə `tuple` ötürülməlidir (`cemle((1, 2, 3))`).","corrected_code":"from functools import lru_cache\n@lru_cache\ndef cemle(a: tuple[int, ...]) -> int:\n    return sum(a)\nprint(cemle((1, 2, 3)))","expected_error":"TypeError"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('4028bb34-9a5d-455f-8eb6-26c7a052e918', 'cac662ca-797e-42dc-8169-527c0b01e694', 'az', 'exercise', 12, 'Praktik Tapşırıq: `O(n)` Two-Sum: Hədəf cəmi verən iki indeks (`dict` ilə)', '{"display_mode":"inline"}'::jsonb, '101b475b-8f9d-44a5-8612-ff33bbd73967', NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('db13286d-04d1-44f2-84e4-7b72651d0cc0', 'cac662ca-797e-42dc-8169-527c0b01e694', 'az', 'explanation', 13, 'Həll və izah: `O(n)` Two-Sum: Hədəf cəmi verən iki indeks (`dict` ilə)', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"def iki_cem_indeksi(ededler: list[int], hedef: int) -> tuple[int, int] | None:\n    indeksler: dict[int, int] = {}\n    for j, x in enumerate(ededler):\n        lazim = hedef - x\n        if lazim in indeksler:\n            return (indeksler[lazim], j)\n        if x not in indeksler:\n            indeksler[x] = j\n    return None\n\nif __name__ == \"__main__\":\n    ededler = [int(x) for x in input().split()]\n    hedef = int(input())\n    res = iki_cem_indeksi(ededler, hedef)\n    print(f\"{res[0]} {res[1]}\" if res is not None else \"Yoxdur\")","reveal_explanation":"Hər ədəd lüğətə yalnız 1 dəfə əlavə olunur və `lazim in indeksler` yoxlaması `O(1)` çəkir — 10.000 elementdə belə anında cavab verir!","verify_stdin":"2 7 11 15\n9"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('15f4b9c6-f74a-45dd-89e4-f2e158ae425d', 'cac662ca-797e-42dc-8169-527c0b01e694', 'az', 'exercise', 14, 'Praktik Tapşırıq: `@lru_cache` ilə sürətli rekursiya: Pilləkən yolları', '{"display_mode":"inline"}'::jsonb, '718a975e-509e-4da1-817c-8347bd710d02', NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('e4b48af8-3c49-44e7-8e91-b3d2461e247f', 'cac662ca-797e-42dc-8169-527c0b01e694', 'az', 'explanation', 15, 'Həll və izah: `@lru_cache` ilə sürətli rekursiya: Pilləkən yolları', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"from functools import lru_cache\n\n@lru_cache(maxsize=None)\ndef pilleken_yollari(n: int) -> int:\n    if n <= 0:\n        return 0\n    if n <= 2:\n        return n\n    return pilleken_yollari(n - 1) + pilleken_yollari(n - 2)\n\nif __name__ == \"__main__\":\n    print(pilleken_yollari(int(input())))","reveal_explanation":"`@lru_cache(maxsize=None)` rekursiyanın `O(2^n)` eksponensial partlayışını `O(n)` xətti vaxta endirir — `pilleken_yollari(60)` 1 millisaniyədən az çəkir!","verify_stdin":"5"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('4d2ea56b-7a33-4f0f-83d6-0a7e0c460c3e', 'cac662ca-797e-42dc-8169-527c0b01e694', 'az', 'explanation', 16, 'Müstəqil tapşırıq: İki açara görə sıralama (Timsort)', '{"text":"Tələbələri `[(\"Murad\", 85), (\"Aysel\", 95), (\"Ləman\", 85)]` əvvəlcə bala görə azalan, bal bərabər olduqda isə ada görə artan sıralayıb çap edin.","language":"python","reveal_title":"Əvvəlcə özün cəhd et — Nümunə həlli və izahı göstər","reveal_code":"telebeler = [(\"Murad\", 85), (\"Aysel\", 95), (\"Ləman\", 85)]\nprint(sorted(telebeler, key=lambda t: (-t[1], t[0])))","reveal_explanation":"Kortej açarı `(-bal, ad)` tək `O(n log n)` keçidlə çoxmeyarlı sıralama aparır."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('29119f4c-3344-4147-8dad-702649f74c8c', 'cac662ca-797e-42dc-8169-527c0b01e694', 'az', 'quiz', 17, '12.3 Quiz: Big-O, Məlumat Strukturları və Sıralama', '{"display_mode":"inline"}'::jsonb, NULL, '37f101f6-8178-41c9-87cc-c1089add4896', true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('700d48c8-b716-44da-88c2-1f235f23a0a5', 'cac662ca-797e-42dc-8169-527c0b01e694', 'az', 'summary', 18, 'Dərsin Xülasəsi', '{"key_takeaways":["Tez-tez axtarış (`in`) aparılan kolleksiyalar üçün `list` yerinə `set` və ya `dict` seçin (`O(n)` → `O(1)`).","Təkrarlanan alt-məsələli rekursiyaları `@lru_cache(maxsize=None)` ilə `O(n)` sürətinə salın.","Python `sorted()` (Timsort) `O(n log n)` və stabildir; çoxmeyarlı sıralamada kortej açarı (`key=lambda ...: (-bal, ad)`) çox effektivdir."],"completion_criteria":["`iki_cem_indeksi` (`O(n)`) və `pilleken_yollari` (`@lru_cache`) məşqlərini gizli performans testləri daxil keçmək","Quizi minimum 70% nəticə ilə tamamlamaq"],"next_step_hint":"Sürətli alqoritmlərdən sonra növbəti dərsdə proqramların şəbəkə/I/O gözləyərkən dayanmamasını təmin edən `asyncio` (`async`/`await`) və asinxron paralellik konseptlərini öyrənəcəyik!"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('44c5af11-8de9-493a-8a1e-d0886968feb9', 'eb7330eb-1456-47d8-87bd-c0949ea26e8a', 'az', 'paragraph', 1, 'Niyə bu mövzunu öyrənirik?', '{"text":"Bir backend serveri eyni vaxtda 500 API sorğusuna cavab verəndə hər sorğu verilənlər bazasından cavab gözləyərkən vaxt itirir. **Asinxron proqramlaşdırma (`asyncio`, `async`/`await`)** gözləmə anlarında idarəetməni boş saxlamır — Event Loop vasitəsilə digər tapşırıqları irəlilədir (FastAPI məhz buna görə bu qədər sürətlidir!).","objectives":["I/O-bound (şəbəkə/fayl/baza gözləməsi) ilə CPU-bound (ağır riyazi hesablama) tapşırıqları fərqləndirmək","`async def` korutin funksiyası yaratmaq və daxilində `await` istifadə etmək","Event Loop və `asyncio.gather()` ilə bir neçə tapşırığın eyni vaxtda kooperativ işləməsini anlamaq","Brauzer Pyodide mühitində `asyncio.run()` məhdudiyyətinin səbəbini və kooperativ korutin planlayıcısının daxili işini bilmək"],"prerequisites":["Generatorlar və `yield` (Dərs 11.1)","HTTP və FastAPI əsasları (Dərs 12.2)"]}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('dee833eb-52cf-4572-89bd-502fbf8dd8eb', 'eb7330eb-1456-47d8-87bd-c0949ea26e8a', 'az', 'heading', 2, NULL, '{"level":2,"text":"Sadə izah: Çaydan qaynadılarkən boş dayanmayan aşpaz"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('e067ff9a-b6da-4f8c-8000-f9d6dc0bb5dd', 'eb7330eb-1456-47d8-87bd-c0949ea26e8a', 'az', 'paragraph', 3, NULL, '{"text":"**Sinxron aşpaz:** Çaydanı qoyur → 3 dəqiqə çaydana baxıb heç nə etmir → sonra çörək doğrayır → sonra salat hazırlayır (cəmi 9 dəqiqə).\n\n**Asinxron (`async`/`await`) aşpaz:** Çaydanı qoyur (`await su_qaynat()`), su qaynayarkən idarəetməni verir və o arada çörək doğrayıb salat hazırlayır! Tək bir aşpaz (tək thread / Event Loop) heç boş gözləmədən 3 işi 3–4 dəqiqədə bitirir."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('a84c5dcd-9484-4a81-8e92-eabc283335a4', 'eb7330eb-1456-47d8-87bd-c0949ea26e8a', 'az', 'example', 4, 'Event Loop — dirijorluq masası', '{"scenario":"`async def` funksiyası çağırılanda dərhal nəticə qaytarmır — **korutin (coroutine)** obyekti qaytarır. Event Loop bu korutinləri növbəyə düzür: biri `await` nöqtəsində pauza edən kimi digərini işə salır.","language":"python","code":"import inspect\n\nasync def salam_ver(ad: str) -> str:\n    return f\"Salam, {ad}!\"\n\ncoro = salam_ver(\"Aysel\")\nprint(\"Korutin funksiyasıdır?\", inspect.iscoroutinefunction(salam_ver))\ntry:\n    coro.send(None)\nexcept StopIteration as done:\n    print(\"Nəticə:\", done.value)","expected_output":"Korutin funksiyasıdır? True\nNəticə: Salam, Aysel!","walkthrough":"Python-da `async def` korutinləri daxildə generatorlara bənzər protokol (`coro.send(None)` → bitəndə `StopIteration.value`) ilə işləyir; `asyncio` Event Loop-u məhz bu mexanizmi avtomatlaşdırır!"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('64f5e646-9686-42f2-8652-e4d67b9f6cbc', 'eb7330eb-1456-47d8-87bd-c0949ea26e8a', 'az', 'heading', 5, NULL, '{"level":2,"text":"Texniki izah: Lokal `asyncio.run()` + `gather()` və Pyodide Event Loop fərqi"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('9f0278c4-f69e-456d-8427-59b092803ef7', 'eb7330eb-1456-47d8-87bd-c0949ea26e8a', 'az', 'paragraph', 6, NULL, '{"text":"- **Lokal kompüterdə:** `asyncio.run(main())` yeni Event Loop yaradır, `await asyncio.gather(t1(), t2())` isə hər iki korutini eyni anda başladır və bütün nəticələri siyahı kimi qaytarır.\n- **I/O-bound vs CPU-bound:** `asyncio` şəbəkə sorğuları, baza gözləməsi, veb-soketlər (**I/O-bound**) üçün mükəmməldir. Ağır riyazi hesablamalar (**CPU-bound**) isə Event Loop-u bloklayır — onlar üçün `multiprocessing` istifadə olunur.\n- **Brauzer Pyodide 0.27.5 uyğunluq qeydi:** Brauzerdəki Python iş mühiti (Pyodide) özü artıq aktiv Event Loop içində işlədiyi üçün `asyncio.run(main())` çağırışı `RuntimeError: asyncio.run() cannot be called from a running event loop` xətası verir. Aşağıda əvvəlcə real lokal `asyncio.run()`/`asyncio.gather()` nümunəsini görəcək, məşqlərdə isə həm Pyodide-də, həm də lokal Python 3.12-də eyni şəkildə qüsursuz işləyən əsl `async def` / `await` korutinləri və kooperativ Event Loop planlayıcısı yazacağıq!"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('460a33a4-6c9e-43d2-82cf-4d662cc8b236', 'eb7330eb-1456-47d8-87bd-c0949ea26e8a', 'az', 'code', 7, 'Lokal Python-da `asyncio.run()` və `asyncio.gather()` (lokal terminal nümunəsi)', '{"language":"python","filename":"asyncio_local_demo.py","code":"import asyncio\n\nasync def mehsul_yukle(ad: str, gecikme: float) -> str:\n    await asyncio.sleep(gecikme)  # bloklamayan I/O gözləməsi\n    return f\"{ad} hazırdır\"\n\nasync def main() -> None:\n    # İkisi paralel icra olunur: 1.0 + 1.0 = 2.0 yox, ~1.0 saniyə çəkir!\n    neticeler = await asyncio.gather(\n        mehsul_yukle(\"Kitab\", 1.0),\n        mehsul_yukle(\"Kurs\", 1.0),\n    )\n    print(neticeler)\n\nif __name__ == \"__main__\":\n    asyncio.run(main())"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('6c843742-4303-4313-8823-349f471eeac3', 'eb7330eb-1456-47d8-87bd-c0949ea26e8a', 'az', 'code', 8, 'Pyodide-də işləyən kooperativ `async`/`await` Event Loop simulyatoru', '{"language":"python","filename":"cooperative_loop.py","code":"from collections import deque\n\nclass NovbeVer:\n    \"\"\"Event Loop-a idarəetməni bir addımlıq təhvil verən awaitable.\"\"\"\n    def __await__(self):\n        yield\n\nasync def isci(ad: str, log: list[str]) -> str:\n    log.append(f\"{ad}:1\")\n    await NovbeVer()\n    log.append(f\"{ad}:2\")\n    return f\"{ad}-OK\"\n\ndef mini_gather(korutinler: list) -> list:\n    novbe = deque(enumerate(korutinler))\n    neticeler = [None] * len(korutinler)\n    while novbe:\n        idx, coro = novbe.popleft()\n        try:\n            coro.send(None)\n            novbe.append((idx, coro))\n        except StopIteration as done:\n            neticeler[idx] = done.value\n    return neticeler\n\niz: list[str] = []\ncavab = mini_gather([isci(\"A\", iz), isci(\"B\", iz)])\nprint(\"Növbələşmə:\", \" \".join(iz))\nprint(\"Nəticələr:\", cavab)","expected_output":"Növbələşmə: A:1 B:1 A:2 B:2\nNəticələr: [''A-OK'', ''B-OK'']"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('1368e12d-b6bf-4a5a-80e7-40d2933878a0', 'eb7330eb-1456-47d8-87bd-c0949ea26e8a', 'az', 'explanation', 9, 'Sətir-sətir izah və İcra addımları', '{"text":"Baxın: `A:1` işlədikdən sonra `await NovbeVer()` idarəetməni `B`-yə verdi — `A:1 B:1 A:2 B:2` növbələşdi!","steps":[{"line":5,"note":"`__await__` içində `yield` Event Loop-a \"mən indi pauza edirəm\" siqnalı verir."},{"line":17,"note":"`deque` növbəsi hər korutini bir addım irəlilədib növbənin sonuna qoyur."},{"line":22,"note":"Korutin `return` edəndə `StopIteration.value` onun nəticəsini verir."}]}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('bee78867-8460-47e0-815d-265be6e01e06', 'eb7330eb-1456-47d8-87bd-c0949ea26e8a', 'az', 'warning', 10, 'Səhv: `async def` funksiyasını `await` etmədən sadəcə çağırmaq', '{"text":"`async def f(): return 5` funksiyasını `x = f()` şəklində çağırdıqda `x` `5` olmur — işə düşməmiş `<coroutine object>` olur!","common_mistake":"async def qiymet_al() -> int:\n    return 100\n\nq = qiymet_al()  # await unudulub!\ntry:\n    print(q + 10)\nfinally:\n    q.close()","why_it_happens":"`q` `int` deyil, `coroutine` obyektidir; ona `+ 10` tətbiq etdikdə `TypeError` yaranır.","corrected_code":"async def qiymet_al() -> int:\n    return 100\n\nasync def cem_al() -> int:\n    q = await qiymet_al()\n    return q + 10\n\nc = cem_al()\ntry:\n    c.send(None)\nexcept StopIteration as done:\n    print(done.value)","expected_error":"TypeError"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('ec903621-d968-4370-8a3f-28e034533683', 'eb7330eb-1456-47d8-87bd-c0949ea26e8a', 'az', 'exercise', 11, 'Praktik Tapşırıq: `async def` və `await` zənciri: Asinxron istifadəçi profili yığımı', '{"display_mode":"inline"}'::jsonb, 'b2da8482-5abe-4048-8318-dec7fdc31f35', NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('f3e53b1e-64bf-4593-8cde-3cc411dbdc54', 'eb7330eb-1456-47d8-87bd-c0949ea26e8a', 'az', 'explanation', 12, 'Həll və izah: `async def` və `await` zənciri: Asinxron istifadəçi profili yığımı', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"def icra_et(coro):\n    try:\n        while True:\n            coro.send(None)\n    except StopIteration as done:\n        return done.value\n\nasync def ad_normallasdir(xam_ad: str) -> str:\n    return xam_ad.strip().title()\n\nasync def profil_yarat(xam_ad: str, bal: int) -> dict:\n    temiz = await ad_normallasdir(xam_ad)\n    return {\"ad\": temiz, \"status\": \"Keçdi\" if bal >= 51 else \"Kəsildi\"}\n\nif __name__ == \"__main__\":\n    ad = input()\n    bal = int(input())\n    res = icra_et(profil_yarat(ad, bal))\n    print(f\"{res[''ad'']}: {res[''status'']}\")","reveal_explanation":"Hər iki funksiya həqiqi `async def` korutinidir (`inspect.iscoroutinefunction` ilə yoxlanır) və `await` ilə zəncirlənir — həm Pyodide-də, həm də lokal `asyncio.run()`-da işləyir!","verify_stdin":"  aysel  \n88"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('29fad6c0-e88a-4f6b-8c56-18737ad13568', 'eb7330eb-1456-47d8-87bd-c0949ea26e8a', 'az', 'exercise', 13, 'Praktik Tapşırıq: Kooperativ Event Loop planlayıcısı (`paralel_icra`)', '{"display_mode":"inline"}'::jsonb, 'e1c8e09f-4020-4971-8218-99bb2d04e1ba', NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('90ef787a-0759-4dd6-86c5-bacba56a373c', 'eb7330eb-1456-47d8-87bd-c0949ea26e8a', 'az', 'explanation', 14, 'Həll və izah: Kooperativ Event Loop planlayıcısı (`paralel_icra`)', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"from collections import deque\n\nclass NovbeVer:\n    def __await__(self):\n        yield\n\nasync def tapsiriq(ad: str, addim_sayi: int, iz: list[str]) -> str:\n    for i in range(1, addim_sayi + 1):\n        iz.append(f\"{ad}:{i}\")\n        await NovbeVer()\n    return f\"{ad}-bitdi\"\n\ndef paralel_icra(korutinler: list) -> list:\n    novbe = deque(enumerate(korutinler))\n    neticeler = [None] * len(korutinler)\n    while novbe:\n        idx, coro = novbe.popleft()\n        try:\n            coro.send(None)\n            novbe.append((idx, coro))\n        except StopIteration as done:\n            neticeler[idx] = done.value\n    return neticeler\n\nif __name__ == \"__main__\":\n    n = int(input())\n    iz: list[str] = []\n    korutinler = []\n    for _ in range(n):\n        ad, say = input().split()\n        korutinler.append(tapsiriq(ad, int(say), iz))\n    neticeler = paralel_icra(korutinler)\n    print(\" \".join(iz))\n    print(\", \".join(neticeler))","reveal_explanation":"Bu 15 sətirlik `paralel_icra` `asyncio.gather()` funksiyasının daxili məntiqidir: nəticələr hansı korutinin tez bitməsindən asılı olmayaraq ilkin indekslərdə (`neticeler[idx]`) saxlanır!","verify_stdin":"2\nA 2\nB 2"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('e7d52b10-47cb-46b7-828e-bbbebb653366', 'eb7330eb-1456-47d8-87bd-c0949ea26e8a', 'az', 'explanation', 15, 'Müstəqil tapşırıq: `async` funksiyanın korutin obyektini yoxlamaq', '{"text":"`async def ping(): return \"pong\"` yazıb `inspect.iscoroutinefunction(ping)` nəticəsini və `StopIteration.value` dəyərini çap edin.","language":"python","reveal_title":"Əvvəlcə özün cəhd et — Nümunə həlli və izahı göstər","reveal_code":"import inspect\n\nasync def ping() -> str:\n    return \"pong\"\n\nc = ping()\ntry:\n    c.send(None)\nexcept StopIteration as done:\n    print(inspect.iscoroutinefunction(ping), done.value)","reveal_explanation":"Hər `async def` korutinini çağırmaq hələ gövdəni icra etmir — onu Event Loop (və ya `await`) irəlilədir."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('4804afbb-e98d-4b5f-86eb-14ac4b681d3d', 'eb7330eb-1456-47d8-87bd-c0949ea26e8a', 'az', 'quiz', 16, '12.4 Quiz: asyncio, async/await və Paralellik', '{"display_mode":"inline"}'::jsonb, NULL, 'c7159041-62d2-48ee-8d50-7bd2bf127889', true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('20b3dcec-8de9-4491-8f64-94020e106f01', 'eb7330eb-1456-47d8-87bd-c0949ea26e8a', 'az', 'summary', 17, 'Dərsin Xülasəsi', '{"key_takeaways":["`async def` + `await` I/O-bound işlərdə tək thread-də yüksək paralellik (concurrency) təmin edir.","Asinxron kodda heç vaxt bloklayıcı `time.sleep()` yazmayın — `await asyncio.sleep()` istifadə edin.","Brauzerdəki Pyodide aktiv Event Loop içində işlədiyi üçün `asyncio.run()` əvəzinə kooperativ korutin icrasından istifadə olunur."],"completion_criteria":["`profil_yarat` korutin zənciri və `paralel_icra` Event Loop məşqlərini tam keçmək","Quizi minimum 70% nəticə ilə tamamlamaq"],"next_step_hint":"Bütün kursu — sıfırdan başlayaraq peşəkar Python mühəndisliyinə qədər — tamamlamaq üzrəsiniz! İndi final 12.5 Buraxılış Layihəsində Modul 10, 11 və 12-nin bütün bacarıqlarını tək real sistemdə birləşdirəcəyik!"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('7d28ab9d-cb45-46f8-8865-5d09f4c4019d', 'b3b041d9-6b1b-4fe7-8f3a-5988ea5a7f0b', 'az', 'paragraph', 1, 'Niyə bu mövzunu öyrənirik?', '{"text":"Əsl proqramçı mövzuları ayrı-ayrı əzbərləməklə deyil, onları vahid, etibarlı, test oluna bilən bir sistemdə birləşdirməklə yetişir. Bu Final Capstone layihəsi real junior/mid Python backend tapşırığının kiçildilmiş modelidir — onu öz portfelinizə əlavə edə bilərsiniz!","objectives":["Tip işarələri və `@dataclass` ilə təmiz domen modelləri (`Mehsul`, `Sifaris`) qurmaq","Xüsusi istisnalarla (`SifarisXetasi`, `StokCatismirXetasi`) biznes qaydalarını qorumaq","`dict` ilə `O(1)` kataloq axtarışı və `collections.Counter` ilə satış analitikası hesablamaq","REST API üslubunda `(status_kod, json_cavab)` qaytaran servis qatı qurub `unittest` ilə doğrulamaq"],"prerequisites":["Modul 10 (Typing, dataclasses, unittest)","Modul 11 (Custom Exceptions, collections)","Modul 12 (REST JSON cavabları, Big-O O(1) indeksləmə)"]}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('4846cd00-4760-4249-8c84-50aa6d18a683', 'b3b041d9-6b1b-4fe7-8f3a-5988ea5a7f0b', 'az', 'heading', 2, NULL, '{"level":2,"text":"Layihə memarlığı: 4 təmiz təbəqə"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('258f2c09-e7e3-4e79-83ea-cb8d41b20433', 'b3b041d9-6b1b-4fe7-8f3a-5988ea5a7f0b', 'az', 'paragraph', 3, NULL, '{"text":"Peşəkar backend tətbiqlərində bütün kod bir yığın kimi yazılmır — aydın qatlara bölünür:\n1. **Domen Modelləri (`@dataclass`):** `Mehsul(kod, ad, qiymet, stok)`.\n2. **Domen İstisnaları:** `SifarisXetasi(Exception)` → `MehsulTapilmadiXetasi`, `StokCatismirXetasi`.\n3. **Servis Mühərriki (`SifarisServisi`):** `O(1)` lüğət kataloqu, stok yoxlaması, `Counter` ilə məhsul satış sayları və `201`/`400`/`404` statuslu REST cavabları.\n4. **Avtomatik Testlər (`unittest`):** Həm normal sifariş, həm stok çatışmazlığı, həm olmayan məhsul halları yoxlanır."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('322c2cc2-46f6-4f50-8663-906043753d5f', 'b3b041d9-6b1b-4fe7-8f3a-5988ea5a7f0b', 'az', 'example', 4, 'E-ticarət sifariş servisinin ürəyi', '{"scenario":"İstifadəçi `POST /sifaris` göndərdikdə servis əvvəlcə məhsulu `O(1)` vaxtda kataloqdan tapır, anbarda kifayət qədər stok olduğunu yoxlayır, stoku azaldır, analitika sayğacını artırır və `201 Created` JSON cavabı qaytarır.","language":"python","code":"from dataclasses import dataclass\nimport json\n\n@dataclass\nclass Mehsul:\n    kod: str\n    qiymet: float\n    stok: int\n\nm = Mehsul(\"PY-1\", 49.0, 10)\nprint(json.dumps({\"ok\": True, \"kod\": m.kod, \"qalan_stok\": m.stok}))","expected_output":"{\"ok\": true, \"kod\": \"PY-1\", \"qalan_stok\": 10}","walkthrough":"Aydın data modeli + xüsusi xəta + sabit JSON çıxışı real istehsalat (production) servislərinin qızıl üçlüyüdür."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('f5c6706a-a426-462c-8b8c-07ae74371974', 'b3b041d9-6b1b-4fe7-8f3a-5988ea5a7f0b', 'az', 'heading', 5, NULL, '{"level":2,"text":"Addım-addım tətbiq planı"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('b48caf15-76e0-4abf-88dd-e713f1a78b6e', 'b3b041d9-6b1b-4fe7-8f3a-5988ea5a7f0b', 'az', 'paragraph', 6, NULL, '{"text":"Final tapşırıqda quracağınız `SifarisServisi` aşağıdakı kontraktı ödəməlidir:\n- `Mehsul` (`@dataclass`): `kod: str`, `qiymet: float`, `stok: int`.\n- İstisnalar: `SifarisXetasi(Exception)`, `MehsulTapilmadiXetasi(SifarisXetasi)`, `StokCatismirXetasi(SifarisXetasi)`.\n- `SifarisServisi`:\n  - `mehsul_elave_et(self, mehsul: Mehsul) -> None` — `self.katalog[mehsul.kod] = mehsul` (`O(1)` axtarış!).\n  - `sifaris_ver(self, kod: str, say: int) -> float` — `say <= 0` → `SifarisXetasi(\"Say müsbət olmalıdır\")`; `kod not in self.katalog` → `MehsulTapilmadiXetasi(\"Məhsul tapılmadı\")`; `say > m.stok` → `StokCatismirXetasi(\"Stok çatmır\")`; uğurlu olarsa `m.stok -= say`, `self.satis_sayi[kod] += say`, `self.umumi_gelir += mebleg` və `round(mebleg, 2)` qaytarır.\n  - `api_sifaris(self, kod: str, say: int) -> tuple[int, str]` — `sifaris_ver`-i çağırır: uğur → `(201, json)`, `MehsulTapilmadiXetasi` → `(404, json)`, digər `SifarisXetasi` → `(400, json)`.\n  - `analitika(self) -> dict` — `{\"gelir\": round(self.umumi_gelir, 2), \"top_kod\": ...}` (`Counter` ilə ən çox satılan kod; bərabərlikdə əlifba sırası, satış yoxdursa `None`)."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('605b5bef-a49d-47c8-8339-d1f80759745e', 'b3b041d9-6b1b-4fe7-8f3a-5988ea5a7f0b', 'az', 'code', 7, 'JSON cavab formatı (sort_keys=True)', '{"language":"python","filename":"capstone_contract.py","code":"import json\n\nok_json = json.dumps({\"kod\": \"K1\", \"mebleg\": 50.0, \"ok\": True}, ensure_ascii=False, sort_keys=True)\nerr_json = json.dumps({\"error\": \"Stok çatmır\", \"ok\": False}, ensure_ascii=False, sort_keys=True)\nprint(201, ok_json)\nprint(400, err_json)","expected_output":"201 {\"kod\": \"K1\", \"mebleg\": 50.0, \"ok\": true}\n400 {\"error\": \"Stok çatmır\", \"ok\": false}"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('381948c3-d1c6-412a-8cef-8086a31bc792', 'b3b041d9-6b1b-4fe7-8f3a-5988ea5a7f0b', 'az', 'code', 8, 'Analitika hesablamasında `Counter` + deterministik bərabərlik qaydası', '{"language":"python","filename":"capstone_analytics_tip.py","code":"from collections import Counter\n\nsatislar = Counter({\"B\": 3, \"A\": 3, \"C\": 1})\ntop_kod = sorted(satislar.items(), key=lambda x: (-x[1], x[0]))[0][0]\nprint(\"Lider kod:\", top_kod)","expected_output":"Lider kod: A"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('18d4426d-001a-424d-87e9-6d215e69f0e5', 'b3b041d9-6b1b-4fe7-8f3a-5988ea5a7f0b', 'az', 'explanation', 9, 'Sətir-sətir izah və İcra addımları', '{"text":"Bərabərlik olduqda `(-say, kod)` sıralaması hər zaman sabit və proqnozlaşdırılan nəticə verir:","steps":[{"line":4,"note":"`-x[1]` böyük sayı önə gətirir, `x[0]` isə bərabərlikdə əlifba sırasını seçir."}]}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('3379a9e0-854f-47a0-842e-8744daa99d23', 'b3b041d9-6b1b-4fe7-8f3a-5988ea5a7f0b', 'az', 'warning', 10, 'Səhv: `except SifarisXetasi:` blokunu `except MehsulTapilmadiXetasi:` blokundan əvvəl yazmaq', '{"text":"`MehsulTapilmadiXetasi`, `SifarisXetasi`-nin alt sinfi olduğu üçün ana sinif əvvəl tutularsa alt sinfin `404` budağına heç vaxt çatmaz!","common_mistake":"class AnaXeta(Exception): pass\nclass AltXeta(AnaXeta): pass\n# Səhv: ümumi AnaXeta alt xətanı kölgələyir\ntry:\n    raise AltXeta(\"yoxdur\")\nexcept AnaXeta:\n    status = 400\nexcept AltXeta:\n    status = 404\nassert status == 404, \"AnaXeta 404 budağını uddu!\"","why_it_happens":"Python `except` bloklarını yuxarıdan aşağı yoxlayır; həmişə daha spesifik alt-istisnanı (`MehsulTapilmadiXetasi`) ümumi ana istisnadan (`SifarisXetasi`) ƏVVƏL yazın!","corrected_code":"class AnaXeta(Exception): pass\nclass AltXeta(AnaXeta): pass\ntry:\n    raise AltXeta(\"yoxdur\")\nexcept AltXeta:\n    status = 404\nexcept AnaXeta:\n    status = 400\nprint(\"Düzgün status:\", status)","expected_error":"AssertionError"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('7c0adbcf-f785-4fe5-84b2-5d494c307430', 'b3b041d9-6b1b-4fe7-8f3a-5988ea5a7f0b', 'az', 'exercise', 11, 'Praktik Tapşırıq: Advanced Capstone: Kodera Mini Backend Sifariş & Analitika Mühərriki', '{"display_mode":"inline"}'::jsonb, 'c90adf0a-1312-45b9-8df6-17d5ef4bfa88', NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('c5134ad9-729f-4a8a-8a64-72a93475ba7f', 'b3b041d9-6b1b-4fe7-8f3a-5988ea5a7f0b', 'az', 'explanation', 12, 'Həll və izah: Advanced Capstone: Kodera Mini Backend Sifariş & Analitika Mühərriki', '{"text":"Əvvəlcə tapşırığı özün həll etməyə çalış. Ancaq ilişəndə və ya yoxlamaq istəyəndə aşağıdakı həllə bax.","language":"python","reveal_title":"Həlli və izahı göstər","reveal_code":"from collections import Counter\nfrom dataclasses import dataclass\nimport json\n\n@dataclass\nclass Mehsul:\n    kod: str\n    qiymet: float\n    stok: int\n\nclass SifarisXetasi(Exception):\n    pass\n\nclass MehsulTapilmadiXetasi(SifarisXetasi):\n    pass\n\nclass StokCatismirXetasi(SifarisXetasi):\n    pass\n\nclass SifarisServisi:\n    def __init__(self) -> None:\n        self.katalog: dict[str, Mehsul] = {}\n        self.satis_sayi: Counter[str] = Counter()\n        self.umumi_gelir: float = 0.0\n\n    def mehsul_elave_et(self, mehsul: Mehsul) -> None:\n        self.katalog[mehsul.kod] = mehsul\n\n    def sifaris_ver(self, kod: str, say: int) -> float:\n        if say <= 0:\n            raise SifarisXetasi(\"Say müsbət olmalıdır\")\n        mehsul = self.katalog.get(kod)\n        if mehsul is None:\n            raise MehsulTapilmadiXetasi(\"Məhsul tapılmadı\")\n        if say > mehsul.stok:\n            raise StokCatismirXetasi(\"Stok çatmır\")\n        mehsul.stok -= say\n        mebleg = round(mehsul.qiymet * say, 2)\n        self.satis_sayi[kod] += say\n        self.umumi_gelir = round(self.umumi_gelir + mebleg, 2)\n        return mebleg\n\n    def api_sifaris(self, kod: str, say: int) -> tuple[int, str]:\n        try:\n            mebleg = self.sifaris_ver(kod, say)\n            return 201, json.dumps(\n                {\"kod\": kod, \"mebleg\": mebleg, \"ok\": True},\n                ensure_ascii=False,\n                sort_keys=True,\n            )\n        except MehsulTapilmadiXetasi as e:\n            return 404, json.dumps({\"error\": str(e), \"ok\": False}, ensure_ascii=False, sort_keys=True)\n        except SifarisXetasi as e:\n            return 400, json.dumps({\"error\": str(e), \"ok\": False}, ensure_ascii=False, sort_keys=True)\n\n    def analitika(self) -> dict:\n        if not self.satis_sayi:\n            return {\"gelir\": 0.0, \"top_kod\": None}\n        top_kod = sorted(self.satis_sayi.items(), key=lambda x: (-x[1], x[0]))[0][0]\n        return {\"gelir\": round(self.umumi_gelir, 2), \"top_kod\": top_kod}\n\nif __name__ == \"__main__\":\n    servis = SifarisServisi()\n    k = int(input())\n    for _ in range(k):\n        kod, q, st = input().split()\n        servis.mehsul_elave_et(Mehsul(kod, float(q), int(st)))\n    m = int(input())\n    for _ in range(m):\n        kod, say = input().split()\n        status, body = servis.api_sifaris(kod, int(say))\n        print(f\"{status} {body}\")\n    print(\"ANALITIKA \" + json.dumps(servis.analitika(), ensure_ascii=False, sort_keys=True))","reveal_explanation":"Bu layihə `@dataclass`, tip anotasiyaları, xüsusi istisna iyerarxiyası, `O(1)` kataloq lüğəti, `Counter` analitikası və REST status/JSON qatını vahid, test oluna bilən memarlıqda birləşdirir!","verify_stdin":"2\nPY 25.0 5\nSQL 20.0 2\n4\nPY 2\nSQL 3\nNOPE 1\nSQL 2"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('f56b805f-c576-4b89-8130-a4d495c1edfd', 'b3b041d9-6b1b-4fe7-8f3a-5988ea5a7f0b', 'az', 'explanation', 13, 'Müstəqil tapşırıq: `SifarisServisi` üçün `unittest` testi', '{"text":"`unittest.TestCase` ilə `Mehsul` stokunun uğursuz sifarişdə dəyişmədiyini yoxlayan kiçik test yazın.","language":"python","reveal_title":"Əvvəlcə özün cəhd et — Nümunə həlli və izahı göstər","reveal_code":"import io, unittest\nfrom dataclasses import dataclass\n\n@dataclass\nclass M:\n    stok: int\n\nclass TestStok(unittest.TestCase):\n    def test_stok_qorunur(self) -> None:\n        m = M(stok=2)\n        if 5 <= m.stok:\n            m.stok -= 5\n        self.assertEqual(m.stok, 2)\n\ns = unittest.defaultTestLoader.loadTestsFromTestCase(TestStok)\nr = unittest.TextTestRunner(stream=io.StringIO()).run(s)\nprint(r.wasSuccessful())","reveal_explanation":"Uğursuz biznes əməliyyatlarında obyektin vəziyyətinin pozulmadığını (`assertEqual(m.stok, 2)`) test etmək çox vacibdir."}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('f7a7005a-2df0-4d8c-8861-d84df1b0931e', 'b3b041d9-6b1b-4fe7-8f3a-5988ea5a7f0b', 'az', 'quiz', 14, '12.5 Yekun Ustalığa Nəzarət Quizi (Modullar 10–12)', '{"display_mode":"inline"}'::jsonb, NULL, 'ffe34731-0269-49e1-86f8-95e8904cd3e0', true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('4578315e-e364-4576-88d6-479c157d7e66', 'b3b041d9-6b1b-4fe7-8f3a-5988ea5a7f0b', 'az', 'summary', 15, 'Dərsin Xülasəsi', '{"key_takeaways":["Kodera Python kursunun 12 modulunun hamısını tamamladınız: sıfır başlanğıcdan Type Hints, Testing, Mechanics, SQL təhlükəsizliyi, REST API, Big-O və Asyncio səviyyəsinə çatdınız!","Təmiz memarlıq: Domen modeli (`@dataclass`) + Xüsusi istisna + Sürətli struktur (`dict`/`set`/`Counter`) + Avtomatik `unittest`.","Növbəti addım: Kodera Layihələr Kitabxanasından real portfel layihələri seçib GitHub-da dərc edin!"],"completion_criteria":["`SifarisServisi` Final Capstone layihəsini bütün görünən və gizli testlərdən keçirmək","Yekun Ustalığa Nəzarət Quizini minimum 70% nəticə ilə tamamlamaq"],"next_step_hint":"Təbriklər! Bütün 12 modulluq Python proqramını bitirdiniz. İndi **Layihələr Kitabxanası** (`/dashboard/projects`) və **SQL Playground** (`/dashboard/lab`) ilə portfelinizi zənginləşdirə bilərsiniz!"}'::jsonb, NULL, NULL, true)
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.lesson_content_blocks (id, lesson_id, locale, block_type, sort_order, title, content, exercise_id, quiz_id, is_published)
+VALUES ('63000000-0000-4000-8000-000000000003', '30000000-0000-4000-8000-000000000010', 'az', 'code', 1, 'İlk SELECT sorğusu', '{"language":"sql","filename":"query.sql","code":"SELECT full_name, city, gpa\nFROM students_demo\nWHERE gpa >= 85\nORDER BY gpa DESC;"}'::jsonb, NULL, NULL, true)
 ON CONFLICT (id) DO NOTHING;
 
 COMMIT;

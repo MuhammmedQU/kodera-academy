@@ -171,8 +171,11 @@ if (courseErr || !courses || courses.length < 2) {
   process.exit(1);
 }
 
-// Guard against unexpected non-test users
+// Guard against unexpected non-test users.
+// Note: 'mehemmed@gmail.com' is explicitly approved by the owner to remain
+// untouched (never deleted or modified) alongside the fictional @kodera.test accounts.
 const allowedEmails = new Set([
+  'mehemmed@gmail.com',
   'koderaaz@gmail.com',
   'staging.admin@kodera.test',
   'telebe.aktiv1@kodera.test',

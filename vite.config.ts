@@ -151,6 +151,7 @@ function koderaSelfHostedPyodidePlugin(): Plugin {
         const ext = path.extname(filename).toLowerCase();
         res.setHeader('Content-Type', PYODIDE_MIME_MAP[ext] ?? 'application/octet-stream');
         res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        res.setHeader('X-Content-Type-Options', 'nosniff');
         fs.createReadStream(filePath).pipe(res);
       });
     },
@@ -201,6 +202,7 @@ function koderaSelfHostedSqlJsPlugin(): Plugin {
         }
         res.setHeader('Content-Type', 'application/wasm');
         res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        res.setHeader('X-Content-Type-Options', 'nosniff');
         fs.createReadStream(filePath).pipe(res);
       });
     },

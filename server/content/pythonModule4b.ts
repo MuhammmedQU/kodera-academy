@@ -372,7 +372,7 @@ export function module4LessonsPartB(moduleId: string): PedagogicalLessonSpec[] {
     },
     technicalHeading: 'Texniki izah: dəyişənlər, end="" və break',
     technicalExplanation:
-      '1) Xarici və daxili dövr üçün **fərqli dəyişən adları** seçilməlidir (məsələn `setir` və `sutun`, və ya `i` və `j`). Eyni adı yazsanız, daxili dövr xarici dəyişənin dəyərini əzər.\n2) Xarici dövr $N$ dəfə, daxili dövr $M$ dəfə işləyirsə, daxili dövrün bədəni cəmi $N \\times M$ dəfə icra olunur.\n3) `print(x, end=" ")` ifadəsində `end` adlı parametr çapdan sonra yeni sətir (`\\n`) əvəzinə boşluq qoyur. Daxili dövr bitəndən sonra xarici dövrün içində yazılan boş `print()` növbəti sətrə keçidi təmin edir.\n4) Daxili dövrün içində yazılan `break` **yalnız daxili dövrü** dayandırır; xarici dövr öz növbəti təkrarı ilə davam edir.',
+      '1) Xarici və daxili dövr üçün **fərqli dəyişən adları** seçilməlidir (məsələn `setir` və `sutun`, və ya `i` və `j`). Eyni adı yazsanız, daxili dövr xarici dəyişənin dəyərini əzər.\n2) Xarici dövr N dəfə, daxili dövr M dəfə işləyirsə, daxili dövrün bədəni cəmi N × M dəfə icra olunur.\n3) `print(x, end=" ")` ifadəsində `end` adlı parametr çapdan sonra yeni sətir (`\\n`) əvəzinə boşluq qoyur. Daxili dövr bitəndən sonra xarici dövrün içində yazılan boş `print()` növbəti sətrə keçidi təmin edir.\n4) Daxili dövrün içində yazılan `break` **yalnız daxili dövrü** dayandırır; xarici dövr öz növbəti təkrarı ilə davam edir.',
     syntaxExample: {
       title: 'İç-içə dövr və end="" sintaksisi',
       filename: 'nested_sintaksis.py',
@@ -551,7 +551,7 @@ export function module4LessonsPartB(moduleId: string): PedagogicalLessonSpec[] {
           '            print(a, b)',
         ),
         solutionExplanation:
-          'Xarici dövr `a`-nı 1..n, daxili dövr `b`-ni 1..n aralığında dəyişir. Bütün $n \\times n$ cütlük yoxlanılır və yalnız `a + b == hedef` şərtini ödəyənlər çap olunur.',
+          'Xarici dövr `a`-nı 1..n, daxili dövr `b`-ni 1..n aralığında dəyişir. Bütün n × n cütlük yoxlanılır və yalnız `a + b == hedef` şərtini ödəyənlər çap olunur.',
         hints: [
           'Hər iki dövr `range(1, n + 1)` olmalıdır.',
           'Daxili dövrün içində `if a + b == hedef:` olduqda `print(a, b)` yaz.',

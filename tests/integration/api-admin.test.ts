@@ -45,8 +45,8 @@ describe('Phase 5 — Admin Dashboard, RBAC, Separate Approval/Enrollment & Dyna
     expect(initialStats.active_enrollments).toBe(0);
     expect(initialStats.completed_lessons).toBe(0);
     expect(initialStats.published_courses).toBe(2);
-    expect(initialStats.total_modules).toBe(10);
-    expect(initialStats.published_lessons).toBe(37);
+    expect(initialStats.total_modules).toBe(13);
+    expect(initialStats.published_lessons).toBe(50);
     expect(initialStats.recent_audit_logs).toEqual([]);
 
     // 1. Register a real student applicant

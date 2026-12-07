@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildInitialSeedContent } from '../server/content/initialSeed';
+import { buildInitialSeedContent } from '../server/content/initialSeed.js';
 
 function sqlStr(val: string | null | undefined): string {
   if (val === null || val === undefined) return 'NULL';
@@ -14,9 +14,9 @@ function sqlJson(val: unknown): string {
 const seed = buildInitialSeedContent();
 const lines: string[] = [
   '-- ============================================================================',
-  '-- KODERA LMS — Initial Python Course & First Two Public Modules Seed',
-  '-- Generated from server/content/initialSeed.ts (Module 1 & Module 2: 8 lessons)',
-  '-- Idempotent (ON CONFLICT DO NOTHING). Run AFTER migrations 0001-0006.',
+  '-- KODERA LMS — Full Python Course (Modules 1–12) & Intro SQL Seed',
+  '-- Generated from server/content/initialSeed.ts',
+  '-- Idempotent (ON CONFLICT DO NOTHING). Run AFTER migrations 0001-0011.',
   '-- ============================================================================',
   '',
   'BEGIN;',

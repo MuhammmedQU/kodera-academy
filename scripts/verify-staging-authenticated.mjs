@@ -1,7 +1,7 @@
 /**
  * Kodera Academy — Authenticated Live Staging E2E & RLS Isolation Verifier
  *
- * Runs against ONLY the isolated Staging Vercel Preview URL + `dvweztlcosxpickghhoi`
+ * Runs against ONLY the isolated Staging server + `dvweztlcosxpickghhoi`
  * using the fictional `@kodera.test` accounts stored in `.env.staging.local`.
  * NEVER prints secrets, tokens, or passwords. Hard-blocks Production URLs/refs.
  */
@@ -37,7 +37,7 @@ const supabaseUrl = (vars.SUPABASE_URL || vars.VITE_SUPABASE_URL || '').trim().r
 const anonKey = (vars.VITE_SUPABASE_ANON_KEY || vars.SUPABASE_ANON_KEY || '').trim();
 
 if (!stagingUrl || stagingUrl.includes('YOUR-VERCEL-PREVIEW-URL')) {
-  console.error('[STOP] Set STAGING_URL (or pass --url=https://<preview>.vercel.app).');
+  console.error('[STOP] Set STAGING_URL (or pass --url=https://<preview>.vercel.app or local staging server).');
   process.exit(1);
 }
 if (stagingUrl.toLowerCase().includes(PRODUCTION_HOST) || supabaseUrl.toLowerCase().includes(PRODUCTION_REF)) {
@@ -97,31 +97,36 @@ const student1 = await signIn(vars.STAGING_TEST_STUDENT1_EMAIL, vars.STAGING_TES
 const student2 = await signIn(vars.STAGING_TEST_STUDENT2_EMAIL, vars.STAGING_TEST_STUDENT2_PASSWORD);
 const pendingStudent = await signIn(vars.STAGING_TEST_PENDING_EMAIL, vars.STAGING_TEST_PENDING_PASSWORD);
 
-// 1. Admin permissions & role separation
-await check('Admin accesses /api/admin/overview & /api/admin/project-reviews, blocked from student API', async () => {
-  const ov = await api('/api/admin/overview', { token: adminSession.token });
-  assert(ov.status === 200, `Expected 200 on admin overview, got ${ov.status}`);
-  const pr = await api('/api/admin/project-reviews', { token: adminSession.token });
-  assert(pr.status === 200, `Expected 200 on admin project-reviews, got ${pr.status}`);
-  const stuBlock = await api('/api/student/overview', { token: adminSession.token });
-  assert(stuBlock.status === 403, `Expected 403 for admin on /api/student/overview, got ${stuBlock.status}`);
-  return 'RBAC enforced';
+// 1. Admin permissions & strict portal role separation
+await check('Admin accesses /api/admin/stats & /api/admin/project-submissions, blocked from student API', async () => {
+  const ov = await api('/api/admin/stats', { token: adminSession.token });
+  assert(ov.status === 200, `Expected 200 on /api/admin/stats, got ${ov.status}`);
+  const pr = await api('/api/admin/project-submissions', { token: adminSession.token });
+  assert(pr.status === 200, `Expected 200 on /api/admin/project-submissions, got ${pr.status}`);
+  const stuBlock = await api('/api/student/progress', { token: adminSession.token });
+  assert(stuBlock.status === 403, `Expected 403 for admin on /api/student/progress, got ${stuBlock.status}`);
+  return `active_students=${ov.body.active_students}, published_courses=${ov.body.published_courses}`;
 });
 
-// 2. Pending student restriction
-await check('Pending student blocked from /api/student/overview, /api/student/drafts & /api/admin/*', async () => {
-  const s1 = await api('/api/student/overview', { token: pendingStudent.token });
-  assert(s1.status === 403, `Expected 403 for pending student overview, got ${s1.status}`);
+// 2. Pending student & enrollment restrictions
+await check('Pending student blocked from /api/student/* & /api/admin/*; Student 2 blocked from unenrolled SQL course', async () => {
+  const s1 = await api('/api/student/progress', { token: pendingStudent.token });
+  assert(s1.status === 403, `Expected 403 for pending student progress, got ${s1.status}`);
   const s2 = await api('/api/student/drafts', { token: pendingStudent.token });
   assert(s2.status === 403, `Expected 403 for pending student drafts, got ${s2.status}`);
-  const a1 = await api('/api/admin/overview', { token: pendingStudent.token });
+  const a1 = await api('/api/admin/stats', { token: pendingStudent.token });
   assert(a1.status === 403, `Expected 403 for pending student on admin API, got ${a1.status}`);
-  return 'Pending gate active';
+
+  const s2Courses = await api('/api/student/courses', { token: student2.token });
+  assert(s2Courses.status === 200, `Expected 200 on Student 2 courses, got ${s2Courses.status}`);
+  const s2SqlDenied = await api('/api/student/courses/sql-verilenler-bazasi', { token: student2.token });
+  assert(s2SqlDenied.status === 403, `Expected 403 for Student 2 on unenrolled SQL course, got ${s2SqlDenied.status}`);
+  return 'Pending gate + per-course enrollment gate active';
 });
 
-// 3. Cross-session draft persistence
+// 3. Cross-session Python & SQL draft persistence
 const draftMarker = `# staging-sync-${Date.now()}\nprint("Salam Staging")`;
-await check('Cross-session Python & SQL draft persistence via /api/student/drafts', async () => {
+await check('Cross-session Python draft persistence via PUT/GET /api/student/drafts', async () => {
   const saveRes = await api('/api/student/drafts', {
     method: 'PUT',
     token: student1.token,
@@ -133,117 +138,138 @@ await check('Cross-session Python & SQL draft persistence via /api/student/draft
       stdin_text: 'Aysel',
     },
   });
-  assert(saveRes.status === 200, `Expected 200 saving draft, got ${saveRes.status}`);
+  assert(saveRes.status === 200, `Expected 200 saving draft, got ${saveRes.status}: ${JSON.stringify(saveRes.raw)}`);
 
   // Sign in a brand-new independent session for Student 1 to simulate second device/browser
   const freshSession = await signIn(vars.STAGING_TEST_STUDENT1_EMAIL, vars.STAGING_TEST_STUDENT1_PASSWORD);
   const listRes = await api('/api/student/drafts', { token: freshSession.token });
   assert(listRes.status === 200, `Expected 200 reading drafts, got ${listRes.status}`);
-  const drafts = listRes.body?.drafts ?? listRes.body;
-  const found = Array.isArray(drafts) && drafts.find((d) => d.scopeType === 'python_sandbox' || d.scope_type === 'python_sandbox');
+  const drafts = Array.isArray(listRes.body) ? listRes.body : listRes.body?.drafts;
+  const found = Array.isArray(drafts) && drafts.find((d) => d.scope_type === 'python_sandbox' && d.scope_key === 'default');
   assert(found && found.code === draftMarker, 'Saved draft did not persist across fresh session!');
   return 'Verified across independent JWT session';
 });
 
 // 4. Server-side SQLite WASM exercise validation
-await check('SQL server-side WASM grading rejects wrong SQL & verifies correct SQL', async () => {
-  const wrong = await api('/api/student/sql-attempts', {
+await check('SQL server-side WASM grading rejects wrong SQL & verifies correct SQL on where-filter', async () => {
+  const wrong = await api('/api/student/sql-exercises/where-filter/attempts', {
     method: 'POST',
     token: student1.token,
     body: {
-      exercise_slug: 'sql-ex-01-butun-mehsullar',
-      dataset_id: 'baku_store',
-      submitted_sql: 'SELECT 1 AS wrong_col;',
+      submitted_sql: 'SELECT full_name, gpa FROM students_demo WHERE gpa > 999;',
     },
   });
-  assert(wrong.status === 200, `Expected 200 on wrong SQL attempt, got ${wrong.status}`);
-  const wrongAttempt = wrong.body?.attempt ?? wrong.body;
-  assert(wrongAttempt.isPassed === false || wrongAttempt.is_passed === false, 'Wrong SQL must NOT pass!');
+  assert(wrong.status === 201, `Expected 201 on wrong SQL attempt, got ${wrong.status}: ${JSON.stringify(wrong.raw)}`);
+  assert(wrong.body.is_passed === false, 'Wrong SQL must NOT pass!');
 
-  const right = await api('/api/student/sql-attempts', {
+  const right = await api('/api/student/sql-exercises/where-filter/attempts', {
     method: 'POST',
     token: student1.token,
     body: {
-      exercise_slug: 'sql-ex-01-butun-mehsullar',
-      dataset_id: 'baku_store',
-      submitted_sql: 'SELECT name, category, price_azn FROM products ORDER BY price_azn DESC;',
+      submitted_sql: "SELECT full_name, gpa FROM students_demo WHERE city = 'Bakı' AND gpa >= 85;",
     },
   });
-  assert(right.status === 200, `Expected 200 on valid SQL attempt, got ${right.status}`);
-  const rightAttempt = right.body?.attempt ?? right.body;
+  assert(right.status === 201, `Expected 201 on valid SQL attempt, got ${right.status}: ${JSON.stringify(right.raw)}`);
   assert(
-    (rightAttempt.isPassed === true || rightAttempt.is_passed === true) &&
-      (rightAttempt.serverVerified === true || rightAttempt.server_verified === true),
-    `Expected passed+serverVerified SQL attempt, got ${JSON.stringify(rightAttempt)}`,
+    right.body.is_passed === true && right.body.server_verified === true && right.body.status === 'passed',
+    `Expected passed+server_verified SQL attempt, got ${JSON.stringify(right.body)}`,
   );
-  return 'sql.js WASM verified on Vercel serverless';
+  return 'sql.js WASM verified server-side';
 });
 
-// 5. Python anti-spoofing + Admin teacher review workflow
-const pyProjectSlug = 'sade-kalkulyator';
+// 5. SQL project server-side rejection of invalid SQL even with fabricated test evidence
+await check('SQL project anti-spoofing: invalid SQL with fabricated test_evidence rejected (400)', async () => {
+  const invalidSqlProj = await api('/api/student/projects/database-driven-lms/submit', {
+    method: 'POST',
+    token: student1.token,
+    body: {
+      submitted_code: 'CREATE TABLE wrong_table (id INTEGER PRIMARY KEY); SELECT * FROM wrong_table;',
+      student_notes: 'Invalid SQL schema pretending to pass the LMS project checks.',
+      test_evidence: [
+        { label: 'Əsas 3 cədvəl yaradılıb (lms_students, lms_courses, lms_enrollments)', passed: true },
+        { label: 'Ən azı 3 tələbə və 2 kurs daxil edilib', passed: true },
+        { label: 'FOREIGN KEY və CHECK qaydaları ilə ən azı 4 qeydiyyat əlavə edilib', passed: true },
+        { label: 'JOIN analitika sorğusu yazılıb və düzgün işləyir', passed: true },
+      ],
+    },
+  });
+  assert(invalidSqlProj.status === 400, `Expected 400 rejecting fabricated SQL project, got ${invalidSqlProj.status}`);
+  return '400 Bad Request (server sql.js rejected invalid SQL)';
+});
+
+// 6. Python anti-spoofing + Admin teacher review workflow
+const pyProjectSlug = 'calculator';
 await check('Python anti-spoofing: fabricated test_evidence NEVER marks project completed', async () => {
   const spoofRes = await api(`/api/student/projects/${pyProjectSlug}/submit`, {
     method: 'POST',
     token: student1.token,
     body: {
-      submitted_code: 'a = float(input())\nb = float(input())\nop = input()\nif op == "+":\n    print(999999)\nelse:\n    print(0)\n',
-      checked_steps: ['step-1', 'step-2'],
-      student_notes: 'Staging anti-spoofing test submission',
+      submitted_code:
+        'def calculate(a, b, operator):\n    return 999999\n\ndef format_calculation(a, b, operator):\n    return f"{a} {operator} {b} = 999999"\n',
+      checked_steps: [0, 1],
+      student_notes: 'Staging anti-spoofing test submission with intentionally wrong logic.',
       test_evidence: [
-        { label: 'Toplama əməliyyatı (12 + 8)', passed: true, actualStdout: '20.0' },
-        { label: 'Vurma əməliyyatı (6 * 7)', passed: true, actualStdout: '42.0' },
-        { label: 'Sıfıra bölmə qorunması (10 / 0)', passed: true, actualStdout: 'Xəta: sıfıra bölmək olmaz' },
-        { label: 'Naməlum əməliyyat yoxlaması', passed: true, actualStdout: 'Naməlum əməliyyat' },
+        { label: 'Əsas 5 əməliyyat (+, -, *, /, **)', passed: true },
+        { label: 'Sıfıra bölmə ZeroDivisionError qaldırır', passed: true },
+        { label: 'Naməlum operator ValueError qaldırır', passed: true },
+        { label: 'format_calculation oxunaqlı mətn qaytarır', passed: true },
       ],
     },
   });
-  assert(spoofRes.status === 200, `Expected 200 on Python project submit, got ${spoofRes.status}`);
+  assert(spoofRes.status === 200, `Expected 200 on Python project submit, got ${spoofRes.status}: ${JSON.stringify(spoofRes.raw)}`);
   const prog = spoofRes.body?.progress ?? spoofRes.body;
-  const vSource = prog.verificationSource ?? prog.verification_source;
-  const sVerified = prog.serverVerified ?? prog.server_verified;
   assert(prog.status === 'submitted', `Expected status="submitted", got "${prog.status}"`);
-  assert(vSource === 'client_reported', `Expected verificationSource="client_reported", got "${vSource}"`);
-  assert(sVerified === false, `Expected serverVerified=false, got ${sVerified}`);
-  assert((prog.completedAt ?? prog.completed_at) == null, 'completedAt MUST be null before teacher review!');
-  return 'status=submitted, verification=client_reported, serverVerified=false';
+  assert(prog.verification_source === 'client_reported', `Expected verification_source="client_reported", got "${prog.verification_source}"`);
+  assert(prog.server_verified === false, `Expected server_verified=false, got ${prog.server_verified}`);
+  assert(prog.completed_at == null, 'completed_at MUST be null before teacher review!');
+  return 'status=submitted, verification_source=client_reported, server_verified=false';
 });
 
-await check('Admin project review workflow: needs_revision -> teacher_approved completion', async () => {
-  const qRes = await api('/api/admin/project-reviews?status=submitted', { token: adminSession.token });
+await check('Admin project review workflow: needs_revision -> teacher_approved completion + audit log', async () => {
+  const qRes = await api('/api/admin/project-submissions?status=submitted', { token: adminSession.token });
   assert(qRes.status === 200, `Expected 200 on review queue, got ${qRes.status}`);
-  const items = qRes.body?.submissions ?? qRes.body?.items ?? qRes.body;
-  const target = Array.isArray(items)
-    ? items.find((i) => (i.projectSlug ?? i.project_slug) === pyProjectSlug && (i.studentId ?? i.student_id) === student1.userId)
-    : null;
-  assert(target, 'Submitted Python project not found in Admin Review Queue!');
+  const items = Array.isArray(qRes.body) ? qRes.body : [];
+  const target = items.find(
+    (i) => i.submission?.project_slug === pyProjectSlug && i.submission?.student_id === student1.userId,
+  );
+  assert(target, `Submitted Python project not found in Admin Review Queue (found ${items.length} item(s))!`);
+  const submissionId = target.submission.id;
 
-  const rev1 = await api(`/api/admin/project-reviews/${target.id}`, {
-    method: 'PATCH',
+  const rev1 = await api(`/api/admin/project-submissions/${submissionId}/review`, {
+    method: 'POST',
     token: adminSession.token,
     body: {
       decision: 'needs_revision',
-      teacher_feedback: 'Staging yoxlaması: hesablama düsturunu düzəldin.',
+      teacher_feedback: 'Staging yoxlaması: calculate funksiyası 999999 qaytarır, real əməliyyatları yazın.',
     },
   });
-  assert(rev1.status === 200, `Expected 200 on needs_revision, got ${rev1.status}`);
+  assert(rev1.status === 200, `Expected 200 on needs_revision, got ${rev1.status}: ${JSON.stringify(rev1.raw)}`);
+  assert(rev1.body.submission?.status === 'needs_revision', `Expected needs_revision, got ${rev1.body.submission?.status}`);
 
-  const rev2 = await api(`/api/admin/project-reviews/${target.id}`, {
-    method: 'PATCH',
+  const rev2 = await api(`/api/admin/project-submissions/${submissionId}/review`, {
+    method: 'POST',
     token: adminSession.token,
     body: {
       decision: 'completed',
-      teacher_feedback: 'Staging yoxlaması: müəllim tərəfindən təsdiqləndi!',
+      teacher_feedback: 'Staging yoxlaması: müəllim tərəfindən yoxlanıldı və təsdiqləndi!',
     },
   });
-  assert(rev2.status === 200, `Expected 200 on teacher approval, got ${rev2.status}`);
-  const updated = rev2.body?.submission ?? rev2.body?.progress ?? rev2.body;
-  const vSource = updated.verificationSource ?? updated.verification_source;
-  assert(updated.status === 'completed', `Expected completed, got ${updated.status}`);
-  assert(vSource === 'teacher_approved', `Expected teacher_approved, got ${vSource}`);
-  return 'needs_revision -> completed (teacher_approved)';
+  assert(rev2.status === 200, `Expected 200 on teacher approval, got ${rev2.status}: ${JSON.stringify(rev2.raw)}`);
+  assert(rev2.body.submission?.status === 'completed', `Expected completed, got ${rev2.body.submission?.status}`);
+  assert(
+    rev2.body.submission?.verification_source === 'teacher_approved',
+    `Expected teacher_approved, got ${rev2.body.submission?.verification_source}`,
+  );
+  assert(Boolean(rev2.body.submission?.completed_at), 'Expected completed_at to be populated on teacher approval');
+
+  const auditRes = await api('/api/admin/audit-logs?action=project.reviewed&limit=5', { token: adminSession.token });
+  assert(auditRes.status === 200, `Expected 200 on audit logs, got ${auditRes.status}`);
+  const logs = Array.isArray(auditRes.body) ? auditRes.body : [];
+  assert(logs.some((l) => l.entity_id === submissionId), 'Expected project.reviewed audit log entry!');
+  return 'needs_revision -> completed (teacher_approved) + immutable audit log';
 });
 
-// 6. Live PostgREST RLS & cross-student isolation + direct write denial
+// 7. Live PostgREST RLS & cross-student isolation + direct write denial
 await check('RLS & cross-student isolation: Student 2 sees 0 rows of Student 1 & cannot write progress directly', async () => {
   const { data: s2Drafts, error: dErr } = await student2.client
     .from('student_code_drafts')
@@ -259,15 +285,33 @@ await check('RLS & cross-student isolation: Student 2 sees 0 rows of Student 1 &
   const leakedProj = (s2Proj ?? []).find((r) => r.student_id === student1.userId);
   assert(!leakedProj, 'CRITICAL RLS LEAK: Student 2 read Student 1 project progress!');
 
+  const { data: s2Sql, error: sqlErr } = await student2.client
+    .from('sql_exercise_attempts')
+    .select('id, student_id');
+  assert(!sqlErr, `Unexpected PostgREST error on sql_exercise_attempts: ${sqlErr?.message}`);
+  const leakedSql = (s2Sql ?? []).find((r) => r.student_id === student1.userId);
+  assert(!leakedSql, 'CRITICAL RLS LEAK: Student 2 read Student 1 SQL attempts!');
+
   const { error: spoofInsertErr } = await student2.client.from('student_project_progress').insert({
     student_id: student2.userId,
-    project_slug: 'sade-kalkulyator',
+    project_slug: 'calculator',
     validation_mode: 'auto_tests',
     status: 'completed',
     verification_source: 'teacher_approved',
   });
   assert(Boolean(spoofInsertErr), 'CRITICAL: Direct client INSERT into student_project_progress must be denied!');
-  return '0 cross-student rows leaked, direct writes denied (42501)';
+
+  const { error: spoofSqlInsertErr } = await student2.client.from('sql_exercise_attempts').insert({
+    student_id: student2.userId,
+    exercise_slug: 'where-filter',
+    dataset_id: 'academy_demo',
+    submitted_sql: 'SELECT 1;',
+    status: 'passed',
+    is_passed: true,
+    server_verified: true,
+  });
+  assert(Boolean(spoofSqlInsertErr), 'CRITICAL: Direct client INSERT into sql_exercise_attempts must be denied!');
+  return '0 cross-student rows leaked, direct writes denied';
 });
 
 const failed = results.filter((r) => !r.ok);

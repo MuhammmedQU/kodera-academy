@@ -302,7 +302,13 @@ test.describe('Kodera Academy — Full End-to-End User, Admin, Student & Securit
     expect(lessonWaHref.startsWith('https://wa.me/994702045610?text=')).toBe(true);
     expect(decodeURIComponent(lessonWaHref)).toContain('1.2 İlk Python proqramın');
 
-    await page.getByLabel('print("Salam")').check();
+    await page.getByLabel('print("Salam")', { exact: true }).check();
+    await page.getByLabel(/Bakı sözü dırnaq işarələri içinə alınmadığı/i).check();
+    await page.getByLabel('Doğru', { exact: true }).check();
+    await page.getByLabel('A-B-C', { exact: true }).check();
+    await page.getByLabel('print("Kodera")', { exact: true }).check();
+    await page.getByLabel("print('Kodera')", { exact: true }).check();
+    await page.getByLabel(/print\("Kodera"\)\s+# salamlaşma/).check();
     await page.getByRole('button', { name: /Cavabları yoxla/i }).click();
     await expect(page.getByText(/Quiz-dən keçdiniz \(100%\)/i)).toBeVisible();
 
@@ -616,7 +622,13 @@ test.describe('Kodera Academy — Full End-to-End User, Admin, Student & Securit
     await expect(stdoutEl).toContainText('Python öyrənirəm!');
 
     // 9. Submit quiz & save progress on the student lesson page
-    await page.getByLabel('print("Salam")').check();
+    await page.getByLabel('print("Salam")', { exact: true }).check();
+    await page.getByLabel(/Bakı sözü dırnaq işarələri içinə alınmadığı/i).check();
+    await page.getByLabel('Doğru', { exact: true }).check();
+    await page.getByLabel('A-B-C', { exact: true }).check();
+    await page.getByLabel('print("Kodera")', { exact: true }).check();
+    await page.getByLabel("print('Kodera')", { exact: true }).check();
+    await page.getByLabel(/print\("Kodera"\)\s+# salamlaşma/).check();
     await page.getByRole('button', { name: /Cavabları yoxla/i }).click();
     await expect(page.getByText(/Quiz-dən keçdiniz \(100%\)/i)).toBeVisible();
 

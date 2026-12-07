@@ -366,7 +366,7 @@ export function module7LessonsPartA(moduleId: string): PedagogicalLessonSpec[] {
           '    print(daire_sahesi(r))',
         ),
         solutionExplanation:
-          '`math.pi` $\\pi \\approx 3.14159...$ sabitini verir. Funksiyalar modul səviyyəsində təyin edilir, `input()` və `print()` isə `if __name__ == "__main__":` qoruyucusunun içində yerləşir.',
+          '`math.pi` sabitini (`π ≈ 3.14159...`) verir. Funksiyalar modul səviyyəsində təyin edilir, `input()` və `print()` isə `if __name__ == "__main__":` qoruyucusunun içində yerləşir.',
         hints: [
           '`math.pi` sabitindən və `round(..., 2)` funksiyasından istifadə et.',
         ],
@@ -378,6 +378,63 @@ export function module7LessonsPartA(moduleId: string): PedagogicalLessonSpec[] {
             assertionCode: 'assert cevre_uzunlugu(0) == 0.0 and daire_sahesi(0) == 0.0',
           },
           { label: 'r = 1 → 6.28 və 3.14', stdinInput: '1', expectedStdout: '6.28\n3.14' },
+          {
+            label: 'Gizli test: r = 2.5 → 15.71 və 19.63',
+            stdinInput: '2.5',
+            expectedStdout: '15.71\n19.63',
+            isHidden: true,
+          },
+        ],
+      },
+      {
+        title: 'Yenidən istifadə olunan modul: Valyuta və faiz köməkçisi',
+        instructions:
+          'Başqa layihələrə `import` edilə biləcək təmiz modul yazın: `azn_to_usd(mebleg, kurs=1.7)` (`round(mebleg / kurs, 2)`) və `fayl_adi_uygundurmu(ad)` (ad `.py` ilə bitirsə sonunu kəsib `{"math", "random", "json", "os", "sys"}` siyahısında OLMADIĞINI `bool` kimi qaytarır) funksiyalarını təyin edin. `if __name__ == "__main__":` daxilində 1-ci sətirdən `mebleg` (`float`), 2-ci sətirdən `fayl_adi` oxuyun və iki sətirdə uyğun nəticələri çap edin.',
+        starterCode:
+          'QADAGAN_MODULLAR = {"math", "random", "json", "os", "sys"}\n\ndef azn_to_usd(mebleg, kurs=1.7):\n    pass\n\ndef fayl_adi_uygundurmu(ad):\n    pass\n\nif __name__ == "__main__":\n    mebleg = float(input())\n    fayl = input().strip()\n    print(azn_to_usd(mebleg))\n    print(fayl_adi_uygundurmu(fayl))\n',
+        solutionCode: code(
+          'QADAGAN_MODULLAR = {"math", "random", "json", "os", "sys"}',
+          '',
+          'def azn_to_usd(mebleg, kurs=1.7):',
+          '    return round(mebleg / kurs, 2)',
+          '',
+          'def fayl_adi_uygundurmu(ad):',
+          '    temiz = ad[:-3] if ad.endswith(".py") else ad',
+          '    return len(temiz) > 0 and temiz not in QADAGAN_MODULLAR',
+          '',
+          'if __name__ == "__main__":',
+          '    mebleg = float(input())',
+          '    fayl = input().strip()',
+          '    print(azn_to_usd(mebleg))',
+          '    print(fayl_adi_uygundurmu(fayl))',
+        ),
+        solutionExplanation:
+          'Təkrar istifadə olunan funksiyalar və sabitlər faylın yuxarısında təyin olunur; `input()` / `print()` yalnız birbaşa icrada işləyən `if __name__ == "__main__":` blokunda saxlanır.',
+        hints: [
+          '`ad.endswith(".py")` şərti ilə `.py` uzantısını `ad[:-3]` şəklində ayırın.',
+          '`round(mebleg / kurs, 2)` yuvarlaqlaşdırılmış USD dəyərini qaytarır.',
+        ],
+        testCases: [
+          {
+            label: '170 AZN və hesab.py → 100.0 və True',
+            stdinInput: '170\nhesab.py',
+            expectedStdout: '100.0\nTrue',
+            assertionCode:
+              'assert azn_to_usd(340, 1.7) == 200.0 and fayl_adi_uygundurmu("math.py") is False',
+          },
+          {
+            label: '85 AZN və random.py → 50.0 və False',
+            stdinInput: '85\nrandom.py',
+            expectedStdout: '50.0\nFalse',
+          },
+          {
+            label: 'Gizli test: 51 AZN və json.py → 30.0 və False + xüsusi kurs',
+            stdinInput: '51\njson.py',
+            expectedStdout: '30.0\nFalse',
+            assertionCode:
+              'assert azn_to_usd(100, 2.0) == 50.0 and fayl_adi_uygundurmu("kodera_utils.py") is True',
+            isHidden: true,
+          },
         ],
       },
     ],

@@ -31,6 +31,12 @@ export function module6LessonsPartB(moduleId: string): PedagogicalLessonSpec[] {
       technicalNote:
         'Rekursiya isə Matryoşka gəlincikləri kimidir: hər gəlinciyi açanda içindən eyni formada daha kiçik gəlincik çıxır, ən kiçik bütöv gəlinciyə (baza halına) çatanda açmaq dayanır.',
     },
+    diagram: {
+      title: 'Diaqram: Funksiya Çağırış Yığını (Call Stack) və LEGB Görünüş Sahəsi',
+      url: '/diagrams/python-call-stack.svg',
+      alt: 'Python çağırış yığını (LIFO) və Local, Enclosing, Global, Built-in (LEGB) axtarış qaydası diaqramı',
+      caption: 'Hər funksiya çağırışı yığında öz lokal çərçivəsini yaradır və return icra olunan kimi həmin çərçivə silinir.',
+    },
     technicalHeading: 'Texniki izah: UnboundLocalError, lambda key və rekursiya yığını',
     technicalExplanation:
       '1) **Scope qaydası:** Funksiyadan çöldə lokal dəyişənə müraciət `NameError` verir. Əgər qlobal `x` varsa və funksiyanın içində `x = x + 1` yazsanız, Python `x`-i lokal sanır və hələ dəyər almamış oxunduğu üçün `UnboundLocalError` verir. Ən yaxşı təcrübə: dəyəri parametr kimi ötür və yeni dəyəri `return` et.\n2) **Lambda:** `lambda p1, p2: ifade` avtomatik olaraq `ifade`-nin nəticəsini qaytarır (içində `return` sözü yazılmır).\n3) **Rekursiya:** Hər rekursiv çağırış iki hissədən ibarət olmalıdır: (a) **baza halı** — özünü çağırmadan birbaşa cavab qaytarır; (b) **rekursiv addım** — məsələni kiçildərək (məsələn `n - 1`) özünü çağırır. Baza halı olmasa `RecursionError` baş verir.',

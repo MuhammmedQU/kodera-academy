@@ -16,7 +16,7 @@ export function module8LessonsPartA(moduleId: string): PedagogicalLessonSpec[] {
       '4 addımlı məsələ həlli planını (Anla → Kiçik nümunə ilə əllə həll et → Alqoritm qur → Sərhəd hallarını yoxla) tətbiq etmək',
       'Xətti axtarış (`linear search`) funksiyasını yazmaq və neçə addım atdığını hesablamaq',
       'Sıralı siyahıda İkilik axtarış (`binary search`) alqoritmini `sol` və `sag` göstəriciləri ilə yazmaq',
-      'Xətti ($N$ addım) və ikilik ($\\log_2 N$ addım) axtarışın sürət fərqini izah etmək',
+      'Xətti (N addım) və ikilik (log₂(N) addım) axtarışın sürət fərqini izah etmək',
     ],
     prerequisites: [
       'Dərs 4.1–4.4: `for`, `while` və iç-içə dövrlər',
@@ -25,7 +25,7 @@ export function module8LessonsPartA(moduleId: string): PedagogicalLessonSpec[] {
     ],
     simpleExplanationHeading: 'Xətti axtarış vs. İkilik (Binary) axtarış',
     simpleExplanation:
-      '**1) Xətti axtarış (Linear Search):** Siyahının 0-cı elementindən başlayıb axtardığımız dəyəri tapana qədər bir-bir sağa gedirik. Siyahı qarışıq (sırasız) olduqda yeganə yol budur. Ən pis halda $N$ elementin hamısına baxırıq.\n\n**2) İkilik axtarış (Binary Search):** Yalnız **SIRALI** siyahıda işləyir! Dərs 4.5-dəki "Gizli ədədi tap" oyununu xatırla: 1..100 arasında ədəd tapmaq üçün həmişə tam **ortanı** (`50`) deyirsən. `"Çox kiçik"` deyilirsə sol yarını, `"Çox böyük"` deyilirsə sağ yarını bir həmlədə tullayırsan! Hər addımda axtarış sahəsi 2 dəfə kiçilir (`sol = orta + 1` və ya `sag = orta - 1`).',
+      '**1) Xətti axtarış (Linear Search):** Siyahının 0-cı elementindən başlayıb axtardığımız dəyəri tapana qədər bir-bir sağa gedirik. Siyahı qarışıq (sırasız) olduqda yeganə yol budur. Ən pis halda N elementin hamısına baxırıq.\n\n**2) İkilik axtarış (Binary Search):** Yalnız **SIRALI** siyahıda işləyir! Dərs 4.5-dəki "Gizli ədədi tap" oyununu xatırla: 1..100 arasında ədəd tapmaq üçün həmişə tam **ortanı** (`50`) deyirsən. `"Çox kiçik"` deyilirsə sol yarını, `"Çox böyük"` deyilirsə sağ yarını bir həmlədə tullayırsan! Hər addımda axtarış sahəsi 2 dəfə kiçilir (`sol = orta + 1` və ya `sag = orta - 1`).',
     analogy: {
       title: 'Analogiya: qalın lüğətdə söz axtarmaq',
       scenario:
@@ -87,7 +87,7 @@ export function module8LessonsPartA(moduleId: string): PedagogicalLessonSpec[] {
           '1024 elementli siyahının ən sonundakı ədədi xətti axtarış 1024 addıma, ikilik axtarış isə cəmi 11 addıma tapır!',
         steps: [
           { line: 16, note: '`list(range(1, 1025))` 1-dən 1024-ə qədər sıralı siyahı qurur.' },
-          { line: 17, note: 'Hər addımda siyahı yarıya bölündüyü üçün $2^{10} = 1024$ üzrə 11 yoxlama kifayət edir.' },
+          { line: 17, note: 'Hər addımda siyahı yarıya bölündüyü üçün 2^10 = 1024 üzrə 11 yoxlama kifayət edir.' },
         ],
       },
       {
@@ -248,7 +248,7 @@ export function module8LessonsPartA(moduleId: string): PedagogicalLessonSpec[] {
         '    print("Yoxdur")',
       ),
       solutionExplanation:
-        'Siyahı sıralı olduğu üçün cəm kiçikdirsə onu böyütməyin yeganə yolu `sol` göstəricisini sağa çəkməkdir; böyükdürsə `sag` göstəricisini sola çəkirik. Bu üsul $N^2$ əvəzinə cəmi $N$ addıma işləyir!',
+        'Siyahı sıralı olduğu üçün cəm kiçikdirsə onu böyütməyin yeganə yolu `sol` göstəricisini sağa çəkməkdir; böyükdürsə `sag` göstəricisini sola çəkirik. Bu üsul N² əvəzinə cəmi N addıma işləyir!',
     },
     quiz: {
       title: 'Dərs 8.1 üzrə qısa test',
@@ -265,13 +265,13 @@ export function module8LessonsPartA(moduleId: string): PedagogicalLessonSpec[] {
           '1024 elementli sıralı siyahıda ikilik axtarış ən pis halda təxminən neçə addım atır?',
           'Təxminən 10–11 addım (hər addımda siyahı yarıya bölündüyü üçün)',
           ['1024 addım', '512 addım'],
-          '$2^{10} = 1024$ olduğu üçün 10–11 yarıya bölmə kifayət edir.',
+          '2^10 = 1024 olduğu üçün 10–11 yarıya bölmə kifayət edir.',
           1,
         ),
       ],
     },
     keyTakeaways: [
-      'Xətti axtarış istənilən siyahıda işləyir ($N$ addım); İkilik axtarış yalnız sıralı siyahıda işləyir və hər addımda sahəni yarıya bölür ($\\log_2 N$ addım).',
+      'Xətti axtarış istənilən siyahıda işləyir (N addım); İkilik axtarış yalnız sıralı siyahıda işləyir və hər addımda sahəni yarıya bölür (log₂(N) addım).',
       'Kod yazmazdan əvvəl məsələni kiçik nümunə üzərində kağızda əllə həll et və sərhəd hallarını yoxla.',
     ],
     completionCriteria: [
@@ -311,6 +311,12 @@ export function module8LessonsPartA(moduleId: string): PedagogicalLessonSpec[] {
         'Mühəndisin çəkdiyi çertyoj (`class Avtomobil`) sinifdir — çertyojun özünə minib sürmək olmaz! Zavod həmin çertyoj əsasında göy rəngli bir maşın (`m1 = Avtomobil("Göy")`) və qırmızı rəngli ikinci maşın (`m2 = Avtomobil("Qırmızı")`) istehsal edir. Bunlar obyektlərdir. `m1.suretlendir(20)` yalnız göy maşının sürətini artırır, qırmızı maşın dayanmış qalır (`self` məhz hansı maşının qaz pedalına basıldığını bildirir).',
       technicalNote:
         'Adlandırma qaydası (PEP 8): dəyişən və funksiyalar `snake_case` ilə yazılırdısa, sinif adları həmişə Böyük Hərflə (**`PascalCase`**) yazılır: `class BankHesabi:`, `class Telebe:`.',
+    },
+    diagram: {
+      title: 'Diaqram: OOP Sinif (Class) Çertyoju və Müstəqil Obyektlər (Instances)',
+      url: '/diagrams/python-oop-class-instance.svg',
+      alt: 'class Telebe qəlibindən t1 və t2 adlı iki müstəqil obyektin necə yaradıldığını göstərən OOP diaqramı',
+      caption: 'Hər yaradılan obyekt (t1, t2) öz müstəqil atribut yaddaşına malikdir; self həmin konkret obyekti göstərir.',
     },
     technicalHeading: 'Texniki izah: __init__ və metod çağırışı necə işləyir?',
     technicalExplanation:

@@ -112,6 +112,12 @@ export interface PedagogicalLessonSpec {
     expectedOutput?: string;
     technicalNote: string;
   };
+  diagram?: {
+    title: string;
+    url: string;
+    alt: string;
+    caption: string;
+  };
   technicalHeading: string;
   technicalExplanation: string;
   syntaxExample?: {
@@ -201,6 +207,15 @@ export function compilePedagogicalModule(specs: PedagogicalLessonSpec[]): Module
         ...(spec.analogy.code ? { code: spec.analogy.code } : {}),
         ...(spec.analogy.expectedOutput ? { expected_output: spec.analogy.expectedOutput } : {}),
         walkthrough: spec.analogy.technicalNote,
+      });
+    }
+
+    // 3b. Optional Lightweight Educational SVG Diagram
+    if (spec.diagram) {
+      pushBlock('image', spec.diagram.title, {
+        url: spec.diagram.url,
+        alt: spec.diagram.alt,
+        caption: spec.diagram.caption,
       });
     }
 

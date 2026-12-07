@@ -23,6 +23,7 @@
     "env:check:staging": "node scripts/check-env.mjs --staging",
     "admin:verify": "node scripts/verify-admin.mjs",
     "staging:bundle-sql": "node scripts/build-staging-sql-bundle.mjs",
+    "staging:apply-sql": "node scripts/staging-apply-sql.mjs",
     "staging:check-empty": "node scripts/staging-provision-demo.mjs --check-empty",
     "staging:provision-accounts": "node scripts/staging-provision-demo.mjs --seed-accounts",
     "staging:verify": "node scripts/verify-staging.mjs",

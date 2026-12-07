@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 350" role="img" aria-label="OOP sinif çertyoju və müstəqil obyektlər diaqramı">
+  <defs>
+    <marker id="ar-oop" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#4338CA"/>
+    </marker>
+  </defs>
+  <rect width="820" height="350" rx="18" fill="#FAFAF9"/>
+  <text x="410" y="34" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="18" font-weight="700" fill="#18181B">OOP: Bir Sinif (Class) Çertyojundan Müstəqil Obyektlərin (Instances) Yaradılması</text>
+
+  <!-- Class blueprint -->
+  <rect x="24" y="66" width="290" height="244" rx="14" fill="#18181B"/>
+  <rect x="24" y="66" width="290" height="40" rx="14" fill="#4338CA"/>
+  <text x="169" y="92" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="14.5" font-weight="700" fill="#FFFFFF">class Telebe (Çertyoj)</text>
+  <text x="44" y="136" font-family="ui-monospace,Consolas,monospace" font-size="13" fill="#A5B4FC">Atributlar (__init__):</text>
+  <text x="44" y="160" font-family="ui-monospace,Consolas,monospace" font-size="13" fill="#F4F4F5">  self.ad</text>
+  <text x="44" y="182" font-family="ui-monospace,Consolas,monospace" font-size="13" fill="#F4F4F5">  self.ballar = []</text>
+  <line x1="44" y1="202" x2="294" y2="202" stroke="#3F3F46" stroke-width="1"/>
+  <text x="44" y="228" font-family="ui-monospace,Consolas,monospace" font-size="13" fill="#6EE7B7">Metodlar (Davranış):</text>
+  <text x="44" y="252" font-family="ui-monospace,Consolas,monospace" font-size="13" fill="#F4F4F5">  bal_elave_et(self, bal)</text>
+  <text x="44" y="274" font-family="ui-monospace,Consolas,monospace" font-size="13" fill="#F4F4F5">  orta_bal(self)</text>
+  <text x="44" y="296" font-family="ui-monospace,Consolas,monospace" font-size="13" fill="#F4F4F5">  __str__(self)</text>
+
+  <!-- Arrows -->
+  <path d="M316 146 L422 122" stroke="#4338CA" stroke-width="2.4" marker-end="url(#ar-oop)"/>
+  <path d="M316 232 L422 254" stroke="#4338CA" stroke-width="2.4" marker-end="url(#ar-oop)"/>
+  <text x="368" y="118" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11.5" font-weight="700" fill="#4338CA">Telebe("Aysel")</text>
+  <text x="368" y="268" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11.5" font-weight="700" fill="#4338CA">Telebe("Murad")</text>
+
+  <!-- Instance 1 -->
+  <rect x="430" y="66" width="366" height="110" rx="14" fill="#FFFFFF" stroke="#059669" stroke-width="2"/>
+  <rect x="430" y="66" width="366" height="34" rx="14" fill="#ECFDF5"/>
+  <text x="448" y="88" font-family="ui-monospace,Consolas,monospace" font-size="13.5" font-weight="700" fill="#065F46">Obyekt t1 (öz müstəqil yaddaş sahəsi)</text>
+  <text x="448" y="124" font-family="ui-monospace,Consolas,monospace" font-size="13" fill="#18181B">self.ad     = "Aysel"</text>
+  <text x="448" y="148" font-family="ui-monospace,Consolas,monospace" font-size="13" fill="#18181B">self.ballar = [90, 95]  →  orta_bal() = 92.5</text>
+
+  <!-- Instance 2 -->
+  <rect x="430" y="200" width="366" height="110" rx="14" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+  <rect x="430" y="200" width="366" height="34" rx="14" fill="#FEF3C7"/>
+  <text x="448" y="222" font-family="ui-monospace,Consolas,monospace" font-size="13.5" font-weight="700" fill="#92400E">Obyekt t2 (t1-dən tamamilə ayrı)</text>
+  <text x="448" y="258" font-family="ui-monospace,Consolas,monospace" font-size="13" fill="#18181B">self.ad     = "Murad"</text>
+  <text x="448" y="282" font-family="ui-monospace,Consolas,monospace" font-size="13" fill="#18181B">self.ballar = [70, 80]  →  orta_bal() = 75.0</text>
+</svg>
