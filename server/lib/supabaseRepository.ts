@@ -2055,7 +2055,10 @@ export class SupabaseRepository implements KoderaRepository {
     accessToken?: string,
   ): Promise<LessonProgressRecord> {
     const { courseId } = await this.verifyEnrolledLessonAccess(studentId, lessonId, accessToken);
-    const writer = accessToken ? this.userScopedClient(accessToken) : this.admin;
+    // Migration 0007 intentionally restricts direct PostgREST INSERT/UPDATE on lesson_progress
+    // from `authenticated` so learning writes flow strictly through rate-limited server APIs
+    // (service_role) after JWT + active-student + enrollment verification above.
+    const writer = this.admin;
     const now = new Date().toISOString();
 
     const { data: existing, error: existingErr } = await writer
@@ -2106,7 +2109,8 @@ export class SupabaseRepository implements KoderaRepository {
     accessToken?: string,
   ): Promise<LessonProgressRecord> {
     const { courseId } = await this.verifyEnrolledLessonAccess(studentId, lessonId, accessToken);
-    const writer = accessToken ? this.userScopedClient(accessToken) : this.admin;
+    // Learning writes go through rate-limited server API (service_role) per Migration 0007/0009.
+    const writer = this.admin;
     const now = new Date().toISOString();
 
     let completedAt: string | null = input.status === 'completed' ? now : null;

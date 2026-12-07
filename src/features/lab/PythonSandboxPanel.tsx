@@ -158,9 +158,13 @@ export function PythonSandboxPanel({
   }, [initialCode, initialStdin]);
 
   useEffect(() => {
-    if (!onRunCode) {
+    if (onRunCode) return;
+    // Defer heavy Pyodide WASM preload briefly so switching directly to the SQL Playground tab
+    // does not trigger a competing ~18 MB background download on slower connections.
+    const timer = window.setTimeout(() => {
       preloadPythonRuntime();
-    }
+    }, 500);
+    return () => window.clearTimeout(timer);
   }, [onRunCode]);
 
   useEffect(() => {

@@ -255,5 +255,16 @@ async function handleRequest(req: SqlWorkerRequest): Promise<void> {
 self.onmessage = (event: MessageEvent<SqlWorkerRequest>) => {
   const req = event.data;
   if (!req) return;
-  opQueue = opQueue.then(() => handleRequest(req));
+  opQueue = opQueue
+    .then(() => handleRequest(req))
+    .catch((err) => {
+      self.postMessage({
+        type: 'init_error',
+        id: req.id,
+        message:
+          err instanceof Error
+            ? err.message
+            : 'SQLite Web Worker daxilində gözlənilməz xəta baş verdi.',
+      } satisfies SqlWorkerOutboundMessage);
+    });
 };

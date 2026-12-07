@@ -10,7 +10,7 @@ import {
 } from './sqlEngine';
 import type { SqlWorkerOutboundMessage, SqlWorkerRequest } from './sql.worker';
 
-const BOOTSTRAP_TIMEOUT_MS = 20_000;
+const BOOTSTRAP_TIMEOUT_MS = 45_000;
 
 export interface SqlWorkerLike {
   postMessage: (msg: SqlWorkerRequest) => void;
