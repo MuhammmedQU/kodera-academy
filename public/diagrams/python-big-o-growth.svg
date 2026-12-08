@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 350" role="img" aria-label="Big-O alqoritmik mürəkkəblik böyümə qrafiki">
+  <rect width="820" height="350" rx="18" fill="#FAFAF9"/>
+  <text x="410" y="34" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="18" font-weight="700" fill="#18181B">Big-O Zaman Mürəkkəbliyi: Giriş Ölçüsü (n) Artanda Əməliyyat Sayı</text>
+
+  <!-- Chart Panel -->
+  <rect x="28" y="56" width="470" height="266" rx="14" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1.5"/>
+  <!-- Axes -->
+  <line x1="74" y1="286" x2="472" y2="286" stroke="#71717A" stroke-width="2"/>
+  <line x1="74" y1="286" x2="74" y2="80" stroke="#71717A" stroke-width="2"/>
+  <text x="275" y="312" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#52525B">Element sayı (n) →</text>
+  <text x="46" y="182" text-anchor="middle" transform="rotate(-90 46 182)" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#52525B">Əməliyyat sayı →</text>
+
+  <!-- O(1) -->
+  <path d="M76 274 L464 274" stroke="#059669" stroke-width="3" fill="none"/>
+  <text x="424" y="266" font-family="ui-monospace,monospace" font-size="12" font-weight="700" fill="#059669">O(1)</text>
+
+  <!-- O(log n) -->
+  <path d="M76 274 Q160 248 464 236" stroke="#0284C7" stroke-width="3" fill="none"/>
+  <text x="404" y="229" font-family="ui-monospace,monospace" font-size="12" font-weight="700" fill="#0284C7">O(log n)</text>
+
+  <!-- O(n) -->
+  <path d="M76 274 L464 166" stroke="#4338CA" stroke-width="3" fill="none"/>
+  <text x="424" y="158" font-family="ui-monospace,monospace" font-size="12" font-weight="700" fill="#4338CA">O(n)</text>
+
+  <!-- O(n log n) -->
+  <path d="M76 274 Q260 202 440 98" stroke="#D97706" stroke-width="3" fill="none"/>
+  <text x="352" y="106" font-family="ui-monospace,monospace" font-size="12" font-weight="700" fill="#D97706">O(n log n)</text>
+
+  <!-- O(n^2) -->
+  <path d="M76 274 Q165 245 225 84" stroke="#DC2626" stroke-width="3.2" fill="none"/>
+  <text x="234" y="96" font-family="ui-monospace,monospace" font-size="12" font-weight="700" fill="#DC2626">O(n²)</text>
+
+  <!-- Legend Panel -->
+  <rect x="516" y="56" width="280" height="266" rx="14" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1.5"/>
+  <text x="656" y="84" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#18181B">Python Nümunələri</text>
+
+  <rect x="532" y="100" width="248" height="36" rx="8" fill="#ECFDF5"/>
+  <text x="544" y="123" font-family="ui-monospace,monospace" font-size="11.5" font-weight="700" fill="#065F46">O(1): dict[k], x in set</text>
+
+  <rect x="532" y="144" width="248" height="36" rx="8" fill="#E0F2FE"/>
+  <text x="544" y="167" font-family="ui-monospace,monospace" font-size="11.5" font-weight="700" fill="#075985">O(log n): İkilik axtarış</text>
+
+  <rect x="532" y="188" width="248" height="36" rx="8" fill="#EEF2FF"/>
+  <text x="544" y="211" font-family="ui-monospace,monospace" font-size="11.5" font-weight="700" fill="#312E81">O(n): x in list, for x in a</text>
+
+  <rect x="532" y="232" width="248" height="36" rx="8" fill="#FEF3C7"/>
+  <text x="544" y="255" font-family="ui-monospace,monospace" font-size="11.5" font-weight="700" fill="#92400E">O(n log n): sorted(a)</text>
+
+  <rect x="532" y="276" width="248" height="36" rx="8" fill="#FEF2F2"/>
+  <text x="544" y="299" font-family="ui-monospace,monospace" font-size="11.5" font-weight="700" fill="#991B1B">O(n²): iç-içə for dövrləri</text>
+</svg>

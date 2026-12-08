@@ -29,6 +29,7 @@ interface Addition {
   type: LessonContentBlock['block_type'];
   title: string | null;
   content: Content;
+  exercise_id?: string | null;
 }
 
 const objectivesOf = (objectives: string[], prerequisites: string[]) => ({ objectives, prerequisites });
@@ -792,6 +793,213 @@ const additions: Addition[] = [
         'Qrup endirimi yaşdan asılı deyil, ona görə ayrıca `if` yazırıq və onu yaş şərtlərindən sonra qoyuruq: o, artıq tapılmış `qiymet`-i 1 azaldır. Əgər onu `elif`-ə birləşdirsəydik, yalnız yaş şərtlərindən biri işləyərdi və endirim tətbiq olunmazdı. Test: `25` yaş, `5` bilet → `9 * 5 = 45 AZN`.',
     },
   },
+  // =============== PHASE A ADDITIONS (M1–M2 Diagrams, Examples, Exercises, Lesson 2.4 Overhaul) ===============
+  // 1.1: Guided beginner exercise right before Quiz (block 9)
+  {
+    lesson: PY_M1_IDS.LES_1_1,
+    after: 8,
+    type: 'exercise',
+    title: 'İlk praktika: 3 addımlı alqoritmi çap et',
+    content: { display_mode: 'inline' },
+    exercise_id: PY_M1_IDS.EX_1_1_A,
+  },
+  // 1.2: 2 additional progressive exercises right after EX_1_2 (block 8)
+  {
+    lesson: PY_M1_IDS.LES_1_2,
+    after: 8,
+    type: 'exercise',
+    title: 'Praktika 2: Dırnaq içində dırnaq və vizit kartı',
+    content: { display_mode: 'inline' },
+    exercise_id: PY_M1_IDS.EX_1_2_B,
+  },
+  {
+    lesson: PY_M1_IDS.LES_1_2,
+    after: 8,
+    type: 'exercise',
+    title: 'Praktika 3: print() və sep ayırıcısı',
+    content: { display_mode: 'inline' },
+    exercise_id: PY_M1_IDS.EX_1_2_C,
+  },
+  // 1.3: Educational SVG diagram (variables & memory references) + 2 additional exercises
+  {
+    lesson: PY_M1_IDS.LES_1_3,
+    after: 3,
+    type: 'image',
+    title: 'Diaqram: Dəyişənlər və Yaddaş İstinadları',
+    content: {
+      url: '/diagrams/python-variables-memory.svg',
+      alt: 'Python-da x = 10, y = x və x = 25 addımlarında yaddaş istinadlarını göstərən diaqram',
+      caption: 'Python-da dəyişən adı dəyəri kopyalamır — yaddaşdakı obyektə yönələn etiketdir.',
+    },
+  },
+  {
+    lesson: PY_M1_IDS.LES_1_3,
+    after: 8,
+    type: 'exercise',
+    title: 'Praktika 2: Oyun xalının yenilənməsi',
+    content: { display_mode: 'inline' },
+    exercise_id: PY_M1_IDS.EX_1_3_B,
+  },
+  {
+    lesson: PY_M1_IDS.LES_1_3,
+    after: 8,
+    type: 'exercise',
+    title: 'Praktika 3: İki dəyişənin yerini dəyişmək (Swap)',
+    content: { display_mode: 'inline' },
+    exercise_id: PY_M1_IDS.EX_1_3_C,
+  },
+  // 1.4: 2 additional exercises right after EX_1_4 (block 7)
+  {
+    lesson: PY_M1_IDS.LES_1_4,
+    after: 7,
+    type: 'exercise',
+    title: 'Praktika 2: Mətn ədədləri int() və float() ilə çevir',
+    content: { display_mode: 'inline' },
+    exercise_id: PY_M1_IDS.EX_1_4_B,
+  },
+  {
+    lesson: PY_M1_IDS.LES_1_4,
+    after: 7,
+    type: 'exercise',
+    title: 'Praktika 3: Kafe çeki və f-string formatlama',
+    content: { display_mode: 'inline' },
+    exercise_id: PY_M1_IDS.EX_1_4_C,
+  },
+  // 2.1: Practical real-life example + browser Pyodide input() note + 2nd exercise
+  {
+    lesson: PY_M2_IDS.LES_2_1,
+    after: 4,
+    type: 'example',
+    title: 'Real Nümunə: İki məlumatla qeydiyyat kartı',
+    content: {
+      scenario: 'İstifadəçidən ardıcıl olaraq adını və sevdiyi proqramlaşdırma dilini alıb qısa profil sətri çıxaraq:',
+      language: 'python',
+      code: 'ad = input()\ndil = input()\nprint(f"{ad} hazırda {dil} öyrənir!")',
+      verify_stdin: 'Nigar\nPython',
+      expected_output: 'Nigar\nPython\nNigar hazırda Python öyrənir!',
+      walkthrough: 'Hər `input()` çağırışı növbəti giriş sətrini oxuyur; 1-ci sətir `ad`, 2-ci sətir `dil` dəyişəninə düşür.',
+    },
+  },
+  {
+    lesson: PY_M2_IDS.LES_2_1,
+    after: 4,
+    type: 'note',
+    title: 'Brauzer test mühitində input() qeydi',
+    content: {
+      text: 'Avtomatik testlərdə `input()` yazarkən içinə əlavə sual mətni yazmağa ehtiyac yoxdur (yazsanız belə Kodera-nın brauzer icraçısı test çıxışını çirkləndirməmək üçün sual mətnini ekrana çap etmir).',
+    },
+  },
+  {
+    lesson: PY_M2_IDS.LES_2_1,
+    after: 6,
+    type: 'exercise',
+    title: 'Praktika 2: İki məlumatla tələbə təqdimatı',
+    content: { display_mode: 'inline' },
+    exercise_id: PY_M2_IDS.EX_2_1_B,
+  },
+  // 2.2: 2 additional exercises after EX_2_2 (block 6)
+  {
+    lesson: PY_M2_IDS.LES_2_2,
+    after: 6,
+    type: 'exercise',
+    title: 'Praktika 2: Düzbucaqlının sahəsi və perimetri',
+    content: { display_mode: 'inline' },
+    exercise_id: PY_M2_IDS.EX_2_2_B,
+  },
+  {
+    lesson: PY_M2_IDS.LES_2_2,
+    after: 6,
+    type: 'exercise',
+    title: 'Praktika 3: Dəqiqəni saat və dəqiqəyə çevir (// və %)',
+    content: { display_mode: 'inline' },
+    exercise_id: PY_M2_IDS.EX_2_2_C,
+  },
+  // 2.3: Educational SVG flowchart + 2 additional exercises after EX_2_3 (block 7)
+  {
+    lesson: PY_M2_IDS.LES_2_3,
+    after: 2,
+    type: 'image',
+    title: 'Diaqram: if / elif / else Qərar Zənciri',
+    content: {
+      url: '/diagrams/python-if-elif-else-flow.svg',
+      alt: 'Python if elif else qərar zəncirinin yuxarıdan aşağıya necə işlədiyini göstərən axın diaqramı',
+      caption: 'Python şərtləri yuxarıdan aşağıya yoxlayır və yalnız ilk True olan budağı icra edib zəncirdən çıxır.',
+    },
+  },
+  {
+    lesson: PY_M2_IDS.LES_2_3,
+    after: 7,
+    type: 'exercise',
+    title: 'Praktika 2: Ədədin işarəsini təyin et',
+    content: { display_mode: 'inline' },
+    exercise_id: PY_M2_IDS.EX_2_3_B,
+  },
+  {
+    lesson: PY_M2_IDS.LES_2_3,
+    after: 7,
+    type: 'exercise',
+    title: 'Praktika 3: İmtahan qiymət şkalası (A / B / C)',
+    content: { display_mode: 'inline' },
+    exercise_id: PY_M2_IDS.EX_2_3_C,
+  },
+  // 2.4: Major Mini-Project Overhaul (worked examples, walkthrough, 2 warnings, warm-up exercise)
+  {
+    lesson: PY_M2_IDS.LES_2_4,
+    after: 2,
+    type: 'example',
+    title: 'Layihəyə yanaşma: Oxşar sadə nümunə (Muzey bileti)',
+    content: {
+      scenario: 'Əsas kino kalkulyatorunu yazmazdan əvvəl daha sadə 2 tarifli muzey bileti modelinə baxaq: 18 yaşdan kiçiklər 3 AZN, qalanlar 7 AZN ödəyir.',
+      language: 'python',
+      code: 'yas = 15\nsay = 2\nif yas < 18:\n    bir_bilet = 3\nelse:\n    bir_bilet = 7\ncem = bir_bilet * say\nprint("Ödəniş:", cem, "AZN")',
+      expected_output: 'Ödəniş: 6 AZN',
+      walkthrough: 'Diqqət edin: `cem = bir_bilet * say` və `print(...)` əmrlərini hər `if`/`else` budağının içində təkrarlamaq əvəzinə bir dəfə sonda yazırıq — buna təkrarın qarşısını almaq (DRY) deyilir.',
+    },
+  },
+  {
+    lesson: PY_M2_IDS.LES_2_4,
+    after: 3,
+    type: 'code',
+    title: 'İşlək prototip: 3 pilləli tarifin sınaq yoxlaması',
+    content: {
+      language: 'python',
+      filename: 'tarif_sinaq.py',
+      code: 'for sinanan_yas in [8, 12, 25, 64, 65, 70]:\n    if sinanan_yas < 12:\n        tarif = 5\n    elif sinanan_yas < 65:\n        tarif = 10\n    else:\n        tarif = 6\n    print(sinanan_yas, "yaş ->", tarif, "AZN")',
+      expected_output: '8 yaş -> 5 AZN\n12 yaş -> 10 AZN\n25 yaş -> 10 AZN\n64 yaş -> 10 AZN\n65 yaş -> 6 AZN\n70 yaş -> 6 AZN',
+    },
+  },
+  {
+    lesson: PY_M2_IDS.LES_2_4,
+    after: 3,
+    type: 'warning',
+    title: 'Layihədə ən çox edilən xəta 1: Şərt sırasının qarışması',
+    content: {
+      text: 'Əgər `if yas < 65:` şərtini `if yas < 12:` şərtindən əvvəl yazsanız, 8 yaşlı uşaq da `8 < 65` şərtini ödədiyi üçün səhvən 10 AZN ödəyəcək!',
+      common_mistake: 'yas = 8\nif yas < 65:\n    qiymet = 10\nelif yas < 12:\n    qiymet = 5\nprint(qiymet)  # 5 əvəzinə 10 çıxır!',
+      why_it_happens: '`if / elif` zəncirində ilk doğru şərt seçilir və sonrakı `elif` heç yoxlanmır. Daha dar aralıq (`yas < 12`) əvvəl yazılmalıdır.',
+      corrected_code: 'yas = 8\nif yas < 12:\n    qiymet = 5\nelif yas < 65:\n    qiymet = 10\nelse:\n    qiymet = 6\nprint(qiymet)',
+    },
+  },
+  {
+    lesson: PY_M2_IDS.LES_2_4,
+    after: 3,
+    type: 'warning',
+    title: 'Layihədə ən çox edilən xəta 2: Sərhəd işarəsində <= əvəzinə < qarışıqlığı',
+    content: {
+      text: 'Qayda deyir: 12-dən kiçik (`yas < 12`), 12-dən 64-ə qədər (`yas < 65`), 65 və yuxarı (`else`). Əgər `yas <= 12` yazsanız, tam 12 yaşlı izləyici yanlış tarifə düşəcək.',
+      common_mistake: 'yas = 12\nif yas <= 12:\n    print("Uşaq (5 AZN)")  # Səhv: 12 yaş Standart olmalıdır!',
+      why_it_happens: '`12 <= 12` True verir, amma şərt "12-dən kiçik" dediyi üçün ciddi bərabərsizlik (`<`) lazımdır.',
+      corrected_code: 'yas = 12\nif yas < 12:\n    print("Uşaq (5 AZN)")\nelse:\n    print("Standart (10 AZN)")',
+    },
+  },
+  {
+    lesson: PY_M2_IDS.LES_2_4,
+    after: 4,
+    type: 'exercise',
+    title: 'İsinmə tapşırığı: Kuryer çatdırılma haqqı',
+    content: { display_mode: 'inline' },
+    exercise_id: PY_M2_IDS.EX_2_4_WARMUP,
+  },
 ];
 
 function patchKey(lesson: string, sort: number): string {
@@ -847,7 +1055,7 @@ export function enhanceLegacyBlocks(original: LessonContentBlock[]): LessonConte
         sort_order: 0,
         title: a.title,
         content: a.content,
-        exercise_id: null,
+        exercise_id: a.exercise_id ?? null,
         quiz_id: null,
         is_published: true,
       },

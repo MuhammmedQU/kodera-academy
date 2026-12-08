@@ -9,7 +9,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const envPath = path.resolve(process.cwd(), '.env.local');
+const isStagingMode = process.argv.includes('--staging');
+const PRODUCTION_REF = 'ogyevclobjbtkhxjeody';
+const STAGING_REF = 'dvweztlcosxpickghhoi';
+const envFileName = isStagingMode ? '.env.staging.local' : '.env.local';
+const envPath = path.resolve(process.cwd(), envFileName);
 const vars = { ...process.env };
 
 if (fs.existsSync(envPath)) {
@@ -23,8 +27,13 @@ if (fs.existsSync(envPath)) {
     const val = trimmed.slice(eqIdx + 1).trim().replace(/^['"]|['"]$/g, '');
     vars[key] = val;
   }
+} else if (isStagingMode) {
+  console.error(
+    `[FAIL] ${envFileName} not found. Copy .env.staging.example to .env.staging.local and fill ONLY staging (https://${STAGING_REF}.supabase.co) keys.`,
+  );
+  process.exit(1);
 } else {
-  console.log('[INFO] .env.local not found yet. Copy .env.example to .env.local when connecting kodera-akademiya-dev (https://ogyevclobjbtkhxjeody.supabase.co).');
+  console.log(`[INFO] .env.local not found yet. Copy .env.example to .env.local when connecting kodera-dev (https://${STAGING_REF}.supabase.co).`);
   console.log('       For offline local preview without Supabase, run: npm run dev:sandbox');
   process.exit(0);
 }
@@ -68,6 +77,22 @@ if (isPlaceholder(viteUrl) || !refMatch) {
 }
 if (srvUrl && srvUrl !== viteUrl) {
   errors.push('SUPABASE_URL and VITE_SUPABASE_URL do not match.');
+}
+
+if (refMatch && refMatch[1].toLowerCase() === PRODUCTION_REF) {
+  if (isStagingMode) {
+    errors.push(
+      `CRITICAL: ${envFileName} points to PRODUCTION (${PRODUCTION_REF})! Staging must use ONLY ${STAGING_REF}.`,
+    );
+  } else {
+    warnings.push(
+      `SAFETY NOTICE: ${envFileName} currently points to PRODUCTION (${PRODUCTION_REF}). Do NOT run migrations, seeds, or destructive tests against this file! Use .env.staging.local (${STAGING_REF}) for staging.`,
+    );
+  }
+} else if (isStagingMode && refMatch && refMatch[1].toLowerCase() !== STAGING_REF) {
+  errors.push(
+    `CRITICAL: Staging project ID must be "${STAGING_REF}", got "${refMatch[1]}".`,
+  );
 }
 
 if (isPlaceholder(viteAnon) || viteAnon.length < 20) {

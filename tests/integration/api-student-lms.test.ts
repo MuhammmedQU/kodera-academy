@@ -1,6 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { SEED_IDS } from '@server/content/initialSeed';
+import { buildInitialSeedContent, SEED_IDS } from '@server/content/initialSeed';
 import { callApi, createTestSandbox, loginAs } from './testHttp';
+
+const quiz12 = buildInitialSeedContent().quizzes.find((q) => q.id === SEED_IDS.QUIZ_PY_1_2)!;
+const quiz12AllCorrect = quiz12.questions.map((q) => ({
+  question_id: q.id,
+  selected_option_ids: q.options.filter((o) => o.is_correct).map((o) => o.id),
+}));
 
 describe('Phase 6 — Student Dashboard, Course Isolation, Progress & Quiz Grading Security', () => {
   beforeEach(() => {
@@ -58,18 +64,13 @@ describe('Phase 6 — Student Dashboard, Course Isolation, Progress & Quiz Gradi
     expect(wrongData.is_passed).toBe(false);
     expect(wrongData.feedback[0]?.explanation).toBeTruthy();
 
-    // Submit correct option -> server calculates 100%
+    // Submit correct options for all questions -> server calculates 100%
     const rightSubmit = await callApi({
       method: 'POST',
       url: `/api/student/quizzes/${SEED_IDS.QUIZ_PY_1_2}/submit`,
       token,
       body: {
-        answers: [
-          {
-            question_id: SEED_IDS.Q_PY_1_2_1,
-            selected_option_ids: [SEED_IDS.OPT_PY_1_2_1A],
-          },
-        ],
+        answers: quiz12AllCorrect,
       },
     });
     expect(rightSubmit.status).toBe(201);
@@ -234,12 +235,7 @@ describe('Phase 6 — Student Dashboard, Course Isolation, Progress & Quiz Gradi
       url: `/api/student/quizzes/${SEED_IDS.QUIZ_PY_1_2}/submit`,
       token,
       body: {
-        answers: [
-          {
-            question_id: SEED_IDS.Q_PY_1_2_1,
-            selected_option_ids: [SEED_IDS.OPT_PY_1_2_1A],
-          },
-        ],
+        answers: quiz12AllCorrect,
       },
     });
     expect(passQuiz.status).toBe(201);

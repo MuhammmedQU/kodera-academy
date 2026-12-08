@@ -3,6 +3,7 @@ import type {
   AdminDashboardStats,
   AdminLessonEditorPayload,
   AdminPlatformSettings,
+  AdminProjectSubmissionView,
   AdminQuiz,
   AdminStudentDetailView,
   AdminStudentView,
@@ -22,11 +23,17 @@ import type {
   PublicExercise,
   PublicPlatformSettings,
   QuizAttemptResult,
+  SqlExerciseAttemptRecord,
+  StudentCodeDraft,
   StudentCourseWithProgress,
   StudentProgressOverview,
+  StudentProjectProgressRow,
+  StudentSqlExercisesSummary,
 } from '../../src/shared/types/domain.js';
 import type {
+  AdminProjectReviewInput,
   ApplicationReviewInput,
+  CodeDraftUpsertInput,
   ContentBlockUpsertInput,
   CourseUpsertInput,
   ExerciseAttemptCreateInput,
@@ -39,11 +46,14 @@ import type {
   OAuthSandboxInput,
   PlatformSettingsUpdateInput,
   ProfileUpdateInput,
+  ProjectDraftSaveInput,
+  ProjectSubmitInput,
   QuizPatchInput,
   QuizSubmitInput,
   QuizUpsertInput,
   ReapplyInput,
   RegisterInput,
+  SqlExerciseAttemptSubmitInput,
 } from './types.js';
 
 export interface AuditContext {
@@ -174,8 +184,59 @@ export interface KoderaRepository {
     accessToken?: string,
   ): Promise<Profile>;
 
+  // Phase 2 Stage 5: Cross-device code drafts, server-validated SQL exercises & projects
+  listStudentCodeDrafts(studentId: string, accessToken?: string): Promise<StudentCodeDraft[]>;
+  upsertStudentCodeDraft(
+    studentId: string,
+    input: CodeDraftUpsertInput,
+    accessToken?: string,
+  ): Promise<StudentCodeDraft>;
+  getStudentSqlExercisesSummary(
+    studentId: string,
+    accessToken?: string,
+  ): Promise<StudentSqlExercisesSummary>;
+  submitSqlExerciseAttempt(
+    studentId: string,
+    exerciseId: string,
+    input: SqlExerciseAttemptSubmitInput,
+  ): Promise<SqlExerciseAttemptRecord>;
+  listStudentProjects(
+    studentId: string,
+    accessToken?: string,
+  ): Promise<StudentProjectProgressRow[]>;
+  getStudentProject(
+    studentId: string,
+    projectSlug: string,
+    accessToken?: string,
+  ): Promise<StudentProjectProgressRow | null>;
+  saveStudentProjectDraft(
+    studentId: string,
+    projectSlug: string,
+    input: ProjectDraftSaveInput,
+  ): Promise<StudentProjectProgressRow>;
+  submitStudentProject(
+    studentId: string,
+    projectSlug: string,
+    input: ProjectSubmitInput,
+  ): Promise<StudentProjectProgressRow>;
+
   // Admin operations
   getAdminStats(accessToken?: string): Promise<AdminDashboardStats>;
+  listAdminProjectSubmissions(
+    filter?: {
+      status?: string;
+      projectSlug?: string;
+      validationMode?: string;
+      search?: string;
+    },
+    accessToken?: string,
+  ): Promise<AdminProjectSubmissionView[]>;
+  reviewStudentProjectSubmission(
+    submissionId: string,
+    input: AdminProjectReviewInput,
+    audit: AuditContext,
+    accessToken?: string,
+  ): Promise<AdminProjectSubmissionView>;
   listApplications(
     filter?: { status?: string; search?: string; fromDate?: string; toDate?: string },
     accessToken?: string,

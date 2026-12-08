@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Activity,
+  AlertTriangle,
   ArrowRight,
   Award,
   BookOpen,
@@ -11,10 +12,15 @@ import {
   Clock,
   Code2,
   Compass,
+  Database,
+  FileCode2,
+  FolderKanban,
   HelpCircle,
   History,
   PlayCircle,
+  Terminal,
 } from 'lucide-react';
+import { PROJECT_STATUS_LABELS, PROJECT_VERIFICATION_LABELS } from '@shared/content/projects';
 import type { StudentProgressOverview } from '@shared/types/domain';
 import {
   Alert,
@@ -71,6 +77,8 @@ export function StudentOverviewPage() {
     pending_assignments_count: 0,
   };
   const lastVisited = overview?.last_visited_lesson ?? null;
+  const lastOpenedProject = overview?.last_opened_project ?? null;
+  const savedDrafts = overview?.saved_drafts ?? [];
   const learningPlan = overview?.learning_plan;
   const nextRecommended = learningPlan?.next_recommended_lesson ?? null;
   const unfinishedQuizzes = learningPlan?.unfinished_quizzes ?? [];
@@ -79,6 +87,14 @@ export function StudentOverviewPage() {
   const roadmap = learningPlan?.roadmap ?? [];
   const recentQuizzes = (overview?.quiz_attempts ?? []).slice(0, 5);
   const recentActivity = overview?.recent_activity ?? [];
+
+  const sqlSolved = stats.sql_exercises_solved ?? 0;
+  const totalSqlExercises = stats.total_sql_exercises ?? 12;
+  const projectsCompleted = stats.projects_completed ?? 0;
+  const totalProjects = stats.total_projects ?? 24;
+  const projectsSubmitted = stats.projects_submitted ?? 0;
+  const projectsNeedsRevision = stats.projects_needs_revision ?? 0;
+  const savedDraftsCount = stats.saved_drafts_count ?? savedDrafts.length;
 
   return (
     <div className="space-y-8">
@@ -94,6 +110,18 @@ export function StudentOverviewPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <ButtonLink to="/dashboard/lab" variant="primary" size="sm">
+            <Terminal className="h-4 w-4" />
+            Praktika Laboratoriyası
+          </ButtonLink>
+          <ButtonLink to="/dashboard/lab?tab=sql" variant="outline" size="sm">
+            <Database className="h-4 w-4 text-[#4338CA]" />
+            SQL Playground
+          </ButtonLink>
+          <ButtonLink to="/dashboard/projects" variant="outline" size="sm">
+            <FolderKanban className="h-4 w-4 text-[#4338CA]" />
+            Layihələr
+          </ButtonLink>
           <ButtonLink to="/dashboard/courses" variant="outline" size="sm">
             <BookOpen className="h-4 w-4" />
             Kurslarım
@@ -183,6 +211,200 @@ export function StudentOverviewPage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Phase 2 Practical Learning Stats: SQL Playground, Projects & Cross-Device Drafts */}
+      <div
+        className="grid gap-4 sm:grid-cols-3"
+        data-testid="student-phase2-stats-grid"
+      >
+        <Link to="/dashboard/lab?tab=sql" className="group block">
+          <Card className="h-full transition-colors group-hover:border-[#4338CA]/40">
+            <CardContent className="flex items-center justify-between gap-3 p-4">
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-zinc-500 uppercase">SQL Məşqləri</p>
+                <p
+                  className="mt-1 font-display text-xl font-extrabold text-[#18181B]"
+                  data-testid="dashboard-sql-solved-count"
+                >
+                  {sqlSolved} / {totalSqlExercises}
+                </p>
+                <p className="mt-0.5 text-xs text-zinc-500">
+                  Server tərəfindən təsdiqlənmiş SQL həlləri
+                </p>
+              </div>
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-[#4338CA]">
+                <Database className="h-5 w-5" />
+              </div>
+            </CardContent>
+          </Card>
+        </Link>
+
+        <Link to="/dashboard/projects" className="group block">
+          <Card className="h-full transition-colors group-hover:border-[#4338CA]/40">
+            <CardContent className="flex items-center justify-between gap-3 p-4">
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-zinc-500 uppercase">Praktik Layihələr</p>
+                <p
+                  className="mt-1 font-display text-xl font-extrabold text-[#18181B]"
+                  data-testid="dashboard-projects-completed-count"
+                >
+                  {projectsCompleted} / {totalProjects}
+                </p>
+                <p className="mt-0.5 text-xs text-zinc-500">
+                  {projectsNeedsRevision > 0
+                    ? `${projectsNeedsRevision} layihədə düzəliş tələb olunur`
+                    : projectsSubmitted > 0
+                      ? `${projectsSubmitted} layihə müəllim təsdiqi gözləyir (rəsmi tamamlanma: ${projectsCompleted})`
+                      : 'Rəsmi müəllim / server təsdiqli layihələr'}
+                </p>
+              </div>
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                <FolderKanban className="h-5 w-5" />
+              </div>
+            </CardContent>
+          </Card>
+        </Link>
+
+        <Link to="/dashboard/lab" className="group block">
+          <Card className="h-full transition-colors group-hover:border-[#4338CA]/40">
+            <CardContent className="flex items-center justify-between gap-3 p-4">
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-zinc-500 uppercase">
+                  Saxlanılmış Qaralamalar
+                </p>
+                <p
+                  className="mt-1 font-display text-xl font-extrabold text-[#18181B]"
+                  data-testid="dashboard-saved-drafts-count"
+                >
+                  {savedDraftsCount}
+                </p>
+                <p className="mt-0.5 text-xs text-zinc-500">
+                  Python & SQL kodlarınız cihazlararası sinxronlaşdırılır
+                </p>
+              </div>
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-[#D97706]">
+                <FileCode2 className="h-5 w-5" />
+              </div>
+            </CardContent>
+          </Card>
+        </Link>
+      </div>
+
+      {/* Phase 2 Cross-Device Resume Strip: Last Opened Project & Saved Drafts */}
+      {(lastOpenedProject || savedDrafts.length > 0) && (
+        <div
+          className="grid gap-4 lg:grid-cols-2"
+          data-testid="student-phase2-resume-card"
+        >
+          {lastOpenedProject && (
+            <Card
+              className={
+                lastOpenedProject.status === 'needs_revision'
+                  ? 'border-rose-300 bg-rose-50/40'
+                  : 'border-zinc-200 bg-white'
+              }
+            >
+              <CardContent className="flex flex-col justify-between gap-3 p-5 sm:flex-row sm:items-center">
+                <div className="min-w-0 space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-semibold text-zinc-500 uppercase">
+                      Son işlədiyin layihə
+                    </span>
+                    <Badge
+                      variant={
+                        lastOpenedProject.status === 'completed'
+                          ? 'success'
+                          : lastOpenedProject.status === 'needs_revision'
+                            ? 'danger'
+                            : lastOpenedProject.status === 'submitted'
+                              ? 'amber'
+                              : 'brand'
+                      }
+                    >
+                      {PROJECT_STATUS_LABELS[lastOpenedProject.status]}
+                    </Badge>
+                    {lastOpenedProject.verification_source !== 'none' && (
+                      <Badge
+                        variant={
+                          lastOpenedProject.verification_source === 'teacher_approved'
+                            ? 'success'
+                            : lastOpenedProject.verification_source === 'server_sql_verified'
+                              ? 'brand'
+                              : 'amber'
+                        }
+                        data-testid="dashboard-project-verification-badge"
+                      >
+                        {PROJECT_VERIFICATION_LABELS[lastOpenedProject.verification_source]}
+                      </Badge>
+                    )}
+                  </div>
+                  <p className="truncate font-display text-base font-bold text-[#18181B]">
+                    {lastOpenedProject.project_title}
+                  </p>
+                  {lastOpenedProject.teacher_feedback ? (
+                    <p className="line-clamp-2 text-xs text-zinc-700">
+                      <span className="font-semibold">Müəllim rəyi:</span>{' '}
+                      {lastOpenedProject.teacher_feedback}
+                    </p>
+                  ) : (
+                    <p className="text-xs text-zinc-500">
+                      Yenilənib: {formatDateAz(lastOpenedProject.updated_at)}
+                    </p>
+                  )}
+                </div>
+                <ButtonLink
+                  to={`/dashboard/projects/${lastOpenedProject.project_slug}`}
+                  variant={lastOpenedProject.status === 'needs_revision' ? 'primary' : 'outline'}
+                  size="sm"
+                  className="shrink-0"
+                >
+                  {lastOpenedProject.status === 'needs_revision' ? 'Düzəliş et' : 'Layihəni aç'}
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </ButtonLink>
+              </CardContent>
+            </Card>
+          )}
+
+          {savedDrafts.length > 0 && (
+            <Card className="border-zinc-200 bg-white">
+              <CardContent className="space-y-3 p-5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-zinc-500 uppercase">
+                    Son Kod Qaralamaları
+                  </span>
+                  <span className="text-[11px] text-zinc-400">Bütün cihazlarda əlçatandır</span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {savedDrafts.slice(0, 4).map((draft) => {
+                    const targetPath =
+                      draft.scope_type === 'sql_playground'
+                        ? `/dashboard/lab?tab=sql${draft.dataset_id ? `&dataset=${draft.dataset_id}` : ''}`
+                        : draft.scope_type === 'project'
+                          ? `/dashboard/projects/${draft.scope_key}`
+                          : '/dashboard/lab';
+                    const label =
+                      draft.scope_type === 'sql_playground'
+                        ? `SQL Sandbox (${draft.dataset_id ?? 'academy_demo'})`
+                        : draft.scope_type === 'python_sandbox'
+                          ? 'Python Sandbox'
+                          : draft.scope_key;
+                    return (
+                      <Link
+                        key={draft.id}
+                        to={targetPath}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-[#FAFAF9] px-3 py-1.5 text-xs font-semibold text-[#18181B] hover:border-[#4338CA]/40 hover:text-[#4338CA]"
+                      >
+                        <FileCode2 className="h-3.5 w-3.5 text-[#4338CA]" />
+                        <span>{label}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      )}
 
       {/* Next Recommended Lesson + Last Visited Lesson */}
       {(nextRecommended || lastVisited) && (
@@ -631,16 +853,48 @@ export function StudentOverviewPage() {
                         pendingAssignments.map((asg) => (
                           <div
                             key={asg.id}
-                            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-zinc-200/80 bg-[#FAFAF9] p-3 text-xs"
+                            className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3 text-xs ${
+                              asg.status === 'needs_revision'
+                                ? 'border-rose-200 bg-rose-50/60'
+                                : 'border-zinc-200/80 bg-[#FAFAF9]'
+                            }`}
                           >
-                            <div className="min-w-0 flex-1">
-                              <p className="truncate font-semibold text-[#18181B]">{asg.title}</p>
+                            <div className="min-w-0 flex-1 space-y-0.5">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                {asg.status === 'needs_revision' && (
+                                  <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-rose-600" />
+                                )}
+                                <p className="truncate font-semibold text-[#18181B]">{asg.title}</p>
+                              </div>
                               <p className="text-zinc-500">
                                 {asg.course_title}
                                 {asg.due_at ? ` • Son tarix: ${formatDateAz(asg.due_at)}` : ''}
                               </p>
+                              {asg.teacher_feedback && (
+                                <p className="line-clamp-2 text-[11px] text-rose-900">
+                                  <span className="font-semibold">Müəllim rəyi:</span>{' '}
+                                  {asg.teacher_feedback}
+                                </p>
+                              )}
                             </div>
-                            <Badge variant="amber">Gözləyir</Badge>
+                            <div className="flex shrink-0 items-center gap-2">
+                              <Badge
+                                variant={asg.status === 'needs_revision' ? 'danger' : 'amber'}
+                              >
+                                {asg.status === 'needs_revision'
+                                  ? 'Düzəliş lazımdır'
+                                  : 'Yoxlamada'}
+                              </Badge>
+                              {asg.project_slug && (
+                                <Link
+                                  to={`/dashboard/projects/${asg.project_slug}`}
+                                  className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 font-semibold text-[#4338CA] ring-1 ring-zinc-200 hover:bg-[#EEF2FF]"
+                                >
+                                  Aç
+                                  <ArrowRight className="h-3 w-3" />
+                                </Link>
+                              )}
+                            </div>
                           </div>
                         ))
                       )}
@@ -721,7 +975,14 @@ export function StudentOverviewPage() {
                         className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#FAFAF9] p-3 text-sm"
                       >
                         <div className="min-w-0 flex-1">
-                          {ev.course_slug && ev.lesson_slug ? (
+                          {ev.target_path ? (
+                            <Link
+                              to={ev.target_path}
+                              className="block truncate font-semibold text-[#18181B] hover:text-[#4338CA]"
+                            >
+                              {ev.title}
+                            </Link>
+                          ) : ev.course_slug && ev.lesson_slug ? (
                             <Link
                               to={`/dashboard/courses/${ev.course_slug}/lessons/${ev.lesson_slug}`}
                               className="block truncate font-semibold text-[#18181B] hover:text-[#4338CA]"

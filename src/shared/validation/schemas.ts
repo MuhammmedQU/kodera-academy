@@ -735,3 +735,112 @@ export const exerciseAttemptCreateSchema = z
   .refine((v) => v.status !== 'passed' || v.passed_tests === v.total_tests, {
     message: 'Keçmiş (passed) statusu yalnız bütün testlər keçdikdə qəbul edilir.',
   });
+
+const httpsRepoUrlSchema = z
+  .string()
+  .trim()
+  .max(500, 'Keçid 500 simvoldan uzun ola bilməz.')
+  .nullable()
+  .optional()
+  .transform((v) => (v && v.length > 0 ? v : null))
+  .refine(
+    (v) => v === null || /^https:\/\/[A-Za-z0-9.-]+(:[0-9]{1,5})?(\/[^\s<>"]*)?$/.test(v),
+    {
+      message: 'Yalnız təhlükəsiz https:// keçidlərinə icazə verilir (məs., https://github.com/...).',
+    },
+  );
+
+export const codeDraftUpsertSchema = z
+  .object({
+    scope_type: z.enum(['python_sandbox', 'sql_playground', 'lesson_exercise', 'project']),
+    scope_key: z
+      .string()
+      .trim()
+      .min(1, 'Qaralama açarı boş ola bilməz.')
+      .max(120)
+      .regex(/^[a-zA-Z0-9._:-]+$/, 'Qaralama açarı formatı düzgün deyil.'),
+    language: z.enum(['python', 'sql']),
+    code: z.string().max(50000, 'Kod maksimum 50,000 simvol ola bilər.'),
+    stdin_text: z.string().max(10000).nullable().optional(),
+    dataset_id: z
+      .string()
+      .trim()
+      .regex(/^[a-z0-9_]{2,64}$/)
+      .nullable()
+      .optional(),
+  })
+  .strict();
+
+export const sqlExerciseAttemptSubmitSchema = z
+  .object({
+    submitted_sql: z
+      .string()
+      .trim()
+      .min(3, 'SQL sorğusu boş ola bilməz.')
+      .max(20000, 'SQL sorğusu maksimum 20,000 simvol ola bilər.'),
+  })
+  .strict();
+
+export const projectDraftSaveSchema = z
+  .object({
+    saved_code: z.string().max(50000, 'Kod maksimum 50,000 simvol ola bilər.'),
+    checked_steps: z
+      .array(z.number().int().min(0).max(50))
+      .max(50)
+      .transform((arr) => Array.from(new Set(arr)).sort((a, b) => a - b))
+      .optional(),
+    repo_url: httpsRepoUrlSchema,
+    student_notes: z
+      .string()
+      .trim()
+      .max(4000, 'Qeydlər ən çoxu 4000 simvol ola bilər.')
+      .nullable()
+      .optional()
+      .transform((v) => (v && v.length > 0 ? v : null)),
+  })
+  .strict();
+
+export const projectSubmitSchema = z
+  .object({
+    submitted_code: z
+      .string()
+      .min(20, 'Təslim edilən layihə kodu ən azı 20 simvol olmalıdır.')
+      .max(50000, 'Kod maksimum 50,000 simvol ola bilər.'),
+    checked_steps: z
+      .array(z.number().int().min(0).max(50))
+      .max(50)
+      .transform((arr) => Array.from(new Set(arr)).sort((a, b) => a - b))
+      .optional(),
+    repo_url: httpsRepoUrlSchema,
+    student_notes: z
+      .string()
+      .trim()
+      .max(4000, 'Qeydlər ən çoxu 4000 simvol ola bilər.')
+      .nullable()
+      .optional()
+      .transform((v) => (v && v.length > 0 ? v : null)),
+    test_evidence: z
+      .array(
+        z
+          .object({
+            label: z.string().trim().min(1).max(200),
+            passed: z.boolean(),
+            error: z.string().max(1000).nullable().optional(),
+          })
+          .strict(),
+      )
+      .max(50)
+      .default([]),
+  })
+  .strict();
+
+export const adminProjectReviewSchema = z
+  .object({
+    decision: z.enum(['completed', 'needs_revision']),
+    teacher_feedback: z
+      .string()
+      .trim()
+      .min(5, 'Müəllim rəyi ən azı 5 simvoldan ibarət olmalıdır.')
+      .max(4000, 'Müəllim rəyi ən çoxu 4000 simvol ola bilər.'),
+  })
+  .strict();

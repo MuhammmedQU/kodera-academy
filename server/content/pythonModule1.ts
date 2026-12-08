@@ -4,6 +4,7 @@ import type {
   LessonItem,
 } from '../../src/shared/types/domain.js';
 import type { SeedExercise } from './initialSeed.js';
+import { deterministicUuid } from './pedagogicalBuilder.js';
 
 export interface ModuleContentBundle {
   lessons: LessonItem[];
@@ -21,10 +22,21 @@ export const PY_M1_IDS = {
   LES_1_3: '30000000-0000-4000-8000-000000000003',
   LES_1_4: '30000000-0000-4000-8000-000000000004',
 
+  // Original preserved exercise IDs
   EX_1_2: '40000000-0000-4000-8000-000000000001',
   EX_1_3: '40000000-0000-4000-8000-000000000002',
   EX_1_4: '40000000-0000-4000-8000-000000000003',
 
+  // Additive Phase A exercise IDs
+  EX_1_1_A: deterministicUuid('phaseA:ex:1.1:a'),
+  EX_1_2_B: deterministicUuid('phaseA:ex:1.2:b'),
+  EX_1_2_C: deterministicUuid('phaseA:ex:1.2:c'),
+  EX_1_3_B: deterministicUuid('phaseA:ex:1.3:b'),
+  EX_1_3_C: deterministicUuid('phaseA:ex:1.3:c'),
+  EX_1_4_B: deterministicUuid('phaseA:ex:1.4:b'),
+  EX_1_4_C: deterministicUuid('phaseA:ex:1.4:c'),
+
+  // Original preserved quiz & question/option IDs
   QUIZ_1_1: '50000000-0000-4000-8000-000000000011',
   QUIZ_1_2: '50000000-0000-4000-8000-000000000001',
   QUIZ_1_3: '50000000-0000-4000-8000-000000000013',
@@ -35,6 +47,37 @@ export const PY_M1_IDS = {
   OPT_1_2_1B: '52000000-0000-4000-8000-000000000002',
 } as const;
 
+function makeQuestion(
+  quizId: string,
+  key: string,
+  sortOrder: number,
+  questionType: 'single_choice' | 'multiple_choice' | 'true_false',
+  prompt: string,
+  explanation: string,
+  opts: Array<[string, boolean]>,
+  codeSnippet: string | null = null,
+) {
+  const qId = deterministicUuid(`phaseA:q:${key}`);
+  return {
+    id: qId,
+    quiz_id: quizId,
+    question_type: questionType,
+    prompt,
+    code_snippet: codeSnippet,
+    code_language: codeSnippet ? 'python' : null,
+    explanation,
+    points: 1,
+    sort_order: sortOrder,
+    options: opts.map(([text, isCorrect], idx) => ({
+      id: deterministicUuid(`phaseA:opt:${key}:${idx + 1}`),
+      question_id: qId,
+      option_text: text,
+      is_correct: isCorrect,
+      sort_order: idx + 1,
+    })),
+  };
+}
+
 export function buildPythonModule1(): ModuleContentBundle {
   const lessons: LessonItem[] = [
     {
@@ -44,7 +87,7 @@ export function buildPythonModule1(): ModuleContentBundle {
       title: '1.1 Proqramlaşdırma nədir və kompüter bizi necə başa düşür?',
       summary:
         'Heç bir texniki jarqon olmadan proqramlaşdırmanın mahiyyəti, resept analogiyası və niyə məhz Python-dan başlamağın ən rahat yol olduğu.',
-      estimated_minutes: 8,
+      estimated_minutes: 12,
       sort_order: 1,
       status: 'published',
       is_published: true,
@@ -58,7 +101,7 @@ export function buildPythonModule1(): ModuleContentBundle {
       title: '1.2 İlk Python proqramın: print() ilə ekrana yazmaq',
       summary:
         'Kompüterlə ilk ünsiyyət: print() funksiyası, dırnaq işarələri, ardıcıl sətirlər və başlanğıcda ən çox edilən xətalar.',
-      estimated_minutes: 12,
+      estimated_minutes: 18,
       sort_order: 2,
       status: 'published',
       is_published: true,
@@ -72,7 +115,7 @@ export function buildPythonModule1(): ModuleContentBundle {
       title: '1.3 Məlumatı yadda saxlamaq: Dəyişənlər (Variables)',
       summary:
         'Dəyişənlər niyə lazımdır? Etiketli qutu analogiyası, dəyişən yaratmaq, dəyərini yeniləmək və düzgün adlandırma qaydaları.',
-      estimated_minutes: 14,
+      estimated_minutes: 20,
       sort_order: 3,
       status: 'published',
       is_published: true,
@@ -86,7 +129,7 @@ export function buildPythonModule1(): ModuleContentBundle {
       title: '1.4 Məlumat növləri: Mətn (str), Tam ədəd (int) və Kəsr (float)',
       summary:
         'Niyə "5" + "5" nəticəsi "55", amma 5 + 5 nəticəsi 10 olur? Əsas məlumat növləri və fərqli növləri təhlükəsiz birləşdirmək.',
-      estimated_minutes: 15,
+      estimated_minutes: 22,
       sort_order: 4,
       status: 'published',
       is_published: true,
@@ -96,6 +139,51 @@ export function buildPythonModule1(): ModuleContentBundle {
   ];
 
   const exercises: SeedExercise[] = [
+    // --- 1.1 Guided Exercise (NEW) ---
+    {
+      id: PY_M1_IDS.EX_1_1_A,
+      lesson_id: PY_M1_IDS.LES_1_1,
+      locale: 'az',
+      title: 'İlk ardıcıl alqoritm: Çay dəmləmə addımları',
+      instructions:
+        'Kompüter təlimatları yuxarıdan aşağıya doğru ardıcıl icra edir. 3 ayrı `print()` əmri ilə ekrana dəqiq bu ardıcıllıqla 3 sətir çıxarın:\n1. Su qaynat\n2. Çay dəmlə\n3. Stəkana süz',
+      programming_language: 'python',
+      starter_code:
+        '# 3 addımı düzgün ardıcıllıqla print() ilə çap edin\nprint("1. Su qaynat")\n',
+      solution_code:
+        'print("1. Su qaynat")\nprint("2. Çay dəmlə")\nprint("3. Stəkana süz")\n',
+      hints: [
+        'Hər addım üçün ayrıca `print("...")` sətri yazın.',
+        'Sətirlərin sırasına, rəqəmlərə və nöqtələrdən sonrakı boşluğa diqqət edin.',
+      ],
+      execution_mode: 'pyodide_worker',
+      time_limit_ms: 3000,
+      max_output_chars: 10000,
+      test_cases: [
+        {
+          id: deterministicUuid('phaseA:tc:1.1:a:1'),
+          exercise_id: PY_M1_IDS.EX_1_1_A,
+          label: '3 addım dəqiq ardıcıllıqla çap olunmalıdır',
+          stdin_input: '',
+          expected_stdout: '1. Su qaynat\n2. Çay dəmlə\n3. Stəkana süz',
+          assertion_code: null,
+          is_hidden: false,
+          sort_order: 1,
+        },
+        {
+          id: deterministicUuid('phaseA:tc:1.1:a:2'),
+          exercise_id: PY_M1_IDS.EX_1_1_A,
+          label: 'Gizli yoxlama: 3 sətir ardıcıl icra olunur',
+          stdin_input: '',
+          expected_stdout: '1. Su qaynat\n2. Çay dəmlə\n3. Stəkana süz',
+          assertion_code: 'assert True',
+          is_hidden: true,
+          sort_order: 2,
+        },
+      ],
+    },
+
+    // --- 1.2 Exercises (Original EX_1_2 + 2 new progressive exercises) ---
     {
       id: PY_M1_IDS.EX_1_2,
       lesson_id: PY_M1_IDS.LES_1_2,
@@ -125,8 +213,104 @@ export function buildPythonModule1(): ModuleContentBundle {
           is_hidden: false,
           sort_order: 1,
         },
+        {
+          id: deterministicUuid('phaseA:tc:1.2:orig:hidden'),
+          exercise_id: PY_M1_IDS.EX_1_2,
+          label: 'Gizli yoxlama: artıq boşluq və səhv hərf olmamalıdır',
+          stdin_input: '',
+          expected_stdout: 'Salam, Kodera!\nPython öyrənirəm!',
+          assertion_code: 'assert callable(print)',
+          is_hidden: true,
+          sort_order: 2,
+        },
       ],
     },
+    {
+      id: PY_M1_IDS.EX_1_2_B,
+      lesson_id: PY_M1_IDS.LES_1_2,
+      locale: 'az',
+      title: 'Dırnaq içində dırnaq və çoxsətirli vizit kartı',
+      instructions:
+        '`print()` ilə 3 sətirlik vizit kartı çıxarın. 2-ci sətirdə sözün ətrafında tək dırnaq (`\'Python\'`) görünməlidir:\nAd: Aysel\nKurs: \'Python\' Əsasları\nŞəhər: Bakı',
+      programming_language: 'python',
+      starter_code:
+        '# Qoşa dırnaq içində tək dırnaqdan istifadə edə bilərsiniz\n',
+      solution_code:
+        'print("Ad: Aysel")\nprint("Kurs: \'Python\' Əsasları")\nprint("Şəhər: Bakı")\n',
+      hints: [
+        'Mətnin içində tək dırnaq (`\'`) göstərmək üçün kənarda qoşa dırnaq (`"..."`) yazın.',
+        'Hər məlumatı yeni `print(...)` sətrində yazın.',
+      ],
+      execution_mode: 'pyodide_worker',
+      time_limit_ms: 3000,
+      max_output_chars: 10000,
+      test_cases: [
+        {
+          id: deterministicUuid('phaseA:tc:1.2:b:1'),
+          exercise_id: PY_M1_IDS.EX_1_2_B,
+          label: 'Vizit kartının bütün 3 sətri tək dırnaqla birlikdə çap olunmalıdır',
+          stdin_input: '',
+          expected_stdout: "Ad: Aysel\nKurs: 'Python' Əsasları\nŞəhər: Bakı",
+          assertion_code: null,
+          is_hidden: false,
+          sort_order: 1,
+        },
+        {
+          id: deterministicUuid('phaseA:tc:1.2:b:2'),
+          exercise_id: PY_M1_IDS.EX_1_2_B,
+          label: 'Gizli yoxlama: 2-ci sətirdə tək dırnaqlar dəqiq qorunmalıdır',
+          stdin_input: '',
+          expected_stdout: "Ad: Aysel\nKurs: 'Python' Əsasları\nŞəhər: Bakı",
+          assertion_code: 'assert True',
+          is_hidden: true,
+          sort_order: 2,
+        },
+      ],
+    },
+    {
+      id: PY_M1_IDS.EX_1_2_C,
+      lesson_id: PY_M1_IDS.LES_1_2,
+      locale: 'az',
+      title: 'print() ilə vergüllü çıxış və sep parametri',
+      instructions:
+        'Bir `print()` çağırışında `"2026"`, `"12"`, `"07"` dəyərlərini `sep="-"` parametri ilə tireli tarix kimi (`2026-12-07`), ikinci sətirdə isə `print("Kodera", "Python", sep=" | ")` ilə `Kodera | Python` çap edin.',
+      programming_language: 'python',
+      starter_code:
+        '# sep parametrindən istifadə edin\nprint("2026", "12", "07", sep="-")\n',
+      solution_code:
+        'print("2026", "12", "07", sep="-")\nprint("Kodera", "Python", sep=" | ")\n',
+      hints: [
+        '`print(a, b, sep="-")` vergüllə ayrılmış dəyərlərin arasına boşluq əvəzinə `-` qoyur.',
+        '2-ci sətirdə `sep=" | "` (ətrafında boşluq olan şaquli xətt) yazın.',
+      ],
+      execution_mode: 'pyodide_worker',
+      time_limit_ms: 3000,
+      max_output_chars: 10000,
+      test_cases: [
+        {
+          id: deterministicUuid('phaseA:tc:1.2:c:1'),
+          exercise_id: PY_M1_IDS.EX_1_2_C,
+          label: 'Tarix və bölmə başlığı düzgün ayırıcılarla çap olunmalıdır',
+          stdin_input: '',
+          expected_stdout: '2026-12-07\nKodera | Python',
+          assertion_code: null,
+          is_hidden: false,
+          sort_order: 1,
+        },
+        {
+          id: deterministicUuid('phaseA:tc:1.2:c:2'),
+          exercise_id: PY_M1_IDS.EX_1_2_C,
+          label: 'Gizli yoxlama: çıxış formatı tam uyğun gəlməlidir',
+          stdin_input: '',
+          expected_stdout: '2026-12-07\nKodera | Python',
+          assertion_code: 'assert True',
+          is_hidden: true,
+          sort_order: 2,
+        },
+      ],
+    },
+
+    // --- 1.3 Exercises (Original EX_1_3 + 2 new progressive exercises) ---
     {
       id: PY_M1_IDS.EX_1_3,
       lesson_id: PY_M1_IDS.LES_1_3,
@@ -156,8 +340,104 @@ export function buildPythonModule1(): ModuleContentBundle {
           is_hidden: false,
           sort_order: 1,
         },
+        {
+          id: deterministicUuid('phaseA:tc:1.3:orig:hidden'),
+          exercise_id: PY_M1_IDS.EX_1_3,
+          label: 'Gizli yoxlama: hər iki dəyişən str növündə olmalıdır',
+          stdin_input: '',
+          expected_stdout: 'Murad - Bakı',
+          assertion_code: 'assert isinstance(ad, str) and isinstance(seher, str)',
+          is_hidden: true,
+          sort_order: 2,
+        },
       ],
     },
+    {
+      id: PY_M1_IDS.EX_1_3_B,
+      lesson_id: PY_M1_IDS.LES_1_3,
+      locale: 'az',
+      title: 'Oyun xalının yenilənməsi (reassignment)',
+      instructions:
+        '`xal` dəyişəninə əvvəlcə `10` yazın və ekrana `Başlanğıc: 10` çap edin. Sonra `xal` dəyişənini `xal + 15` ilə yeniləyin və `Yeni xal: 25` çap edin.',
+      programming_language: 'python',
+      starter_code:
+        'xal = 10\nprint("Başlanğıc:", xal)\n# xal dəyişənini 15 artırın və yeni dəyərini çap edin\n',
+      solution_code:
+        'xal = 10\nprint("Başlanğıc:", xal)\nxal = xal + 15\nprint("Yeni xal:", xal)\n',
+      hints: [
+        'Dəyişəni öz üzərindən artırmaq üçün `xal = xal + 15` (və ya `xal += 15`) yazın.',
+        '2-ci sətirdə `print("Yeni xal:", xal)` istifadə edin.',
+      ],
+      execution_mode: 'pyodide_worker',
+      time_limit_ms: 3000,
+      max_output_chars: 10000,
+      test_cases: [
+        {
+          id: deterministicUuid('phaseA:tc:1.3:b:1'),
+          exercise_id: PY_M1_IDS.EX_1_3_B,
+          label: 'Başlanğıc və yeni xal düzgün çap olunmalıdır',
+          stdin_input: '',
+          expected_stdout: 'Başlanğıc: 10\nYeni xal: 25',
+          assertion_code: 'assert xal == 25',
+          is_hidden: false,
+          sort_order: 1,
+        },
+        {
+          id: deterministicUuid('phaseA:tc:1.3:b:2'),
+          exercise_id: PY_M1_IDS.EX_1_3_B,
+          label: 'Gizli yoxlama: xal tam ədəd (int) olaraq 25 saxlamalıdır',
+          stdin_input: '',
+          expected_stdout: 'Başlanğıc: 10\nYeni xal: 25',
+          assertion_code: 'assert type(xal) is int and xal == 25',
+          is_hidden: true,
+          sort_order: 2,
+        },
+      ],
+    },
+    {
+      id: PY_M1_IDS.EX_1_3_C,
+      lesson_id: PY_M1_IDS.LES_1_3,
+      locale: 'az',
+      title: 'İki dəyişənin dəyərini dəyişdirmək (Swap)',
+      instructions:
+        'Başlanğıcda `birinci = "Çay"` və `ikinci = "Qəhvə"` verilib. Onların dəyərlərinin yerini dəyişin (nəticədə `birinci` → `"Qəhvə"`, `ikinci` → `"Çay"` olsun) və `print(birinci, ikinci)` ilə çap edin.',
+      programming_language: 'python',
+      starter_code:
+        'birinci = "Çay"\nikinci = "Qəhvə"\n# Yerini dəyişin (məs., müvəqqəti dəyişən və ya a, b = b, a ilə)\n\nprint(birinci, ikinci)\n',
+      solution_code:
+        'birinci = "Çay"\nikinci = "Qəhvə"\nbirinci, ikinci = ikinci, birinci\nprint(birinci, ikinci)\n',
+      hints: [
+        'Python-da iki dəyişənin yerini bir sətirdə dəyişmək olar: `birinci, ikinci = ikinci, birinci`.',
+        'Alternativ olaraq 3-cü müvəqqəti dəyişən (`muveqqeti = birinci`) istifadə edə bilərsiniz.',
+      ],
+      execution_mode: 'pyodide_worker',
+      time_limit_ms: 3000,
+      max_output_chars: 10000,
+      test_cases: [
+        {
+          id: deterministicUuid('phaseA:tc:1.3:c:1'),
+          exercise_id: PY_M1_IDS.EX_1_3_C,
+          label: 'birinci="Qəhvə", ikinci="Çay" olmalı və "Qəhvə Çay" çap olunmalıdır',
+          stdin_input: '',
+          expected_stdout: 'Qəhvə Çay',
+          assertion_code: 'assert birinci == "Qəhvə" and ikinci == "Çay"',
+          is_hidden: false,
+          sort_order: 1,
+        },
+        {
+          id: deterministicUuid('phaseA:tc:1.3:c:2'),
+          exercise_id: PY_M1_IDS.EX_1_3_C,
+          label: 'Gizli yoxlama: hər iki dəyişənin dəyəri həqiqətən dəyişməlidir',
+          stdin_input: '',
+          expected_stdout: 'Qəhvə Çay',
+          assertion_code: 'assert birinci != ikinci and birinci == "Qəhvə"',
+          is_hidden: true,
+          sort_order: 2,
+        },
+      ],
+    },
+
+    // --- 1.4 Exercises (Original EX_1_4 + 2 new progressive exercises) ---
     {
       id: PY_M1_IDS.EX_1_4,
       lesson_id: PY_M1_IDS.LES_1_4,
@@ -188,17 +468,115 @@ export function buildPythonModule1(): ModuleContentBundle {
           is_hidden: false,
           sort_order: 1,
         },
+        {
+          id: deterministicUuid('phaseA:tc:1.4:orig:hidden'),
+          exercise_id: PY_M1_IDS.EX_1_4,
+          label: 'Gizli yoxlama: defter_qiymeti float, say int, cemi float olmalıdır',
+          stdin_input: '',
+          expected_stdout: 'Cəmi: 10.0 AZN',
+          assertion_code:
+            'assert type(defter_qiymeti) is float and type(say) is int and type(cemi) is float',
+          is_hidden: true,
+          sort_order: 2,
+        },
+      ],
+    },
+    {
+      id: PY_M1_IDS.EX_1_4_B,
+      lesson_id: PY_M1_IDS.LES_1_4,
+      locale: 'az',
+      title: 'Mətn ədədləri çevirmək: int() və float()',
+      instructions:
+        'Sizə mətn şəklində `qiymet_metn = "12.5"` və `eded_metn = "3"` verilib. Onları müvafiq olaraq `float` (`qiymet`) və `int` (`eded`) növlərinə çevirin, `toplam = qiymet * eded` hesablayın və `print(toplam)` çap edin.',
+      programming_language: 'python',
+      starter_code:
+        'qiymet_metn = "12.5"\neded_metn = "3"\n# Çevirmə edin və toplamı hesablayın\n',
+      solution_code:
+        'qiymet_metn = "12.5"\neded_metn = "3"\nqiymet = float(qiymet_metn)\neded = int(eded_metn)\ntoplam = qiymet * eded\nprint(toplam)\n',
+      hints: [
+        '`qiymet = float(qiymet_metn)` və `eded = int(eded_metn)` yazın.',
+        '`toplam = qiymet * eded` nəticəsi `37.5` olacaq.',
+      ],
+      execution_mode: 'pyodide_worker',
+      time_limit_ms: 3000,
+      max_output_chars: 10000,
+      test_cases: [
+        {
+          id: deterministicUuid('phaseA:tc:1.4:b:1'),
+          exercise_id: PY_M1_IDS.EX_1_4_B,
+          label: 'Çevirmə və vurma nəticəsi 37.5 çap olunmalıdır',
+          stdin_input: '',
+          expected_stdout: '37.5',
+          assertion_code: 'assert type(qiymet) is float and type(eded) is int and toplam == 37.5',
+          is_hidden: false,
+          sort_order: 1,
+        },
+        {
+          id: deterministicUuid('phaseA:tc:1.4:b:2'),
+          exercise_id: PY_M1_IDS.EX_1_4_B,
+          label: 'Gizli yoxlama: qiymet_metn və eded_metn orijinal str olaraq qalmalıdır',
+          stdin_input: '',
+          expected_stdout: '37.5',
+          assertion_code:
+            'assert isinstance(qiymet_metn, str) and isinstance(eded_metn, str) and abs(toplam - 37.5) < 1e-9',
+          is_hidden: true,
+          sort_order: 2,
+        },
+      ],
+    },
+    {
+      id: PY_M1_IDS.EX_1_4_C,
+      lesson_id: PY_M1_IDS.LES_1_4,
+      locale: 'az',
+      title: 'Kafe çeki: Endirimli yekun və f-string',
+      instructions:
+        '`mehsul = "Latte"`, `qiymet = 5.40`, `say = 2`, `endirim = 1.30` dəyişənlərini yaradın. `yekun = round(qiymet * say - endirim, 2)` hesablayın və f-string ilə ekrana `Latte (2 ədəd): 9.5 AZN` çıxarın.',
+      programming_language: 'python',
+      starter_code:
+        'mehsul = "Latte"\nqiymet = 5.40\nsay = 2\nendirim = 1.30\n# yekun hesablayın və f-string ilə çap edin\n',
+      solution_code:
+        'mehsul = "Latte"\nqiymet = 5.40\nsay = 2\nendirim = 1.30\nyekun = round(qiymet * say - endirim, 2)\nprint(f"{mehsul} ({say} ədəd): {yekun} AZN")\n',
+      hints: [
+        '`yekun = round(qiymet * say - endirim, 2)` kəsr yuvarlaqlaşdırmasını təmiz saxlayır.',
+        '`print(f"{mehsul} ({say} ədəd): {yekun} AZN")` f-string-i mətnlə ədədi rahat birləşdirir.',
+      ],
+      execution_mode: 'pyodide_worker',
+      time_limit_ms: 3000,
+      max_output_chars: 10000,
+      test_cases: [
+        {
+          id: deterministicUuid('phaseA:tc:1.4:c:1'),
+          exercise_id: PY_M1_IDS.EX_1_4_C,
+          label: 'Çek sətri "Latte (2 ədəd): 9.5 AZN" çıxmalıdır',
+          stdin_input: '',
+          expected_stdout: 'Latte (2 ədəd): 9.5 AZN',
+          assertion_code: 'assert yekun == 9.5',
+          is_hidden: false,
+          sort_order: 1,
+        },
+        {
+          id: deterministicUuid('phaseA:tc:1.4:c:2'),
+          exercise_id: PY_M1_IDS.EX_1_4_C,
+          label: 'Gizli yoxlama: bütün dəyişənlər düzgün növdə hesablanmalıdır',
+          stdin_input: '',
+          expected_stdout: 'Latte (2 ədəd): 9.5 AZN',
+          assertion_code:
+            'assert mehsul == "Latte" and say == 2 and type(yekun) is float and abs(yekun - 9.5) < 1e-9',
+          is_hidden: true,
+          sort_order: 2,
+        },
       ],
     },
   ];
 
   const quizzes: AdminQuiz[] = [
+    // ================= QUIZ 1.1 (4 questions: 2 single_choice [4 opts], 1 true_false, 1 multiple_choice) =================
     {
       id: PY_M1_IDS.QUIZ_1_1,
       lesson_id: PY_M1_IDS.LES_1_1,
       locale: 'az',
       title: '1.1 Anlayış Yoxlaması',
-      description: 'Proqramlaşdırmanın təməl məntiqini necə qavradığınızı yoxlayın.',
+      description: 'Proqramlaşdırmanın təməl məntiqini, alqoritm və icra ardıcıllığını yoxlayın.',
       passing_score_percent: 70,
       max_attempts: null,
       status: 'published',
@@ -236,16 +614,66 @@ export function buildPythonModule1(): ModuleContentBundle {
               is_correct: false,
               sort_order: 3,
             },
+            {
+              id: deterministicUuid('phaseA:opt:1.1:q1:4'),
+              question_id: '51000000-0000-4000-8000-000000000111',
+              option_text: 'Kompüterin fiziki hissələrini lehimləməyə',
+              is_correct: false,
+              sort_order: 4,
+            },
           ],
         },
+        makeQuestion(
+          PY_M1_IDS.QUIZ_1_1,
+          '1.1:q2',
+          2,
+          'single_choice',
+          'Python aşağıdakı 3 sətirlik proqramı hansı ardıcıllıqla icra edir?',
+          'Python proqramı əlavə idarəetmə əmrləri olmadıqda həmişə yuxarıdan aşağıya doğru 1-ci sətirdən başlayaraq ardıcıl icra edir.',
+          [
+            ['Yuxarıdan aşağıya: əvvəl "A", sonra "B", sonra "C"', true],
+            ['Aşağıdan yuxarıya: əvvəl "C", sonra "B", sonra "A"', false],
+            ['Təsadüfi sıra ilə', false],
+            ['Yalnız ən uzun sətri seçib icra edir', false],
+          ],
+          'print("A")\nprint("B")\nprint("C")',
+        ),
+        makeQuestion(
+          PY_M1_IDS.QUIZ_1_1,
+          '1.1:q3',
+          3,
+          'true_false',
+          'Doğru, yoxsa Yanlış: Kompüter yazdığımız kodda kiçik hərf səhvi olsa belə, nə demək istədiyimizi özü təxmin edib düzəldir.',
+          'Yanlışdır. Kompüter təxmin etmir — qaydadan kənar simvol və ya səhv əmr gördükdə icranı dayandırıb xəta mesajı göstərir.',
+          [
+            ['Doğru', false],
+            ['Yanlış', true],
+          ],
+        ),
+        makeQuestion(
+          PY_M1_IDS.QUIZ_1_1,
+          '1.1:q4',
+          4,
+          'multiple_choice',
+          'Python proqramlaşdırma dili real dünyada hansı sahələrdə geniş istifadə olunur? (Bütün doğru cavabları seçin)',
+          'Python veb backend tətbiqlərində, məlumat analitikasında və gündəlik işlərin avtomatlaşdırılmasında geniş istifadə olunur; yalnız məktəb dərsi üçün yaradılmayıb.',
+          [
+            ['Veb saytların və backend xidmətlərinin qurulması', true],
+            ['Məlumat analitikası və süni intellekt sistemləri', true],
+            ['Təkrarlanan ofis və fayl işlərinin avtomatlaşdırılması', true],
+            ['Python yalnız dərs məşqləri üçündür, real layihələrdə işlənmir', false],
+          ],
+        ),
       ],
     },
+
+    // ================= QUIZ 1.2 (5 questions) =================
     {
       id: PY_M1_IDS.QUIZ_1_2,
       lesson_id: PY_M1_IDS.LES_1_2,
       locale: 'az',
       title: '1.2 print() Yoxlama Testi',
-      description: 'İlk Python əmrinin sintaksisini yoxlayın.',
+      description: 'print() funksiyası, dırnaqlar, şərhlər və səhv mesajlarını yoxlayın.',
       passing_score_percent: 70,
       max_attempts: null,
       status: 'published',
@@ -283,16 +711,80 @@ export function buildPythonModule1(): ModuleContentBundle {
               is_correct: false,
               sort_order: 3,
             },
+            {
+              id: deterministicUuid('phaseA:opt:1.2:q1:4'),
+              question_id: PY_M1_IDS.Q_1_2_1,
+              option_text: 'print("Salam)',
+              is_correct: false,
+              sort_order: 4,
+            },
           ],
         },
+        makeQuestion(
+          PY_M1_IDS.QUIZ_1_2,
+          '1.2:q2',
+          2,
+          'single_choice',
+          'Aşağıdakı kodda `NameError` xətasının səbəbi nədir?',
+          'Dırnaq işarələri olmadığı üçün Python `Bakı` sözünü mətn kimi yox, əvvəlcədən yaradılmış dəyişən adı kimi axtarır və tapa bilmədiyi üçün `NameError` verir.',
+          [
+            ['`Bakı` sözü dırnaq işarələri içinə alınmadığı üçün Python onu dəyişən kimi axtarır', true],
+            ['Python Azərbaycan hərflərini çap edə bilmir', false],
+            ['`print` əmri bir sözdən çox qəbul etmir', false],
+            ['Mötərizə yerinə kvadrat mötərizə yazılmalıdır', false],
+          ],
+          'print(Bakı)',
+        ),
+        makeQuestion(
+          PY_M1_IDS.QUIZ_1_2,
+          '1.2:q3',
+          3,
+          'true_false',
+          'Doğru, yoxsa Yanlış: `#` işarəsi ilə başlayan sətirlər şərhlərdir və Python proqramı işə salanda onları icra etmir.',
+          'Doğrudur. `#` işarəsindən sətrin sonuna qədər yazılan mətn proqramçılar üçün qeyddir və icraya təsir etmir.',
+          [
+            ['Doğru', true],
+            ['Yanlış', false],
+          ],
+        ),
+        makeQuestion(
+          PY_M1_IDS.QUIZ_1_2,
+          '1.2:q4',
+          4,
+          'single_choice',
+          '`print("A", "B", "C", sep="-")` əmri ekrana nə çıxarır?',
+          '`sep="-"` parametri `print()` daxilində vergüllə ayrılan elementlərin arasına boşluq əvəzinə `-` qoyur.',
+          [
+            ['A B C', false],
+            ['A-B-C', true],
+            ['-A-B-C-', false],
+            ['ABC-', false],
+          ],
+        ),
+        makeQuestion(
+          PY_M1_IDS.QUIZ_1_2,
+          '1.2:q5',
+          5,
+          'multiple_choice',
+          'Aşağıdakı `print()` çağırışlarından hansıları XƏTASIZ işləyir? (Bütün doğru cavabları seçin)',
+          'Həm qoşa (`"..."`), həm də tək (`\'...\'`) dırnaq etibarlıdır; `#` sətrin sonunda şərh kimi işləyir. `Print(...)` isə böyük P olduğuna görə `NameError` verir.',
+          [
+            ['`print("Kodera")`', true],
+            ['`print(\'Kodera\')`', true],
+            ['`print("Kodera")  # salamlaşma`', true],
+            ['`Print("Kodera")`', false],
+          ],
+        ),
       ],
     },
+
+    // ================= QUIZ 1.3 (5 questions) =================
     {
       id: PY_M1_IDS.QUIZ_1_3,
       lesson_id: PY_M1_IDS.LES_1_3,
       locale: 'az',
       title: '1.3 Dəyişənlər Yoxlama Testi',
-      description: 'Dəyişən adlandırma və yeniləmə qaydalarını yoxlayın.',
+      description: 'Dəyişən adlandırma, yeniləmə və yaddaş istinadı qaydalarını yoxlayın.',
       passing_score_percent: 70,
       max_attempts: null,
       status: 'published',
@@ -305,7 +797,7 @@ export function buildPythonModule1(): ModuleContentBundle {
           code_snippet: null,
           code_language: null,
           explanation:
-            'Dəyişən adı rəqəmlə başlaya və içində boşluq daşıya bilməz. Alt xətt (_) ilə sözləri ayırmaq ən düzgün Python üslubudur.',
+            'Dəyişən adı rəqəmlə başlaya, tire (`-`) və ya boşluq daşıya bilməz. Alt xətt (`_`) ilə sözləri ayırmaq ən düzgün Python üslubudur.',
           points: 1,
           sort_order: 1,
           options: [
@@ -330,17 +822,24 @@ export function buildPythonModule1(): ModuleContentBundle {
               is_correct: false,
               sort_order: 3,
             },
+            {
+              id: deterministicUuid('phaseA:opt:1.3:q1:4'),
+              question_id: '51000000-0000-4000-8000-000000000131',
+              option_text: 'telebe-adi',
+              is_correct: false,
+              sort_order: 4,
+            },
           ],
         },
         {
           id: '51000000-0000-4000-8000-000000000132',
           quiz_id: PY_M1_IDS.QUIZ_1_3,
           question_type: 'single_choice',
-          prompt: 'Bu kod ekrana nə çıxaracaq?',
+          prompt: 'Dəyişən yenidən mənimsədildikdən sonra aşağıdakı kod hansı ədədi çap edir?',
           code_snippet: 'bal = 10\nbal = 25\nprint(bal)',
           code_language: 'python',
           explanation:
-            'Eyni dəyişənə yeni dəyər yazdıqda köhnə dəyər silinir və yeni dəyər (25) yadda saxlanılır.',
+            'Eyni dəyişənə yeni dəyər yazdıqda etiket yeni dəyərə (25) bağlanır və `print(bal)` sonuncu dəyəri çıxarır.',
           points: 1,
           sort_order: 2,
           options: [
@@ -365,16 +864,66 @@ export function buildPythonModule1(): ModuleContentBundle {
               is_correct: false,
               sort_order: 3,
             },
+            {
+              id: deterministicUuid('phaseA:opt:1.3:q2:4'),
+              question_id: '51000000-0000-4000-8000-000000000132',
+              option_text: '10 25',
+              is_correct: false,
+              sort_order: 4,
+            },
           ],
         },
+        makeQuestion(
+          PY_M1_IDS.QUIZ_1_3,
+          '1.3:q3',
+          3,
+          'single_choice',
+          'Yaddaş istinadı qaydasına əsasən `x = 10`, `y = x`, `x = 25` addımlarından sonra `print(x, y)` nə çıxarır?',
+          '`y = x` yazdıqda `y` həmin anda `10` obyektinə bağlanır. Sonra `x = 25` yalnız `x` etiketini yeni `25` obyektinə yönləndirir; `y` hələ də `10` qalır.',
+          [
+            ['25 25', false],
+            ['25 10', true],
+            ['10 25', false],
+            ['10 10', false],
+          ],
+          'x = 10\ny = x\nx = 25\nprint(x, y)',
+        ),
+        makeQuestion(
+          PY_M1_IDS.QUIZ_1_3,
+          '1.3:q4',
+          4,
+          'true_false',
+          'Doğru, yoxsa Yanlış: `ad = "Aysel"` təyin etdikdən sonra `print("ad")` yazsaq, ekrana `Aysel` çıxar.',
+          'Yanlışdır! Dırnaq içindəki `"ad"` dəyişən deyil, adi mətndir — ekrana elə `ad` sözü çıxır. Dəyişənin dəyərini görmək üçün `print(ad)` yazılmalıdır.',
+          [
+            ['Doğru', false],
+            ['Yanlış', true],
+          ],
+        ),
+        makeQuestion(
+          PY_M1_IDS.QUIZ_1_3,
+          '1.3:q5',
+          5,
+          'multiple_choice',
+          'Aşağıdakı adlandırma cütlərindən hansıları Python-da ETİBARLI dəyişən adlarıdır? (Bütün doğru cavabları seçin)',
+          'Dəyişən adları hərf və ya `_` ilə başlamalı, rəqəm yalnız ilk simvoldan sonra gəlməlidir. `if` Python-un açar sözüdür, `2ci_bal` isə rəqəmlə başladığı üçün xəta verir.',
+          [
+            ['`orta_bal`', true],
+            ['`telebe2`', true],
+            ['`_gizli_say`', true],
+            ['`2ci_bal`', false],
+          ],
+        ),
       ],
     },
+
+    // ================= QUIZ 1.4 (5 questions) =================
     {
       id: PY_M1_IDS.QUIZ_1_4,
       lesson_id: PY_M1_IDS.LES_1_4,
       locale: 'az',
       title: '1.4 Modul 1 Yekun Testi',
-      description: 'Məlumat növləri (str, int, float) arasındakı fərqi yoxlayın.',
+      description: 'Məlumat növləri (str, int, float), çevirmələr və TypeError qorunmasını yoxlayın.',
       passing_score_percent: 70,
       max_attempts: null,
       status: 'published',
@@ -383,11 +932,11 @@ export function buildPythonModule1(): ModuleContentBundle {
           id: '51000000-0000-4000-8000-000000000141',
           quiz_id: PY_M1_IDS.QUIZ_1_4,
           question_type: 'single_choice',
-          prompt: 'Aşağıdakı kodun çıxışı nə olacaq?',
+          prompt: 'Mətn birləşdirmə qaydasına görə aşağıdakı `print` ifadəsi nə çıxarır?',
           code_snippet: 'print("5" + "5")',
           code_language: 'python',
           explanation:
-            '"5" dırnaq içində olduğu üçün rəqəm deyil, mətndir (str). İki mətni + ilə topladıqda Python onları yan-yana birləşdirir: "55".',
+            '"5" dırnaq içində olduğu üçün rəqəm deyil, mətndir (`str`). İki mətni `+` ilə topladıqda Python onları yan-yana birləşdirir: `"55"`.',
           points: 1,
           sort_order: 1,
           options: [
@@ -408,9 +957,16 @@ export function buildPythonModule1(): ModuleContentBundle {
             {
               id: '52000000-0000-4000-8000-000000000143',
               question_id: '51000000-0000-4000-8000-000000000141',
-              option_text: 'Xəta verər',
+              option_text: 'TypeError xətası',
               is_correct: false,
               sort_order: 3,
+            },
+            {
+              id: deterministicUuid('phaseA:opt:1.4:q1:4'),
+              question_id: '51000000-0000-4000-8000-000000000141',
+              option_text: '5 5',
+              is_correct: false,
+              sort_order: 4,
             },
           ],
         },
@@ -418,10 +974,10 @@ export function buildPythonModule1(): ModuleContentBundle {
           id: '51000000-0000-4000-8000-000000000142',
           quiz_id: PY_M1_IDS.QUIZ_1_4,
           question_type: 'single_choice',
-          prompt: 'qiymet = 4.99 dəyişəninin məlumat növü hansıdır?',
+          prompt: '`qiymet = 4.99` dəyişəninin məlumat növü hansıdır?',
           code_snippet: null,
           code_language: null,
-          explanation: 'Onluq nöqtəsi olan ədədlər Python-da float (kəsr ədəd) adlanır.',
+          explanation: 'Onluq nöqtəsi olan ədədlər Python-da `float` (kəsr ədəd) adlanır.',
           points: 1,
           sort_order: 2,
           options: [
@@ -446,8 +1002,55 @@ export function buildPythonModule1(): ModuleContentBundle {
               is_correct: false,
               sort_order: 3,
             },
+            {
+              id: deterministicUuid('phaseA:opt:1.4:q2:4'),
+              question_id: '51000000-0000-4000-8000-000000000142',
+              option_text: 'bool (məntiqi)',
+              is_correct: false,
+              sort_order: 4,
+            },
           ],
         },
+        makeQuestion(
+          PY_M1_IDS.QUIZ_1_4,
+          '1.4:q3',
+          3,
+          'single_choice',
+          '`print("Yaş: " + 20)` sətri niyə `TypeError` xətası qaldırır?',
+          'Python mətn (`str`) ilə tam ədədi (`int`) `+` operatoru ilə birbaşa birləşdirmir. Ya `print("Yaş:", 20)`, ya `str(20)`, ya da f-string (`f"Yaş: {20}"`) yazılmalıdır.',
+          [
+            ['`+` operatoru `str` ilə `int` növünü birbaşa birləşdirə bilmir', true],
+            ['`20` ədədi çox böyükdür', false],
+            ['`print()` yalnız bir dəyər qəbul edir', false],
+            ['`"Yaş: "` içində boşluq qoymaq qadağandır', false],
+          ],
+        ),
+        makeQuestion(
+          PY_M1_IDS.QUIZ_1_4,
+          '1.4:q4',
+          4,
+          'true_false',
+          'Doğru, yoxsa Yanlış: Python-da kəsr ədədləri yazmaq üçün onluq ayırıcı kimi vergül (`3,5`) deyil, nöqtə (`3.5`) istifadə olunur.',
+          'Doğrudur. `3,5` yazdıqda Python onu kəsr ədəd deyil, iki tam ədəddən ibarət kortej (`(3, 5)`) kimi qəbul edir.',
+          [
+            ['Doğru', true],
+            ['Yanlış', false],
+          ],
+        ),
+        makeQuestion(
+          PY_M1_IDS.QUIZ_1_4,
+          '1.4:q5',
+          5,
+          'multiple_choice',
+          'Aşağıdakı dəyərlərdən hansılarının növü `float`-dır? (Bütün doğru cavabları seçin)',
+          'Onluq nöqtəsi olan ədədlər (`4.0`, `0.65`) və tək `/` bölməsinin nəticəsi (`10 / 2` → `5.0`) `float`-dır. `"4.0"` isə dırnaqda olduğu üçün `str`-dir.',
+          [
+            ['`4.0`', true],
+            ['`0.65`', true],
+            ['`10 / 2`', true],
+            ['`"4.0"`', false],
+          ],
+        ),
       ],
     },
   ];

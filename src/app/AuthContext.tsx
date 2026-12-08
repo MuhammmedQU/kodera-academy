@@ -528,12 +528,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setJustLoggedOut(false);
       const supabase = getSupabaseClient();
       if (supabase && !sandboxInput) {
-        // Preflight check against Supabase Auth settings so users never hit a raw JSON
-        // `400 - validation_failed - Unsupported provider: provider is not enabled` screen
-        // when Google OAuth has not been toggled ON in Supabase Dashboard yet.
+        // Fresh uncached preflight check against Supabase Auth settings so users never hit a raw JSON
+        // `400 - validation_failed - Unsupported provider: provider is not enabled` screen when Google
+        // OAuth is disabled, while `cache: 'no-store'` prevents stale browser cache after enabling it.
         try {
           const settingsRes = await fetch(`${clientEnv.supabaseUrl}/auth/v1/settings`, {
             method: 'GET',
+            cache: 'no-store',
             headers: { apikey: clientEnv.supabaseAnonKey },
           });
           if (settingsRes.ok) {
@@ -544,7 +545,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               };
               if (parsed?.external && parsed.external.google === false) {
                 throw new Error(
-                  'Google ilə giriş hazırda Supabase layihəsində aktivləşdirilməyib (Supabase Dashboard → Authentication → Providers → Google bölməsində Google OAuth aktiv edilməlidir). Zəhmət olmasa email və şifrə ilə davam edin.',
+                  'Google ilə giriş hazırda bu mühitin Supabase layihəsində aktivləşdirilməyib (Supabase Dashboard → Authentication → Providers → Google bölməsində aktiv edilməlidir). Zəhmət olmasa email və şifrə ilə davam edin.',
                 );
               }
             }
@@ -552,7 +553,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         } catch (preflightErr) {
           if (
             preflightErr instanceof Error &&
-            preflightErr.message.includes('Google ilə giriş hazırda Supabase')
+            preflightErr.message.includes('Google ilə giriş hazırda')
           ) {
             throw preflightErr;
           }
@@ -568,7 +569,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           options: {
             redirectTo,
             queryParams: {
-              access_type: 'offline',
               prompt: 'select_account',
             },
           },

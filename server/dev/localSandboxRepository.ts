@@ -1,10 +1,13 @@
 import crypto from 'node:crypto';
+import { getProjectBySlug } from '../../src/shared/content/projects/index.js';
+import { SQL_PRACTICE_EXERCISES } from '../../src/features/sql-runner/sqlExercises.js';
 import type {
   AdminApplicationView,
   AdminCourseHierarchyOption,
   AdminDashboardStats,
   AdminLessonEditorPayload,
   AdminPlatformSettings,
+  AdminProjectSubmissionView,
   AdminQuiz,
   AdminStudentDetailView,
   AdminStudentView,
@@ -28,18 +31,28 @@ import type {
   PublicQuiz,
   QuizAttemptResult,
   QuizAttemptSummary,
+  SqlExerciseAttemptRecord,
+  StudentCodeDraft,
   StudentCourseWithProgress,
   StudentProgressOverview,
+  StudentProjectProgressRow,
+  StudentSqlExercisesSummary,
 } from '../../src/shared/types/domain.js';
 import { buildInitialSeedContent, SEED_IDS, type SeedExercise } from '../content/initialSeed.js';
 import { HttpError } from '../lib/http.js';
+import {
+  gradeSqlExerciseOnServer,
+  validateProjectSubmissionOnServer,
+} from '../lib/phase2Validator.js';
 import type { AuditContext, AuditLogFilter, KoderaRepository } from '../lib/repository.js';
 import {
   buildStudentCoursesWithProgress,
   buildStudentProgressOverview,
 } from '../lib/studentLearningPlan.js';
 import type {
+  AdminProjectReviewInput,
   ApplicationReviewInput,
+  CodeDraftUpsertInput,
   ContentBlockUpsertInput,
   CourseUpsertInput,
   ExerciseAttemptCreateInput,
@@ -52,11 +65,14 @@ import type {
   OAuthSandboxInput,
   PlatformSettingsUpdateInput,
   ProfileUpdateInput,
+  ProjectDraftSaveInput,
+  ProjectSubmitInput,
   QuizPatchInput,
   QuizSubmitInput,
   QuizUpsertInput,
   ReapplyInput,
   RegisterInput,
+  SqlExerciseAttemptSubmitInput,
 } from '../lib/types.js';
 
 function hashPassword(password: string, salt?: string): string {
@@ -216,6 +232,9 @@ export class LocalSandboxRepository implements KoderaRepository {
   private lastProgressEpochMs = 0;
   private exerciseAttempts: ExerciseAttemptSummary[] = [];
   private quizAttempts: QuizAttemptSummary[] = [];
+  private codeDrafts = new Map<string, StudentCodeDraft>();
+  private sqlExerciseAttempts: SqlExerciseAttemptRecord[] = [];
+  private projectProgress = new Map<string, StudentProjectProgressRow>();
   private auditLogs: AuditLogEntry[] = [];
   private rateLimits: Array<{ bucketKey: string; action: string; ts: number }> = [];
 
@@ -723,6 +742,15 @@ export class LocalSandboxRepository implements KoderaRepository {
         );
       }
 
+      const existingUser = this.buildSessionUser(existingProfile.id)!;
+      if (existingUser.isAdmin) {
+        throw new HttpError(
+          403,
+          'ADMIN_OAUTH_FORBIDDEN',
+          'Administrator hesabları Google ilə deyil, yalnız /admin/login səhifəsindən email və şifrə ilə daxil ola bilər.',
+        );
+      }
+
       if (input.avatar_url && !existingProfile.avatar_url) {
         this.profiles.set(existingProfile.id, {
           ...existingProfile,
@@ -1156,12 +1184,25 @@ export class LocalSandboxRepository implements KoderaRepository {
       .sort((a, b) => b.created_at.localeCompare(a.created_at))
       .map((e) => ({ ...e, exercise_title: this.exercises.get(e.exercise_id)?.title }));
 
+    const codeDrafts = Array.from(this.codeDrafts.values()).filter(
+      (d) => d.student_id === studentId,
+    );
+    const sqlExerciseAttempts = this.sqlExerciseAttempts.filter(
+      (a) => a.student_id === studentId,
+    );
+    const projectProgress = Array.from(this.projectProgress.values()).filter(
+      (p) => p.student_id === studentId,
+    );
+
     return buildStudentProgressOverview({
       ...scope,
       quizzes,
       exercises,
       quizAttempts,
       exerciseAttempts,
+      codeDrafts,
+      sqlExerciseAttempts,
+      projectProgress,
     });
   }
 
@@ -1405,6 +1446,362 @@ export class LocalSandboxRepository implements KoderaRepository {
     return updated;
   }
 
+  // --- Phase 2 Stage 5: Cross-Device Code Drafts, Server-Validated SQL Exercises & Projects ---
+  async listStudentCodeDrafts(studentId: string): Promise<StudentCodeDraft[]> {
+    return Array.from(this.codeDrafts.values())
+      .filter((d) => d.student_id === studentId)
+      .sort((a, b) => b.updated_at.localeCompare(a.updated_at));
+  }
+
+  async upsertStudentCodeDraft(
+    studentId: string,
+    input: CodeDraftUpsertInput,
+  ): Promise<StudentCodeDraft> {
+    const now = this.nextProgressIso();
+    const key = `${studentId}:${input.scope_type}:${input.scope_key}`;
+    const existing = this.codeDrafts.get(key);
+    const record: StudentCodeDraft = {
+      id: existing?.id ?? crypto.randomUUID(),
+      student_id: studentId,
+      scope_type: input.scope_type,
+      scope_key: input.scope_key,
+      language: input.language,
+      code: input.code,
+      stdin_text: input.stdin_text ?? null,
+      dataset_id: input.dataset_id ?? null,
+      created_at: existing?.created_at ?? now,
+      updated_at: now,
+    };
+    this.codeDrafts.set(key, record);
+    return { ...record };
+  }
+
+  async getStudentSqlExercisesSummary(studentId: string): Promise<StudentSqlExercisesSummary> {
+    const attempts = this.sqlExerciseAttempts
+      .filter((a) => a.student_id === studentId)
+      .sort((a, b) => b.created_at.localeCompare(a.created_at));
+    const solvedIds = Array.from(
+      new Set(attempts.filter((a) => a.is_passed && a.server_verified).map((a) => a.exercise_slug)),
+    );
+    return {
+      solved_exercise_ids: solvedIds,
+      total_exercises: SQL_PRACTICE_EXERCISES.length,
+      recent_attempts: attempts.slice(0, 30),
+    };
+  }
+
+  async submitSqlExerciseAttempt(
+    studentId: string,
+    exerciseId: string,
+    input: SqlExerciseAttemptSubmitInput,
+  ): Promise<SqlExerciseAttemptRecord> {
+    const graded = await gradeSqlExerciseOnServer(exerciseId, input.submitted_sql);
+    const now = this.nextProgressIso();
+    const isPassed = graded.outcome.status === 'passed' && Boolean(graded.outcome.validation?.passed);
+    const record: SqlExerciseAttemptRecord = {
+      id: crypto.randomUUID(),
+      student_id: studentId,
+      exercise_slug: graded.exerciseSlug,
+      dataset_id: graded.datasetId,
+      submitted_sql: input.submitted_sql,
+      status: isPassed ? 'passed' : graded.outcome.status === 'passed' ? 'failed' : graded.outcome.status,
+      is_passed: isPassed,
+      server_verified: true,
+      rows_affected: Math.max(0, Math.trunc(graded.outcome.validation?.rowsAffected ?? 0)),
+      error_message: graded.outcome.error ?? null,
+      validation_summary: graded.outcome.validation?.summary ?? graded.outcome.error ?? null,
+      execution_time_ms: Math.max(0, Math.round(graded.outcome.executionTimeMs)),
+      created_at: now,
+    };
+    this.sqlExerciseAttempts.unshift(record);
+    return { ...record };
+  }
+
+  async listStudentProjects(studentId: string): Promise<StudentProjectProgressRow[]> {
+    return Array.from(this.projectProgress.values())
+      .filter((row) => row.student_id === studentId)
+      .sort((a, b) => b.updated_at.localeCompare(a.updated_at))
+      .map((row) => ({ ...row }));
+  }
+
+  async getStudentProject(
+    studentId: string,
+    projectSlug: string,
+  ): Promise<StudentProjectProgressRow | null> {
+    const def = getProjectBySlug(projectSlug);
+    if (!def) {
+      throw new HttpError(404, 'PROJECT_NOT_FOUND', 'Layihə tapılmadı.');
+    }
+    const row = this.projectProgress.get(`${studentId}:${def.slug}`);
+    return row ? { ...row } : null;
+  }
+
+  async saveStudentProjectDraft(
+    studentId: string,
+    projectSlug: string,
+    input: ProjectDraftSaveInput,
+  ): Promise<StudentProjectProgressRow> {
+    const def = getProjectBySlug(projectSlug);
+    if (!def) {
+      throw new HttpError(404, 'PROJECT_NOT_FOUND', 'Layihə tapılmadı.');
+    }
+
+    const now = this.nextProgressIso();
+    const key = `${studentId}:${def.slug}`;
+    const existing = this.projectProgress.get(key);
+    const sanitizedSteps = Array.from(
+      new Set(
+        (input.checked_steps ?? existing?.checked_steps ?? []).filter(
+          (idx) => Number.isInteger(idx) && idx >= 0 && idx < def.steps.length,
+        ),
+      ),
+    ).sort((a, b) => a - b);
+
+    // SECURITY: Draft saves can NEVER spoof submitted/completed or overwrite teacher review fields.
+    const nextStatus =
+      existing && existing.status !== 'not_started' ? existing.status : 'in_progress';
+
+    const record: StudentProjectProgressRow = {
+      id: existing?.id ?? crypto.randomUUID(),
+      student_id: studentId,
+      project_slug: def.slug,
+      validation_mode: def.validationMode,
+      status: nextStatus,
+      saved_code: input.saved_code,
+      submitted_code: existing?.submitted_code ?? null,
+      checked_steps: sanitizedSteps,
+      repo_url: input.repo_url !== undefined ? input.repo_url : (existing?.repo_url ?? null),
+      student_notes:
+        input.student_notes !== undefined ? input.student_notes : (existing?.student_notes ?? null),
+      passed_tests: existing?.passed_tests ?? 0,
+      total_tests: existing?.total_tests ?? 0,
+      last_test_status: existing?.last_test_status ?? null,
+      test_evidence: existing?.test_evidence ?? [],
+      verification_source: existing?.verification_source ?? 'none',
+      server_verified: existing?.server_verified ?? false,
+      last_run_at: existing?.last_run_at ?? null,
+      submitted_at: existing?.submitted_at ?? null,
+      teacher_feedback: existing?.teacher_feedback ?? null,
+      reviewed_by: existing?.reviewed_by ?? null,
+      reviewed_at: existing?.reviewed_at ?? null,
+      completed_at: existing?.completed_at ?? null,
+      created_at: existing?.created_at ?? now,
+      updated_at: now,
+    };
+
+    this.projectProgress.set(key, record);
+    return { ...record };
+  }
+
+  async submitStudentProject(
+    studentId: string,
+    projectSlug: string,
+    input: ProjectSubmitInput,
+  ): Promise<StudentProjectProgressRow> {
+    const def = getProjectBySlug(projectSlug);
+    if (!def) {
+      throw new HttpError(404, 'PROJECT_NOT_FOUND', 'Layihə tapılmadı.');
+    }
+
+    const validated = await validateProjectSubmissionOnServer(def, input);
+    const now = this.nextProgressIso();
+    const key = `${studentId}:${def.slug}`;
+    const existing = this.projectProgress.get(key);
+    const sanitizedSteps = Array.from(
+      new Set(
+        (input.checked_steps ?? existing?.checked_steps ?? []).filter(
+          (idx) => Number.isInteger(idx) && idx >= 0 && idx < def.steps.length,
+        ),
+      ),
+    ).sort((a, b) => a - b);
+
+    const record: StudentProjectProgressRow = {
+      id: existing?.id ?? crypto.randomUUID(),
+      student_id: studentId,
+      project_slug: def.slug,
+      validation_mode: def.validationMode,
+      status: validated.status,
+      saved_code: input.submitted_code,
+      submitted_code: input.submitted_code,
+      checked_steps: sanitizedSteps,
+      repo_url: input.repo_url !== undefined ? input.repo_url : (existing?.repo_url ?? null),
+      student_notes:
+        input.student_notes !== undefined ? input.student_notes : (existing?.student_notes ?? null),
+      passed_tests: validated.passedTests,
+      total_tests: validated.totalTests,
+      last_test_status: validated.lastTestStatus,
+      test_evidence: validated.verifiedEvidence,
+      verification_source: validated.verificationSource,
+      server_verified: validated.serverVerified,
+      last_run_at: now,
+      submitted_at: now,
+      // Preserve prior teacher feedback when resubmitting so student/teacher keep review context
+      teacher_feedback: existing?.teacher_feedback ?? null,
+      reviewed_by: existing?.reviewed_by ?? null,
+      reviewed_at: existing?.reviewed_at ?? null,
+      completed_at: validated.completedAt,
+      created_at: existing?.created_at ?? now,
+      updated_at: now,
+    };
+
+    this.projectProgress.set(key, record);
+    return { ...record };
+  }
+
+  async listAdminProjectSubmissions(filter?: {
+    status?: string;
+    projectSlug?: string;
+    validationMode?: string;
+    search?: string;
+  }): Promise<AdminProjectSubmissionView[]> {
+    const search = filter?.search?.trim().toLowerCase();
+    const rows = Array.from(this.projectProgress.values()).filter((row) => {
+      // Only show rows that were submitted or reviewed/completed (exclude unsubmitted in_progress drafts unless requested)
+      if (!filter?.status || filter.status === 'all') {
+        if (row.status === 'not_started' || row.status === 'in_progress') return false;
+      } else if (row.status !== filter.status) {
+        return false;
+      }
+      if (filter?.projectSlug && filter.projectSlug !== 'all' && row.project_slug !== filter.projectSlug) {
+        return false;
+      }
+      if (
+        filter?.validationMode &&
+        filter.validationMode !== 'all' &&
+        row.validation_mode !== filter.validationMode
+      ) {
+        return false;
+      }
+      return true;
+    });
+
+    const views: AdminProjectSubmissionView[] = [];
+    for (const row of rows) {
+      const student = this.profiles.get(row.student_id);
+      const def = getProjectBySlug(row.project_slug);
+      if (!student || !def) continue;
+      if (search) {
+        const hay = `${student.full_name} ${student.email} ${def.title} ${def.slug}`.toLowerCase();
+        if (!hay.includes(search)) continue;
+      }
+      const reviewer = row.reviewed_by ? this.profiles.get(row.reviewed_by) : null;
+      views.push({
+        submission: { ...row },
+        student: {
+          id: student.id,
+          full_name: student.full_name,
+          email: student.email,
+          account_status: student.account_status,
+        },
+        project: {
+          slug: def.slug,
+          title: def.title,
+          difficulty: def.difficulty,
+          language: def.language,
+          validation_mode: def.validationMode,
+        },
+        reviewer_name: reviewer?.full_name ?? null,
+      });
+    }
+
+    return views.sort((a, b) => {
+      // Submitted items awaiting teacher review appear first
+      if (a.submission.status === 'submitted' && b.submission.status !== 'submitted') return -1;
+      if (b.submission.status === 'submitted' && a.submission.status !== 'submitted') return 1;
+      const aTime = a.submission.submitted_at ?? a.submission.updated_at;
+      const bTime = b.submission.submitted_at ?? b.submission.updated_at;
+      return bTime.localeCompare(aTime);
+    });
+  }
+
+  async reviewStudentProjectSubmission(
+    submissionId: string,
+    input: AdminProjectReviewInput,
+    audit: AuditContext,
+  ): Promise<AdminProjectSubmissionView> {
+    let matchedKey: string | null = null;
+    let existing: StudentProjectProgressRow | null = null;
+    for (const [key, row] of this.projectProgress.entries()) {
+      if (row.id === submissionId) {
+        matchedKey = key;
+        existing = row;
+        break;
+      }
+    }
+    if (!matchedKey || !existing) {
+      throw new HttpError(404, 'PROJECT_SUBMISSION_NOT_FOUND', 'Layihə göndərişi tapılmadı.');
+    }
+    if (
+      !existing.submitted_at &&
+      existing.status !== 'submitted' &&
+      existing.status !== 'needs_revision' &&
+      existing.status !== 'completed'
+    ) {
+      throw new HttpError(
+        400,
+        'PROJECT_NOT_SUBMITTED',
+        'Yalnız tələbə tərəfindən təslim edilmiş layihələr yoxlanıla bilər.',
+      );
+    }
+
+    const def = getProjectBySlug(existing.project_slug);
+    const student = this.profiles.get(existing.student_id);
+    if (!def || !student) {
+      throw new HttpError(404, 'PROJECT_SUBMISSION_NOT_FOUND', 'Layihə və ya tələbə tapılmadı.');
+    }
+
+    const now = this.nextProgressIso();
+    const previousStatus = existing.status;
+    const nextStatus = input.decision === 'completed' ? 'completed' : 'needs_revision';
+    const nextVerificationSource =
+      nextStatus === 'completed'
+        ? 'teacher_approved'
+        : existing.server_verified
+          ? 'server_sql_verified'
+          : 'client_reported';
+
+    const updated: StudentProjectProgressRow = {
+      ...existing,
+      status: nextStatus,
+      verification_source: nextVerificationSource,
+      teacher_feedback: input.teacher_feedback,
+      reviewed_by: audit.actorId,
+      reviewed_at: now,
+      completed_at: nextStatus === 'completed' ? now : null,
+      updated_at: now,
+    };
+    this.projectProgress.set(matchedKey, updated);
+
+    this.recordAudit(audit, 'project.reviewed', 'student_project_progress', updated.id, {
+      student_id: updated.student_id,
+      project_slug: updated.project_slug,
+      previous_status: previousStatus,
+      new_status: nextStatus,
+      verification_source: nextVerificationSource,
+      server_verified: updated.server_verified,
+      decision: input.decision,
+    });
+
+    const reviewer = audit.actorId ? this.profiles.get(audit.actorId) : null;
+    return {
+      submission: { ...updated },
+      student: {
+        id: student.id,
+        full_name: student.full_name,
+        email: student.email,
+        account_status: student.account_status,
+      },
+      project: {
+        slug: def.slug,
+        title: def.title,
+        difficulty: def.difficulty,
+        language: def.language,
+        validation_mode: def.validationMode,
+      },
+      reviewer_name: reviewer?.full_name ?? null,
+    };
+  }
+
   // --- Admin ---
   private isDemoFixtureUser(userId: string): boolean {
     return DEMO_FIXTURE_USER_IDS.has(userId);
@@ -1485,6 +1882,9 @@ export class LocalSandboxRepository implements KoderaRepository {
       published_lessons: lessons.filter((l) => l.is_published).length,
       total_lessons: lessons.length,
       completed_lessons: completedLessons,
+      pending_project_reviews: Array.from(this.projectProgress.values()).filter(
+        (p) => p.status === 'submitted',
+      ).length,
       recent_audit_logs: this.auditLogs.slice(0, 10),
       recent_students: recentStudents,
       recent_applications: recentApplications,

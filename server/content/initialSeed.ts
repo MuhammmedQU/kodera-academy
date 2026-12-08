@@ -15,7 +15,28 @@ import { buildPythonModule6, PY_M6_MODULE_ID } from './pythonModule6.js';
 import { buildPythonModule7, PY_M7_MODULE_ID } from './pythonModule7.js';
 import { buildPythonModule8, PY_M8_MODULE_ID } from './pythonModule8.js';
 import { buildPythonModule9, PY_M9_MODULE_ID } from './pythonModule9.js';
+import { buildPythonModule10, PY_M10_MODULE_ID } from './pythonModule10.js';
+import { buildPythonModule11, PY_M11_MODULE_ID } from './pythonModule11.js';
+import { buildPythonModule12, PY_M12_MODULE_ID } from './pythonModule12.js';
 import { enhanceLegacyBlocks, fixLegacyExerciseHints } from './pythonEnhancements.js';
+import { applyPhaseBUpgrades } from './pythonPhaseBUpgrades.js';
+
+function normalizeLf<T>(value: T): T {
+  if (typeof value === 'string') {
+    return value.replaceAll('\r\n', '\n') as T;
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => normalizeLf(item)) as T;
+  }
+  if (value !== null && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      out[k] = normalizeLf(v);
+    }
+    return out as T;
+  }
+  return value;
+}
 
 export interface SeedExercise extends PublicExercise {
   solution_code: string;
@@ -58,13 +79,32 @@ const NOW = '2026-11-24T00:00:00.000Z';
 export function buildInitialSeedContent(): InitialSeedContent {
   const m1 = buildPythonModule1();
   const m2 = buildPythonModule2();
-  const m3 = buildPythonModule3();
-  const m4 = buildPythonModule4();
-  const m5 = buildPythonModule5();
-  const m6 = buildPythonModule6();
-  const m7 = buildPythonModule7();
-  const m8 = buildPythonModule8();
-  const m9 = buildPythonModule9();
+  const m3 = applyPhaseBUpgrades(buildPythonModule3());
+  const m4 = applyPhaseBUpgrades(buildPythonModule4());
+  const m5 = applyPhaseBUpgrades(buildPythonModule5());
+  const m6 = applyPhaseBUpgrades(buildPythonModule6());
+  const m7 = applyPhaseBUpgrades(buildPythonModule7());
+  const m8 = applyPhaseBUpgrades(buildPythonModule8());
+  const m9 = applyPhaseBUpgrades(buildPythonModule9());
+  const m10 = buildPythonModule10();
+  const m11 = buildPythonModule11();
+  const m12 = buildPythonModule12();
+
+  const allPythonLessons: LessonItem[] = [
+    ...m1.lessons,
+    ...m2.lessons,
+    ...m3.lessons,
+    ...m4.lessons,
+    ...m5.lessons,
+    ...m6.lessons,
+    ...m7.lessons,
+    ...m8.lessons,
+    ...m9.lessons,
+    ...m10.lessons,
+    ...m11.lessons,
+    ...m12.lessons,
+  ];
+  const pythonTotalMinutes = allPythonLessons.reduce((acc, l) => acc + l.estimated_minutes, 0);
 
   const courses: Course[] = [
     {
@@ -72,19 +112,19 @@ export function buildInitialSeedContent(): InitialSeedContent {
       slug: 'python-esaslari',
       locale: 'az',
       title: 'Python Proqramlaşdırma — Sıfırdan Başlanğıc',
-      subtitle: 'Proqramlaşdırmaya heç vaxt başlamayanlar üçün sadə, praktik və ardıcıl Python kursu',
+      subtitle: 'Sıfırdan peşəkar səviyyəyə qədər ardıcıl, praktik və 12 modulluq tam Python proqramı',
       description:
-        'Bu kurs proqramlaşdırma təcrübəsi olmayan tələbələr üçün hazırlanıb. İlk iki modul tamamilə pulsuzdur: əsas anlayışları, dəyişənləri, məlumat növlərini, istifadəçi ilə dialoqu və şərtləri real məşqlərlə özünüz yazaraq öyrənəcəksiniz.',
+        'Bu kurs heç bir proqramlaşdırma təcrübəsi olmayanları sıfırdan peşəkar Python mühəndisliyinə aparır. İlk iki modul tamamilə pulsuzdur; 12 modul boyunca əsas anlayışlardan başlayaraq OOP, tipləmə (type hints), unittest, generator/dekorator mexanizmləri, SQLite təhlükəsizliyi, REST API/FastAPI, Big-O və asyncio mövzularını real məşqlər və buraxılış layihələri ilə öyrənəcəksiniz.',
       learning_objectives: [
         'Proqramlaşdırma düşüncə tərzini sıfırdan, heç bir texniki jarqona boğulmadan qazanmaq',
-        'Python sintaksisi, dəyişənlər, məlumat növləri, input() və if/elif/else şərtləri ilə sərbəst işləmək',
-        'Brauzerdə izolyasiya olunmuş mühitdə real kod yazıb avtomatik testlərlə yoxlamaq',
-        'Dövrlər, siyahılar, funksiyalar və praktiki mini-layihələrlə möhkəm təməl qurmaq',
+        'Python sintaksisi, dəyişənlər, dövrlər, kolleksiyalar, funksiyalar, fayllar və OOP ilə sərbəst işləmək',
+        'Tip işarələri (type hints), dataclasses, təmiz kod (PEP 8), unittest və Python-un dərin mexanizmlərini (generatorlar, dekoratorlar, kontekst menecerləri) mənimsəmək',
+        'SQLite/SQL Injection müdafiəsi, REST API/FastAPI, Big-O performansı, asyncio və real capstone layihələri qurmaq',
       ],
-      target_audience: 'Məktəblilər, tələbələr və proqramlaşdırmaya sıfırdan başlamaq istəyən hər kəs.',
+      target_audience: 'Məktəblilər, tələbələr və sıfırdan peşəkar Python öyrənmək istəyən hər kəs.',
       programming_language: 'python',
       difficulty: 'beginner',
-      estimated_duration_minutes: 600,
+      estimated_duration_minutes: pythonTotalMinutes,
       cover_image_path: null,
       sort_order: 1,
       status: 'published',
@@ -249,6 +289,48 @@ export function buildInitialSeedContent(): InitialSeedContent {
       updated_at: NOW,
     },
     {
+      id: PY_M10_MODULE_ID,
+      course_id: SEED_IDS.COURSE_PYTHON,
+      slug: 'modul-10-tiplendirme-temiz-kod-ve-testetme',
+      title: 'Modul 10: Tipləmə (Typing), Təmiz Kod və Vahid Testləri (unittest)',
+      description:
+        'Tip işarələri (list[int], dict[str, float], Optional, Union), dataclasses, *args/**kwargs, PEP 8, docstrings, venv/pip/requirements.txt və unittest ilə avtomatik testetmə.',
+      sort_order: 10,
+      is_public: false,
+      status: 'published',
+      is_published: true,
+      created_at: NOW,
+      updated_at: NOW,
+    },
+    {
+      id: PY_M11_MODULE_ID,
+      course_id: SEED_IDS.COURSE_PYTHON,
+      slug: 'modul-11-python-derin-mexanizmleri-ve-standart-kitabxana',
+      title: 'Modul 11: Python-un Dərin Mexanizmləri və Standart Kitabxana',
+      description:
+        'İteratorlar, generatorlar (yield), closures, dekoratorlar və functools.wraps, kontekst menecerləri (__enter__/__exit__), xüsusi istisnalar, regex (re) və datetime/pathlib/csv/collections.',
+      sort_order: 11,
+      is_public: false,
+      status: 'published',
+      is_published: true,
+      created_at: NOW,
+      updated_at: NOW,
+    },
+    {
+      id: PY_M12_MODULE_ID,
+      course_id: SEED_IDS.COURSE_PYTHON,
+      slug: 'modul-12-real-dunya-python-backend-ve-paralellik',
+      title: 'Modul 12: Real Dünya Python, Backend API, Big-O, Asinxronluq və Final Layihə',
+      description:
+        'SQLite (sqlite3) və SQL Injection müdafiəsi, HTTP/REST API, status kodları və FastAPI əsasları, Big-O performansı, asyncio (async/await) və Final Advanced Capstone layihəsi.',
+      sort_order: 12,
+      is_public: false,
+      status: 'published',
+      is_published: true,
+      created_at: NOW,
+      updated_at: NOW,
+    },
+    {
       id: SEED_IDS.MOD_SQL_1,
       course_id: SEED_IDS.COURSE_SQL,
       slug: 'modul-1-sql-giris',
@@ -290,7 +372,7 @@ export function buildInitialSeedContent(): InitialSeedContent {
       content: {
         language: 'sql',
         filename: 'query.sql',
-        code: 'SELECT full_name, email\nFROM profiles\nWHERE account_status = \'active\';',
+        code: "SELECT full_name, city, gpa\nFROM students_demo\nWHERE gpa >= 85\nORDER BY gpa DESC;",
       },
       exercise_id: null,
       quiz_id: null,
@@ -298,19 +380,11 @@ export function buildInitialSeedContent(): InitialSeedContent {
     },
   ];
 
-  return {
+  return normalizeLf({
     courses,
     modules,
     lessons: [
-      ...m1.lessons,
-      ...m2.lessons,
-      ...m3.lessons,
-      ...m4.lessons,
-      ...m5.lessons,
-      ...m6.lessons,
-      ...m7.lessons,
-      ...m8.lessons,
-      ...m9.lessons,
+      ...allPythonLessons,
       ...restrictedLessons,
     ],
     blocks: [
@@ -322,6 +396,9 @@ export function buildInitialSeedContent(): InitialSeedContent {
       ...m7.blocks,
       ...m8.blocks,
       ...m9.blocks,
+      ...m10.blocks,
+      ...m11.blocks,
+      ...m12.blocks,
       ...restrictedBlocks,
     ],
     exercises: [
@@ -334,6 +411,9 @@ export function buildInitialSeedContent(): InitialSeedContent {
       ...m7.exercises,
       ...m8.exercises,
       ...m9.exercises,
+      ...m10.exercises,
+      ...m11.exercises,
+      ...m12.exercises,
     ].map((ex) => ({
       ...ex,
       hints: ex.hints.map(fixLegacyExerciseHints),
@@ -348,6 +428,9 @@ export function buildInitialSeedContent(): InitialSeedContent {
       ...m7.quizzes,
       ...m8.quizzes,
       ...m9.quizzes,
+      ...m10.quizzes,
+      ...m11.quizzes,
+      ...m12.quizzes,
     ],
-  };
+  });
 }

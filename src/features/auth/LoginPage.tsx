@@ -51,7 +51,7 @@ function parseAuthRedirectNotice(search: string, hash: string): {
 }
 
 export function LoginPage() {
-  const { user, isLoading, login, loginWithGoogle, refreshUser } = useAuth();
+  const { user, isLoading, login, loginWithGoogle, logout, refreshUser } = useAuth();
   const { settings } = usePlatformSettings();
   const navigate = useNavigate();
   const location = useLocation();
@@ -127,7 +127,10 @@ export function LoginPage() {
       const googleUser = await loginWithGoogle();
       if (googleUser) {
         if (googleUser.isAdmin) {
-          navigate('/admin', { replace: true });
+          await logout();
+          setServerError(
+            'Administrator hesabları Google ilə deyil, yalnız /admin/login səhifəsindən email və şifrə ilə daxil ola bilər.',
+          );
         } else if (googleUser.isActiveStudent && googleUser.application?.status === 'approved') {
           navigate(from?.startsWith('/dashboard') ? from : '/dashboard', { replace: true });
         } else {

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 340" role="img" aria-label="if elif else şərt axını diaqramı">
+  <defs>
+    <marker id="arr-if" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#52525B"/>
+    </marker>
+    <marker id="arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#059669"/>
+    </marker>
+  </defs>
+  <rect width="820" height="340" rx="18" fill="#FAFAF9"/>
+  <text x="410" y="34" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="18" font-weight="700" fill="#18181B">if / elif / else Axın Diaqramı (Yalnız İlk Doğru Budaq İşləyir)</text>
+
+  <!-- Input node -->
+  <rect x="30" y="138" width="110" height="54" rx="12" fill="#EEF2FF" stroke="#4338CA" stroke-width="2"/>
+  <text x="85" y="162" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="13.5" font-weight="700" fill="#312E81">bal = ?</text>
+  <text x="85" y="180" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" fill="#4338CA">Giriş dəyəri</text>
+
+  <line x1="140" y1="165" x2="188" y2="165" stroke="#52525B" stroke-width="2" marker-end="url(#arr-if)"/>
+
+  <!-- Condition 1 -->
+  <rect x="196" y="72" width="168" height="54" rx="12" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+  <text x="280" y="96" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="13.5" font-weight="700" fill="#92400E">if bal &gt;= 90</text>
+  <text x="280" y="114" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#B45309">1-ci yoxlama</text>
+
+  <!-- True 1 -->
+  <line x1="364" y1="99" x2="466" y2="99" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-ok)"/>
+  <text x="415" y="91" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="700" fill="#059669">Doğru</text>
+  <rect x="476" y="74" width="150" height="48" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="1.8"/>
+  <text x="551" y="103" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="13.5" font-weight="700" fill="#065F46">print("Əla")</text>
+
+  <!-- False 1 -> Condition 2 -->
+  <line x1="280" y1="126" x2="280" y2="152" stroke="#52525B" stroke-width="2" marker-end="url(#arr-if)"/>
+  <text x="310" y="144" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#DC2626">Yanlış</text>
+
+  <rect x="196" y="160" width="168" height="54" rx="12" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+  <text x="280" y="184" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="13.5" font-weight="700" fill="#92400E">elif bal &gt;= 51</text>
+  <text x="280" y="202" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#B45309">2-ci yoxlama</text>
+
+  <!-- True 2 -->
+  <line x1="364" y1="187" x2="466" y2="187" stroke="#059669" stroke-width="2.2" marker-end="url(#arr-ok)"/>
+  <text x="415" y="179" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11.5" font-weight="700" fill="#059669">Doğru</text>
+  <rect x="476" y="162" width="150" height="48" rx="10" fill="#ECFDF5" stroke="#059669" stroke-width="1.8"/>
+  <text x="551" y="191" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="13.5" font-weight="700" fill="#065F46">print("Keçdi")</text>
+
+  <!-- False 2 -> Else -->
+  <line x1="280" y1="214" x2="280" y2="244" stroke="#52525B" stroke-width="2" marker-end="url(#arr-if)"/>
+  <text x="310" y="234" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#DC2626">Yanlış</text>
+
+  <rect x="196" y="252" width="168" height="48" rx="12" fill="#F4F4F5" stroke="#71717A" stroke-width="1.8"/>
+  <text x="280" y="281" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="13.5" font-weight="700" fill="#3F3F46">else:</text>
+
+  <line x1="364" y1="276" x2="466" y2="276" stroke="#52525B" stroke-width="2" marker-end="url(#arr-if)"/>
+  <rect x="476" y="252" width="150" height="48" rx="10" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
+  <text x="551" y="281" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="13.5" font-weight="700" fill="#991B1B">print("Kəsildi")</text>
+
+  <!-- Merge to end -->
+  <line x1="626" y1="98" x2="670" y2="187" stroke="#52525B" stroke-width="1.8"/>
+  <line x1="626" y1="187" x2="670" y2="187" stroke="#52525B" stroke-width="1.8"/>
+  <line x1="626" y1="276" x2="670" y2="187" stroke="#52525B" stroke-width="1.8"/>
+  <line x1="670" y1="187" x2="692" y2="187" stroke="#52525B" stroke-width="2" marker-end="url(#arr-if)"/>
+
+  <rect x="700" y="160" width="96" height="54" rx="12" fill="#EEF2FF" stroke="#4338CA" stroke-width="2"/>
+  <text x="748" y="185" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#312E81">Növbəti</text>
+  <text x="748" y="202" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#4338CA">sətir</text>
+</svg>

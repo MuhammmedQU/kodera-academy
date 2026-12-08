@@ -56,6 +56,21 @@ const StudentSettingsPage = lazy(() =>
     default: m.StudentSettingsPage,
   })),
 );
+const PracticeLabPage = lazy(() =>
+  import('@/features/lab/PracticeLabPage').then((m) => ({
+    default: m.PracticeLabPage,
+  })),
+);
+const ProjectsCatalogPage = lazy(() =>
+  import('@/features/projects/ProjectsCatalogPage').then((m) => ({
+    default: m.ProjectsCatalogPage,
+  })),
+);
+const ProjectDetailPage = lazy(() =>
+  import('@/features/projects/ProjectDetailPage').then((m) => ({
+    default: m.ProjectDetailPage,
+  })),
+);
 
 // Lazy-loaded Admin Dashboard routes
 const AdminLayout = lazy(() =>
@@ -100,6 +115,11 @@ const AdminSettingsPage = lazy(() =>
 );
 const AdminAuditLogsPage = lazy(() =>
   import('@/features/admin/AdminAuditLogsPage').then((m) => ({ default: m.AdminAuditLogsPage })),
+);
+const AdminProjectReviewsPage = lazy(() =>
+  import('@/features/admin/AdminProjectReviewsPage').then((m) => ({
+    default: m.AdminProjectReviewsPage,
+  })),
 );
 
 function DocumentTitleSync() {
@@ -156,6 +176,9 @@ export function App() {
           <Route path="courses" element={<StudentCoursesPage />} />
           <Route path="courses/:slug" element={<StudentCourseCurriculumPage />} />
           <Route path="courses/:slug/lessons/:lessonSlug" element={<StudentLessonPage />} />
+          <Route path="lab" element={<PracticeLabPage />} />
+          <Route path="projects" element={<ProjectsCatalogPage />} />
+          <Route path="projects/:slug" element={<ProjectDetailPage />} />
           <Route path="progress" element={<StudentProgressPage />} />
           <Route path="profile" element={<StudentProfilePage />} />
           <Route path="settings" element={<StudentSettingsPage />} />
@@ -178,6 +201,7 @@ export function App() {
           <Route path="courses/:courseId/modules" element={<AdminCourseModulesPage />} />
           <Route path="modules/:moduleId/lessons" element={<AdminModuleLessonsPage />} />
           <Route path="lessons/:lessonId/editor" element={<AdminLessonEditorPage />} />
+          <Route path="project-reviews" element={<AdminProjectReviewsPage />} />
           <Route path="settings" element={<AdminSettingsPage />} />
           <Route path="audit-logs" element={<AdminAuditLogsPage />} />
           <Route path="*" element={<NotFoundPage />} />

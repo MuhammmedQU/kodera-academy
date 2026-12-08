@@ -9,6 +9,7 @@ export interface WorkerRunRequest {
   type?: 'run' | 'warmup';
   id: string;
   code: string;
+  stdin?: string;
   maxOutputChars: number;
   testCases: WorkerTestCaseInput[];
 }
@@ -50,7 +51,7 @@ import json
 import traceback
 import contextlib
 
-def _kodera_run(user_code, test_cases_json, max_output_chars):
+def _kodera_run(user_code, test_cases_json, max_output_chars, default_stdin=""):
     test_cases = json.loads(test_cases_json)
     results = []
     primary_stdout = ""
@@ -125,7 +126,13 @@ def _kodera_run(user_code, test_cases_json, max_output_chars):
                 saved_modules[mod_key] = sys.modules.pop(mod_key, None)
 
         if main_mod is not None and hasattr(main_mod, "__dict__"):
-            for attr_key in ("_kodera_run", "_kodera_user_code", "_kodera_test_cases_json", "_kodera_max_out"):
+            for attr_key in (
+                "_kodera_run",
+                "_kodera_user_code",
+                "_kodera_test_cases_json",
+                "_kodera_max_out",
+                "_kodera_default_stdin",
+            ):
                 if attr_key in main_mod.__dict__:
                     saved_main_attrs[attr_key] = main_mod.__dict__.pop(attr_key)
 
@@ -172,7 +179,7 @@ def _kodera_run(user_code, test_cases_json, max_output_chars):
         return out, err, assertion_err
 
     if not test_cases:
-        out, err, _ = _exec_single("", None)
+        out, err, _ = _exec_single(default_stdin or "", None)
         primary_stdout = out
         primary_stderr = err
         had_runtime_error = bool(err)

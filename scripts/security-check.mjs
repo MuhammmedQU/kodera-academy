@@ -4,6 +4,26 @@ import path from 'node:path';
 const ROOT = process.cwd();
 const errors = [];
 const FORBIDDEN_DEMO_SECRET_RE = new RegExp(['Admin' + 'Pass123!', 'Student' + 'Pass123!'].join('|'));
+const FORBIDDEN_PAID_AI_PACKAGES = [
+  'openai',
+  '@anthropic-ai/sdk',
+  '@google/generative-ai',
+  '@google/genai',
+  'langchain',
+  '@langchain/core',
+  'cohere-ai',
+  '@mistralai/mistralai',
+  'groq-sdk',
+];
+const FORBIDDEN_SERVER_EXEC_RE =
+  /\bfrom\s+['"](?:node:)?child_process['"]|\brequire\(\s*['"](?:node:)?child_process['"]\s*\)|\b(?:execSync|spawnSync|execFile|execFileSync)\s*\(/;
+const REQUIRED_DIST_PYODIDE_FILES = [
+  'pyodide.mjs',
+  'pyodide.asm.js',
+  'pyodide.asm.wasm',
+  'python_stdlib.zip',
+  'pyodide-lock.json',
+];
 
 function walkFiles(dir, extensions) {
   const results = [];
@@ -58,7 +78,49 @@ for (const dirName of ['server', 'api', 'tests', 'supabase', 'docs']) {
   }
 }
 
-// 1c. Check SQL migrations >= 0009 against SECURITY DEFINER current_user/session_user bypasses
+// 1c. Check package.json and source files for zero paid AI SDK dependencies
+const pkgJsonPath = path.join(ROOT, 'package.json');
+if (fs.existsSync(pkgJsonPath)) {
+  const pkg = JSON.parse(fs.readFileSync(pkgJsonPath, 'utf8'));
+  const allDeps = {
+    ...(pkg.dependencies ?? {}),
+    ...(pkg.devDependencies ?? {}),
+  };
+  for (const forbiddenPkg of FORBIDDEN_PAID_AI_PACKAGES) {
+    if (forbiddenPkg in allDeps) {
+      errors.push(`[PAID-AI-DEPENDENCY] package.json includes forbidden paid AI SDK: ${forbiddenPkg}.`);
+    }
+  }
+}
+
+for (const dirName of ['src', 'server', 'api']) {
+  for (const file of walkFiles(path.join(ROOT, dirName), ['.ts', '.tsx', '.js', '.mjs'])) {
+    const content = fs.readFileSync(file, 'utf8');
+    const rel = path.relative(ROOT, file);
+    for (const forbiddenPkg of FORBIDDEN_PAID_AI_PACKAGES) {
+      const importRe = new RegExp(`['"]${forbiddenPkg.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:/[^'"]*)?['"]`);
+      if (importRe.test(content)) {
+        errors.push(`[PAID-AI-IMPORT] ${rel} imports forbidden paid AI package ${forbiddenPkg}.`);
+      }
+    }
+  }
+}
+
+// 1d. Guarantee ZERO server-side shell / Python subprocess execution (zero server RCE invariant)
+for (const dirName of ['server', 'api']) {
+  for (const file of walkFiles(path.join(ROOT, dirName), ['.ts', '.js', '.mjs'])) {
+    const content = fs.readFileSync(file, 'utf8');
+    const rel = path.relative(ROOT, file);
+    if (FORBIDDEN_SERVER_EXEC_RE.test(content)) {
+      errors.push(
+        `[SERVER-RCE-RISK] ${rel} references child_process/subprocess execution inside serverless API code.`,
+      );
+    }
+  }
+}
+
+// 1e. Check SQL migrations >= 0009 against SECURITY DEFINER current_user/session_user bypasses
+//     and enforce Migration 0011 anti-spoofing + least-privilege invariants
 for (const file of walkFiles(path.join(ROOT, 'supabase/migrations'), ['.sql'])) {
   const base = path.basename(file);
   if (base < '20261126000009') continue;
@@ -77,10 +139,49 @@ for (const file of walkFiles(path.join(ROOT, 'supabase/migrations'), ['.sql'])) 
   ) {
     errors.push(`[SQL-OVERPRIVILEGED-RPC] ${rel} grants backend-only RPC to authenticated role.`);
   }
+  if (base.startsWith('20261203000011_')) {
+    if (
+      /GRANT\s+[^;]*(INSERT|UPDATE|DELETE)[^;]*ON\s+(?:TABLE\s+)?public\.(sql_exercise_attempts|student_project_progress)\s+TO\s+authenticated/i.test(
+        sqlNoComments,
+      )
+    ) {
+      errors.push(
+        `[SQL-ANTI-SPOOF] ${rel} must NOT grant INSERT/UPDATE/DELETE to authenticated on sql_exercise_attempts or student_project_progress.`,
+      );
+    }
+    for (const requiredToken of [
+      'FORCE ROW LEVEL SECURITY',
+      'project_verification_source',
+      'chk_project_completed_requires_trusted_verification',
+      'chk_project_client_reported_not_authoritative',
+    ]) {
+      if (!sqlNoComments.includes(requiredToken)) {
+        errors.push(`[SQL-MIGRATION-0011] ${rel} is missing required security guard: ${requiredToken}.`);
+      }
+    }
+  }
 }
 
-// 2. Check built dist/ bundle if it exists for service role keys, hardcoded JWTs, or dev credentials
+// 1f. Verify server-side sql.js WASM asset exists for Vercel api/student.ts bundling
+const serverSqlWasmPath = path.join(ROOT, 'node_modules', 'sql.js', 'dist', 'sql-wasm.wasm');
+if (!fs.existsSync(serverSqlWasmPath)) {
+  errors.push('[WASM-MISSING] node_modules/sql.js/dist/sql-wasm.wasm is missing for server SQL validation.');
+}
+
+// 2. Check built dist/ bundle if it exists for service role keys, hardcoded JWTs, dev credentials,
+//    and self-hosted Pyodide 0.27.5 + sql.js 1.17.0 WASM runtime integrity
 if (fs.existsSync(path.join(ROOT, 'dist'))) {
+  for (const pyFile of REQUIRED_DIST_PYODIDE_FILES) {
+    const target = path.join(ROOT, 'dist', 'pyodide', 'v0.27.5', 'full', pyFile);
+    if (!fs.existsSync(target)) {
+      errors.push(`[WASM-DIST-MISSING] Built dist/pyodide/v0.27.5/full/${pyFile} is missing.`);
+    }
+  }
+  const distSqlWasm = path.join(ROOT, 'dist', 'sql', 'v1.17.0', 'sql-wasm-browser.wasm');
+  if (!fs.existsSync(distSqlWasm)) {
+    errors.push('[WASM-DIST-MISSING] Built dist/sql/v1.17.0/sql-wasm-browser.wasm is missing.');
+  }
+
   for (const file of walkFiles(path.join(ROOT, 'dist'), ['.js', '.html', '.css'])) {
     const content = fs.readFileSync(file, 'utf8');
     const rel = path.relative(ROOT, file);
@@ -133,7 +234,11 @@ for (const tplName of ['.env.example', '.env.staging.example']) {
   }
   const supaUrls = tpl.match(/https:\/\/([a-z0-9-]+)\.supabase\.co/gi) ?? [];
   for (const u of supaUrls) {
-    if (!/YOUR-(DEV-PROJECT|KODERA-DEV-REF)|ogyevclobjbtkhxjeody/i.test(u)) {
+    if (/ogyevclobjbtkhxjeody/i.test(u)) {
+      errors.push(
+        `[ENV-TEMPLATE] CRITICAL: ${tplName} points to Production Supabase (ogyevclobjbtkhxjeody)! Templates must reference ONLY staging/dev (dvweztlcosxpickghhoi).`,
+      );
+    } else if (!/YOUR-(DEV-PROJECT|KODERA-DEV-REF)|dvweztlcosxpickghhoi/i.test(u)) {
       errors.push(`[ENV-TEMPLATE] ${tplName} contains unexpected Supabase URL: ${u}`);
     }
   }

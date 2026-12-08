@@ -1,11 +1,14 @@
 import crypto from 'node:crypto';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { getProjectBySlug } from '../../src/shared/content/projects/index.js';
+import { SQL_PRACTICE_EXERCISES } from '../../src/features/sql-runner/sqlExercises.js';
 import type {
   AdminApplicationView,
   AdminCourseHierarchyOption,
   AdminDashboardStats,
   AdminLessonEditorPayload,
   AdminPlatformSettings,
+  AdminProjectSubmissionView,
   AdminQuiz,
   AdminRecentApplicationSummary,
   AdminRecentStudentSummary,
@@ -27,15 +30,24 @@ import type {
   LessonViewPayload,
   ModuleItem,
   Profile,
+  ProjectTestEvidenceItem,
   PublicExercise,
   PublicPlatformSettings,
   PublicQuiz,
   QuizAttemptResult,
   QuizAttemptSummary,
+  SqlExerciseAttemptRecord,
+  StudentCodeDraft,
   StudentCourseWithProgress,
   StudentProgressOverview,
+  StudentProjectProgressRow,
+  StudentSqlExercisesSummary,
 } from '../../src/shared/types/domain.js';
 import { HttpError, sanitizeIpForDb } from './http.js';
+import {
+  gradeSqlExerciseOnServer,
+  validateProjectSubmissionOnServer,
+} from './phase2Validator.js';
 import type { AuditContext, AuditLogFilter, KoderaRepository } from './repository.js';
 import {
   buildStudentCoursesWithProgress,
@@ -46,7 +58,9 @@ import {
   type LearningPlanQuizInput,
 } from './studentLearningPlan.js';
 import type {
+  AdminProjectReviewInput,
   ApplicationReviewInput,
+  CodeDraftUpsertInput,
   ContentBlockUpsertInput,
   CourseUpsertInput,
   ExerciseAttemptCreateInput,
@@ -58,15 +72,60 @@ import type {
   ModuleUpsertInput,
   PlatformSettingsUpdateInput,
   ProfileUpdateInput,
+  ProjectDraftSaveInput,
+  ProjectSubmitInput,
   QuizPatchInput,
   QuizSubmitInput,
   QuizUpsertInput,
   ReapplyInput,
   RegisterInput,
+  SqlExerciseAttemptSubmitInput,
 } from './types.js';
 
 function unwrap<T>(v: T | T[] | null | undefined): T | null {
   return Array.isArray(v) ? (v[0] ?? null) : (v ?? null);
+}
+
+function isMissingPhase2RelationError(
+  error: { message?: string; code?: string } | null | undefined,
+): boolean {
+  if (!error) return false;
+  const code = (error.code ?? '').toUpperCase();
+  return code === '42P01' || code === 'PGRST205';
+}
+
+function assertPhase2TableReady(
+  error: { message?: string; code?: string } | null | undefined,
+): void {
+  if (isMissingPhase2RelationError(error)) {
+    throw new HttpError(
+      503,
+      'MIGRATION_0011_REQUIRED',
+      'Phase 2 verilənlər bazası cədvəlləri hələ yaradılmayıb. Zəhmət olmasa Supabase-də 0011 miqrasiyasını icra edin.',
+    );
+  }
+}
+
+function normalizeProjectRow(raw: Record<string, unknown>): StudentProjectProgressRow {
+  const checkedSteps = Array.isArray(raw.checked_steps)
+    ? raw.checked_steps.filter((n): n is number => typeof n === 'number' && Number.isInteger(n))
+    : [];
+  const testEvidence = Array.isArray(raw.test_evidence)
+    ? (raw.test_evidence as ProjectTestEvidenceItem[])
+    : [];
+  const rawSource = raw.verification_source;
+  const verificationSource =
+    rawSource === 'client_reported' ||
+    rawSource === 'server_sql_verified' ||
+    rawSource === 'teacher_approved'
+      ? rawSource
+      : 'none';
+  return {
+    ...(raw as unknown as StudentProjectProgressRow),
+    checked_steps: checkedSteps,
+    test_evidence: testEvidence,
+    verification_source: verificationSource,
+  };
 }
 
 function isServiceRoleTablePrivilegeError(
@@ -1801,7 +1860,15 @@ export class SupabaseRepository implements KoderaRepository {
     const { client, lessons } = scope;
     const lessonIds = lessons.map((l) => l.id);
 
-    const [quizzesRes, exercisesRes, quizAttemptsRes, exerciseAttemptsRes] = await Promise.all([
+    const [
+      quizzesRes,
+      exercisesRes,
+      quizAttemptsRes,
+      exerciseAttemptsRes,
+      draftsRes,
+      sqlAttemptsRes,
+      projectsRes,
+    ] = await Promise.all([
       lessonIds.length > 0
         ? client
             .from('quizzes')
@@ -1828,12 +1895,48 @@ export class SupabaseRepository implements KoderaRepository {
         .eq('student_id', studentId)
         .order('created_at', { ascending: false })
         .limit(150),
+      client
+        .from('student_code_drafts')
+        .select('*')
+        .eq('student_id', studentId)
+        .order('updated_at', { ascending: false })
+        .limit(30),
+      client
+        .from('sql_exercise_attempts')
+        .select('*')
+        .eq('student_id', studentId)
+        .order('created_at', { ascending: false })
+        .limit(100),
+      client
+        .from('student_project_progress')
+        .select('*')
+        .eq('student_id', studentId)
+        .order('updated_at', { ascending: false })
+        .limit(50),
     ]);
 
     assertNoDbError(quizzesRes.error, 'Kurs quizləri yüklənmədi.');
     assertNoDbError(exercisesRes.error, 'Kurs məşqləri yüklənmədi.');
     assertNoDbError(quizAttemptsRes.error, 'Quiz cəhdləri yüklənmədi.');
     assertNoDbError(exerciseAttemptsRes.error, 'Məşq cəhdləri yüklənmədi.');
+
+    if (draftsRes.error && !isMissingPhase2RelationError(draftsRes.error)) {
+      assertNoDbError(draftsRes.error, 'Kod qaralamaları yüklənmədi.');
+    }
+    if (sqlAttemptsRes.error && !isMissingPhase2RelationError(sqlAttemptsRes.error)) {
+      assertNoDbError(sqlAttemptsRes.error, 'SQL məşq cəhdləri yüklənmədi.');
+    }
+    if (projectsRes.error && !isMissingPhase2RelationError(projectsRes.error)) {
+      assertNoDbError(projectsRes.error, 'Layihə irəliləyişi yüklənmədi.');
+    }
+
+    const codeDrafts = draftsRes.error ? [] : ((draftsRes.data ?? []) as StudentCodeDraft[]);
+    const sqlExerciseAttempts = sqlAttemptsRes.error
+      ? []
+      : ((sqlAttemptsRes.data ?? []) as SqlExerciseAttemptRecord[]);
+    const projectProgress = projectsRes.error
+      ? []
+      : ((projectsRes.data ?? []) as Record<string, unknown>[]).map(normalizeProjectRow);
 
     const quizAttempts = ((quizAttemptsRes.data ?? []) as unknown as Array<
       QuizAttemptSummary & { quizzes: { title: string } | Array<{ title: string }> | null }
@@ -1858,6 +1961,9 @@ export class SupabaseRepository implements KoderaRepository {
       exercises: (exercisesRes.data ?? []) as LearningPlanExerciseInput[],
       quizAttempts,
       exerciseAttempts,
+      codeDrafts,
+      sqlExerciseAttempts,
+      projectProgress,
     });
   }
 
@@ -1949,7 +2055,10 @@ export class SupabaseRepository implements KoderaRepository {
     accessToken?: string,
   ): Promise<LessonProgressRecord> {
     const { courseId } = await this.verifyEnrolledLessonAccess(studentId, lessonId, accessToken);
-    const writer = accessToken ? this.userScopedClient(accessToken) : this.admin;
+    // Migration 0007 intentionally restricts direct PostgREST INSERT/UPDATE on lesson_progress
+    // from `authenticated` so learning writes flow strictly through rate-limited server APIs
+    // (service_role) after JWT + active-student + enrollment verification above.
+    const writer = this.admin;
     const now = new Date().toISOString();
 
     const { data: existing, error: existingErr } = await writer
@@ -2000,7 +2109,8 @@ export class SupabaseRepository implements KoderaRepository {
     accessToken?: string,
   ): Promise<LessonProgressRecord> {
     const { courseId } = await this.verifyEnrolledLessonAccess(studentId, lessonId, accessToken);
-    const writer = accessToken ? this.userScopedClient(accessToken) : this.admin;
+    // Learning writes go through rate-limited server API (service_role) per Migration 0007/0009.
+    const writer = this.admin;
     const now = new Date().toISOString();
 
     let completedAt: string | null = input.status === 'completed' ? now : null;
@@ -2176,6 +2286,475 @@ export class SupabaseRepository implements KoderaRepository {
     return data as Profile;
   }
 
+  // --- Phase 2 Stage 5: Cross-Device Code Drafts, Server-Validated SQL Exercises & Projects ---
+  async listStudentCodeDrafts(
+    studentId: string,
+    accessToken?: string,
+  ): Promise<StudentCodeDraft[]> {
+    const client = this.readClient(accessToken);
+    const { data, error } = await client
+      .from('student_code_drafts')
+      .select('*')
+      .eq('student_id', studentId)
+      .order('updated_at', { ascending: false })
+      .limit(50);
+    if (isMissingPhase2RelationError(error)) return [];
+    assertNoDbError(error, 'Kod qaralamaları yüklənmədi.');
+    return (data ?? []) as StudentCodeDraft[];
+  }
+
+  async upsertStudentCodeDraft(
+    studentId: string,
+    input: CodeDraftUpsertInput,
+    accessToken?: string,
+  ): Promise<StudentCodeDraft> {
+    const client = accessToken ? this.userScopedClient(accessToken) : this.admin;
+    const { data, error } = await client
+      .from('student_code_drafts')
+      .upsert(
+        {
+          student_id: studentId,
+          scope_type: input.scope_type,
+          scope_key: input.scope_key,
+          language: input.language,
+          code: input.code,
+          stdin_text: input.stdin_text ?? null,
+          dataset_id: input.dataset_id ?? null,
+        },
+        { onConflict: 'student_id,scope_type,scope_key' },
+      )
+      .select('*')
+      .single();
+    assertPhase2TableReady(error);
+    assertNoDbError(error, 'Kod qaralaması yadda saxlanmadı.');
+    return data as StudentCodeDraft;
+  }
+
+  async getStudentSqlExercisesSummary(
+    studentId: string,
+    accessToken?: string,
+  ): Promise<StudentSqlExercisesSummary> {
+    const client = this.readClient(accessToken);
+    const { data, error } = await client
+      .from('sql_exercise_attempts')
+      .select('*')
+      .eq('student_id', studentId)
+      .order('created_at', { ascending: false })
+      .limit(100);
+    if (isMissingPhase2RelationError(error)) {
+      return {
+        solved_exercise_ids: [],
+        total_exercises: SQL_PRACTICE_EXERCISES.length,
+        recent_attempts: [],
+      };
+    }
+    assertNoDbError(error, 'SQL məşq nəticələri yüklənmədi.');
+    const attempts = (data ?? []) as SqlExerciseAttemptRecord[];
+    const solvedIds = Array.from(
+      new Set(attempts.filter((a) => a.is_passed && a.server_verified).map((a) => a.exercise_slug)),
+    );
+    return {
+      solved_exercise_ids: solvedIds,
+      total_exercises: SQL_PRACTICE_EXERCISES.length,
+      recent_attempts: attempts.slice(0, 30),
+    };
+  }
+
+  async submitSqlExerciseAttempt(
+    studentId: string,
+    exerciseId: string,
+    input: SqlExerciseAttemptSubmitInput,
+  ): Promise<SqlExerciseAttemptRecord> {
+    const graded = await gradeSqlExerciseOnServer(exerciseId, input.submitted_sql);
+    const isPassed = graded.outcome.status === 'passed' && Boolean(graded.outcome.validation?.passed);
+    const { data, error } = await this.admin
+      .from('sql_exercise_attempts')
+      .insert({
+        student_id: studentId,
+        exercise_slug: graded.exerciseSlug,
+        dataset_id: graded.datasetId,
+        submitted_sql: input.submitted_sql,
+        status: isPassed ? 'passed' : graded.outcome.status === 'passed' ? 'failed' : graded.outcome.status,
+        is_passed: isPassed,
+        server_verified: true,
+        rows_affected: Math.max(0, Math.trunc(graded.outcome.validation?.rowsAffected ?? 0)),
+        error_message: graded.outcome.error ?? null,
+        validation_summary: graded.outcome.validation?.summary ?? graded.outcome.error ?? null,
+        execution_time_ms: Math.max(0, Math.round(graded.outcome.executionTimeMs)),
+      })
+      .select('*')
+      .single();
+    assertPhase2TableReady(error);
+    assertNoDbError(error, 'SQL məşq cəhdi yadda saxlanmadı.');
+    return data as SqlExerciseAttemptRecord;
+  }
+
+  async listStudentProjects(
+    studentId: string,
+    accessToken?: string,
+  ): Promise<StudentProjectProgressRow[]> {
+    const client = this.readClient(accessToken);
+    const { data, error } = await client
+      .from('student_project_progress')
+      .select('*')
+      .eq('student_id', studentId)
+      .order('updated_at', { ascending: false })
+      .limit(50);
+    if (isMissingPhase2RelationError(error)) return [];
+    assertNoDbError(error, 'Layihə irəliləyişləri yüklənmədi.');
+    return ((data ?? []) as Record<string, unknown>[]).map(normalizeProjectRow);
+  }
+
+  async getStudentProject(
+    studentId: string,
+    projectSlug: string,
+    accessToken?: string,
+  ): Promise<StudentProjectProgressRow | null> {
+    const def = getProjectBySlug(projectSlug);
+    if (!def) {
+      throw new HttpError(404, 'PROJECT_NOT_FOUND', 'Layihə tapılmadı.');
+    }
+    const client = this.readClient(accessToken);
+    const { data, error } = await client
+      .from('student_project_progress')
+      .select('*')
+      .eq('student_id', studentId)
+      .eq('project_slug', def.slug)
+      .maybeSingle();
+    if (isMissingPhase2RelationError(error)) return null;
+    assertNoDbError(error, 'Layihə məlumatı yüklənmədi.');
+    return data ? normalizeProjectRow(data as Record<string, unknown>) : null;
+  }
+
+  async saveStudentProjectDraft(
+    studentId: string,
+    projectSlug: string,
+    input: ProjectDraftSaveInput,
+  ): Promise<StudentProjectProgressRow> {
+    const def = getProjectBySlug(projectSlug);
+    if (!def) {
+      throw new HttpError(404, 'PROJECT_NOT_FOUND', 'Layihə tapılmadı.');
+    }
+
+    const { data: existingRaw, error: fetchErr } = await this.admin
+      .from('student_project_progress')
+      .select('*')
+      .eq('student_id', studentId)
+      .eq('project_slug', def.slug)
+      .maybeSingle();
+    assertPhase2TableReady(fetchErr);
+    assertNoDbError(fetchErr, 'Layihə qaralaması oxunmadı.');
+
+    const existing = existingRaw
+      ? normalizeProjectRow(existingRaw as Record<string, unknown>)
+      : null;
+
+    const sanitizedSteps = Array.from(
+      new Set(
+        (input.checked_steps ?? existing?.checked_steps ?? []).filter(
+          (idx) => Number.isInteger(idx) && idx >= 0 && idx < def.steps.length,
+        ),
+      ),
+    ).sort((a, b) => a - b);
+
+    const nextStatus =
+      existing && existing.status !== 'not_started' ? existing.status : 'in_progress';
+
+    if (existing) {
+      const { data, error } = await this.admin
+        .from('student_project_progress')
+        .update({
+          status: nextStatus,
+          saved_code: input.saved_code,
+          checked_steps: sanitizedSteps,
+          repo_url: input.repo_url !== undefined ? input.repo_url : existing.repo_url,
+          student_notes:
+            input.student_notes !== undefined ? input.student_notes : existing.student_notes,
+        })
+        .eq('id', existing.id)
+        .eq('student_id', studentId)
+        .select('*')
+        .single();
+      assertNoDbError(error, 'Layihə qaralaması yenilənmədi.');
+      return normalizeProjectRow(data as Record<string, unknown>);
+    }
+
+    const { data, error } = await this.admin
+      .from('student_project_progress')
+      .insert({
+        student_id: studentId,
+        project_slug: def.slug,
+        validation_mode: def.validationMode,
+        status: 'in_progress',
+        verification_source: 'none',
+        saved_code: input.saved_code,
+        checked_steps: sanitizedSteps,
+        repo_url: input.repo_url ?? null,
+        student_notes: input.student_notes ?? null,
+      })
+      .select('*')
+      .single();
+    assertNoDbError(error, 'Layihə qaralaması yadda saxlanmadı.');
+    return normalizeProjectRow(data as Record<string, unknown>);
+  }
+
+  async submitStudentProject(
+    studentId: string,
+    projectSlug: string,
+    input: ProjectSubmitInput,
+  ): Promise<StudentProjectProgressRow> {
+    const def = getProjectBySlug(projectSlug);
+    if (!def) {
+      throw new HttpError(404, 'PROJECT_NOT_FOUND', 'Layihə tapılmadı.');
+    }
+
+    const validated = await validateProjectSubmissionOnServer(def, input);
+    const now = new Date().toISOString();
+
+    const { data: existingRaw, error: fetchErr } = await this.admin
+      .from('student_project_progress')
+      .select('*')
+      .eq('student_id', studentId)
+      .eq('project_slug', def.slug)
+      .maybeSingle();
+    assertPhase2TableReady(fetchErr);
+    assertNoDbError(fetchErr, 'Layihə statusu oxunmadı.');
+
+    const existing = existingRaw
+      ? normalizeProjectRow(existingRaw as Record<string, unknown>)
+      : null;
+
+    const sanitizedSteps = Array.from(
+      new Set(
+        (input.checked_steps ?? existing?.checked_steps ?? []).filter(
+          (idx) => Number.isInteger(idx) && idx >= 0 && idx < def.steps.length,
+        ),
+      ),
+    ).sort((a, b) => a - b);
+
+    const payload = {
+      student_id: studentId,
+      project_slug: def.slug,
+      validation_mode: def.validationMode,
+      status: validated.status,
+      saved_code: input.submitted_code,
+      submitted_code: input.submitted_code,
+      checked_steps: sanitizedSteps,
+      repo_url: input.repo_url !== undefined ? input.repo_url : (existing?.repo_url ?? null),
+      student_notes:
+        input.student_notes !== undefined ? input.student_notes : (existing?.student_notes ?? null),
+      passed_tests: validated.passedTests,
+      total_tests: validated.totalTests,
+      last_test_status: validated.lastTestStatus,
+      test_evidence: validated.verifiedEvidence,
+      verification_source: validated.verificationSource,
+      server_verified: validated.serverVerified,
+      last_run_at: now,
+      submitted_at: now,
+      completed_at: validated.completedAt,
+    };
+
+    const { data, error } = await this.admin
+      .from('student_project_progress')
+      .upsert(payload, { onConflict: 'student_id,project_slug' })
+      .select('*')
+      .single();
+    assertPhase2TableReady(error);
+    assertNoDbError(error, 'Layihə təslim edilmədi.');
+    return normalizeProjectRow(data as Record<string, unknown>);
+  }
+
+  async listAdminProjectSubmissions(
+    filter?: {
+      status?: string;
+      projectSlug?: string;
+      validationMode?: string;
+      search?: string;
+    },
+    accessToken?: string,
+  ): Promise<AdminProjectSubmissionView[]> {
+    const client = this.readClient(accessToken);
+    let q = client
+      .from('student_project_progress')
+      .select('*')
+      .order('submitted_at', { ascending: false, nullsFirst: false })
+      .order('updated_at', { ascending: false })
+      .limit(200);
+
+    if (filter?.status && filter.status !== 'all') {
+      q = q.eq('status', filter.status);
+    } else {
+      q = q.in('status', ['submitted', 'needs_revision', 'completed']);
+    }
+    if (filter?.projectSlug && filter.projectSlug !== 'all') {
+      q = q.eq('project_slug', filter.projectSlug);
+    }
+    if (filter?.validationMode && filter.validationMode !== 'all') {
+      q = q.eq('validation_mode', filter.validationMode);
+    }
+
+    const { data, error } = await q;
+    if (isMissingPhase2RelationError(error)) return [];
+    assertNoDbError(error, 'Layihə göndərişləri yüklənmədi.');
+
+    const rows = ((data ?? []) as Record<string, unknown>[]).map(normalizeProjectRow);
+    const profileIds = Array.from(
+      new Set(
+        rows
+          .flatMap((r) => [r.student_id, r.reviewed_by])
+          .filter((id): id is string => Boolean(id)),
+      ),
+    );
+
+    const profileMap = new Map<string, Profile>();
+    if (profileIds.length > 0) {
+      const { data: profRows, error: profErr } = await client
+        .from('profiles')
+        .select('id, full_name, email, account_status')
+        .in('id', profileIds);
+      assertNoDbError(profErr, 'Tələbə məlumatları yüklənmədi.');
+      for (const p of (profRows ?? []) as Profile[]) {
+        profileMap.set(p.id, p);
+      }
+    }
+
+    const search = filter?.search?.trim().toLowerCase();
+    const views: AdminProjectSubmissionView[] = [];
+    for (const row of rows) {
+      const student = profileMap.get(row.student_id);
+      const def = getProjectBySlug(row.project_slug);
+      if (!student || !def) continue;
+      if (search) {
+        const hay = `${student.full_name} ${student.email} ${def.title} ${def.slug}`.toLowerCase();
+        if (!hay.includes(search)) continue;
+      }
+      const reviewer = row.reviewed_by ? profileMap.get(row.reviewed_by) : null;
+      views.push({
+        submission: row,
+        student: {
+          id: student.id,
+          full_name: student.full_name,
+          email: student.email,
+          account_status: student.account_status,
+        },
+        project: {
+          slug: def.slug,
+          title: def.title,
+          difficulty: def.difficulty,
+          language: def.language,
+          validation_mode: def.validationMode,
+        },
+        reviewer_name: reviewer?.full_name ?? null,
+      });
+    }
+
+    return views.sort((a, b) => {
+      if (a.submission.status === 'submitted' && b.submission.status !== 'submitted') return -1;
+      if (b.submission.status === 'submitted' && a.submission.status !== 'submitted') return 1;
+      const aTime = a.submission.submitted_at ?? a.submission.updated_at;
+      const bTime = b.submission.submitted_at ?? b.submission.updated_at;
+      return bTime.localeCompare(aTime);
+    });
+  }
+
+  async reviewStudentProjectSubmission(
+    submissionId: string,
+    input: AdminProjectReviewInput,
+    audit: AuditContext,
+  ): Promise<AdminProjectSubmissionView> {
+    const { data: existingRaw, error: fetchErr } = await this.admin
+      .from('student_project_progress')
+      .select('*')
+      .eq('id', submissionId)
+      .maybeSingle();
+    assertPhase2TableReady(fetchErr);
+    assertNoDbError(fetchErr, 'Layihə göndərişi oxunmadı.');
+    if (!existingRaw) {
+      throw new HttpError(404, 'PROJECT_SUBMISSION_NOT_FOUND', 'Layihə göndərişi tapılmadı.');
+    }
+
+    const existing = normalizeProjectRow(existingRaw as Record<string, unknown>);
+    if (
+      !existing.submitted_at &&
+      existing.status !== 'submitted' &&
+      existing.status !== 'needs_revision' &&
+      existing.status !== 'completed'
+    ) {
+      throw new HttpError(
+        400,
+        'PROJECT_NOT_SUBMITTED',
+        'Yalnız tələbə tərəfindən təslim edilmiş layihələr yoxlanıla bilər.',
+      );
+    }
+
+    const def = getProjectBySlug(existing.project_slug);
+    if (!def) {
+      throw new HttpError(404, 'PROJECT_NOT_FOUND', 'Layihə tapılmadı.');
+    }
+
+    const now = new Date().toISOString();
+    const nextStatus = input.decision === 'completed' ? 'completed' : 'needs_revision';
+    const nextVerificationSource =
+      nextStatus === 'completed'
+        ? 'teacher_approved'
+        : existing.server_verified
+          ? 'server_sql_verified'
+          : 'client_reported';
+
+    const { data: updatedRaw, error: updErr } = await this.admin
+      .from('student_project_progress')
+      .update({
+        status: nextStatus,
+        verification_source: nextVerificationSource,
+        teacher_feedback: input.teacher_feedback,
+        reviewed_by: audit.actorId,
+        reviewed_at: now,
+        completed_at: nextStatus === 'completed' ? now : null,
+      })
+      .eq('id', submissionId)
+      .select('*')
+      .single();
+    assertNoDbError(updErr, 'Müəllim rəyi yadda saxlanmadı.');
+
+    const updated = normalizeProjectRow(updatedRaw as Record<string, unknown>);
+    await this.writeAudit(audit, 'project.reviewed', 'student_project_progress', updated.id, {
+      student_id: updated.student_id,
+      project_slug: updated.project_slug,
+      previous_status: existing.status,
+      new_status: nextStatus,
+      verification_source: nextVerificationSource,
+      server_verified: updated.server_verified,
+      decision: input.decision,
+    });
+
+    const profileIds = [updated.student_id, audit.actorId].filter((id): id is string => Boolean(id));
+    const { data: profRows } = await this.admin
+      .from('profiles')
+      .select('id, full_name, email, account_status')
+      .in('id', profileIds);
+    const profMap = new Map<string, Profile>(((profRows ?? []) as Profile[]).map((p) => [p.id, p]));
+    const student = profMap.get(updated.student_id);
+    const reviewer = audit.actorId ? profMap.get(audit.actorId) : null;
+
+    return {
+      submission: updated,
+      student: {
+        id: updated.student_id,
+        full_name: student?.full_name ?? 'Tələbə',
+        email: student?.email ?? '',
+        account_status: student?.account_status ?? 'active',
+      },
+      project: {
+        slug: def.slug,
+        title: def.title,
+        difficulty: def.difficulty,
+        language: def.language,
+        validation_mode: def.validationMode,
+      },
+      reviewer_name: reviewer?.full_name ?? null,
+    };
+  }
+
   // --- Admin ---
   async getAdminStats(accessToken?: string): Promise<AdminDashboardStats> {
     const client = this.readClient(accessToken);
@@ -2189,6 +2768,7 @@ export class SupabaseRepository implements KoderaRepository {
       coursesStatusRes,
       enrStatusRes,
       authoritativeProfilesRes,
+      pendingProjectsRes,
     ] = await Promise.all([
       this.admin.rpc('get_admin_dashboard_stats'),
       this.listAuditLogs({ limit: 10 }, accessToken),
@@ -2213,7 +2793,16 @@ export class SupabaseRepository implements KoderaRepository {
         .select(
           'id, account_status, user_roles!user_roles_user_id_fkey(role, revoked_at), applications!applications_user_id_fkey(status)',
         ),
+      client
+        .from('student_project_progress')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'submitted'),
     ]);
+
+    const pendingProjectReviewsCount =
+      pendingProjectsRes.error && isMissingPhase2RelationError(pendingProjectsRes.error)
+        ? 0
+        : (pendingProjectsRes.count ?? 0);
 
     const recentStudents: AdminRecentStudentSummary[] = (
       (recentProfilesRes.data ?? []) as unknown as Array<
@@ -2381,6 +2970,7 @@ export class SupabaseRepository implements KoderaRepository {
         published_lessons: Number(s.published_lessons ?? 0),
         total_lessons: Number(s.total_lessons ?? 0),
         completed_lessons: Number(s.completed_lessons ?? 0),
+        pending_project_reviews: pendingProjectReviewsCount,
         recent_audit_logs: logs,
         recent_students: recentStudents,
         recent_applications: recentApplications,
@@ -2461,6 +3051,7 @@ export class SupabaseRepository implements KoderaRepository {
       published_lessons: lessonList.filter((l) => l.is_published).length,
       total_lessons: lessonList.filter((l) => l.status !== 'archived').length,
       completed_lessons: completedLessonsRes.count ?? 0,
+      pending_project_reviews: pendingProjectReviewsCount,
       recent_audit_logs: logs,
       recent_students: recentStudents,
       recent_applications: recentApplications,

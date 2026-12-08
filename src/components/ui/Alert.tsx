@@ -1,10 +1,10 @@
-import type { ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
 import { AlertCircle, AlertTriangle, CheckCircle2, Info } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
 export type AlertVariant = 'info' | 'success' | 'warning' | 'error';
 
-interface AlertProps {
+interface AlertProps extends HTMLAttributes<HTMLDivElement> {
   variant?: AlertVariant;
   title?: string;
   children: ReactNode;
@@ -34,12 +34,13 @@ const styles: Record<AlertVariant, { box: string; icon: typeof Info; iconColor: 
   },
 };
 
-export function Alert({ variant = 'info', title, children, className }: AlertProps) {
+export function Alert({ variant = 'info', title, children, className, ...props }: AlertProps) {
   const { box, icon: Icon, iconColor } = styles[variant];
   return (
     <div
       role={variant === 'error' ? 'alert' : 'status'}
       className={cn('flex gap-3 rounded-xl border p-4 text-sm', box, className)}
+      {...props}
     >
       <Icon className={cn('mt-0.5 h-5 w-5 shrink-0', iconColor)} aria-hidden="true" />
       <div className="min-w-0 flex-1 space-y-1">

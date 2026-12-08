@@ -1,6 +1,20 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Award, BookOpen, CheckCircle2, Code2, History } from 'lucide-react';
+import {
+  ArrowRight,
+  Award,
+  BookOpen,
+  CheckCircle2,
+  Code2,
+  Database,
+  FolderKanban,
+  History,
+} from 'lucide-react';
+import {
+  getProjectBySlug,
+  PROJECT_STATUS_LABELS,
+  PROJECT_VERIFICATION_LABELS,
+} from '@shared/content/projects';
 import type { StudentProgressOverview } from '@shared/types/domain';
 import {
   Alert,
@@ -286,6 +300,146 @@ export function StudentProgressPage() {
                 ))}
               </div>
             )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Phase 2: Server-Verified SQL Exercises & Project Submissions */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between gap-2">
+              <CardTitle as="h2" className="flex items-center gap-2 text-base">
+                <FolderKanban className="h-5 w-5 text-[#4338CA]" />
+                Layihə İrəliləyişi ({stats.projects_completed ?? 0} / {stats.total_projects ?? 24})
+              </CardTitle>
+              <Link
+                to="/dashboard/projects"
+                className="text-xs font-semibold text-[#4338CA] hover:underline"
+              >
+                Kataloqa keç
+              </Link>
+            </div>
+            <CardDescription>
+              Server tərəfindən yoxlanılan layihə statusları və müəllim rəyləri
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {(data.project_submissions ?? []).length === 0 ? (
+              <p className="text-sm text-zinc-500">
+                Hələ layihə başlamamısınız. 24 real layihədən birini seçib başlaya bilərsiniz.
+              </p>
+            ) : (
+              <div className="space-y-2.5">
+                {(data.project_submissions ?? []).map((row) => {
+                  const def = getProjectBySlug(row.project_slug);
+                  return (
+                    <div
+                      key={row.id}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#FAFAF9] p-3 text-sm"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <Link
+                          to={`/dashboard/projects/${row.project_slug}`}
+                          className="block truncate font-semibold text-[#18181B] hover:text-[#4338CA]"
+                        >
+                          {def?.title ?? row.project_slug}
+                        </Link>
+                        <p className="text-xs text-zinc-500">
+                          {row.total_tests > 0
+                            ? `Testlər: ${row.passed_tests}/${row.total_tests} • `
+                            : ''}
+                          {formatDateAz(row.updated_at)}
+                        </p>
+                        {row.teacher_feedback && (
+                          <p className="mt-1 line-clamp-2 text-xs text-zinc-700">
+                            <span className="font-semibold">Müəllim rəyi:</span>{' '}
+                            {row.teacher_feedback}
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {row.verification_source !== 'none' && (
+                          <Badge
+                            variant={
+                              row.verification_source === 'teacher_approved'
+                                ? 'success'
+                                : row.verification_source === 'server_sql_verified'
+                                  ? 'brand'
+                                  : 'amber'
+                            }
+                          >
+                            {PROJECT_VERIFICATION_LABELS[row.verification_source]}
+                          </Badge>
+                        )}
+                        <Badge
+                          variant={
+                            row.status === 'completed'
+                              ? 'success'
+                              : row.status === 'needs_revision'
+                                ? 'danger'
+                                : row.status === 'submitted'
+                                  ? 'amber'
+                                  : 'brand'
+                          }
+                        >
+                          {PROJECT_STATUS_LABELS[row.status]}
+                        </Badge>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between gap-2">
+              <CardTitle as="h2" className="flex items-center gap-2 text-base">
+                <Database className="h-5 w-5 text-emerald-600" />
+                SQL Playground Məşqləri ({stats.sql_exercises_solved ?? 0} /{' '}
+                {stats.total_sql_exercises ?? 12})
+              </CardTitle>
+              <Link
+                to="/dashboard/lab?tab=sql"
+                className="text-xs font-semibold text-[#4338CA] hover:underline"
+              >
+                SQL Playground
+              </Link>
+            </div>
+            <CardDescription>
+              Server tərəfindən izolə edilmiş SQLite mühitində təsdiqlənmiş məşqlər
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="flex items-center justify-between text-xs text-zinc-600">
+              <span>Tamamlanmış SQL məşqləri</span>
+              <span className="font-semibold text-[#18181B]">
+                {Math.round(
+                  ((stats.sql_exercises_solved ?? 0) / Math.max(1, stats.total_sql_exercises ?? 12)) *
+                    100,
+                )}
+                %
+              </span>
+            </div>
+            <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-100">
+              <div
+                className="h-full rounded-full bg-emerald-600 transition-all"
+                style={{
+                  width: `${Math.round(
+                    ((stats.sql_exercises_solved ?? 0) /
+                      Math.max(1, stats.total_sql_exercises ?? 12)) *
+                      100,
+                  )}%`,
+                }}
+              />
+            </div>
+            <p className="text-xs text-zinc-500">
+              Saxlanılmış kod qaralamaları: <strong>{stats.saved_drafts_count ?? 0}</strong> (bütün
+              cihazlarınızda avtomatik sinxronlaşdırılır).
+            </p>
           </CardContent>
         </Card>
       </div>

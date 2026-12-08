@@ -12,10 +12,12 @@ import path from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 
 const TARGET_EMAIL = 'koderaaz@gmail.com';
-const envPath = path.resolve(process.cwd(), '.env.local');
+const isStagingMode = process.argv.includes('--staging');
+const envFileName = isStagingMode ? '.env.staging.local' : '.env.local';
+const envPath = path.resolve(process.cwd(), envFileName);
 
 if (!fs.existsSync(envPath)) {
-  console.error('[FAIL] .env.local tapılmadı. Əvvəlcə .env.local faylını konfiqurasiya edin.');
+  console.error(`[FAIL] ${envFileName} tapılmadı. Əvvəlcə ${envFileName} faylını konfiqurasiya edin.`);
   process.exit(1);
 }
 
@@ -32,6 +34,11 @@ for (const line of fs.readFileSync(envPath, 'utf8').split(/\r?\n/)) {
 
 const supabaseUrl = (vars.SUPABASE_URL || vars.VITE_SUPABASE_URL || '').trim();
 const serviceRoleKey = (vars.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+
+if (isStagingMode && /ogyevclobjbtkhxjeody/i.test(supabaseUrl)) {
+  console.error('[FAIL] CRITICAL: .env.staging.local Production layihəsinə (ogyevclobjbtkhxjeody) işarə edir! Yalnız dvweztlcosxpickghhoi istifadə edilməlidir.');
+  process.exit(1);
+}
 
 if (!supabaseUrl || !serviceRoleKey) {
   console.error('[FAIL] SUPABASE_URL və ya SUPABASE_SERVICE_ROLE_KEY .env.local daxilində tapılmadı.');

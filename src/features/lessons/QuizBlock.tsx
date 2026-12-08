@@ -191,7 +191,9 @@ export function QuizBlock({
                           onChange={() => toggleOption(question.id, opt.id, isMultiple)}
                           className="h-4 w-4 accent-[#4338CA]"
                         />
-                        <span>{opt.option_text}</span>
+                        <span className="whitespace-pre-line">
+                          <RichInlineText text={opt.option_text} />
+                        </span>
                       </label>
                     );
                   })}

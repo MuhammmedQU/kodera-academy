@@ -319,6 +319,12 @@ export function module5LessonsPartA(moduleId: string): PedagogicalLessonSpec[] {
       technicalNote:
         'Dərs 1.3-də `x = 5; y = x; x = 7` nümunəsində `int` dəyişməz (immutable) olduğu üçün problem çıxmırdı. Siyahı isə dəyişəbilən (mutable) obyektdir: `b[0] = 99` və ya `b.append(99)` yaddaşdakı həmin ortaq siyahı obyektinin içini dəyişdirir.',
     },
+    diagram: {
+      title: 'Diaqram: Siyahı yaddaş istinadı (b = a) vs Müstəqil kopya (b = a[:])',
+      url: '/diagrams/python-list-reference.svg',
+      alt: 'b = a yazdıqda hər iki dəyişənin eyni siyahıya baxdığını, b = a[:] yazdıqda isə ayrıca kopya yarandığını göstərən diaqram',
+      caption: 'Siyahını dəyişdirməzdən əvvəl orijinalı qorumaq istəyirsinizsə b = a[:] və ya a.copy() istifadə edin.',
+    },
     technicalHeading: 'Texniki izah: dilimləmə, split/join, sorted() vs .sort()',
     technicalExplanation:
       '1) `a[start:stop:step]` həmişə **yeni siyahı** qaytarır. `a[::-1]` siyahını tərsinə çevrilmiş yeni siyahı kimi verir, `a[:]` isə tam səthi surətini (shallow copy) çıxarır.\n2) `s.split()` arqumentsiz çağırıldıqda ardıcıl bütün boşluqlara görə bölür. `s.split(",")` vergülə görə bölür. Diqqət: `split()` həmişə **mətnlərdən (`str`) ibarət siyahı** qaytarır; içində rəqəmlər varsa dövrlə `int()`-ə çevirmək lazımdır.\n3) `ayirici.join(siyahi)` yalnız bütün elementləri `str` olan siyahı ilə işləyir (içində `int` varsa `TypeError` verir).\n4) `sorted(a)` əsl siyahıya toxunmur, sıralanmış **yeni** siyahı qaytarır. `a.sort()` isə siyahını yerində dəyişir və geri `None` qaytarır.',

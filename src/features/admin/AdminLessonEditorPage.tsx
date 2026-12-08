@@ -186,7 +186,7 @@ export function AdminLessonEditorPage() {
     starter_code: '# Kodunuzu bura yazın\n',
     solution_code: '',
     hintsText: '',
-    execution_mode: 'pyodide_worker' as 'pyodide_worker' | 'static_review',
+    execution_mode: 'pyodide_worker' as 'pyodide_worker' | 'sqlite_worker' | 'static_review',
     time_limit_ms: 3000,
     autoAttachBlock: true,
     testCases: [{ ...DEFAULT_TEST_CASE }] as TestCaseDraft[],

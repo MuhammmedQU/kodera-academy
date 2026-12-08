@@ -8,8 +8,10 @@ import type { WorkerOutboundMessage, WorkerRunRequest } from './harness';
  * downloading Pyodide (~13 MB) are not killed mid-stream at 90%, while genuinely stalled
  * connections still fail cleanly with a retry option.
  */
-const BOOTSTRAP_STALL_TIMEOUT_MS = 35_000;
-const MAX_BOOTSTRAP_TOTAL_MS = 75_000;
+const BOOTSTRAP_STALL_TIMEOUT_MS = 45_000;
+const MAX_BOOTSTRAP_TOTAL_MS = 95_000;
+
+export const PYODIDE_RUNTIME_VERSION = '0.27.5';
 
 export interface PythonWorkerLike {
   postMessage: (msg: WorkerRunRequest) => void;
@@ -137,6 +139,7 @@ export class PythonWorkerRunner {
   public run(
     code: string,
     options: {
+      stdin?: string;
       timeLimitMs: number;
       maxOutputChars: number;
       testCases: WorkerRunRequest['testCases'];
@@ -309,6 +312,7 @@ export class PythonWorkerRunner {
         type: 'run',
         id: runId,
         code,
+        stdin: options.stdin ?? '',
         maxOutputChars: options.maxOutputChars,
         testCases: options.testCases,
       });
@@ -337,6 +341,25 @@ export function runPythonExercise(
       assertion_code: tc.assertion_code,
     })),
     onStatus,
+  });
+}
+
+export function runPythonSandboxCode(
+  code: string,
+  options?: {
+    stdin?: string;
+    timeLimitMs?: number;
+    maxOutputChars?: number;
+    testCases?: WorkerRunRequest['testCases'];
+    onStatus?: (stage: string) => void;
+  },
+): Promise<PythonRunOutcome> {
+  return sharedRunner.run(code, {
+    stdin: options?.stdin ?? '',
+    timeLimitMs: options?.timeLimitMs ?? 5000,
+    maxOutputChars: Math.min(Math.max(options?.maxOutputChars ?? 10000, 256), 20000),
+    testCases: options?.testCases ?? [],
+    onStatus: options?.onStatus,
   });
 }
 

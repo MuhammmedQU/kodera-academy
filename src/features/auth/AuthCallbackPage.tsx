@@ -6,7 +6,7 @@ import { getSupabaseClient } from '@/lib/supabase';
 import { Alert, ButtonLink, Card, Spinner } from '@/components/ui';
 
 export function AuthCallbackPage() {
-  const { refreshUser } = useAuth();
+  const { refreshUser, logout } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -18,20 +18,26 @@ export function AuthCallbackPage() {
       const hashParams = new URLSearchParams(
         typeof window !== 'undefined' ? window.location.hash.replace(/^#/, '') : '',
       );
-      const rawError = (
-        searchParams.get('error') ||
-        hashParams.get('error') ||
-        searchParams.get('error_description') ||
-        hashParams.get('error_description') ||
-        ''
-      ).toLowerCase();
+      const rawError = [
+        searchParams.get('error'),
+        hashParams.get('error'),
+        searchParams.get('error_code'),
+        hashParams.get('error_code'),
+        searchParams.get('error_description'),
+        hashParams.get('error_description'),
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .replace(/\+/g, ' ')
+        .toLowerCase();
+
       if (rawError) {
         if (active) {
           if (rawError.includes('access_denied')) {
             setErrorMessage('Google ilə giriş ləğv edildi.');
           } else if (rawError.includes('provider is not enabled')) {
             setErrorMessage(
-              'Google ilə giriş hazırda Supabase tərəfində aktivləşdirilməyib. Email və şifrə ilə daxil ola bilərsiniz.',
+              'Google ilə giriş hazırda bu mühitin Supabase layihəsində aktivləşdirilməyib. Email və şifrə ilə daxil ola bilərsiniz.',
             );
           } else {
             setErrorMessage(
@@ -56,7 +62,37 @@ export function AuthCallbackPage() {
                 throw new Error(error.message);
               }
             }
+          } else if (!initialSessionData.session) {
+            // Wait briefly for detectSessionInUrl / onAuthStateChange (e.g. hash tokens)
+            await new Promise<void>((resolve) => {
+              let settled = false;
+              let unsubscribe: (() => void) | null = null;
+              const timer = window.setTimeout(() => done(), 2500);
+              const done = () => {
+                if (settled) return;
+                settled = true;
+                unsubscribe?.();
+                clearTimeout(timer);
+                resolve();
+              };
+              const { data: sub } = supabase.auth.onAuthStateChange((_evt, session) => {
+                if (session) done();
+              });
+              unsubscribe = () => sub.subscription.unsubscribe();
+              if (settled) {
+                unsubscribe();
+                return;
+              }
+              void supabase.auth.getSession().then(({ data }) => {
+                if (data.session) done();
+              });
+            });
           }
+        }
+
+        // Scrub OAuth authorization code / hash tokens from browser URL bar & history
+        if (typeof window !== 'undefined' && (window.location.search || window.location.hash)) {
+          window.history.replaceState({}, document.title, '/auth/callback');
         }
 
         const me = await refreshUser(true);
@@ -69,9 +105,18 @@ export function AuthCallbackPage() {
           return;
         }
 
+        // CRITICAL SECURITY INVARIANT: Admin accounts must NEVER enter /admin via student Google OAuth.
         if (me.isAdmin) {
-          navigate('/admin', { replace: true });
-        } else if (me.isActiveStudent && me.application?.status === 'approved') {
+          await logout();
+          if (active) {
+            setErrorMessage(
+              'Administrator hesabları Google ilə deyil, yalnız /admin/login səhifəsindən email və şifrə ilə daxil ola bilər.',
+            );
+          }
+          return;
+        }
+
+        if (me.isActiveStudent && me.application?.status === 'approved') {
           navigate('/dashboard', { replace: true });
         } else {
           // Strict Admin Approval enforcement: PENDING / REJECTED Google users go to Application Status
@@ -93,7 +138,7 @@ export function AuthCallbackPage() {
     return () => {
       active = false;
     };
-  }, [navigate, refreshUser, searchParams]);
+  }, [logout, navigate, refreshUser, searchParams]);
 
   if (errorMessage) {
     return (

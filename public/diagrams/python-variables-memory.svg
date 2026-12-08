@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 330" role="img" aria-label="Python dəyişənlər və yaddaş istinadları diaqramı">
+  <defs>
+    <marker id="arr-vm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#4338CA"/>
+    </marker>
+    <marker id="arr-vm-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#059669"/>
+    </marker>
+  </defs>
+  <rect width="820" height="330" rx="18" fill="#FAFAF9"/>
+  <text x="410" y="34" text-anchor="middle" font-family="system-ui,Segoe UI,sans-serif" font-size="18" font-weight="700" fill="#18181B">Python-da Dəyişənlər: Ad (Etiket) və Yaddaşdakı Obyektlər</text>
+
+  <!-- Step 1 -->
+  <rect x="28" y="56" width="370" height="248" rx="14" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1.5"/>
+  <text x="213" y="82" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#312E81">1. İlk mənimsətmə</text>
+  <rect x="48" y="96" width="330" height="44" rx="10" fill="#F4F4F5"/>
+  <text x="64" y="123" font-family="ui-monospace,Consolas,monospace" font-size="13.5" fill="#18181B">ad = "Aysel"   |   yas = 16</text>
+
+  <rect x="52" y="164" width="110" height="40" rx="10" fill="#EEF2FF" stroke="#4338CA" stroke-width="1.8"/>
+  <text x="107" y="189" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="14" font-weight="700" fill="#312E81">ad</text>
+  <line x1="162" y1="184" x2="232" y2="184" stroke="#4338CA" stroke-width="2.2" marker-end="url(#arr-vm)"/>
+  <rect x="242" y="160" width="136" height="48" rx="12" fill="#ECFDF5" stroke="#059669" stroke-width="1.8"/>
+  <text x="310" y="182" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="14" font-weight="700" fill="#065F46">"Aysel"</text>
+  <text x="310" y="199" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#047857">tip: str</text>
+
+  <rect x="52" y="230" width="110" height="40" rx="10" fill="#EEF2FF" stroke="#4338CA" stroke-width="1.8"/>
+  <text x="107" y="255" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="14" font-weight="700" fill="#312E81">yas</text>
+  <line x1="162" y1="250" x2="232" y2="250" stroke="#4338CA" stroke-width="2.2" marker-end="url(#arr-vm)"/>
+  <rect x="242" y="226" width="136" height="48" rx="12" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8"/>
+  <text x="310" y="248" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="14" font-weight="700" fill="#92400E">16</text>
+  <text x="310" y="265" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#B45309">tip: int</text>
+
+  <!-- Step 2 -->
+  <rect x="422" y="56" width="370" height="248" rx="14" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1.5"/>
+  <text x="607" y="82" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13.5" font-weight="700" fill="#065F46">2. Yeniləmə: yas = yas + 1</text>
+  <rect x="442" y="96" width="330" height="44" rx="10" fill="#F4F4F5"/>
+  <text x="458" y="123" font-family="ui-monospace,Consolas,monospace" font-size="13.5" fill="#18181B">Etiket yeni 17 obyektinə yönəlir</text>
+
+  <rect x="446" y="196" width="110" height="40" rx="10" fill="#EEF2FF" stroke="#4338CA" stroke-width="1.8"/>
+  <text x="501" y="221" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="14" font-weight="700" fill="#312E81">yas</text>
+
+  <!-- Old object dashed -->
+  <rect x="636" y="158" width="136" height="44" rx="12" fill="#F4F4F5" stroke="#A1A1AA" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <text x="704" y="185" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="13.5" fill="#71717A">16 (köhnə)</text>
+
+  <!-- New object active -->
+  <line x1="556" y1="218" x2="628" y2="244" stroke="#059669" stroke-width="2.4" marker-end="url(#arr-vm-g)"/>
+  <rect x="636" y="222" width="136" height="50" rx="12" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+  <text x="704" y="245" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="14.5" font-weight="700" fill="#065F46">17 (yeni)</text>
+  <text x="704" y="262" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#047857">tip: int</text>
+</svg>
