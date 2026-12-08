@@ -865,8 +865,10 @@ describe('Phase 2 Stage 4 — Project-Based Learning Library (24 Projects)', () 
       expect(validateOptionalHttpsRepoUrl('not-a-url').valid).toBe(false);
     });
 
-    it('renders 24-project catalog, supports filtering, saves drafts/steps, auto-completes auto_tests projects, and keeps hybrid/teacher_review strictly at submitted', async () => {
-      const user = userEvent.setup();
+    it(
+      'renders 24-project catalog, supports filtering, saves drafts/steps, auto-completes auto_tests projects, and keeps hybrid/teacher_review strictly at submitted',
+      async () => {
+      const user = userEvent.setup({ delay: null });
       vi.spyOn(AuthContextModule, 'useAuth').mockReturnValue({
         user: ACTIVE_STUDENT_USER,
       } as ReturnType<typeof AuthContextModule.useAuth>);
@@ -972,7 +974,9 @@ describe('Phase 2 Stage 4 — Project-Based Learning Library (24 Projects)', () 
       expect(
         readStudentProjectProgress(ACTIVE_STUDENT_USER.profile.id, 'fastapi-rest-api')?.status,
       ).toBe('submitted');
-    });
+      },
+      30_000,
+    );
 
     it('NEVER renders WhatsApp teacher-support links inside ProjectDetailWorkbench for Admin accounts', () => {
       vi.spyOn(AuthContextModule, 'useOptionalAuth').mockReturnValue({

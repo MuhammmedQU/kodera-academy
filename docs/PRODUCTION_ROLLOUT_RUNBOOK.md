@@ -158,15 +158,15 @@ Supabase SQL Editor-da (**layihə: `ogyevclobjbtkhxjeody`**) icra edin:
 2. **Admin Girişi (`/admin/login`):**
    - Mövcud Production admin hesabı (`koderaaz@gmail.com`, orijinal şifrə ilə) daxil olur.
    - Admin Overview statistikası (`active_students`, `published_courses`) düzgün görünür.
-   - **Layihə Yoxlaması** (`/admin/projects`) bölməsi açılır.
+   - **Layihə Yoxlaması** (`/admin/project-reviews`) bölməsi açılır.
    - Kurikulum CMS-də Python Modullar 1–12 (50 dərs) görünür.
 3. **Mövcud Tələbə Girişi (`/login`):**
    - Mövcud Production tələbə hesabı (orijinal email & şifrə ilə) daxil olur → `/dashboard`.
    - Əvvəlki tamamlanmış dərslər, tapşırıq və quiz nəticələri 100% yerində görünür.
    - Modullar 1–12 açılır, Modul 3 (`Mətnlər və Məntiq`) və Modul 4 (`Dövrlər`, `for-dovru-giris`) düzgün sıralanır və köhnə 2 stub bloku görünmür.
-   - **Python Sandbox** (`/practice`): Pyodide `0.27.5` yüklənir, kod işləyir, `stdin` oxunur, 0 CSP xətası.
-   - **SQL Playground** (`/practice` → SQL tab): `sql.js 1.17.0` işləyir, server tərəfli SQL yoxlaması (`POST /api/student/sql-exercises/.../attempts`) `201` qaytarır.
-   - **Layihələr Kitabxanası** (`/projects`): layihələr açılır, `student_project_progress` yüklənir.
+   - **Python Sandbox** (`/dashboard/lab`): Pyodide `0.27.5` yüklənir, kod işləyir, `stdin` oxunur, 0 CSP xətası.
+   - **SQL Playground** (`/dashboard/lab?tab=sql`): `sql.js 1.17.0` işləyir, server tərəfli SQL yoxlaması (`POST /api/student/sql-exercises/.../attempts`) `201` qaytarır.
+   - **Layihələr Kitabxanası** (`/dashboard/projects`): layihələr açılır, `student_project_progress` yüklənir.
 4. **Vercel Runtime Log Yoxlaması:**
    - Vercel Dashboard → Logs (və ya `vercel logs --since 1h`) üzrə `5xx` / kritik xətanın olmadığını yoxlayın.
 
