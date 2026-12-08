@@ -742,6 +742,15 @@ export class LocalSandboxRepository implements KoderaRepository {
         );
       }
 
+      const existingUser = this.buildSessionUser(existingProfile.id)!;
+      if (existingUser.isAdmin) {
+        throw new HttpError(
+          403,
+          'ADMIN_OAUTH_FORBIDDEN',
+          'Administrator hesabları Google ilə deyil, yalnız /admin/login səhifəsindən email və şifrə ilə daxil ola bilər.',
+        );
+      }
+
       if (input.avatar_url && !existingProfile.avatar_url) {
         this.profiles.set(existingProfile.id, {
           ...existingProfile,

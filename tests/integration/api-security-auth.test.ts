@@ -583,5 +583,17 @@ describe('Phase 4 — Auth, Registration, RBAC & WhatsApp Security Integration T
     expect(googleExistingData.application_status).toBe('APPROVED');
     expect(googleExistingData.user.isActiveStudent).toBe(true);
     expect(googleExistingData.user.profile.id).toBe(approvedUser.profile.id);
+
+    // 14. Admin account must NEVER be allowed to log in via Google OAuth
+    const googleAdminAttempt = await callApi({
+      method: 'POST',
+      url: '/api/auth/oauth-sandbox',
+      body: {
+        provider: 'google',
+        email: 'koderaaz@gmail.com',
+        full_name: 'Kodera Admin',
+      },
+    });
+    expect(googleAdminAttempt.status).toBe(403);
   });
 });

@@ -5,11 +5,13 @@
 # STRICT RULE: NEVER link staging configuration to Production (`ogyevclobjbtkhxjeody`).
 # For cloud staging (`kodera-dev`), also configure Site URL and exact Redirect URLs
 # in Supabase Dashboard -> Authentication -> URL Configuration:
-#   Site URL: https://<your-staging-preview-domain>.vercel.app
+#   Site URL: https://kodera-academy-git-staging-maga-bd64.vercel.app
 #   Redirect URLs:
-#     https://<your-staging-preview-domain>.vercel.app/login
-#     https://<your-staging-preview-domain>.vercel.app/admin/login
-#     https://<your-staging-preview-domain>.vercel.app/reset-password
+#     https://kodera-academy-git-staging-maga-bd64.vercel.app/auth/callback
+#     https://kodera-academy-git-staging-maga-bd64.vercel.app/**
+#     https://kodera-academy-*-maga-bd64.vercel.app/auth/callback
+#     http://localhost:5173/auth/callback
+#     http://127.0.0.1:5173/auth/callback
 project_id = "kodera-dev"
 
 [api]

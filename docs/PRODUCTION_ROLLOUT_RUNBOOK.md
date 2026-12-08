@@ -130,9 +130,10 @@ Supabase SQL Editor-da (**layihə: `ogyevclobjbtkhxjeody`**) icra edin:
 
 ### Mərhələ 5 — Supabase Auth URL Yoxlaması & Git Merge (`staging → main`) → Vercel Production Deploy
 
-1. **Supabase Auth (`ogyevclobjbtkhxjeody` → Authentication → URL Configuration):**
+1. **Supabase Auth (`ogyevclobjbtkhxjeody` → Authentication → URL Configuration & Providers → Google):**
    - `Site URL`: `https://kodera-academy-delta.vercel.app` (və ya rəsmi custom domeniniz varsa o domen)
-   - `Redirect URLs`: `/login`, `/admin/login`, `/reset-password` (Production domeni üçün) mövcud olduğunu təsdiqləyin.
+   - `Redirect URLs`: `https://kodera-academy-delta.vercel.app/auth/callback`, `https://kodera-academy-delta.vercel.app/reset-password`, `https://kodera-academy-delta.vercel.app/login`, `https://kodera-academy-delta.vercel.app/admin/login` mövcud olduğunu təsdiqləyin.
+   - **Google Provider** (yalnız Mərhələ 0 backup təsdiqləndikdən sonra aktivləşdirin): Client ID (`20761254694-ul0rp2q177boi8i6i2ka4n81vlbnpkge.apps.googleusercontent.com`) + Client Secret əlavə edin; Google Cloud OAuth Authorized Redirect URI siyahısında `https://ogyevclobjbtkhxjeody.supabase.co/auth/v1/callback` olduğunu təsdiqləyin.
 2. **Git Merge (`staging → main`):**
    ```powershell
    git fetch origin

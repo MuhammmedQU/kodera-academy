@@ -37,7 +37,7 @@ import {
 } from '@/lib/whatsapp';
 
 export function RegisterPage() {
-  const { user, register: registerAccount, loginWithGoogle } = useAuth();
+  const { user, register: registerAccount, loginWithGoogle, logout } = useAuth();
   const { settings } = usePlatformSettings();
   const navigate = useNavigate();
 
@@ -123,7 +123,10 @@ export function RegisterPage() {
       const googleUser = await loginWithGoogle();
       if (googleUser) {
         if (googleUser.isAdmin) {
-          navigate('/admin', { replace: true });
+          await logout();
+          setServerError(
+            'Administrator hesabları Google ilə deyil, yalnız /admin/login səhifəsindən email və şifrə ilə daxil ola bilər.',
+          );
         } else if (
           googleUser.isActiveStudent &&
           googleUser.application?.status === 'approved'
